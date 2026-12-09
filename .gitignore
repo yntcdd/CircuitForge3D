@@ -1,0 +1,17 @@
+# Next.js / Node
+.next/
+out/
+build/
+node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Local data and caches
+.data/
+__pycache__/
+
+# Other
+.DS_Store

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CircuitForge 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <header id="topbar">
+    <button id="btn-saved" title="Build one of the ready-made circuits">📁 Saved circuits</button>
+    <div class="brand"><span class="logo">CF</span> CircuitForge <b>3D</b></div>
+    <div id="status" class="status idle">Loading…</div>
+    <div class="tools">
+      <button id="btn-sim" class="sim-btn" title="Simulation mode: no readings, just flip the switches and see what happens">▶ Simulate</button>
+      <span class="sep"></span>
+      <button id="btn-diagram" class="primary" title="Upload a picture of a circuit diagram and build it automatically">📷 Build from diagram</button>
+      <button id="btn-example" title="Load the example circuit">Example</button>
+      <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button id="btn-clear" title="Remove everything">Clear</button>
+      <span class="sep"></span>
+      <button id="btn-flow" class="toggle on" title="Show current moving through the wires">Current flow</button>
+      <button id="btn-meters" class="toggle on" title="Show readings above parts">Readings</button>
+      <button id="btn-night" class="toggle" title="Dim the room so LEDs stand out">Dim lights</button>
+      <button id="btn-view" title="Reset camera">Home view</button>
+      <span class="sep"></span>
+      <button id="btn-export" title="Download this circuit as a file">Save file</button>
+      <button id="btn-import" title="Open a saved circuit file">Open</button>
+      <input id="file-input" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <aside id="palette">
+    <h2>Components</h2>
+    <p class="sub">Click one, then click to place it</p>
+    <div id="part-list"></div>
+  </aside>
+
+  <aside id="inspector" class="hidden"></aside>
+
+  <footer id="sim-hints">
+    <span>▶ <b>Simulation mode</b></span>
+    <span><kbd>Click</kbd> a switch, lever or button to flip it</span>
+    <span><kbd>Left-drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Scroll</kbd> zoom</span>
+  </footer>
+  <footer id="hints">
+    <span><kbd>Drag</kbd> parts onto the breadboard</span>
+    <span><kbd>Click</kbd> a hole or leg, then another → wire</span>
+    <span><kbd>Click</kbd> a switch to slide it</span>
+    <span><kbd>R</kbd> rotate</span>
+    <span><kbd>Del</kbd> delete</span>
+    <span><kbd>Left-drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Scroll</kbd> zoom</span>
+  </footer>
+
+  <div id="diagram-dialog" class="hidden">
+    <div class="dbox">
+      <button id="diagram-close" class="dclose" title="Close">✕</button>
+      <h2>Build a circuit from a diagram</h2>
+      <p class="sub">Upload a screenshot of a circuit diagram (schematic), or a Tinkercad circuit exported as <b>.brd</b>. The app reads which parts it has and how they connect, then the circuit is laid out on breadboards for you, wires and all.</p>
+      <div id="diagram-reader" class="dreader">Checking the diagram reader…</div>
+      <div id="diagram-drop">
+        <img id="diagram-preview" alt="">
+        <div class="dhint"><b>Drop an image here</b><br>or click to choose one · or paste it with Ctrl+V</div>
+      </div>
+      <input id="diagram-file" type="file" accept="image/*,.brd,.xml" hidden>
+      <div id="diagram-status" class="dstatus"></div>
+      <div class="dbtns">
+        <button id="diagram-sample" title="Build the 74LS47 decoder diagram without needing the internet">Try the sample: 74LS47 → 7-segment</button>
+        <span style="flex:1"></span>
+        <button id="diagram-pick">Choose image or .brd…</button>
+        <button id="diagram-build" class="primary" disabled>Build it</button>
+      </div>
+      <p class="dfoot"><b>Pictures:</b> resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams. <b>Tinkercad:</b> click <i>Schematic view</i> and screenshot it, or use Export → <i>Download for Eagle (.brd)</i> for an exact copy. Everything is read on this PC by plain Python code — no AI, no internet, no tokens.</p>
+    </div>
+  </div>
+
+  <div id="saved-dialog" class="hidden">
+    <div class="dbox savedbox">
+      <button id="saved-close" class="dclose" title="Close">✕</button>
+      <h2>Saved circuits</h2>
+      <p class="sub">Pick one and it is built on the breadboards for you, wires and all. Then flip the switch box levers to try it.</p>
+      <div id="saved-list"></div>
+    </div>
+  </div>
+
+  <div id="tip" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="loading"><div class="spinner"></div><div>Loading parts built in Blender…</div></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

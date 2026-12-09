@@ -1,0 +1,5631 @@
+{
+ "units": "1 unit = 2.54 mm (one breadboard hole pitch)",
+ "breadboard": {
+  "topY": 3.3,
+  "holes": [
+   {
+    "key": "a1",
+    "x": -29.5,
+    "z": 5.5,
+    "group": "c1bot",
+    "label": "a1"
+   },
+   {
+    "key": "b1",
+    "x": -29.5,
+    "z": 4.5,
+    "group": "c1bot",
+    "label": "b1"
+   },
+   {
+    "key": "c1",
+    "x": -29.5,
+    "z": 3.5,
+    "group": "c1bot",
+    "label": "c1"
+   },
+   {
+    "key": "d1",
+    "x": -29.5,
+    "z": 2.5,
+    "group": "c1bot",
+    "label": "d1"
+   },
+   {
+    "key": "e1",
+    "x": -29.5,
+    "z": 1.5,
+    "group": "c1bot",
+    "label": "e1"
+   },
+   {
+    "key": "f1",
+    "x": -29.5,
+    "z": -1.5,
+    "group": "c1top",
+    "label": "f1"
+   },
+   {
+    "key": "g1",
+    "x": -29.5,
+    "z": -2.5,
+    "group": "c1top",
+    "label": "g1"
+   },
+   {
+    "key": "h1",
+    "x": -29.5,
+    "z": -3.5,
+    "group": "c1top",
+    "label": "h1"
+   },
+   {
+    "key": "i1",
+    "x": -29.5,
+    "z": -4.5,
+    "group": "c1top",
+    "label": "i1"
+   },
+   {
+    "key": "j1",
+    "x": -29.5,
+    "z": -5.5,
+    "group": "c1top",
+    "label": "j1"
+   },
+   {
+    "key": "Np1",
+    "x": -29.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn1",
+    "x": -29.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp1",
+    "x": -29.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn1",
+    "x": -29.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a2",
+    "x": -28.5,
+    "z": 5.5,
+    "group": "c2bot",
+    "label": "a2"
+   },
+   {
+    "key": "b2",
+    "x": -28.5,
+    "z": 4.5,
+    "group": "c2bot",
+    "label": "b2"
+   },
+   {
+    "key": "c2",
+    "x": -28.5,
+    "z": 3.5,
+    "group": "c2bot",
+    "label": "c2"
+   },
+   {
+    "key": "d2",
+    "x": -28.5,
+    "z": 2.5,
+    "group": "c2bot",
+    "label": "d2"
+   },
+   {
+    "key": "e2",
+    "x": -28.5,
+    "z": 1.5,
+    "group": "c2bot",
+    "label": "e2"
+   },
+   {
+    "key": "f2",
+    "x": -28.5,
+    "z": -1.5,
+    "group": "c2top",
+    "label": "f2"
+   },
+   {
+    "key": "g2",
+    "x": -28.5,
+    "z": -2.5,
+    "group": "c2top",
+    "label": "g2"
+   },
+   {
+    "key": "h2",
+    "x": -28.5,
+    "z": -3.5,
+    "group": "c2top",
+    "label": "h2"
+   },
+   {
+    "key": "i2",
+    "x": -28.5,
+    "z": -4.5,
+    "group": "c2top",
+    "label": "i2"
+   },
+   {
+    "key": "j2",
+    "x": -28.5,
+    "z": -5.5,
+    "group": "c2top",
+    "label": "j2"
+   },
+   {
+    "key": "Np2",
+    "x": -28.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn2",
+    "x": -28.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp2",
+    "x": -28.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn2",
+    "x": -28.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a3",
+    "x": -27.5,
+    "z": 5.5,
+    "group": "c3bot",
+    "label": "a3"
+   },
+   {
+    "key": "b3",
+    "x": -27.5,
+    "z": 4.5,
+    "group": "c3bot",
+    "label": "b3"
+   },
+   {
+    "key": "c3",
+    "x": -27.5,
+    "z": 3.5,
+    "group": "c3bot",
+    "label": "c3"
+   },
+   {
+    "key": "d3",
+    "x": -27.5,
+    "z": 2.5,
+    "group": "c3bot",
+    "label": "d3"
+   },
+   {
+    "key": "e3",
+    "x": -27.5,
+    "z": 1.5,
+    "group": "c3bot",
+    "label": "e3"
+   },
+   {
+    "key": "f3",
+    "x": -27.5,
+    "z": -1.5,
+    "group": "c3top",
+    "label": "f3"
+   },
+   {
+    "key": "g3",
+    "x": -27.5,
+    "z": -2.5,
+    "group": "c3top",
+    "label": "g3"
+   },
+   {
+    "key": "h3",
+    "x": -27.5,
+    "z": -3.5,
+    "group": "c3top",
+    "label": "h3"
+   },
+   {
+    "key": "i3",
+    "x": -27.5,
+    "z": -4.5,
+    "group": "c3top",
+    "label": "i3"
+   },
+   {
+    "key": "j3",
+    "x": -27.5,
+    "z": -5.5,
+    "group": "c3top",
+    "label": "j3"
+   },
+   {
+    "key": "Np3",
+    "x": -27.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn3",
+    "x": -27.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp3",
+    "x": -27.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn3",
+    "x": -27.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a4",
+    "x": -26.5,
+    "z": 5.5,
+    "group": "c4bot",
+    "label": "a4"
+   },
+   {
+    "key": "b4",
+    "x": -26.5,
+    "z": 4.5,
+    "group": "c4bot",
+    "label": "b4"
+   },
+   {
+    "key": "c4",
+    "x": -26.5,
+    "z": 3.5,
+    "group": "c4bot",
+    "label": "c4"
+   },
+   {
+    "key": "d4",
+    "x": -26.5,
+    "z": 2.5,
+    "group": "c4bot",
+    "label": "d4"
+   },
+   {
+    "key": "e4",
+    "x": -26.5,
+    "z": 1.5,
+    "group": "c4bot",
+    "label": "e4"
+   },
+   {
+    "key": "f4",
+    "x": -26.5,
+    "z": -1.5,
+    "group": "c4top",
+    "label": "f4"
+   },
+   {
+    "key": "g4",
+    "x": -26.5,
+    "z": -2.5,
+    "group": "c4top",
+    "label": "g4"
+   },
+   {
+    "key": "h4",
+    "x": -26.5,
+    "z": -3.5,
+    "group": "c4top",
+    "label": "h4"
+   },
+   {
+    "key": "i4",
+    "x": -26.5,
+    "z": -4.5,
+    "group": "c4top",
+    "label": "i4"
+   },
+   {
+    "key": "j4",
+    "x": -26.5,
+    "z": -5.5,
+    "group": "c4top",
+    "label": "j4"
+   },
+   {
+    "key": "Np4",
+    "x": -26.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn4",
+    "x": -26.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp4",
+    "x": -26.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn4",
+    "x": -26.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a5",
+    "x": -25.5,
+    "z": 5.5,
+    "group": "c5bot",
+    "label": "a5"
+   },
+   {
+    "key": "b5",
+    "x": -25.5,
+    "z": 4.5,
+    "group": "c5bot",
+    "label": "b5"
+   },
+   {
+    "key": "c5",
+    "x": -25.5,
+    "z": 3.5,
+    "group": "c5bot",
+    "label": "c5"
+   },
+   {
+    "key": "d5",
+    "x": -25.5,
+    "z": 2.5,
+    "group": "c5bot",
+    "label": "d5"
+   },
+   {
+    "key": "e5",
+    "x": -25.5,
+    "z": 1.5,
+    "group": "c5bot",
+    "label": "e5"
+   },
+   {
+    "key": "f5",
+    "x": -25.5,
+    "z": -1.5,
+    "group": "c5top",
+    "label": "f5"
+   },
+   {
+    "key": "g5",
+    "x": -25.5,
+    "z": -2.5,
+    "group": "c5top",
+    "label": "g5"
+   },
+   {
+    "key": "h5",
+    "x": -25.5,
+    "z": -3.5,
+    "group": "c5top",
+    "label": "h5"
+   },
+   {
+    "key": "i5",
+    "x": -25.5,
+    "z": -4.5,
+    "group": "c5top",
+    "label": "i5"
+   },
+   {
+    "key": "j5",
+    "x": -25.5,
+    "z": -5.5,
+    "group": "c5top",
+    "label": "j5"
+   },
+   {
+    "key": "Np5",
+    "x": -25.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn5",
+    "x": -25.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp5",
+    "x": -25.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn5",
+    "x": -25.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a6",
+    "x": -24.5,
+    "z": 5.5,
+    "group": "c6bot",
+    "label": "a6"
+   },
+   {
+    "key": "b6",
+    "x": -24.5,
+    "z": 4.5,
+    "group": "c6bot",
+    "label": "b6"
+   },
+   {
+    "key": "c6",
+    "x": -24.5,
+    "z": 3.5,
+    "group": "c6bot",
+    "label": "c6"
+   },
+   {
+    "key": "d6",
+    "x": -24.5,
+    "z": 2.5,
+    "group": "c6bot",
+    "label": "d6"
+   },
+   {
+    "key": "e6",
+    "x": -24.5,
+    "z": 1.5,
+    "group": "c6bot",
+    "label": "e6"
+   },
+   {
+    "key": "f6",
+    "x": -24.5,
+    "z": -1.5,
+    "group": "c6top",
+    "label": "f6"
+   },
+   {
+    "key": "g6",
+    "x": -24.5,
+    "z": -2.5,
+    "group": "c6top",
+    "label": "g6"
+   },
+   {
+    "key": "h6",
+    "x": -24.5,
+    "z": -3.5,
+    "group": "c6top",
+    "label": "h6"
+   },
+   {
+    "key": "i6",
+    "x": -24.5,
+    "z": -4.5,
+    "group": "c6top",
+    "label": "i6"
+   },
+   {
+    "key": "j6",
+    "x": -24.5,
+    "z": -5.5,
+    "group": "c6top",
+    "label": "j6"
+   },
+   {
+    "key": "a7",
+    "x": -23.5,
+    "z": 5.5,
+    "group": "c7bot",
+    "label": "a7"
+   },
+   {
+    "key": "b7",
+    "x": -23.5,
+    "z": 4.5,
+    "group": "c7bot",
+    "label": "b7"
+   },
+   {
+    "key": "c7",
+    "x": -23.5,
+    "z": 3.5,
+    "group": "c7bot",
+    "label": "c7"
+   },
+   {
+    "key": "d7",
+    "x": -23.5,
+    "z": 2.5,
+    "group": "c7bot",
+    "label": "d7"
+   },
+   {
+    "key": "e7",
+    "x": -23.5,
+    "z": 1.5,
+    "group": "c7bot",
+    "label": "e7"
+   },
+   {
+    "key": "f7",
+    "x": -23.5,
+    "z": -1.5,
+    "group": "c7top",
+    "label": "f7"
+   },
+   {
+    "key": "g7",
+    "x": -23.5,
+    "z": -2.5,
+    "group": "c7top",
+    "label": "g7"
+   },
+   {
+    "key": "h7",
+    "x": -23.5,
+    "z": -3.5,
+    "group": "c7top",
+    "label": "h7"
+   },
+   {
+    "key": "i7",
+    "x": -23.5,
+    "z": -4.5,
+    "group": "c7top",
+    "label": "i7"
+   },
+   {
+    "key": "j7",
+    "x": -23.5,
+    "z": -5.5,
+    "group": "c7top",
+    "label": "j7"
+   },
+   {
+    "key": "Np7",
+    "x": -23.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn7",
+    "x": -23.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp7",
+    "x": -23.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn7",
+    "x": -23.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a8",
+    "x": -22.5,
+    "z": 5.5,
+    "group": "c8bot",
+    "label": "a8"
+   },
+   {
+    "key": "b8",
+    "x": -22.5,
+    "z": 4.5,
+    "group": "c8bot",
+    "label": "b8"
+   },
+   {
+    "key": "c8",
+    "x": -22.5,
+    "z": 3.5,
+    "group": "c8bot",
+    "label": "c8"
+   },
+   {
+    "key": "d8",
+    "x": -22.5,
+    "z": 2.5,
+    "group": "c8bot",
+    "label": "d8"
+   },
+   {
+    "key": "e8",
+    "x": -22.5,
+    "z": 1.5,
+    "group": "c8bot",
+    "label": "e8"
+   },
+   {
+    "key": "f8",
+    "x": -22.5,
+    "z": -1.5,
+    "group": "c8top",
+    "label": "f8"
+   },
+   {
+    "key": "g8",
+    "x": -22.5,
+    "z": -2.5,
+    "group": "c8top",
+    "label": "g8"
+   },
+   {
+    "key": "h8",
+    "x": -22.5,
+    "z": -3.5,
+    "group": "c8top",
+    "label": "h8"
+   },
+   {
+    "key": "i8",
+    "x": -22.5,
+    "z": -4.5,
+    "group": "c8top",
+    "label": "i8"
+   },
+   {
+    "key": "j8",
+    "x": -22.5,
+    "z": -5.5,
+    "group": "c8top",
+    "label": "j8"
+   },
+   {
+    "key": "Np8",
+    "x": -22.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn8",
+    "x": -22.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp8",
+    "x": -22.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn8",
+    "x": -22.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a9",
+    "x": -21.5,
+    "z": 5.5,
+    "group": "c9bot",
+    "label": "a9"
+   },
+   {
+    "key": "b9",
+    "x": -21.5,
+    "z": 4.5,
+    "group": "c9bot",
+    "label": "b9"
+   },
+   {
+    "key": "c9",
+    "x": -21.5,
+    "z": 3.5,
+    "group": "c9bot",
+    "label": "c9"
+   },
+   {
+    "key": "d9",
+    "x": -21.5,
+    "z": 2.5,
+    "group": "c9bot",
+    "label": "d9"
+   },
+   {
+    "key": "e9",
+    "x": -21.5,
+    "z": 1.5,
+    "group": "c9bot",
+    "label": "e9"
+   },
+   {
+    "key": "f9",
+    "x": -21.5,
+    "z": -1.5,
+    "group": "c9top",
+    "label": "f9"
+   },
+   {
+    "key": "g9",
+    "x": -21.5,
+    "z": -2.5,
+    "group": "c9top",
+    "label": "g9"
+   },
+   {
+    "key": "h9",
+    "x": -21.5,
+    "z": -3.5,
+    "group": "c9top",
+    "label": "h9"
+   },
+   {
+    "key": "i9",
+    "x": -21.5,
+    "z": -4.5,
+    "group": "c9top",
+    "label": "i9"
+   },
+   {
+    "key": "j9",
+    "x": -21.5,
+    "z": -5.5,
+    "group": "c9top",
+    "label": "j9"
+   },
+   {
+    "key": "Np9",
+    "x": -21.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn9",
+    "x": -21.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp9",
+    "x": -21.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn9",
+    "x": -21.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a10",
+    "x": -20.5,
+    "z": 5.5,
+    "group": "c10bot",
+    "label": "a10"
+   },
+   {
+    "key": "b10",
+    "x": -20.5,
+    "z": 4.5,
+    "group": "c10bot",
+    "label": "b10"
+   },
+   {
+    "key": "c10",
+    "x": -20.5,
+    "z": 3.5,
+    "group": "c10bot",
+    "label": "c10"
+   },
+   {
+    "key": "d10",
+    "x": -20.5,
+    "z": 2.5,
+    "group": "c10bot",
+    "label": "d10"
+   },
+   {
+    "key": "e10",
+    "x": -20.5,
+    "z": 1.5,
+    "group": "c10bot",
+    "label": "e10"
+   },
+   {
+    "key": "f10",
+    "x": -20.5,
+    "z": -1.5,
+    "group": "c10top",
+    "label": "f10"
+   },
+   {
+    "key": "g10",
+    "x": -20.5,
+    "z": -2.5,
+    "group": "c10top",
+    "label": "g10"
+   },
+   {
+    "key": "h10",
+    "x": -20.5,
+    "z": -3.5,
+    "group": "c10top",
+    "label": "h10"
+   },
+   {
+    "key": "i10",
+    "x": -20.5,
+    "z": -4.5,
+    "group": "c10top",
+    "label": "i10"
+   },
+   {
+    "key": "j10",
+    "x": -20.5,
+    "z": -5.5,
+    "group": "c10top",
+    "label": "j10"
+   },
+   {
+    "key": "Np10",
+    "x": -20.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn10",
+    "x": -20.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp10",
+    "x": -20.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn10",
+    "x": -20.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a11",
+    "x": -19.5,
+    "z": 5.5,
+    "group": "c11bot",
+    "label": "a11"
+   },
+   {
+    "key": "b11",
+    "x": -19.5,
+    "z": 4.5,
+    "group": "c11bot",
+    "label": "b11"
+   },
+   {
+    "key": "c11",
+    "x": -19.5,
+    "z": 3.5,
+    "group": "c11bot",
+    "label": "c11"
+   },
+   {
+    "key": "d11",
+    "x": -19.5,
+    "z": 2.5,
+    "group": "c11bot",
+    "label": "d11"
+   },
+   {
+    "key": "e11",
+    "x": -19.5,
+    "z": 1.5,
+    "group": "c11bot",
+    "label": "e11"
+   },
+   {
+    "key": "f11",
+    "x": -19.5,
+    "z": -1.5,
+    "group": "c11top",
+    "label": "f11"
+   },
+   {
+    "key": "g11",
+    "x": -19.5,
+    "z": -2.5,
+    "group": "c11top",
+    "label": "g11"
+   },
+   {
+    "key": "h11",
+    "x": -19.5,
+    "z": -3.5,
+    "group": "c11top",
+    "label": "h11"
+   },
+   {
+    "key": "i11",
+    "x": -19.5,
+    "z": -4.5,
+    "group": "c11top",
+    "label": "i11"
+   },
+   {
+    "key": "j11",
+    "x": -19.5,
+    "z": -5.5,
+    "group": "c11top",
+    "label": "j11"
+   },
+   {
+    "key": "Np11",
+    "x": -19.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn11",
+    "x": -19.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp11",
+    "x": -19.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn11",
+    "x": -19.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a12",
+    "x": -18.5,
+    "z": 5.5,
+    "group": "c12bot",
+    "label": "a12"
+   },
+   {
+    "key": "b12",
+    "x": -18.5,
+    "z": 4.5,
+    "group": "c12bot",
+    "label": "b12"
+   },
+   {
+    "key": "c12",
+    "x": -18.5,
+    "z": 3.5,
+    "group": "c12bot",
+    "label": "c12"
+   },
+   {
+    "key": "d12",
+    "x": -18.5,
+    "z": 2.5,
+    "group": "c12bot",
+    "label": "d12"
+   },
+   {
+    "key": "e12",
+    "x": -18.5,
+    "z": 1.5,
+    "group": "c12bot",
+    "label": "e12"
+   },
+   {
+    "key": "f12",
+    "x": -18.5,
+    "z": -1.5,
+    "group": "c12top",
+    "label": "f12"
+   },
+   {
+    "key": "g12",
+    "x": -18.5,
+    "z": -2.5,
+    "group": "c12top",
+    "label": "g12"
+   },
+   {
+    "key": "h12",
+    "x": -18.5,
+    "z": -3.5,
+    "group": "c12top",
+    "label": "h12"
+   },
+   {
+    "key": "i12",
+    "x": -18.5,
+    "z": -4.5,
+    "group": "c12top",
+    "label": "i12"
+   },
+   {
+    "key": "j12",
+    "x": -18.5,
+    "z": -5.5,
+    "group": "c12top",
+    "label": "j12"
+   },
+   {
+    "key": "a13",
+    "x": -17.5,
+    "z": 5.5,
+    "group": "c13bot",
+    "label": "a13"
+   },
+   {
+    "key": "b13",
+    "x": -17.5,
+    "z": 4.5,
+    "group": "c13bot",
+    "label": "b13"
+   },
+   {
+    "key": "c13",
+    "x": -17.5,
+    "z": 3.5,
+    "group": "c13bot",
+    "label": "c13"
+   },
+   {
+    "key": "d13",
+    "x": -17.5,
+    "z": 2.5,
+    "group": "c13bot",
+    "label": "d13"
+   },
+   {
+    "key": "e13",
+    "x": -17.5,
+    "z": 1.5,
+    "group": "c13bot",
+    "label": "e13"
+   },
+   {
+    "key": "f13",
+    "x": -17.5,
+    "z": -1.5,
+    "group": "c13top",
+    "label": "f13"
+   },
+   {
+    "key": "g13",
+    "x": -17.5,
+    "z": -2.5,
+    "group": "c13top",
+    "label": "g13"
+   },
+   {
+    "key": "h13",
+    "x": -17.5,
+    "z": -3.5,
+    "group": "c13top",
+    "label": "h13"
+   },
+   {
+    "key": "i13",
+    "x": -17.5,
+    "z": -4.5,
+    "group": "c13top",
+    "label": "i13"
+   },
+   {
+    "key": "j13",
+    "x": -17.5,
+    "z": -5.5,
+    "group": "c13top",
+    "label": "j13"
+   },
+   {
+    "key": "Np13",
+    "x": -17.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn13",
+    "x": -17.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp13",
+    "x": -17.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn13",
+    "x": -17.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a14",
+    "x": -16.5,
+    "z": 5.5,
+    "group": "c14bot",
+    "label": "a14"
+   },
+   {
+    "key": "b14",
+    "x": -16.5,
+    "z": 4.5,
+    "group": "c14bot",
+    "label": "b14"
+   },
+   {
+    "key": "c14",
+    "x": -16.5,
+    "z": 3.5,
+    "group": "c14bot",
+    "label": "c14"
+   },
+   {
+    "key": "d14",
+    "x": -16.5,
+    "z": 2.5,
+    "group": "c14bot",
+    "label": "d14"
+   },
+   {
+    "key": "e14",
+    "x": -16.5,
+    "z": 1.5,
+    "group": "c14bot",
+    "label": "e14"
+   },
+   {
+    "key": "f14",
+    "x": -16.5,
+    "z": -1.5,
+    "group": "c14top",
+    "label": "f14"
+   },
+   {
+    "key": "g14",
+    "x": -16.5,
+    "z": -2.5,
+    "group": "c14top",
+    "label": "g14"
+   },
+   {
+    "key": "h14",
+    "x": -16.5,
+    "z": -3.5,
+    "group": "c14top",
+    "label": "h14"
+   },
+   {
+    "key": "i14",
+    "x": -16.5,
+    "z": -4.5,
+    "group": "c14top",
+    "label": "i14"
+   },
+   {
+    "key": "j14",
+    "x": -16.5,
+    "z": -5.5,
+    "group": "c14top",
+    "label": "j14"
+   },
+   {
+    "key": "Np14",
+    "x": -16.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn14",
+    "x": -16.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp14",
+    "x": -16.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn14",
+    "x": -16.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a15",
+    "x": -15.5,
+    "z": 5.5,
+    "group": "c15bot",
+    "label": "a15"
+   },
+   {
+    "key": "b15",
+    "x": -15.5,
+    "z": 4.5,
+    "group": "c15bot",
+    "label": "b15"
+   },
+   {
+    "key": "c15",
+    "x": -15.5,
+    "z": 3.5,
+    "group": "c15bot",
+    "label": "c15"
+   },
+   {
+    "key": "d15",
+    "x": -15.5,
+    "z": 2.5,
+    "group": "c15bot",
+    "label": "d15"
+   },
+   {
+    "key": "e15",
+    "x": -15.5,
+    "z": 1.5,
+    "group": "c15bot",
+    "label": "e15"
+   },
+   {
+    "key": "f15",
+    "x": -15.5,
+    "z": -1.5,
+    "group": "c15top",
+    "label": "f15"
+   },
+   {
+    "key": "g15",
+    "x": -15.5,
+    "z": -2.5,
+    "group": "c15top",
+    "label": "g15"
+   },
+   {
+    "key": "h15",
+    "x": -15.5,
+    "z": -3.5,
+    "group": "c15top",
+    "label": "h15"
+   },
+   {
+    "key": "i15",
+    "x": -15.5,
+    "z": -4.5,
+    "group": "c15top",
+    "label": "i15"
+   },
+   {
+    "key": "j15",
+    "x": -15.5,
+    "z": -5.5,
+    "group": "c15top",
+    "label": "j15"
+   },
+   {
+    "key": "Np15",
+    "x": -15.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn15",
+    "x": -15.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp15",
+    "x": -15.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn15",
+    "x": -15.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a16",
+    "x": -14.5,
+    "z": 5.5,
+    "group": "c16bot",
+    "label": "a16"
+   },
+   {
+    "key": "b16",
+    "x": -14.5,
+    "z": 4.5,
+    "group": "c16bot",
+    "label": "b16"
+   },
+   {
+    "key": "c16",
+    "x": -14.5,
+    "z": 3.5,
+    "group": "c16bot",
+    "label": "c16"
+   },
+   {
+    "key": "d16",
+    "x": -14.5,
+    "z": 2.5,
+    "group": "c16bot",
+    "label": "d16"
+   },
+   {
+    "key": "e16",
+    "x": -14.5,
+    "z": 1.5,
+    "group": "c16bot",
+    "label": "e16"
+   },
+   {
+    "key": "f16",
+    "x": -14.5,
+    "z": -1.5,
+    "group": "c16top",
+    "label": "f16"
+   },
+   {
+    "key": "g16",
+    "x": -14.5,
+    "z": -2.5,
+    "group": "c16top",
+    "label": "g16"
+   },
+   {
+    "key": "h16",
+    "x": -14.5,
+    "z": -3.5,
+    "group": "c16top",
+    "label": "h16"
+   },
+   {
+    "key": "i16",
+    "x": -14.5,
+    "z": -4.5,
+    "group": "c16top",
+    "label": "i16"
+   },
+   {
+    "key": "j16",
+    "x": -14.5,
+    "z": -5.5,
+    "group": "c16top",
+    "label": "j16"
+   },
+   {
+    "key": "Np16",
+    "x": -14.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn16",
+    "x": -14.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp16",
+    "x": -14.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn16",
+    "x": -14.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a17",
+    "x": -13.5,
+    "z": 5.5,
+    "group": "c17bot",
+    "label": "a17"
+   },
+   {
+    "key": "b17",
+    "x": -13.5,
+    "z": 4.5,
+    "group": "c17bot",
+    "label": "b17"
+   },
+   {
+    "key": "c17",
+    "x": -13.5,
+    "z": 3.5,
+    "group": "c17bot",
+    "label": "c17"
+   },
+   {
+    "key": "d17",
+    "x": -13.5,
+    "z": 2.5,
+    "group": "c17bot",
+    "label": "d17"
+   },
+   {
+    "key": "e17",
+    "x": -13.5,
+    "z": 1.5,
+    "group": "c17bot",
+    "label": "e17"
+   },
+   {
+    "key": "f17",
+    "x": -13.5,
+    "z": -1.5,
+    "group": "c17top",
+    "label": "f17"
+   },
+   {
+    "key": "g17",
+    "x": -13.5,
+    "z": -2.5,
+    "group": "c17top",
+    "label": "g17"
+   },
+   {
+    "key": "h17",
+    "x": -13.5,
+    "z": -3.5,
+    "group": "c17top",
+    "label": "h17"
+   },
+   {
+    "key": "i17",
+    "x": -13.5,
+    "z": -4.5,
+    "group": "c17top",
+    "label": "i17"
+   },
+   {
+    "key": "j17",
+    "x": -13.5,
+    "z": -5.5,
+    "group": "c17top",
+    "label": "j17"
+   },
+   {
+    "key": "Np17",
+    "x": -13.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn17",
+    "x": -13.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp17",
+    "x": -13.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn17",
+    "x": -13.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a18",
+    "x": -12.5,
+    "z": 5.5,
+    "group": "c18bot",
+    "label": "a18"
+   },
+   {
+    "key": "b18",
+    "x": -12.5,
+    "z": 4.5,
+    "group": "c18bot",
+    "label": "b18"
+   },
+   {
+    "key": "c18",
+    "x": -12.5,
+    "z": 3.5,
+    "group": "c18bot",
+    "label": "c18"
+   },
+   {
+    "key": "d18",
+    "x": -12.5,
+    "z": 2.5,
+    "group": "c18bot",
+    "label": "d18"
+   },
+   {
+    "key": "e18",
+    "x": -12.5,
+    "z": 1.5,
+    "group": "c18bot",
+    "label": "e18"
+   },
+   {
+    "key": "f18",
+    "x": -12.5,
+    "z": -1.5,
+    "group": "c18top",
+    "label": "f18"
+   },
+   {
+    "key": "g18",
+    "x": -12.5,
+    "z": -2.5,
+    "group": "c18top",
+    "label": "g18"
+   },
+   {
+    "key": "h18",
+    "x": -12.5,
+    "z": -3.5,
+    "group": "c18top",
+    "label": "h18"
+   },
+   {
+    "key": "i18",
+    "x": -12.5,
+    "z": -4.5,
+    "group": "c18top",
+    "label": "i18"
+   },
+   {
+    "key": "j18",
+    "x": -12.5,
+    "z": -5.5,
+    "group": "c18top",
+    "label": "j18"
+   },
+   {
+    "key": "a19",
+    "x": -11.5,
+    "z": 5.5,
+    "group": "c19bot",
+    "label": "a19"
+   },
+   {
+    "key": "b19",
+    "x": -11.5,
+    "z": 4.5,
+    "group": "c19bot",
+    "label": "b19"
+   },
+   {
+    "key": "c19",
+    "x": -11.5,
+    "z": 3.5,
+    "group": "c19bot",
+    "label": "c19"
+   },
+   {
+    "key": "d19",
+    "x": -11.5,
+    "z": 2.5,
+    "group": "c19bot",
+    "label": "d19"
+   },
+   {
+    "key": "e19",
+    "x": -11.5,
+    "z": 1.5,
+    "group": "c19bot",
+    "label": "e19"
+   },
+   {
+    "key": "f19",
+    "x": -11.5,
+    "z": -1.5,
+    "group": "c19top",
+    "label": "f19"
+   },
+   {
+    "key": "g19",
+    "x": -11.5,
+    "z": -2.5,
+    "group": "c19top",
+    "label": "g19"
+   },
+   {
+    "key": "h19",
+    "x": -11.5,
+    "z": -3.5,
+    "group": "c19top",
+    "label": "h19"
+   },
+   {
+    "key": "i19",
+    "x": -11.5,
+    "z": -4.5,
+    "group": "c19top",
+    "label": "i19"
+   },
+   {
+    "key": "j19",
+    "x": -11.5,
+    "z": -5.5,
+    "group": "c19top",
+    "label": "j19"
+   },
+   {
+    "key": "Np19",
+    "x": -11.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn19",
+    "x": -11.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp19",
+    "x": -11.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn19",
+    "x": -11.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a20",
+    "x": -10.5,
+    "z": 5.5,
+    "group": "c20bot",
+    "label": "a20"
+   },
+   {
+    "key": "b20",
+    "x": -10.5,
+    "z": 4.5,
+    "group": "c20bot",
+    "label": "b20"
+   },
+   {
+    "key": "c20",
+    "x": -10.5,
+    "z": 3.5,
+    "group": "c20bot",
+    "label": "c20"
+   },
+   {
+    "key": "d20",
+    "x": -10.5,
+    "z": 2.5,
+    "group": "c20bot",
+    "label": "d20"
+   },
+   {
+    "key": "e20",
+    "x": -10.5,
+    "z": 1.5,
+    "group": "c20bot",
+    "label": "e20"
+   },
+   {
+    "key": "f20",
+    "x": -10.5,
+    "z": -1.5,
+    "group": "c20top",
+    "label": "f20"
+   },
+   {
+    "key": "g20",
+    "x": -10.5,
+    "z": -2.5,
+    "group": "c20top",
+    "label": "g20"
+   },
+   {
+    "key": "h20",
+    "x": -10.5,
+    "z": -3.5,
+    "group": "c20top",
+    "label": "h20"
+   },
+   {
+    "key": "i20",
+    "x": -10.5,
+    "z": -4.5,
+    "group": "c20top",
+    "label": "i20"
+   },
+   {
+    "key": "j20",
+    "x": -10.5,
+    "z": -5.5,
+    "group": "c20top",
+    "label": "j20"
+   },
+   {
+    "key": "Np20",
+    "x": -10.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn20",
+    "x": -10.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp20",
+    "x": -10.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn20",
+    "x": -10.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a21",
+    "x": -9.5,
+    "z": 5.5,
+    "group": "c21bot",
+    "label": "a21"
+   },
+   {
+    "key": "b21",
+    "x": -9.5,
+    "z": 4.5,
+    "group": "c21bot",
+    "label": "b21"
+   },
+   {
+    "key": "c21",
+    "x": -9.5,
+    "z": 3.5,
+    "group": "c21bot",
+    "label": "c21"
+   },
+   {
+    "key": "d21",
+    "x": -9.5,
+    "z": 2.5,
+    "group": "c21bot",
+    "label": "d21"
+   },
+   {
+    "key": "e21",
+    "x": -9.5,
+    "z": 1.5,
+    "group": "c21bot",
+    "label": "e21"
+   },
+   {
+    "key": "f21",
+    "x": -9.5,
+    "z": -1.5,
+    "group": "c21top",
+    "label": "f21"
+   },
+   {
+    "key": "g21",
+    "x": -9.5,
+    "z": -2.5,
+    "group": "c21top",
+    "label": "g21"
+   },
+   {
+    "key": "h21",
+    "x": -9.5,
+    "z": -3.5,
+    "group": "c21top",
+    "label": "h21"
+   },
+   {
+    "key": "i21",
+    "x": -9.5,
+    "z": -4.5,
+    "group": "c21top",
+    "label": "i21"
+   },
+   {
+    "key": "j21",
+    "x": -9.5,
+    "z": -5.5,
+    "group": "c21top",
+    "label": "j21"
+   },
+   {
+    "key": "Np21",
+    "x": -9.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn21",
+    "x": -9.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp21",
+    "x": -9.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn21",
+    "x": -9.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a22",
+    "x": -8.5,
+    "z": 5.5,
+    "group": "c22bot",
+    "label": "a22"
+   },
+   {
+    "key": "b22",
+    "x": -8.5,
+    "z": 4.5,
+    "group": "c22bot",
+    "label": "b22"
+   },
+   {
+    "key": "c22",
+    "x": -8.5,
+    "z": 3.5,
+    "group": "c22bot",
+    "label": "c22"
+   },
+   {
+    "key": "d22",
+    "x": -8.5,
+    "z": 2.5,
+    "group": "c22bot",
+    "label": "d22"
+   },
+   {
+    "key": "e22",
+    "x": -8.5,
+    "z": 1.5,
+    "group": "c22bot",
+    "label": "e22"
+   },
+   {
+    "key": "f22",
+    "x": -8.5,
+    "z": -1.5,
+    "group": "c22top",
+    "label": "f22"
+   },
+   {
+    "key": "g22",
+    "x": -8.5,
+    "z": -2.5,
+    "group": "c22top",
+    "label": "g22"
+   },
+   {
+    "key": "h22",
+    "x": -8.5,
+    "z": -3.5,
+    "group": "c22top",
+    "label": "h22"
+   },
+   {
+    "key": "i22",
+    "x": -8.5,
+    "z": -4.5,
+    "group": "c22top",
+    "label": "i22"
+   },
+   {
+    "key": "j22",
+    "x": -8.5,
+    "z": -5.5,
+    "group": "c22top",
+    "label": "j22"
+   },
+   {
+    "key": "Np22",
+    "x": -8.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn22",
+    "x": -8.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp22",
+    "x": -8.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn22",
+    "x": -8.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a23",
+    "x": -7.5,
+    "z": 5.5,
+    "group": "c23bot",
+    "label": "a23"
+   },
+   {
+    "key": "b23",
+    "x": -7.5,
+    "z": 4.5,
+    "group": "c23bot",
+    "label": "b23"
+   },
+   {
+    "key": "c23",
+    "x": -7.5,
+    "z": 3.5,
+    "group": "c23bot",
+    "label": "c23"
+   },
+   {
+    "key": "d23",
+    "x": -7.5,
+    "z": 2.5,
+    "group": "c23bot",
+    "label": "d23"
+   },
+   {
+    "key": "e23",
+    "x": -7.5,
+    "z": 1.5,
+    "group": "c23bot",
+    "label": "e23"
+   },
+   {
+    "key": "f23",
+    "x": -7.5,
+    "z": -1.5,
+    "group": "c23top",
+    "label": "f23"
+   },
+   {
+    "key": "g23",
+    "x": -7.5,
+    "z": -2.5,
+    "group": "c23top",
+    "label": "g23"
+   },
+   {
+    "key": "h23",
+    "x": -7.5,
+    "z": -3.5,
+    "group": "c23top",
+    "label": "h23"
+   },
+   {
+    "key": "i23",
+    "x": -7.5,
+    "z": -4.5,
+    "group": "c23top",
+    "label": "i23"
+   },
+   {
+    "key": "j23",
+    "x": -7.5,
+    "z": -5.5,
+    "group": "c23top",
+    "label": "j23"
+   },
+   {
+    "key": "Np23",
+    "x": -7.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn23",
+    "x": -7.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp23",
+    "x": -7.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn23",
+    "x": -7.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a24",
+    "x": -6.5,
+    "z": 5.5,
+    "group": "c24bot",
+    "label": "a24"
+   },
+   {
+    "key": "b24",
+    "x": -6.5,
+    "z": 4.5,
+    "group": "c24bot",
+    "label": "b24"
+   },
+   {
+    "key": "c24",
+    "x": -6.5,
+    "z": 3.5,
+    "group": "c24bot",
+    "label": "c24"
+   },
+   {
+    "key": "d24",
+    "x": -6.5,
+    "z": 2.5,
+    "group": "c24bot",
+    "label": "d24"
+   },
+   {
+    "key": "e24",
+    "x": -6.5,
+    "z": 1.5,
+    "group": "c24bot",
+    "label": "e24"
+   },
+   {
+    "key": "f24",
+    "x": -6.5,
+    "z": -1.5,
+    "group": "c24top",
+    "label": "f24"
+   },
+   {
+    "key": "g24",
+    "x": -6.5,
+    "z": -2.5,
+    "group": "c24top",
+    "label": "g24"
+   },
+   {
+    "key": "h24",
+    "x": -6.5,
+    "z": -3.5,
+    "group": "c24top",
+    "label": "h24"
+   },
+   {
+    "key": "i24",
+    "x": -6.5,
+    "z": -4.5,
+    "group": "c24top",
+    "label": "i24"
+   },
+   {
+    "key": "j24",
+    "x": -6.5,
+    "z": -5.5,
+    "group": "c24top",
+    "label": "j24"
+   },
+   {
+    "key": "a25",
+    "x": -5.5,
+    "z": 5.5,
+    "group": "c25bot",
+    "label": "a25"
+   },
+   {
+    "key": "b25",
+    "x": -5.5,
+    "z": 4.5,
+    "group": "c25bot",
+    "label": "b25"
+   },
+   {
+    "key": "c25",
+    "x": -5.5,
+    "z": 3.5,
+    "group": "c25bot",
+    "label": "c25"
+   },
+   {
+    "key": "d25",
+    "x": -5.5,
+    "z": 2.5,
+    "group": "c25bot",
+    "label": "d25"
+   },
+   {
+    "key": "e25",
+    "x": -5.5,
+    "z": 1.5,
+    "group": "c25bot",
+    "label": "e25"
+   },
+   {
+    "key": "f25",
+    "x": -5.5,
+    "z": -1.5,
+    "group": "c25top",
+    "label": "f25"
+   },
+   {
+    "key": "g25",
+    "x": -5.5,
+    "z": -2.5,
+    "group": "c25top",
+    "label": "g25"
+   },
+   {
+    "key": "h25",
+    "x": -5.5,
+    "z": -3.5,
+    "group": "c25top",
+    "label": "h25"
+   },
+   {
+    "key": "i25",
+    "x": -5.5,
+    "z": -4.5,
+    "group": "c25top",
+    "label": "i25"
+   },
+   {
+    "key": "j25",
+    "x": -5.5,
+    "z": -5.5,
+    "group": "c25top",
+    "label": "j25"
+   },
+   {
+    "key": "Np25",
+    "x": -5.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn25",
+    "x": -5.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp25",
+    "x": -5.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn25",
+    "x": -5.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a26",
+    "x": -4.5,
+    "z": 5.5,
+    "group": "c26bot",
+    "label": "a26"
+   },
+   {
+    "key": "b26",
+    "x": -4.5,
+    "z": 4.5,
+    "group": "c26bot",
+    "label": "b26"
+   },
+   {
+    "key": "c26",
+    "x": -4.5,
+    "z": 3.5,
+    "group": "c26bot",
+    "label": "c26"
+   },
+   {
+    "key": "d26",
+    "x": -4.5,
+    "z": 2.5,
+    "group": "c26bot",
+    "label": "d26"
+   },
+   {
+    "key": "e26",
+    "x": -4.5,
+    "z": 1.5,
+    "group": "c26bot",
+    "label": "e26"
+   },
+   {
+    "key": "f26",
+    "x": -4.5,
+    "z": -1.5,
+    "group": "c26top",
+    "label": "f26"
+   },
+   {
+    "key": "g26",
+    "x": -4.5,
+    "z": -2.5,
+    "group": "c26top",
+    "label": "g26"
+   },
+   {
+    "key": "h26",
+    "x": -4.5,
+    "z": -3.5,
+    "group": "c26top",
+    "label": "h26"
+   },
+   {
+    "key": "i26",
+    "x": -4.5,
+    "z": -4.5,
+    "group": "c26top",
+    "label": "i26"
+   },
+   {
+    "key": "j26",
+    "x": -4.5,
+    "z": -5.5,
+    "group": "c26top",
+    "label": "j26"
+   },
+   {
+    "key": "Np26",
+    "x": -4.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn26",
+    "x": -4.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp26",
+    "x": -4.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn26",
+    "x": -4.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a27",
+    "x": -3.5,
+    "z": 5.5,
+    "group": "c27bot",
+    "label": "a27"
+   },
+   {
+    "key": "b27",
+    "x": -3.5,
+    "z": 4.5,
+    "group": "c27bot",
+    "label": "b27"
+   },
+   {
+    "key": "c27",
+    "x": -3.5,
+    "z": 3.5,
+    "group": "c27bot",
+    "label": "c27"
+   },
+   {
+    "key": "d27",
+    "x": -3.5,
+    "z": 2.5,
+    "group": "c27bot",
+    "label": "d27"
+   },
+   {
+    "key": "e27",
+    "x": -3.5,
+    "z": 1.5,
+    "group": "c27bot",
+    "label": "e27"
+   },
+   {
+    "key": "f27",
+    "x": -3.5,
+    "z": -1.5,
+    "group": "c27top",
+    "label": "f27"
+   },
+   {
+    "key": "g27",
+    "x": -3.5,
+    "z": -2.5,
+    "group": "c27top",
+    "label": "g27"
+   },
+   {
+    "key": "h27",
+    "x": -3.5,
+    "z": -3.5,
+    "group": "c27top",
+    "label": "h27"
+   },
+   {
+    "key": "i27",
+    "x": -3.5,
+    "z": -4.5,
+    "group": "c27top",
+    "label": "i27"
+   },
+   {
+    "key": "j27",
+    "x": -3.5,
+    "z": -5.5,
+    "group": "c27top",
+    "label": "j27"
+   },
+   {
+    "key": "Np27",
+    "x": -3.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn27",
+    "x": -3.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp27",
+    "x": -3.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn27",
+    "x": -3.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a28",
+    "x": -2.5,
+    "z": 5.5,
+    "group": "c28bot",
+    "label": "a28"
+   },
+   {
+    "key": "b28",
+    "x": -2.5,
+    "z": 4.5,
+    "group": "c28bot",
+    "label": "b28"
+   },
+   {
+    "key": "c28",
+    "x": -2.5,
+    "z": 3.5,
+    "group": "c28bot",
+    "label": "c28"
+   },
+   {
+    "key": "d28",
+    "x": -2.5,
+    "z": 2.5,
+    "group": "c28bot",
+    "label": "d28"
+   },
+   {
+    "key": "e28",
+    "x": -2.5,
+    "z": 1.5,
+    "group": "c28bot",
+    "label": "e28"
+   },
+   {
+    "key": "f28",
+    "x": -2.5,
+    "z": -1.5,
+    "group": "c28top",
+    "label": "f28"
+   },
+   {
+    "key": "g28",
+    "x": -2.5,
+    "z": -2.5,
+    "group": "c28top",
+    "label": "g28"
+   },
+   {
+    "key": "h28",
+    "x": -2.5,
+    "z": -3.5,
+    "group": "c28top",
+    "label": "h28"
+   },
+   {
+    "key": "i28",
+    "x": -2.5,
+    "z": -4.5,
+    "group": "c28top",
+    "label": "i28"
+   },
+   {
+    "key": "j28",
+    "x": -2.5,
+    "z": -5.5,
+    "group": "c28top",
+    "label": "j28"
+   },
+   {
+    "key": "Np28",
+    "x": -2.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn28",
+    "x": -2.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp28",
+    "x": -2.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn28",
+    "x": -2.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a29",
+    "x": -1.5,
+    "z": 5.5,
+    "group": "c29bot",
+    "label": "a29"
+   },
+   {
+    "key": "b29",
+    "x": -1.5,
+    "z": 4.5,
+    "group": "c29bot",
+    "label": "b29"
+   },
+   {
+    "key": "c29",
+    "x": -1.5,
+    "z": 3.5,
+    "group": "c29bot",
+    "label": "c29"
+   },
+   {
+    "key": "d29",
+    "x": -1.5,
+    "z": 2.5,
+    "group": "c29bot",
+    "label": "d29"
+   },
+   {
+    "key": "e29",
+    "x": -1.5,
+    "z": 1.5,
+    "group": "c29bot",
+    "label": "e29"
+   },
+   {
+    "key": "f29",
+    "x": -1.5,
+    "z": -1.5,
+    "group": "c29top",
+    "label": "f29"
+   },
+   {
+    "key": "g29",
+    "x": -1.5,
+    "z": -2.5,
+    "group": "c29top",
+    "label": "g29"
+   },
+   {
+    "key": "h29",
+    "x": -1.5,
+    "z": -3.5,
+    "group": "c29top",
+    "label": "h29"
+   },
+   {
+    "key": "i29",
+    "x": -1.5,
+    "z": -4.5,
+    "group": "c29top",
+    "label": "i29"
+   },
+   {
+    "key": "j29",
+    "x": -1.5,
+    "z": -5.5,
+    "group": "c29top",
+    "label": "j29"
+   },
+   {
+    "key": "Np29",
+    "x": -1.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn29",
+    "x": -1.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp29",
+    "x": -1.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn29",
+    "x": -1.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a30",
+    "x": -0.5,
+    "z": 5.5,
+    "group": "c30bot",
+    "label": "a30"
+   },
+   {
+    "key": "b30",
+    "x": -0.5,
+    "z": 4.5,
+    "group": "c30bot",
+    "label": "b30"
+   },
+   {
+    "key": "c30",
+    "x": -0.5,
+    "z": 3.5,
+    "group": "c30bot",
+    "label": "c30"
+   },
+   {
+    "key": "d30",
+    "x": -0.5,
+    "z": 2.5,
+    "group": "c30bot",
+    "label": "d30"
+   },
+   {
+    "key": "e30",
+    "x": -0.5,
+    "z": 1.5,
+    "group": "c30bot",
+    "label": "e30"
+   },
+   {
+    "key": "f30",
+    "x": -0.5,
+    "z": -1.5,
+    "group": "c30top",
+    "label": "f30"
+   },
+   {
+    "key": "g30",
+    "x": -0.5,
+    "z": -2.5,
+    "group": "c30top",
+    "label": "g30"
+   },
+   {
+    "key": "h30",
+    "x": -0.5,
+    "z": -3.5,
+    "group": "c30top",
+    "label": "h30"
+   },
+   {
+    "key": "i30",
+    "x": -0.5,
+    "z": -4.5,
+    "group": "c30top",
+    "label": "i30"
+   },
+   {
+    "key": "j30",
+    "x": -0.5,
+    "z": -5.5,
+    "group": "c30top",
+    "label": "j30"
+   },
+   {
+    "key": "a31",
+    "x": 0.5,
+    "z": 5.5,
+    "group": "c31bot",
+    "label": "a31"
+   },
+   {
+    "key": "b31",
+    "x": 0.5,
+    "z": 4.5,
+    "group": "c31bot",
+    "label": "b31"
+   },
+   {
+    "key": "c31",
+    "x": 0.5,
+    "z": 3.5,
+    "group": "c31bot",
+    "label": "c31"
+   },
+   {
+    "key": "d31",
+    "x": 0.5,
+    "z": 2.5,
+    "group": "c31bot",
+    "label": "d31"
+   },
+   {
+    "key": "e31",
+    "x": 0.5,
+    "z": 1.5,
+    "group": "c31bot",
+    "label": "e31"
+   },
+   {
+    "key": "f31",
+    "x": 0.5,
+    "z": -1.5,
+    "group": "c31top",
+    "label": "f31"
+   },
+   {
+    "key": "g31",
+    "x": 0.5,
+    "z": -2.5,
+    "group": "c31top",
+    "label": "g31"
+   },
+   {
+    "key": "h31",
+    "x": 0.5,
+    "z": -3.5,
+    "group": "c31top",
+    "label": "h31"
+   },
+   {
+    "key": "i31",
+    "x": 0.5,
+    "z": -4.5,
+    "group": "c31top",
+    "label": "i31"
+   },
+   {
+    "key": "j31",
+    "x": 0.5,
+    "z": -5.5,
+    "group": "c31top",
+    "label": "j31"
+   },
+   {
+    "key": "Np31",
+    "x": 0.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn31",
+    "x": 0.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp31",
+    "x": 0.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn31",
+    "x": 0.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a32",
+    "x": 1.5,
+    "z": 5.5,
+    "group": "c32bot",
+    "label": "a32"
+   },
+   {
+    "key": "b32",
+    "x": 1.5,
+    "z": 4.5,
+    "group": "c32bot",
+    "label": "b32"
+   },
+   {
+    "key": "c32",
+    "x": 1.5,
+    "z": 3.5,
+    "group": "c32bot",
+    "label": "c32"
+   },
+   {
+    "key": "d32",
+    "x": 1.5,
+    "z": 2.5,
+    "group": "c32bot",
+    "label": "d32"
+   },
+   {
+    "key": "e32",
+    "x": 1.5,
+    "z": 1.5,
+    "group": "c32bot",
+    "label": "e32"
+   },
+   {
+    "key": "f32",
+    "x": 1.5,
+    "z": -1.5,
+    "group": "c32top",
+    "label": "f32"
+   },
+   {
+    "key": "g32",
+    "x": 1.5,
+    "z": -2.5,
+    "group": "c32top",
+    "label": "g32"
+   },
+   {
+    "key": "h32",
+    "x": 1.5,
+    "z": -3.5,
+    "group": "c32top",
+    "label": "h32"
+   },
+   {
+    "key": "i32",
+    "x": 1.5,
+    "z": -4.5,
+    "group": "c32top",
+    "label": "i32"
+   },
+   {
+    "key": "j32",
+    "x": 1.5,
+    "z": -5.5,
+    "group": "c32top",
+    "label": "j32"
+   },
+   {
+    "key": "Np32",
+    "x": 1.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn32",
+    "x": 1.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp32",
+    "x": 1.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn32",
+    "x": 1.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a33",
+    "x": 2.5,
+    "z": 5.5,
+    "group": "c33bot",
+    "label": "a33"
+   },
+   {
+    "key": "b33",
+    "x": 2.5,
+    "z": 4.5,
+    "group": "c33bot",
+    "label": "b33"
+   },
+   {
+    "key": "c33",
+    "x": 2.5,
+    "z": 3.5,
+    "group": "c33bot",
+    "label": "c33"
+   },
+   {
+    "key": "d33",
+    "x": 2.5,
+    "z": 2.5,
+    "group": "c33bot",
+    "label": "d33"
+   },
+   {
+    "key": "e33",
+    "x": 2.5,
+    "z": 1.5,
+    "group": "c33bot",
+    "label": "e33"
+   },
+   {
+    "key": "f33",
+    "x": 2.5,
+    "z": -1.5,
+    "group": "c33top",
+    "label": "f33"
+   },
+   {
+    "key": "g33",
+    "x": 2.5,
+    "z": -2.5,
+    "group": "c33top",
+    "label": "g33"
+   },
+   {
+    "key": "h33",
+    "x": 2.5,
+    "z": -3.5,
+    "group": "c33top",
+    "label": "h33"
+   },
+   {
+    "key": "i33",
+    "x": 2.5,
+    "z": -4.5,
+    "group": "c33top",
+    "label": "i33"
+   },
+   {
+    "key": "j33",
+    "x": 2.5,
+    "z": -5.5,
+    "group": "c33top",
+    "label": "j33"
+   },
+   {
+    "key": "Np33",
+    "x": 2.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn33",
+    "x": 2.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp33",
+    "x": 2.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn33",
+    "x": 2.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a34",
+    "x": 3.5,
+    "z": 5.5,
+    "group": "c34bot",
+    "label": "a34"
+   },
+   {
+    "key": "b34",
+    "x": 3.5,
+    "z": 4.5,
+    "group": "c34bot",
+    "label": "b34"
+   },
+   {
+    "key": "c34",
+    "x": 3.5,
+    "z": 3.5,
+    "group": "c34bot",
+    "label": "c34"
+   },
+   {
+    "key": "d34",
+    "x": 3.5,
+    "z": 2.5,
+    "group": "c34bot",
+    "label": "d34"
+   },
+   {
+    "key": "e34",
+    "x": 3.5,
+    "z": 1.5,
+    "group": "c34bot",
+    "label": "e34"
+   },
+   {
+    "key": "f34",
+    "x": 3.5,
+    "z": -1.5,
+    "group": "c34top",
+    "label": "f34"
+   },
+   {
+    "key": "g34",
+    "x": 3.5,
+    "z": -2.5,
+    "group": "c34top",
+    "label": "g34"
+   },
+   {
+    "key": "h34",
+    "x": 3.5,
+    "z": -3.5,
+    "group": "c34top",
+    "label": "h34"
+   },
+   {
+    "key": "i34",
+    "x": 3.5,
+    "z": -4.5,
+    "group": "c34top",
+    "label": "i34"
+   },
+   {
+    "key": "j34",
+    "x": 3.5,
+    "z": -5.5,
+    "group": "c34top",
+    "label": "j34"
+   },
+   {
+    "key": "Np34",
+    "x": 3.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn34",
+    "x": 3.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp34",
+    "x": 3.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn34",
+    "x": 3.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a35",
+    "x": 4.5,
+    "z": 5.5,
+    "group": "c35bot",
+    "label": "a35"
+   },
+   {
+    "key": "b35",
+    "x": 4.5,
+    "z": 4.5,
+    "group": "c35bot",
+    "label": "b35"
+   },
+   {
+    "key": "c35",
+    "x": 4.5,
+    "z": 3.5,
+    "group": "c35bot",
+    "label": "c35"
+   },
+   {
+    "key": "d35",
+    "x": 4.5,
+    "z": 2.5,
+    "group": "c35bot",
+    "label": "d35"
+   },
+   {
+    "key": "e35",
+    "x": 4.5,
+    "z": 1.5,
+    "group": "c35bot",
+    "label": "e35"
+   },
+   {
+    "key": "f35",
+    "x": 4.5,
+    "z": -1.5,
+    "group": "c35top",
+    "label": "f35"
+   },
+   {
+    "key": "g35",
+    "x": 4.5,
+    "z": -2.5,
+    "group": "c35top",
+    "label": "g35"
+   },
+   {
+    "key": "h35",
+    "x": 4.5,
+    "z": -3.5,
+    "group": "c35top",
+    "label": "h35"
+   },
+   {
+    "key": "i35",
+    "x": 4.5,
+    "z": -4.5,
+    "group": "c35top",
+    "label": "i35"
+   },
+   {
+    "key": "j35",
+    "x": 4.5,
+    "z": -5.5,
+    "group": "c35top",
+    "label": "j35"
+   },
+   {
+    "key": "Np35",
+    "x": 4.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn35",
+    "x": 4.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp35",
+    "x": 4.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn35",
+    "x": 4.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a36",
+    "x": 5.5,
+    "z": 5.5,
+    "group": "c36bot",
+    "label": "a36"
+   },
+   {
+    "key": "b36",
+    "x": 5.5,
+    "z": 4.5,
+    "group": "c36bot",
+    "label": "b36"
+   },
+   {
+    "key": "c36",
+    "x": 5.5,
+    "z": 3.5,
+    "group": "c36bot",
+    "label": "c36"
+   },
+   {
+    "key": "d36",
+    "x": 5.5,
+    "z": 2.5,
+    "group": "c36bot",
+    "label": "d36"
+   },
+   {
+    "key": "e36",
+    "x": 5.5,
+    "z": 1.5,
+    "group": "c36bot",
+    "label": "e36"
+   },
+   {
+    "key": "f36",
+    "x": 5.5,
+    "z": -1.5,
+    "group": "c36top",
+    "label": "f36"
+   },
+   {
+    "key": "g36",
+    "x": 5.5,
+    "z": -2.5,
+    "group": "c36top",
+    "label": "g36"
+   },
+   {
+    "key": "h36",
+    "x": 5.5,
+    "z": -3.5,
+    "group": "c36top",
+    "label": "h36"
+   },
+   {
+    "key": "i36",
+    "x": 5.5,
+    "z": -4.5,
+    "group": "c36top",
+    "label": "i36"
+   },
+   {
+    "key": "j36",
+    "x": 5.5,
+    "z": -5.5,
+    "group": "c36top",
+    "label": "j36"
+   },
+   {
+    "key": "a37",
+    "x": 6.5,
+    "z": 5.5,
+    "group": "c37bot",
+    "label": "a37"
+   },
+   {
+    "key": "b37",
+    "x": 6.5,
+    "z": 4.5,
+    "group": "c37bot",
+    "label": "b37"
+   },
+   {
+    "key": "c37",
+    "x": 6.5,
+    "z": 3.5,
+    "group": "c37bot",
+    "label": "c37"
+   },
+   {
+    "key": "d37",
+    "x": 6.5,
+    "z": 2.5,
+    "group": "c37bot",
+    "label": "d37"
+   },
+   {
+    "key": "e37",
+    "x": 6.5,
+    "z": 1.5,
+    "group": "c37bot",
+    "label": "e37"
+   },
+   {
+    "key": "f37",
+    "x": 6.5,
+    "z": -1.5,
+    "group": "c37top",
+    "label": "f37"
+   },
+   {
+    "key": "g37",
+    "x": 6.5,
+    "z": -2.5,
+    "group": "c37top",
+    "label": "g37"
+   },
+   {
+    "key": "h37",
+    "x": 6.5,
+    "z": -3.5,
+    "group": "c37top",
+    "label": "h37"
+   },
+   {
+    "key": "i37",
+    "x": 6.5,
+    "z": -4.5,
+    "group": "c37top",
+    "label": "i37"
+   },
+   {
+    "key": "j37",
+    "x": 6.5,
+    "z": -5.5,
+    "group": "c37top",
+    "label": "j37"
+   },
+   {
+    "key": "Np37",
+    "x": 6.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn37",
+    "x": 6.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp37",
+    "x": 6.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn37",
+    "x": 6.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a38",
+    "x": 7.5,
+    "z": 5.5,
+    "group": "c38bot",
+    "label": "a38"
+   },
+   {
+    "key": "b38",
+    "x": 7.5,
+    "z": 4.5,
+    "group": "c38bot",
+    "label": "b38"
+   },
+   {
+    "key": "c38",
+    "x": 7.5,
+    "z": 3.5,
+    "group": "c38bot",
+    "label": "c38"
+   },
+   {
+    "key": "d38",
+    "x": 7.5,
+    "z": 2.5,
+    "group": "c38bot",
+    "label": "d38"
+   },
+   {
+    "key": "e38",
+    "x": 7.5,
+    "z": 1.5,
+    "group": "c38bot",
+    "label": "e38"
+   },
+   {
+    "key": "f38",
+    "x": 7.5,
+    "z": -1.5,
+    "group": "c38top",
+    "label": "f38"
+   },
+   {
+    "key": "g38",
+    "x": 7.5,
+    "z": -2.5,
+    "group": "c38top",
+    "label": "g38"
+   },
+   {
+    "key": "h38",
+    "x": 7.5,
+    "z": -3.5,
+    "group": "c38top",
+    "label": "h38"
+   },
+   {
+    "key": "i38",
+    "x": 7.5,
+    "z": -4.5,
+    "group": "c38top",
+    "label": "i38"
+   },
+   {
+    "key": "j38",
+    "x": 7.5,
+    "z": -5.5,
+    "group": "c38top",
+    "label": "j38"
+   },
+   {
+    "key": "Np38",
+    "x": 7.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn38",
+    "x": 7.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp38",
+    "x": 7.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn38",
+    "x": 7.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a39",
+    "x": 8.5,
+    "z": 5.5,
+    "group": "c39bot",
+    "label": "a39"
+   },
+   {
+    "key": "b39",
+    "x": 8.5,
+    "z": 4.5,
+    "group": "c39bot",
+    "label": "b39"
+   },
+   {
+    "key": "c39",
+    "x": 8.5,
+    "z": 3.5,
+    "group": "c39bot",
+    "label": "c39"
+   },
+   {
+    "key": "d39",
+    "x": 8.5,
+    "z": 2.5,
+    "group": "c39bot",
+    "label": "d39"
+   },
+   {
+    "key": "e39",
+    "x": 8.5,
+    "z": 1.5,
+    "group": "c39bot",
+    "label": "e39"
+   },
+   {
+    "key": "f39",
+    "x": 8.5,
+    "z": -1.5,
+    "group": "c39top",
+    "label": "f39"
+   },
+   {
+    "key": "g39",
+    "x": 8.5,
+    "z": -2.5,
+    "group": "c39top",
+    "label": "g39"
+   },
+   {
+    "key": "h39",
+    "x": 8.5,
+    "z": -3.5,
+    "group": "c39top",
+    "label": "h39"
+   },
+   {
+    "key": "i39",
+    "x": 8.5,
+    "z": -4.5,
+    "group": "c39top",
+    "label": "i39"
+   },
+   {
+    "key": "j39",
+    "x": 8.5,
+    "z": -5.5,
+    "group": "c39top",
+    "label": "j39"
+   },
+   {
+    "key": "Np39",
+    "x": 8.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn39",
+    "x": 8.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp39",
+    "x": 8.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn39",
+    "x": 8.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a40",
+    "x": 9.5,
+    "z": 5.5,
+    "group": "c40bot",
+    "label": "a40"
+   },
+   {
+    "key": "b40",
+    "x": 9.5,
+    "z": 4.5,
+    "group": "c40bot",
+    "label": "b40"
+   },
+   {
+    "key": "c40",
+    "x": 9.5,
+    "z": 3.5,
+    "group": "c40bot",
+    "label": "c40"
+   },
+   {
+    "key": "d40",
+    "x": 9.5,
+    "z": 2.5,
+    "group": "c40bot",
+    "label": "d40"
+   },
+   {
+    "key": "e40",
+    "x": 9.5,
+    "z": 1.5,
+    "group": "c40bot",
+    "label": "e40"
+   },
+   {
+    "key": "f40",
+    "x": 9.5,
+    "z": -1.5,
+    "group": "c40top",
+    "label": "f40"
+   },
+   {
+    "key": "g40",
+    "x": 9.5,
+    "z": -2.5,
+    "group": "c40top",
+    "label": "g40"
+   },
+   {
+    "key": "h40",
+    "x": 9.5,
+    "z": -3.5,
+    "group": "c40top",
+    "label": "h40"
+   },
+   {
+    "key": "i40",
+    "x": 9.5,
+    "z": -4.5,
+    "group": "c40top",
+    "label": "i40"
+   },
+   {
+    "key": "j40",
+    "x": 9.5,
+    "z": -5.5,
+    "group": "c40top",
+    "label": "j40"
+   },
+   {
+    "key": "Np40",
+    "x": 9.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn40",
+    "x": 9.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp40",
+    "x": 9.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn40",
+    "x": 9.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a41",
+    "x": 10.5,
+    "z": 5.5,
+    "group": "c41bot",
+    "label": "a41"
+   },
+   {
+    "key": "b41",
+    "x": 10.5,
+    "z": 4.5,
+    "group": "c41bot",
+    "label": "b41"
+   },
+   {
+    "key": "c41",
+    "x": 10.5,
+    "z": 3.5,
+    "group": "c41bot",
+    "label": "c41"
+   },
+   {
+    "key": "d41",
+    "x": 10.5,
+    "z": 2.5,
+    "group": "c41bot",
+    "label": "d41"
+   },
+   {
+    "key": "e41",
+    "x": 10.5,
+    "z": 1.5,
+    "group": "c41bot",
+    "label": "e41"
+   },
+   {
+    "key": "f41",
+    "x": 10.5,
+    "z": -1.5,
+    "group": "c41top",
+    "label": "f41"
+   },
+   {
+    "key": "g41",
+    "x": 10.5,
+    "z": -2.5,
+    "group": "c41top",
+    "label": "g41"
+   },
+   {
+    "key": "h41",
+    "x": 10.5,
+    "z": -3.5,
+    "group": "c41top",
+    "label": "h41"
+   },
+   {
+    "key": "i41",
+    "x": 10.5,
+    "z": -4.5,
+    "group": "c41top",
+    "label": "i41"
+   },
+   {
+    "key": "j41",
+    "x": 10.5,
+    "z": -5.5,
+    "group": "c41top",
+    "label": "j41"
+   },
+   {
+    "key": "Np41",
+    "x": 10.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn41",
+    "x": 10.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp41",
+    "x": 10.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn41",
+    "x": 10.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a42",
+    "x": 11.5,
+    "z": 5.5,
+    "group": "c42bot",
+    "label": "a42"
+   },
+   {
+    "key": "b42",
+    "x": 11.5,
+    "z": 4.5,
+    "group": "c42bot",
+    "label": "b42"
+   },
+   {
+    "key": "c42",
+    "x": 11.5,
+    "z": 3.5,
+    "group": "c42bot",
+    "label": "c42"
+   },
+   {
+    "key": "d42",
+    "x": 11.5,
+    "z": 2.5,
+    "group": "c42bot",
+    "label": "d42"
+   },
+   {
+    "key": "e42",
+    "x": 11.5,
+    "z": 1.5,
+    "group": "c42bot",
+    "label": "e42"
+   },
+   {
+    "key": "f42",
+    "x": 11.5,
+    "z": -1.5,
+    "group": "c42top",
+    "label": "f42"
+   },
+   {
+    "key": "g42",
+    "x": 11.5,
+    "z": -2.5,
+    "group": "c42top",
+    "label": "g42"
+   },
+   {
+    "key": "h42",
+    "x": 11.5,
+    "z": -3.5,
+    "group": "c42top",
+    "label": "h42"
+   },
+   {
+    "key": "i42",
+    "x": 11.5,
+    "z": -4.5,
+    "group": "c42top",
+    "label": "i42"
+   },
+   {
+    "key": "j42",
+    "x": 11.5,
+    "z": -5.5,
+    "group": "c42top",
+    "label": "j42"
+   },
+   {
+    "key": "a43",
+    "x": 12.5,
+    "z": 5.5,
+    "group": "c43bot",
+    "label": "a43"
+   },
+   {
+    "key": "b43",
+    "x": 12.5,
+    "z": 4.5,
+    "group": "c43bot",
+    "label": "b43"
+   },
+   {
+    "key": "c43",
+    "x": 12.5,
+    "z": 3.5,
+    "group": "c43bot",
+    "label": "c43"
+   },
+   {
+    "key": "d43",
+    "x": 12.5,
+    "z": 2.5,
+    "group": "c43bot",
+    "label": "d43"
+   },
+   {
+    "key": "e43",
+    "x": 12.5,
+    "z": 1.5,
+    "group": "c43bot",
+    "label": "e43"
+   },
+   {
+    "key": "f43",
+    "x": 12.5,
+    "z": -1.5,
+    "group": "c43top",
+    "label": "f43"
+   },
+   {
+    "key": "g43",
+    "x": 12.5,
+    "z": -2.5,
+    "group": "c43top",
+    "label": "g43"
+   },
+   {
+    "key": "h43",
+    "x": 12.5,
+    "z": -3.5,
+    "group": "c43top",
+    "label": "h43"
+   },
+   {
+    "key": "i43",
+    "x": 12.5,
+    "z": -4.5,
+    "group": "c43top",
+    "label": "i43"
+   },
+   {
+    "key": "j43",
+    "x": 12.5,
+    "z": -5.5,
+    "group": "c43top",
+    "label": "j43"
+   },
+   {
+    "key": "Np43",
+    "x": 12.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn43",
+    "x": 12.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp43",
+    "x": 12.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn43",
+    "x": 12.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a44",
+    "x": 13.5,
+    "z": 5.5,
+    "group": "c44bot",
+    "label": "a44"
+   },
+   {
+    "key": "b44",
+    "x": 13.5,
+    "z": 4.5,
+    "group": "c44bot",
+    "label": "b44"
+   },
+   {
+    "key": "c44",
+    "x": 13.5,
+    "z": 3.5,
+    "group": "c44bot",
+    "label": "c44"
+   },
+   {
+    "key": "d44",
+    "x": 13.5,
+    "z": 2.5,
+    "group": "c44bot",
+    "label": "d44"
+   },
+   {
+    "key": "e44",
+    "x": 13.5,
+    "z": 1.5,
+    "group": "c44bot",
+    "label": "e44"
+   },
+   {
+    "key": "f44",
+    "x": 13.5,
+    "z": -1.5,
+    "group": "c44top",
+    "label": "f44"
+   },
+   {
+    "key": "g44",
+    "x": 13.5,
+    "z": -2.5,
+    "group": "c44top",
+    "label": "g44"
+   },
+   {
+    "key": "h44",
+    "x": 13.5,
+    "z": -3.5,
+    "group": "c44top",
+    "label": "h44"
+   },
+   {
+    "key": "i44",
+    "x": 13.5,
+    "z": -4.5,
+    "group": "c44top",
+    "label": "i44"
+   },
+   {
+    "key": "j44",
+    "x": 13.5,
+    "z": -5.5,
+    "group": "c44top",
+    "label": "j44"
+   },
+   {
+    "key": "Np44",
+    "x": 13.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn44",
+    "x": 13.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp44",
+    "x": 13.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn44",
+    "x": 13.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a45",
+    "x": 14.5,
+    "z": 5.5,
+    "group": "c45bot",
+    "label": "a45"
+   },
+   {
+    "key": "b45",
+    "x": 14.5,
+    "z": 4.5,
+    "group": "c45bot",
+    "label": "b45"
+   },
+   {
+    "key": "c45",
+    "x": 14.5,
+    "z": 3.5,
+    "group": "c45bot",
+    "label": "c45"
+   },
+   {
+    "key": "d45",
+    "x": 14.5,
+    "z": 2.5,
+    "group": "c45bot",
+    "label": "d45"
+   },
+   {
+    "key": "e45",
+    "x": 14.5,
+    "z": 1.5,
+    "group": "c45bot",
+    "label": "e45"
+   },
+   {
+    "key": "f45",
+    "x": 14.5,
+    "z": -1.5,
+    "group": "c45top",
+    "label": "f45"
+   },
+   {
+    "key": "g45",
+    "x": 14.5,
+    "z": -2.5,
+    "group": "c45top",
+    "label": "g45"
+   },
+   {
+    "key": "h45",
+    "x": 14.5,
+    "z": -3.5,
+    "group": "c45top",
+    "label": "h45"
+   },
+   {
+    "key": "i45",
+    "x": 14.5,
+    "z": -4.5,
+    "group": "c45top",
+    "label": "i45"
+   },
+   {
+    "key": "j45",
+    "x": 14.5,
+    "z": -5.5,
+    "group": "c45top",
+    "label": "j45"
+   },
+   {
+    "key": "Np45",
+    "x": 14.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn45",
+    "x": 14.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp45",
+    "x": 14.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn45",
+    "x": 14.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a46",
+    "x": 15.5,
+    "z": 5.5,
+    "group": "c46bot",
+    "label": "a46"
+   },
+   {
+    "key": "b46",
+    "x": 15.5,
+    "z": 4.5,
+    "group": "c46bot",
+    "label": "b46"
+   },
+   {
+    "key": "c46",
+    "x": 15.5,
+    "z": 3.5,
+    "group": "c46bot",
+    "label": "c46"
+   },
+   {
+    "key": "d46",
+    "x": 15.5,
+    "z": 2.5,
+    "group": "c46bot",
+    "label": "d46"
+   },
+   {
+    "key": "e46",
+    "x": 15.5,
+    "z": 1.5,
+    "group": "c46bot",
+    "label": "e46"
+   },
+   {
+    "key": "f46",
+    "x": 15.5,
+    "z": -1.5,
+    "group": "c46top",
+    "label": "f46"
+   },
+   {
+    "key": "g46",
+    "x": 15.5,
+    "z": -2.5,
+    "group": "c46top",
+    "label": "g46"
+   },
+   {
+    "key": "h46",
+    "x": 15.5,
+    "z": -3.5,
+    "group": "c46top",
+    "label": "h46"
+   },
+   {
+    "key": "i46",
+    "x": 15.5,
+    "z": -4.5,
+    "group": "c46top",
+    "label": "i46"
+   },
+   {
+    "key": "j46",
+    "x": 15.5,
+    "z": -5.5,
+    "group": "c46top",
+    "label": "j46"
+   },
+   {
+    "key": "Np46",
+    "x": 15.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn46",
+    "x": 15.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp46",
+    "x": 15.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn46",
+    "x": 15.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a47",
+    "x": 16.5,
+    "z": 5.5,
+    "group": "c47bot",
+    "label": "a47"
+   },
+   {
+    "key": "b47",
+    "x": 16.5,
+    "z": 4.5,
+    "group": "c47bot",
+    "label": "b47"
+   },
+   {
+    "key": "c47",
+    "x": 16.5,
+    "z": 3.5,
+    "group": "c47bot",
+    "label": "c47"
+   },
+   {
+    "key": "d47",
+    "x": 16.5,
+    "z": 2.5,
+    "group": "c47bot",
+    "label": "d47"
+   },
+   {
+    "key": "e47",
+    "x": 16.5,
+    "z": 1.5,
+    "group": "c47bot",
+    "label": "e47"
+   },
+   {
+    "key": "f47",
+    "x": 16.5,
+    "z": -1.5,
+    "group": "c47top",
+    "label": "f47"
+   },
+   {
+    "key": "g47",
+    "x": 16.5,
+    "z": -2.5,
+    "group": "c47top",
+    "label": "g47"
+   },
+   {
+    "key": "h47",
+    "x": 16.5,
+    "z": -3.5,
+    "group": "c47top",
+    "label": "h47"
+   },
+   {
+    "key": "i47",
+    "x": 16.5,
+    "z": -4.5,
+    "group": "c47top",
+    "label": "i47"
+   },
+   {
+    "key": "j47",
+    "x": 16.5,
+    "z": -5.5,
+    "group": "c47top",
+    "label": "j47"
+   },
+   {
+    "key": "Np47",
+    "x": 16.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn47",
+    "x": 16.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp47",
+    "x": 16.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn47",
+    "x": 16.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a48",
+    "x": 17.5,
+    "z": 5.5,
+    "group": "c48bot",
+    "label": "a48"
+   },
+   {
+    "key": "b48",
+    "x": 17.5,
+    "z": 4.5,
+    "group": "c48bot",
+    "label": "b48"
+   },
+   {
+    "key": "c48",
+    "x": 17.5,
+    "z": 3.5,
+    "group": "c48bot",
+    "label": "c48"
+   },
+   {
+    "key": "d48",
+    "x": 17.5,
+    "z": 2.5,
+    "group": "c48bot",
+    "label": "d48"
+   },
+   {
+    "key": "e48",
+    "x": 17.5,
+    "z": 1.5,
+    "group": "c48bot",
+    "label": "e48"
+   },
+   {
+    "key": "f48",
+    "x": 17.5,
+    "z": -1.5,
+    "group": "c48top",
+    "label": "f48"
+   },
+   {
+    "key": "g48",
+    "x": 17.5,
+    "z": -2.5,
+    "group": "c48top",
+    "label": "g48"
+   },
+   {
+    "key": "h48",
+    "x": 17.5,
+    "z": -3.5,
+    "group": "c48top",
+    "label": "h48"
+   },
+   {
+    "key": "i48",
+    "x": 17.5,
+    "z": -4.5,
+    "group": "c48top",
+    "label": "i48"
+   },
+   {
+    "key": "j48",
+    "x": 17.5,
+    "z": -5.5,
+    "group": "c48top",
+    "label": "j48"
+   },
+   {
+    "key": "a49",
+    "x": 18.5,
+    "z": 5.5,
+    "group": "c49bot",
+    "label": "a49"
+   },
+   {
+    "key": "b49",
+    "x": 18.5,
+    "z": 4.5,
+    "group": "c49bot",
+    "label": "b49"
+   },
+   {
+    "key": "c49",
+    "x": 18.5,
+    "z": 3.5,
+    "group": "c49bot",
+    "label": "c49"
+   },
+   {
+    "key": "d49",
+    "x": 18.5,
+    "z": 2.5,
+    "group": "c49bot",
+    "label": "d49"
+   },
+   {
+    "key": "e49",
+    "x": 18.5,
+    "z": 1.5,
+    "group": "c49bot",
+    "label": "e49"
+   },
+   {
+    "key": "f49",
+    "x": 18.5,
+    "z": -1.5,
+    "group": "c49top",
+    "label": "f49"
+   },
+   {
+    "key": "g49",
+    "x": 18.5,
+    "z": -2.5,
+    "group": "c49top",
+    "label": "g49"
+   },
+   {
+    "key": "h49",
+    "x": 18.5,
+    "z": -3.5,
+    "group": "c49top",
+    "label": "h49"
+   },
+   {
+    "key": "i49",
+    "x": 18.5,
+    "z": -4.5,
+    "group": "c49top",
+    "label": "i49"
+   },
+   {
+    "key": "j49",
+    "x": 18.5,
+    "z": -5.5,
+    "group": "c49top",
+    "label": "j49"
+   },
+   {
+    "key": "Np49",
+    "x": 18.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn49",
+    "x": 18.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp49",
+    "x": 18.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn49",
+    "x": 18.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a50",
+    "x": 19.5,
+    "z": 5.5,
+    "group": "c50bot",
+    "label": "a50"
+   },
+   {
+    "key": "b50",
+    "x": 19.5,
+    "z": 4.5,
+    "group": "c50bot",
+    "label": "b50"
+   },
+   {
+    "key": "c50",
+    "x": 19.5,
+    "z": 3.5,
+    "group": "c50bot",
+    "label": "c50"
+   },
+   {
+    "key": "d50",
+    "x": 19.5,
+    "z": 2.5,
+    "group": "c50bot",
+    "label": "d50"
+   },
+   {
+    "key": "e50",
+    "x": 19.5,
+    "z": 1.5,
+    "group": "c50bot",
+    "label": "e50"
+   },
+   {
+    "key": "f50",
+    "x": 19.5,
+    "z": -1.5,
+    "group": "c50top",
+    "label": "f50"
+   },
+   {
+    "key": "g50",
+    "x": 19.5,
+    "z": -2.5,
+    "group": "c50top",
+    "label": "g50"
+   },
+   {
+    "key": "h50",
+    "x": 19.5,
+    "z": -3.5,
+    "group": "c50top",
+    "label": "h50"
+   },
+   {
+    "key": "i50",
+    "x": 19.5,
+    "z": -4.5,
+    "group": "c50top",
+    "label": "i50"
+   },
+   {
+    "key": "j50",
+    "x": 19.5,
+    "z": -5.5,
+    "group": "c50top",
+    "label": "j50"
+   },
+   {
+    "key": "Np50",
+    "x": 19.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn50",
+    "x": 19.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp50",
+    "x": 19.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn50",
+    "x": 19.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a51",
+    "x": 20.5,
+    "z": 5.5,
+    "group": "c51bot",
+    "label": "a51"
+   },
+   {
+    "key": "b51",
+    "x": 20.5,
+    "z": 4.5,
+    "group": "c51bot",
+    "label": "b51"
+   },
+   {
+    "key": "c51",
+    "x": 20.5,
+    "z": 3.5,
+    "group": "c51bot",
+    "label": "c51"
+   },
+   {
+    "key": "d51",
+    "x": 20.5,
+    "z": 2.5,
+    "group": "c51bot",
+    "label": "d51"
+   },
+   {
+    "key": "e51",
+    "x": 20.5,
+    "z": 1.5,
+    "group": "c51bot",
+    "label": "e51"
+   },
+   {
+    "key": "f51",
+    "x": 20.5,
+    "z": -1.5,
+    "group": "c51top",
+    "label": "f51"
+   },
+   {
+    "key": "g51",
+    "x": 20.5,
+    "z": -2.5,
+    "group": "c51top",
+    "label": "g51"
+   },
+   {
+    "key": "h51",
+    "x": 20.5,
+    "z": -3.5,
+    "group": "c51top",
+    "label": "h51"
+   },
+   {
+    "key": "i51",
+    "x": 20.5,
+    "z": -4.5,
+    "group": "c51top",
+    "label": "i51"
+   },
+   {
+    "key": "j51",
+    "x": 20.5,
+    "z": -5.5,
+    "group": "c51top",
+    "label": "j51"
+   },
+   {
+    "key": "Np51",
+    "x": 20.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn51",
+    "x": 20.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp51",
+    "x": 20.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn51",
+    "x": 20.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a52",
+    "x": 21.5,
+    "z": 5.5,
+    "group": "c52bot",
+    "label": "a52"
+   },
+   {
+    "key": "b52",
+    "x": 21.5,
+    "z": 4.5,
+    "group": "c52bot",
+    "label": "b52"
+   },
+   {
+    "key": "c52",
+    "x": 21.5,
+    "z": 3.5,
+    "group": "c52bot",
+    "label": "c52"
+   },
+   {
+    "key": "d52",
+    "x": 21.5,
+    "z": 2.5,
+    "group": "c52bot",
+    "label": "d52"
+   },
+   {
+    "key": "e52",
+    "x": 21.5,
+    "z": 1.5,
+    "group": "c52bot",
+    "label": "e52"
+   },
+   {
+    "key": "f52",
+    "x": 21.5,
+    "z": -1.5,
+    "group": "c52top",
+    "label": "f52"
+   },
+   {
+    "key": "g52",
+    "x": 21.5,
+    "z": -2.5,
+    "group": "c52top",
+    "label": "g52"
+   },
+   {
+    "key": "h52",
+    "x": 21.5,
+    "z": -3.5,
+    "group": "c52top",
+    "label": "h52"
+   },
+   {
+    "key": "i52",
+    "x": 21.5,
+    "z": -4.5,
+    "group": "c52top",
+    "label": "i52"
+   },
+   {
+    "key": "j52",
+    "x": 21.5,
+    "z": -5.5,
+    "group": "c52top",
+    "label": "j52"
+   },
+   {
+    "key": "Np52",
+    "x": 21.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn52",
+    "x": 21.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp52",
+    "x": 21.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn52",
+    "x": 21.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a53",
+    "x": 22.5,
+    "z": 5.5,
+    "group": "c53bot",
+    "label": "a53"
+   },
+   {
+    "key": "b53",
+    "x": 22.5,
+    "z": 4.5,
+    "group": "c53bot",
+    "label": "b53"
+   },
+   {
+    "key": "c53",
+    "x": 22.5,
+    "z": 3.5,
+    "group": "c53bot",
+    "label": "c53"
+   },
+   {
+    "key": "d53",
+    "x": 22.5,
+    "z": 2.5,
+    "group": "c53bot",
+    "label": "d53"
+   },
+   {
+    "key": "e53",
+    "x": 22.5,
+    "z": 1.5,
+    "group": "c53bot",
+    "label": "e53"
+   },
+   {
+    "key": "f53",
+    "x": 22.5,
+    "z": -1.5,
+    "group": "c53top",
+    "label": "f53"
+   },
+   {
+    "key": "g53",
+    "x": 22.5,
+    "z": -2.5,
+    "group": "c53top",
+    "label": "g53"
+   },
+   {
+    "key": "h53",
+    "x": 22.5,
+    "z": -3.5,
+    "group": "c53top",
+    "label": "h53"
+   },
+   {
+    "key": "i53",
+    "x": 22.5,
+    "z": -4.5,
+    "group": "c53top",
+    "label": "i53"
+   },
+   {
+    "key": "j53",
+    "x": 22.5,
+    "z": -5.5,
+    "group": "c53top",
+    "label": "j53"
+   },
+   {
+    "key": "Np53",
+    "x": 22.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn53",
+    "x": 22.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp53",
+    "x": 22.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn53",
+    "x": 22.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a54",
+    "x": 23.5,
+    "z": 5.5,
+    "group": "c54bot",
+    "label": "a54"
+   },
+   {
+    "key": "b54",
+    "x": 23.5,
+    "z": 4.5,
+    "group": "c54bot",
+    "label": "b54"
+   },
+   {
+    "key": "c54",
+    "x": 23.5,
+    "z": 3.5,
+    "group": "c54bot",
+    "label": "c54"
+   },
+   {
+    "key": "d54",
+    "x": 23.5,
+    "z": 2.5,
+    "group": "c54bot",
+    "label": "d54"
+   },
+   {
+    "key": "e54",
+    "x": 23.5,
+    "z": 1.5,
+    "group": "c54bot",
+    "label": "e54"
+   },
+   {
+    "key": "f54",
+    "x": 23.5,
+    "z": -1.5,
+    "group": "c54top",
+    "label": "f54"
+   },
+   {
+    "key": "g54",
+    "x": 23.5,
+    "z": -2.5,
+    "group": "c54top",
+    "label": "g54"
+   },
+   {
+    "key": "h54",
+    "x": 23.5,
+    "z": -3.5,
+    "group": "c54top",
+    "label": "h54"
+   },
+   {
+    "key": "i54",
+    "x": 23.5,
+    "z": -4.5,
+    "group": "c54top",
+    "label": "i54"
+   },
+   {
+    "key": "j54",
+    "x": 23.5,
+    "z": -5.5,
+    "group": "c54top",
+    "label": "j54"
+   },
+   {
+    "key": "a55",
+    "x": 24.5,
+    "z": 5.5,
+    "group": "c55bot",
+    "label": "a55"
+   },
+   {
+    "key": "b55",
+    "x": 24.5,
+    "z": 4.5,
+    "group": "c55bot",
+    "label": "b55"
+   },
+   {
+    "key": "c55",
+    "x": 24.5,
+    "z": 3.5,
+    "group": "c55bot",
+    "label": "c55"
+   },
+   {
+    "key": "d55",
+    "x": 24.5,
+    "z": 2.5,
+    "group": "c55bot",
+    "label": "d55"
+   },
+   {
+    "key": "e55",
+    "x": 24.5,
+    "z": 1.5,
+    "group": "c55bot",
+    "label": "e55"
+   },
+   {
+    "key": "f55",
+    "x": 24.5,
+    "z": -1.5,
+    "group": "c55top",
+    "label": "f55"
+   },
+   {
+    "key": "g55",
+    "x": 24.5,
+    "z": -2.5,
+    "group": "c55top",
+    "label": "g55"
+   },
+   {
+    "key": "h55",
+    "x": 24.5,
+    "z": -3.5,
+    "group": "c55top",
+    "label": "h55"
+   },
+   {
+    "key": "i55",
+    "x": 24.5,
+    "z": -4.5,
+    "group": "c55top",
+    "label": "i55"
+   },
+   {
+    "key": "j55",
+    "x": 24.5,
+    "z": -5.5,
+    "group": "c55top",
+    "label": "j55"
+   },
+   {
+    "key": "Np55",
+    "x": 24.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn55",
+    "x": 24.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp55",
+    "x": 24.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn55",
+    "x": 24.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a56",
+    "x": 25.5,
+    "z": 5.5,
+    "group": "c56bot",
+    "label": "a56"
+   },
+   {
+    "key": "b56",
+    "x": 25.5,
+    "z": 4.5,
+    "group": "c56bot",
+    "label": "b56"
+   },
+   {
+    "key": "c56",
+    "x": 25.5,
+    "z": 3.5,
+    "group": "c56bot",
+    "label": "c56"
+   },
+   {
+    "key": "d56",
+    "x": 25.5,
+    "z": 2.5,
+    "group": "c56bot",
+    "label": "d56"
+   },
+   {
+    "key": "e56",
+    "x": 25.5,
+    "z": 1.5,
+    "group": "c56bot",
+    "label": "e56"
+   },
+   {
+    "key": "f56",
+    "x": 25.5,
+    "z": -1.5,
+    "group": "c56top",
+    "label": "f56"
+   },
+   {
+    "key": "g56",
+    "x": 25.5,
+    "z": -2.5,
+    "group": "c56top",
+    "label": "g56"
+   },
+   {
+    "key": "h56",
+    "x": 25.5,
+    "z": -3.5,
+    "group": "c56top",
+    "label": "h56"
+   },
+   {
+    "key": "i56",
+    "x": 25.5,
+    "z": -4.5,
+    "group": "c56top",
+    "label": "i56"
+   },
+   {
+    "key": "j56",
+    "x": 25.5,
+    "z": -5.5,
+    "group": "c56top",
+    "label": "j56"
+   },
+   {
+    "key": "Np56",
+    "x": 25.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn56",
+    "x": 25.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp56",
+    "x": 25.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn56",
+    "x": 25.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a57",
+    "x": 26.5,
+    "z": 5.5,
+    "group": "c57bot",
+    "label": "a57"
+   },
+   {
+    "key": "b57",
+    "x": 26.5,
+    "z": 4.5,
+    "group": "c57bot",
+    "label": "b57"
+   },
+   {
+    "key": "c57",
+    "x": 26.5,
+    "z": 3.5,
+    "group": "c57bot",
+    "label": "c57"
+   },
+   {
+    "key": "d57",
+    "x": 26.5,
+    "z": 2.5,
+    "group": "c57bot",
+    "label": "d57"
+   },
+   {
+    "key": "e57",
+    "x": 26.5,
+    "z": 1.5,
+    "group": "c57bot",
+    "label": "e57"
+   },
+   {
+    "key": "f57",
+    "x": 26.5,
+    "z": -1.5,
+    "group": "c57top",
+    "label": "f57"
+   },
+   {
+    "key": "g57",
+    "x": 26.5,
+    "z": -2.5,
+    "group": "c57top",
+    "label": "g57"
+   },
+   {
+    "key": "h57",
+    "x": 26.5,
+    "z": -3.5,
+    "group": "c57top",
+    "label": "h57"
+   },
+   {
+    "key": "i57",
+    "x": 26.5,
+    "z": -4.5,
+    "group": "c57top",
+    "label": "i57"
+   },
+   {
+    "key": "j57",
+    "x": 26.5,
+    "z": -5.5,
+    "group": "c57top",
+    "label": "j57"
+   },
+   {
+    "key": "Np57",
+    "x": 26.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn57",
+    "x": 26.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp57",
+    "x": 26.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn57",
+    "x": 26.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a58",
+    "x": 27.5,
+    "z": 5.5,
+    "group": "c58bot",
+    "label": "a58"
+   },
+   {
+    "key": "b58",
+    "x": 27.5,
+    "z": 4.5,
+    "group": "c58bot",
+    "label": "b58"
+   },
+   {
+    "key": "c58",
+    "x": 27.5,
+    "z": 3.5,
+    "group": "c58bot",
+    "label": "c58"
+   },
+   {
+    "key": "d58",
+    "x": 27.5,
+    "z": 2.5,
+    "group": "c58bot",
+    "label": "d58"
+   },
+   {
+    "key": "e58",
+    "x": 27.5,
+    "z": 1.5,
+    "group": "c58bot",
+    "label": "e58"
+   },
+   {
+    "key": "f58",
+    "x": 27.5,
+    "z": -1.5,
+    "group": "c58top",
+    "label": "f58"
+   },
+   {
+    "key": "g58",
+    "x": 27.5,
+    "z": -2.5,
+    "group": "c58top",
+    "label": "g58"
+   },
+   {
+    "key": "h58",
+    "x": 27.5,
+    "z": -3.5,
+    "group": "c58top",
+    "label": "h58"
+   },
+   {
+    "key": "i58",
+    "x": 27.5,
+    "z": -4.5,
+    "group": "c58top",
+    "label": "i58"
+   },
+   {
+    "key": "j58",
+    "x": 27.5,
+    "z": -5.5,
+    "group": "c58top",
+    "label": "j58"
+   },
+   {
+    "key": "Np58",
+    "x": 27.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn58",
+    "x": 27.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp58",
+    "x": 27.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn58",
+    "x": 27.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a59",
+    "x": 28.5,
+    "z": 5.5,
+    "group": "c59bot",
+    "label": "a59"
+   },
+   {
+    "key": "b59",
+    "x": 28.5,
+    "z": 4.5,
+    "group": "c59bot",
+    "label": "b59"
+   },
+   {
+    "key": "c59",
+    "x": 28.5,
+    "z": 3.5,
+    "group": "c59bot",
+    "label": "c59"
+   },
+   {
+    "key": "d59",
+    "x": 28.5,
+    "z": 2.5,
+    "group": "c59bot",
+    "label": "d59"
+   },
+   {
+    "key": "e59",
+    "x": 28.5,
+    "z": 1.5,
+    "group": "c59bot",
+    "label": "e59"
+   },
+   {
+    "key": "f59",
+    "x": 28.5,
+    "z": -1.5,
+    "group": "c59top",
+    "label": "f59"
+   },
+   {
+    "key": "g59",
+    "x": 28.5,
+    "z": -2.5,
+    "group": "c59top",
+    "label": "g59"
+   },
+   {
+    "key": "h59",
+    "x": 28.5,
+    "z": -3.5,
+    "group": "c59top",
+    "label": "h59"
+   },
+   {
+    "key": "i59",
+    "x": 28.5,
+    "z": -4.5,
+    "group": "c59top",
+    "label": "i59"
+   },
+   {
+    "key": "j59",
+    "x": 28.5,
+    "z": -5.5,
+    "group": "c59top",
+    "label": "j59"
+   },
+   {
+    "key": "Np59",
+    "x": 28.5,
+    "z": 7.5,
+    "group": "Np",
+    "label": "+ rail (near)"
+   },
+   {
+    "key": "Nn59",
+    "x": 28.5,
+    "z": 8.5,
+    "group": "Nn",
+    "label": "- rail (near)"
+   },
+   {
+    "key": "Fp59",
+    "x": 28.5,
+    "z": -7.5,
+    "group": "Fp",
+    "label": "+ rail (far)"
+   },
+   {
+    "key": "Fn59",
+    "x": 28.5,
+    "z": -8.5,
+    "group": "Fn",
+    "label": "- rail (far)"
+   },
+   {
+    "key": "a60",
+    "x": 29.5,
+    "z": 5.5,
+    "group": "c60bot",
+    "label": "a60"
+   },
+   {
+    "key": "b60",
+    "x": 29.5,
+    "z": 4.5,
+    "group": "c60bot",
+    "label": "b60"
+   },
+   {
+    "key": "c60",
+    "x": 29.5,
+    "z": 3.5,
+    "group": "c60bot",
+    "label": "c60"
+   },
+   {
+    "key": "d60",
+    "x": 29.5,
+    "z": 2.5,
+    "group": "c60bot",
+    "label": "d60"
+   },
+   {
+    "key": "e60",
+    "x": 29.5,
+    "z": 1.5,
+    "group": "c60bot",
+    "label": "e60"
+   },
+   {
+    "key": "f60",
+    "x": 29.5,
+    "z": -1.5,
+    "group": "c60top",
+    "label": "f60"
+   },
+   {
+    "key": "g60",
+    "x": 29.5,
+    "z": -2.5,
+    "group": "c60top",
+    "label": "g60"
+   },
+   {
+    "key": "h60",
+    "x": 29.5,
+    "z": -3.5,
+    "group": "c60top",
+    "label": "h60"
+   },
+   {
+    "key": "i60",
+    "x": 29.5,
+    "z": -4.5,
+    "group": "c60top",
+    "label": "i60"
+   },
+   {
+    "key": "j60",
+    "x": 29.5,
+    "z": -5.5,
+    "group": "c60top",
+    "label": "j60"
+   }
+  ]
+ },
+ "legBelow": {
+  "led": 1.2,
+  "resistor": 1.0,
+  "switch": 1.0,
+  "battery": 0,
+  "breadboard": 0,
+  "ic14": 1.0,
+  "ic16": 1.0,
+  "sevenseg": 1.0,
+  "supply": 0,
+  "isource": 0,
+  "capacitor": 1.0,
+  "diode": 1.0,
+  "pushbutton": 1.0,
+  "pot": 1.0,
+  "buzzer": 1.0,
+  "dipswitch": 1.0,
+  "dipswitch8": 1.0,
+  "npn": 1.0,
+  "pnp": 1.0,
+  "motor": 1.0,
+  "servo": 1.0
+ }
+}
