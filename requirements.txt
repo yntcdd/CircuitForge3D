@@ -1,0 +1,5 @@
+# Python packages for the CircuitForge server (diagram reader). The 3D app itself needs none.
+opencv-python-headless
+pillow
+numpy
+pytesseract

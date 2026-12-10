@@ -1,0 +1,21 @@
+# Files NOT uploaded to Google Cloud when deploying (keeps the upload small).
+.gcloudignore
+.git
+.gitignore
+.next/
+.data/
+.claude/
+docs/
+blender/
+__pycache__/
+*.pyc
+*.blend
+*.blend1
+.env
+.env.*
+
+# Firebase (short web address), not part of the app image
+firebase.json
+.firebaserc
+firebase-public/
+.firebase/

@@ -114,6 +114,27 @@ Click **📁 Saved circuits** and pick one. It is built on the breadboards for y
 | Subtractors | Half subtractor, full subtractor |
 | Seven-segment displays | LEDs only, one switch per segment, 74LS47 decoder |
 
+## Put it online (Google Cloud Run)
+The repo has a [`Dockerfile`](Dockerfile), so Google Cloud Run can run the server and give it a public web address.
+1. Make a Google Cloud project at https://console.cloud.google.com (needs a payment method; a small project normally stays in the free tier).
+2. Install the Google Cloud CLI (https://cloud.google.com/sdk), then sign in: `gcloud auth login`
+3. In this folder run:
+   ```
+   gcloud run deploy circuitforge --source . --region us-central1 --allow-unauthenticated --project YOUR-PROJECT-ID
+   ```
+   After a few minutes it prints a link like `https://circuitforge-xxxx.run.app`.
+
+Differences from running it on Windows:
+- The server listens on `HOST=0.0.0.0` (set in the Dockerfile) so visitors can reach it. `start.bat` still only lets this PC in.
+- Linux has no Windows OCR, so words on diagrams are read with **Tesseract** (installed in the Dockerfile), and the short-label reader uses the free Liberation and DejaVu fonts. Diagram reading may come out a little differently than on Windows; test your diagrams after deploying.
+- [`.gcloudignore`](.gcloudignore) keeps the upload small (it leaves out the Blender files, `.git` and other folders the app doesn't use).
+
+### Short address (Firebase)
+
+`firebase.json` sends everyone who visits **https://circuitforge-3d.web.app** to the Cloud Run app, so the page and diagram reading work the same.
+After a new Cloud Run deploy nothing else is needed. To set it up again: `firebase.cmd login`, `firebase.cmd projects:addfirebase circuitforge-3d-517302`,
+`firebase.cmd hosting:sites:create circuitforge-3d`, then `firebase.cmd deploy --only hosting`.
+
 ## Build a circuit from a diagram
 
 ![The build-from-diagram dialog](docs/screenshots/build-from-diagram.png)

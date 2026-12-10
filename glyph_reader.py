@@ -18,6 +18,18 @@ FONT_DIR = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
 FONTS = ["times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf", "arial.ttf", "arialbd.ttf", "ariali.ttf",
          "calibri.ttf", "calibrib.ttf", "cambria.ttc", "cambriai.ttf", "cambriab.ttf", "segoeui.ttf",
          "cour.ttf", "courbd.ttf", "verdana.ttf", "georgia.ttf", "tahoma.ttf"]
+# On Linux (e.g. a Google Cloud server) there are no Windows fonts: Liberation has the same letter shapes
+# as Times, Arial and Courier, and DejaVu is a common fallback (apt: fonts-liberation fonts-dejavu-core).
+LINUX_FONTS = [
+    "/usr/share/fonts/truetype/liberation/" + f for f in (
+        "LiberationSerif-Regular.ttf", "LiberationSerif-Bold.ttf", "LiberationSerif-Italic.ttf", "LiberationSerif-BoldItalic.ttf",
+        "LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf", "LiberationSans-Italic.ttf",
+        "LiberationMono-Regular.ttf", "LiberationMono-Bold.ttf")
+] + ["/usr/share/fonts/truetype/dejavu/" + f for f in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSerif.ttf")]
+
+
+def _font_paths():
+    return [os.path.join(FONT_DIR, name) for name in FONTS] + LINUX_FONTS
 N = 24                       # templates are compared at N x N pixels
 _TEMPLATES = None
 
@@ -53,8 +65,7 @@ def _templates():
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return _TEMPLATES
-    for name in FONTS:
-        path = os.path.join(FONT_DIR, name)
+    for path in _font_paths():
         if not os.path.isfile(path):
             continue
         try:

@@ -24,6 +24,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 PORT = int(os.environ.get("PORT", "8000"))
+# 127.0.0.1 = only this PC can open it (start.bat). A cloud server sets HOST=0.0.0.0 to accept visitors.
+HOST = os.environ.get("HOST", "127.0.0.1")
 MODEL = "claude-opus-5-5"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
@@ -434,8 +436,9 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     handler = partial(Handler, directory=WEB)
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), handler)
-    print(f"CircuitForge 3D running at http://localhost:{PORT}  (Ctrl+C to stop)", flush=True)
+    server = ThreadingHTTPServer((HOST, PORT), handler)
+    shown = "localhost" if HOST in ("127.0.0.1", "0.0.0.0") else HOST
+    print(f"CircuitForge 3D running at http://{shown}:{PORT}  (Ctrl+C to stop)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
