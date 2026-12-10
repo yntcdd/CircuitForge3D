@@ -1,0 +1,94 @@
+// Sharing, collaborators and presence.
+// The share key travels in the link; the Firestore rules check it, so a link
+// cannot be used to get more access than the owner chose.
+import { fb, randomKey, toMillis } from './firebase.js';
+import { updateCircuitMeta } from './cloud.js';
+
+const memberRef = (m, cid, uid) => m.doc(m.db, 'circuits', cid, 'members', uid);
+const presenceRef = (m, cid, uid) => m.doc(m.db, 'circuits', cid, 'presence', uid);
+
+async function need() {
+  const m = await fb();
+  if (!m) throw new Error('The cloud is not available right now.');
+  return m;
+}
+
+export const shareLink = (cid, key, role) => {
+  const u = new URL(location.href);
+  u.search = '';
+  u.hash = '';
+  u.searchParams.set('c', cid);
+  u.searchParams.set('k', key);
+  u.searchParams.set('r', role);
+  return u.toString();
+};
+
+export async function enableSharing(cid, role = 'editor') {
+  const key = randomKey();
+  await updateCircuitMeta(cid, { share: { enabled: true, key, role } });
+  return { key, role };
+}
+
+/** stop sharing and remove everyone who joined through the link */
+export async function stopSharing(cid) {
+  const m = await need();
+  const snap = await m.getDocs(m.collection(m.db, 'circuits', cid, 'members'));
+  const batch = m.writeBatch(m.db);
+  for (const d of snap.docs) batch.delete(d.ref);
+  batch.update(m.doc(m.db, 'circuits', cid), { share: { enabled: false, key: '', role: 'editor' } });
+  await batch.commit();
+}
+
+/** a new key makes every link handed out so far stop working */
+export async function resetShareLink(cid, role) {
+  return enableSharing(cid, role);
+}
+
+export async function setLinkRole(cid, key, role) {
+  await updateCircuitMeta(cid, { share: { enabled: true, key, role } });
+}
+
+/** join a shared circuit with the key from its link; the rules reject a wrong key or role */
+export async function joinCircuit(cid, { key, role, uid, name }) {
+  const m = await need();
+  await m.setDoc(memberRef(m, cid, uid), { uid, role, key, name: name || 'Someone', joinedAt: m.serverTimestamp() });
+  return role;
+}
+
+export async function listMembers(cid) {
+  const m = await need();
+  const snap = await m.getDocs(m.collection(m.db, 'circuits', cid, 'members'));
+  return snap.docs.map(d => ({ ...d.data(), joinedAt: toMillis(d.data().joinedAt) }));
+}
+
+export async function setMemberRole(cid, uid, role) {
+  const m = await need();
+  await m.updateDoc(memberRef(m, cid, uid), { role });
+}
+
+export async function removeMember(cid, uid) {
+  const m = await need();
+  await m.deleteDoc(memberRef(m, cid, uid));
+}
+
+// ------------------------------------------------------------------ presence
+const PRESENCE_COLORS = ['#e53935', '#1e88e5', '#43a047', '#f4511e', '#8e24aa', '#00897b', '#d81b60', '#5e35b1'];
+export const presenceColor = uid => PRESENCE_COLORS[[...String(uid)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % PRESENCE_COLORS.length];
+
+/** resolves to a stop() function */
+export async function subscribePresence(cid, onList) {
+  const m = await need();
+  return m.onSnapshot(m.collection(m.db, 'circuits', cid, 'presence'), snap => {
+    onList(snap.docs.map(d => ({ ...d.data(), lastSeen: toMillis(d.data().lastSeen) })));
+  }, () => onList([]));
+}
+
+export async function writePresence(cid, uid, data) {
+  const m = await need();
+  await m.setDoc(presenceRef(m, cid, uid), { uid, lastSeen: m.serverTimestamp(), ...data }, { merge: true });
+}
+
+export async function clearPresence(cid, uid) {
+  const m = await need();
+  try { await m.deleteDoc(presenceRef(m, cid, uid)); } catch { /* already gone */ }
+}

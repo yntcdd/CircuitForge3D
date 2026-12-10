@@ -1,0 +1,16 @@
+{
+  "name": "circuitforge-firebase-bundle",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds web/vendor/firebase/firebase-bundle.js: only the Firebase Auth + Firestore functions the app uses, bundled so the app needs no CDN.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --format=esm --minify --target=es2022 --outfile=../../web/vendor/firebase/firebase-bundle.js"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

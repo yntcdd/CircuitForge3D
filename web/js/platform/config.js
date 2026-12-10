@@ -1,0 +1,17 @@
+// Firebase project used by CircuitForge 3D (the same project that serves
+// https://circuitforge-3d.web.app). The API key is public by design: it only
+// identifies the project, and every read and write is checked by firestore.rules.
+export const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBP8kigCo_CCD7YZFfx40WdyFhVjgrlNHo',
+  authDomain: 'circuitforge-3d-517302.firebaseapp.com',
+  projectId: 'circuitforge-3d-517302',
+  storageBucket: 'circuitforge-3d-517302.firebasestorage.app',
+  messagingSenderId: '292461025845',
+  appId: '1:292461025845:web:5bfa93950e05527abdaf7c',
+};
+
+// Cloud features (accounts, My Circuits, sharing, the gallery) are optional:
+// the simulator keeps working without them, saving locally instead.
+export const CLOUD_ENABLED = true;
+
+export const GALLERY_CATEGORIES = ['Beginner', 'Intermediate', 'Advanced', 'Digital Logic', 'Analog Electronics'];

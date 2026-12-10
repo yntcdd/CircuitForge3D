@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function circuitRef(cid) { return /databases/$(database)/documents/circuits/$(cid); }
+    function memberRef(cid, uid) { return /databases/$(database)/documents/circuits/$(cid)/members/$(uid); }
+    function roleOf(cid) { return get(memberRef(cid, request.auth.uid)).data.role; }
+    function isOwner(cid) { return signedIn() && get(circuitRef(cid)).data.ownerId == request.auth.uid; }
+
+    // who may look at a circuit and everything inside it (published circuits are public)
+    function canRead(cid) {
+      return get(circuitRef(cid)).data.published == true
+        || (signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) in ['editor', 'viewer']));
+    }
+    // who may change the parts and wires: the owner and editors, never viewers
+    function canEdit(cid) {
+      return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) == 'editor');
+    }
+    function isMemberOrOwner(cid) {
+      return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) in ['editor', 'viewer']);
+    }
+
+    // public profile: display name, username, picture. No email is stored here.
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update: if isSelf(uid) && request.resource.data.uid == uid;
+      allow delete: if isSelf(uid);
+    }
+
+    // one document per username, so two people cannot take the same one
+    match /usernames/{name} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /circuits/{cid} {
+      allow read: if resource.data.published == true
+        || (signedIn() && (resource.data.ownerId == request.auth.uid
+                           || get(memberRef(cid, request.auth.uid)).data.role in ['editor', 'viewer']));
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.published == false
+        && request.resource.data.share.enabled == false;
+      // only the owner changes the circuit itself (title, sharing, publishing);
+      // editors may only refresh the counts, the preview and the time it was last saved;
+      // anyone signed in may move the like counter by one, together with their own like
+      allow update: if (signedIn() && resource.data.ownerId == request.auth.uid) || editorMetaChange() || likeChange();
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      function editorMetaChange() {
+        return signedIn() && roleOf(cid) == 'editor'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['updatedAt', 'partCount', 'wireCount', 'thumb']);
+      }
+
+      function likeChange() {
+        return signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'lastLikedAt'])
+          && ((request.resource.data.likeCount == resource.data.likeCount + 1
+               && existsAfter(/databases/$(database)/documents/circuits/$(cid)/likes/$(request.auth.uid)))
+            || (request.resource.data.likeCount == resource.data.likeCount - 1
+               && !existsAfter(/databases/$(database)/documents/circuits/$(cid)/likes/$(request.auth.uid))));
+      }
+
+      match /parts/{pid} {
+        allow read: if canRead(cid);
+        allow write: if canEdit(cid);
+      }
+      match /wires/{wid} {
+        allow read: if canRead(cid);
+        allow write: if canEdit(cid);
+      }
+
+      // people invited through a share link; the link's key proves they were invited
+      match /members/{uid} {
+        allow read: if isSelf(uid) || isMemberOrOwner(cid);
+        allow create: if isSelf(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.role == get(circuitRef(cid)).data.share.role
+          && request.resource.data.key == get(circuitRef(cid)).data.share.key
+          && get(circuitRef(cid)).data.share.enabled == true;
+        allow update: if isOwner(cid) && request.resource.data.uid == resource.data.uid;
+        allow delete: if isOwner(cid) || isSelf(uid);
+      }
+
+      // who is looking at the circuit right now, and where their cursor is
+      match /presence/{uid} {
+        allow read: if canRead(cid);
+        allow create, update: if isSelf(uid) && canRead(cid) && request.resource.data.uid == uid;
+        allow delete: if isSelf(uid) || isOwner(cid);
+      }
+
+      match /likes/{uid} {
+        allow read: if true;
+        allow create: if isSelf(uid) && request.resource.data.uid == uid && canRead(cid);
+        allow delete: if isSelf(uid);
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@
 
 A 3D breadboard circuit builder, like Tinkercad Circuits but in 3D. Every part is modeled in Blender by a Python script at real-world size, then loaded into a three.js web app. There you plug parts into a breadboard, run jumper wires, and watch a real circuit simulation.
 
-It runs entirely on your own PC: no account, no internet, no AI model and no tokens — including reading a circuit diagram from a picture.
+It runs entirely on your own PC: no account, no internet, no AI model and no tokens — including reading a circuit diagram from a picture. An account is optional and only adds cloud saving, sharing and the gallery; the simulator itself never asks you to sign in.
 
 ## What it can do
 
@@ -13,6 +13,11 @@ It runs entirely on your own PC: no account, no internet, no AI model and no tok
 - **Simulation mode** — hides every reading and locks the circuit so you can only flip switches, like testing a real build.
 - **Build from a diagram** — upload a picture of a schematic (or a Tinkercad export) and the app reads it and lays the circuit out on breadboards, wires and all.
 - **Saved circuits** — 14 ready-made circuits (logic gates, adders, subtractors, 7-segment displays) that build with one click.
+- **2D schematic view** — the same circuit drawn with standard symbols; move parts, wire and edit in either view and the other follows.
+- **Local circuits** — save, rename, duplicate and reopen circuits in this browser (IndexedDB), no account needed.
+- **Accounts and cloud saving** — optional sign-in with Google or email; circuits sync across devices and save automatically.
+- **Real-time collaboration** — a share link with editor or viewer permission, live sync, and avatars of who is here.
+- **Circuit gallery** — publish a circuit for everyone to see, search, like and copy.
 - **21 parts** — from resistors and LEDs to logic chips, transistors, a motor and a servo.
 
 ![The new parts: a servo, a potentiometer, an NPN transistor switching a motor](docs/screenshots/new-parts.png)
@@ -27,7 +32,7 @@ It runs entirely on your own PC: no account, no internet, no AI model and no tok
 | `pip install opencv-python-headless pillow` | reading diagrams from pictures | One-time. numpy comes with OpenCV. Pillow draws the reference letters for the text reader. |
 | **Blender 5.3** | rebuilding the 3D models | Optional — the models are already built and included. |
 
-Nothing else is required: no GPU (software rendering works), no internet connection, no API keys, no accounts.
+Nothing else is required: no GPU (software rendering works), no internet connection, no API keys. An account is only needed for cloud saving, sharing and publishing.
 
 ## Run it
 
@@ -86,7 +91,7 @@ The port can be changed by setting `PORT` before starting, for example `set PORT
 - `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
 - Camera: left-drag orbits, right-drag pans, scroll zooms. **Home view** resets it.
 
-Top bar buttons: **Current flow** (animated current in the wires), **Readings** (labels above parts), **Dim lights** (dark room so LEDs stand out), **Dark mode** (dark interface and a dimmed room, remembered next time), **Save file** / **Open**, **Example** (battery → switch → resistor → LED), **Undo**, **Redo**, **Clear**.
+Top bar buttons: **Circuits** (this browser, your account, shared), **Share**, **Gallery**, **Simulate**, **2D schematic**, **Current flow** (animated current in the wires), **Readings** (labels above parts), **Dim lights** (dark room so LEDs stand out), **Dark mode** (dark interface and a dimmed room, remembered next time), **Save file** / **Open**, **Example** (battery → switch → resistor → LED), **Undo**, **Redo**, **Clear**, **Sign in**.
 
 ### Simulation mode
 
@@ -113,6 +118,52 @@ Click **📁 Saved circuits** and pick one. It is built on the breadboards for y
 | Adders | Half adder, full adder |
 | Subtractors | Half subtractor, full subtractor |
 | Seven-segment displays | LEDs only, one switch per segment, 74LS47 decoder |
+
+## Saving, accounts and sharing
+
+**Circuits** in the top bar opens the circuit library with three tabs. Everything in it shows a thumbnail, the name and when it was last changed.
+
+### This browser (no account)
+
+Circuits are stored in the browser (IndexedDB, with `localStorage` as a fallback), so they survive a refresh or a closed tab. Rename, duplicate, export to a `.json` file, import a file, or delete. Nothing here needs an account or a network connection.
+
+### My account (cloud)
+
+Sign in with Google or an email and password. Circuits saved to the account are stored in Firestore, so they follow you to another device. The circuit you are working on saves automatically while you edit. Only you can open your private circuits.
+
+When you sign in, circuits saved in the browser can be copied to the account with **Copy all to my account**.
+
+### Shared with me
+
+Press **Share** on a circuit saved in your account to switch on link sharing. Anyone who opens the link and signs in joins with the permission you chose:
+
+| Role | Can do |
+|---|---|
+| Owner | everything, plus managing access, renaming and deleting the circuit |
+| Editor | add, remove and change parts and wires |
+| Viewer | look at the circuit and simulate it, but not change it |
+
+Everyone editing sees each other's changes as they happen, and the avatars in the top bar show who is here. Edits are sent per part and per wire, so two people changing different things do not overwrite each other. **New link** makes every link handed out so far stop working, and **Stop sharing** removes everyone who joined. The permissions are enforced by the Firestore security rules, not only by the page.
+
+### Circuit gallery
+
+**Gallery** opens [`web/gallery.html`](web/gallery.html): published circuits with a thumbnail, title, creator and description. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.
+
+### 2D schematic view
+
+**2D schematic** switches the same circuit to a flat drawing with standard symbols. Both views read and write the same circuit data, so a part moved or a wire added in one view shows up in the other. In the 2D view you can drag parts, click two pins to wire them, click a wire to select it, and zoom, pan and snap to the grid.
+
+### Firebase setup
+
+Accounts, cloud saving, sharing and the gallery use the Firebase project `circuitforge-3d-517302`.
+
+1. In the [Firebase console](https://console.firebase.google.com) open the project, go to **Authentication → Get started**, and enable **Email/Password** and **Google**. Add `circuitforge-3d.web.app` (and `localhost`) under **Settings → Authorized domains**.
+2. Publish the security rules and indexes:
+   ```
+   firebase deploy --only firestore:rules,firestore:indexes
+   ```
+
+Without step 1 the simulator, the 2D view and saving in the browser all still work; only sign-in is unavailable.
 
 ## Put it online (Google Cloud Run)
 The repo has a [`Dockerfile`](Dockerfile), so Google Cloud Run can run the server and give it a public web address.
@@ -267,13 +318,20 @@ circuitsimulation/
 │  └─ circuit_parts.blend     all the parts, laid out
 ├─ web/
 │  ├─ index.html, style.css   the page
+│  ├─ gallery.html            the circuit gallery page
 │  ├─ js/main.js              3D view, placing, wiring, simulation, side panels
 │  ├─ js/sim.js               circuit solver and part specifications
 │  ├─ js/autobuild.js         lays a netlist out on breadboards
 │  ├─ js/saved_circuits.js    the ready-made circuits
+│  ├─ js/gallery-page.js      gallery page: search, filters, sorting, likes, copying
+│  ├─ js/schematic/           the 2D schematic view (symbols, drawing, editing, thumbnails)
+│  ├─ js/platform/            accounts, cloud and local saving, collaboration, gallery, dialogs
 │  ├─ assets/models/          *.glb models and parts.json
 │  ├─ assets/thumbs/          part thumbnails
-│  └─ vendor/three/           three.js r170 (bundled)
+│  ├─ vendor/three/           three.js r170 (bundled)
+│  └─ vendor/firebase/        the Firebase SDK functions the app uses (bundled)
+├─ firestore.rules            who may read and write each circuit
+├─ firestore.indexes.json     the indexes the gallery and sharing queries need
 └─ docs/screenshots/          the pictures used in this README
 ```
 
@@ -286,3 +344,5 @@ circuitsimulation/
 | Port 8000 is already in use | Start it on another port: `set PORT=9000`, then `python server.py`, and open <http://localhost:9000>. |
 | The reader cannot find a part on my picture | Use a clean, straight-on screenshot with dark lines on a light background. The build message lists what it could not read. |
 | The build message reports crossings or wires under a part | The layout could not avoid them; the message says how many. Move the parts or add a board by hand. |
+| "Sign in" does nothing, or says the cloud is not available | Firebase Authentication is not switched on for the project yet — see [Firebase setup](#firebase-setup). Saving in this browser still works. |
+| A shared link says you have no access | The link was replaced or sharing was stopped. Ask the owner for a new link. |

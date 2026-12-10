@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuit gallery · CircuitForge 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="gallery-page">
+
+  <header id="topbar">
+    <div class="brand"><span class="logo">CF</span> CircuitForge <b>3D</b></div>
+    <div class="tools">
+      <a class="btnlink" href="index.html">← Back to the simulator</a>
+      <button id="btn-account" title="Account">Sign in</button>
+    </div>
+  </header>
+
+  <main class="gal-wrap">
+    <div class="gal-head">
+      <h1>Circuit gallery</h1>
+      <p>Circuits other people published. Open one to look at it and simulate it, or copy it to build your own version.</p>
+    </div>
+    <div class="gal-controls">
+      <input id="gal-search" type="search" placeholder="Search by name, description or creator" aria-label="Search the gallery">
+      <div id="gal-cats" class="tabs"></div>
+      <select id="gal-sort" class="field" style="width:auto" aria-label="Sort">
+        <option value="recent">Recently added</option>
+        <option value="popular">Most popular</option>
+        <option value="trending">Trending</option>
+      </select>
+    </div>
+    <div id="gal-grid" class="gal-grid"></div>
+  </main>
+
+  <div id="toasts"></div>
+  <script type="module" src="js/gallery-page.js"></script>
+</body>
+</html>

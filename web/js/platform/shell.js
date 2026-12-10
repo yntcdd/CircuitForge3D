@@ -1,0 +1,146 @@
+// The parts of the page that belong to accounts, saving, sharing and the
+// 2D view: the account menu, the circuit name, the save state, the people who
+// are here, and opening a shared link.
+import { h, avatar } from './ui.js';
+import { authDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
+import { watchAuth, ensureProfile, signOutNow } from './account.js';
+import { listLocal } from './local.js';
+import { cloudEnabled } from './firebase.js';
+
+export function createShell(app, session) {
+  const $ = id => document.getElementById(id);
+  const titleEl = $('doc-title'), saveEl = $('save-state'), presenceEl = $('presence');
+  const accountBtn = $('btn-account'), viewBtn = $('btn-view2d');
+  let menu = null, offeredCopy = false;
+
+  const closeMenu = () => { menu?.remove(); menu = null; };
+  window.addEventListener('pointerdown', e => {
+    if (menu && !menu.contains(e.target) && !accountBtn.contains(e.target)) closeMenu();
+  }, true);
+
+  function openMenu() {
+    closeMenu();
+    const info = session.info();
+    const items = [];
+    if (info.user) {
+      const name = info.profile?.displayName || info.user.displayName || 'Signed in';
+      items.push(h('div', { class: 'menu-head' },
+        avatar(name, info.profile?.photoURL || info.user.photoURL),
+        h('div', {}, h('b', {}, name), h('span', {}, info.user.email || `@${info.profile?.username ?? ''}`))));
+      items.push(h('button', { type: 'button', onclick: () => { closeMenu(); profileDialog(app, session); } }, 'Profile and settings'));
+      items.push(h('button', { type: 'button', onclick: () => { closeMenu(); libraryDialog(app, session, { tab: 'cloud' }); } }, 'My circuits'));
+      items.push(h('button', { type: 'button', onclick: () => { closeMenu(); app.signOut(); } }, 'Sign out'));
+    } else {
+      items.push(h('p', { class: 'menu-note' }, 'Circuits you build stay in this browser. Sign in to save them to your account, share them and publish to the gallery.'));
+      items.push(h('button', { type: 'button', class: 'primary', onclick: () => { closeMenu(); authDialog(app, { onDone: () => {} }); } }, 'Sign in'));
+    }
+    menu = h('div', { class: 'menu' }, items);
+    document.body.append(menu);
+    const r = accountBtn.getBoundingClientRect();
+    menu.style.top = `${r.bottom + 6}px`;
+    menu.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+  }
+
+  function statusText(i) {
+    if (i.saving) return 'Saving…';
+    if (i.error) return /offline|network|unavailable|failed/i.test(i.error) ? 'Offline — will retry' : `Not saved: ${i.error}`;
+    if (i.role === 'viewer') return 'View only';
+    if (i.kind === 'none') return 'Draft in this browser';
+    if (i.dirty) return 'Unsaved changes';
+    return i.kind === 'local' ? 'Saved in this browser' : 'Saved to your account';
+  }
+
+  session.on(info => {
+    if (document.activeElement !== titleEl) titleEl.value = info.title;
+    document.title = `${info.title} · CircuitForge 3D`;
+    saveEl.textContent = statusText(info);
+    saveEl.classList.toggle('warn', !!info.error);
+    saveEl.classList.toggle('ok', !info.error && !info.dirty && info.kind !== 'none');
+    presenceEl.replaceChildren(...(info.others ?? []).map(o => avatar(o.name, o.photoURL, o.color)));
+    presenceEl.title = (info.others ?? []).length ? `${info.others.map(o => o.name).join(', ')} here now` : '';
+    const name = info.profile?.displayName || info.user?.displayName;
+    accountBtn.replaceChildren(...(info.user
+      ? [avatar(name, info.profile?.photoURL || info.user.photoURL), h('span', { class: 'acc-name' }, name || 'Account')]
+      : [h('span', {}, 'Sign in')]));
+    $('btn-share').disabled = false;
+    $('btn-publish').hidden = !(info.kind === 'cloud' && info.role === 'owner');
+    app.setReadOnlyUI?.(info.readOnly);
+  });
+
+  accountBtn.addEventListener('click', openMenu);
+  titleEl.addEventListener('change', () => session.rename(titleEl.value).catch(e => {
+    app.toast(e.message ?? String(e), 'warn');
+    titleEl.value = session.info().title;
+  }));
+  titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') titleEl.blur(); });
+  $('btn-library').addEventListener('click', () => libraryDialog(app, session));
+  $('btn-share').addEventListener('click', () => shareDialog(app, session));
+  $('btn-publish').addEventListener('click', () => publishDialog(app, session));
+  viewBtn.addEventListener('click', () => app.setView(app.getView() === '3d' ? '2d' : '3d'));
+  app.onView(view => {
+    viewBtn.textContent = view === '3d' ? '2D schematic' : '3D view';
+    viewBtn.classList.toggle('on', view === '2d');
+    $('sim-hints').classList.toggle('sch', view === '2d');
+  });
+
+  /** sign-in state; resolves once the first answer has arrived */
+  async function startAuth(onSignedIn) {
+    if (!cloudEnabled()) {
+      accountBtn.disabled = true;
+      accountBtn.title = 'Accounts are unavailable because the cloud could not be reached.';
+      return;
+    }
+    let first = true;
+    const ready = new Promise(resolve => {
+      watchAuth(async user => {
+        if (!user) { session.setUser(null, null); if (first) resolve(); first = false; return; }
+        const profile = await ensureProfile(user).catch(() => null);
+        session.setUser(user, profile);
+        if (!offeredCopy) {
+          offeredCopy = true;
+          listLocal().then(list => {
+            if (list.length) app.toast(`You have ${list.length} circuit${list.length === 1 ? '' : 's'} saved in this browser. Open Circuits to copy them to your account.`, 'good', 9000);
+          }).catch(() => {});
+        }
+        if (first) resolve();
+        first = false;
+        onSignedIn?.(user);
+      }).catch(err => {
+        console.warn('[accounts]', err);
+        if (first) resolve();
+        first = false;
+      });
+    });
+    await ready;
+  }
+
+  /** ?c=<circuit>&k=<key>&r=<role> opens a circuit somebody shared or published */
+  async function openShareLink() {
+    const q = new URLSearchParams(location.search);
+    const cid = q.get('c'), key = q.get('k');
+    if (!cid) return false;
+    const role = q.get('r') === 'viewer' ? 'viewer' : 'editor';
+    const open = async () => {
+      try {
+        await session.openCloud(cid, { key, role });
+        app.toast(key ? 'You joined the shared circuit.' : 'Opened from the gallery.', 'good');
+        history.replaceState(null, '', location.pathname);
+      } catch (e) {
+        if (e.message === 'SIGN_IN_REQUIRED') {
+          history.replaceState(null, '', location.pathname);
+          authDialog(app, { message: 'Sign in to open the circuit that was shared with you.', onDone: open });
+        } else app.toast(e.message ?? String(e), 'warn');
+      }
+    };
+    await open();
+    return true;
+  }
+
+  return {
+    startAuth, openShareLink,
+    async signOut() {
+      if (session.info().kind === 'cloud') await session.leave();
+      await signOutNow().catch(e => app.toast(e.message ?? String(e), 'warn'));
+    },
+  };
+}

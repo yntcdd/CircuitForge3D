@@ -10,6 +10,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SPECS, LED_COLORS, solveNetwork, resistorBands, BAND_HEX, GOLD_HEX, fmtOhms, CHIPS, CHIP_TITLES } from './sim.js';
 import { autobuild, SAMPLE_7SEG } from './autobuild.js';
 import { SAVED_CIRCUITS } from './saved_circuits.js';
+import { createSession } from './platform/session.js';
+import { createShell } from './platform/shell.js';
+import { readCircuitFile } from './platform/circuit.js';
+import { createSchematicView } from './schematic/view.js';
+import { initGeom } from './schematic/render.js';
 
 // =================================================================== constants
 const TYPES = ['breadboard', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'diode', 'buzzer', 'npn', 'pnp', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
@@ -1105,6 +1110,7 @@ function select(sel) {
     scene.add(selHelper);
   }
   renderInspector();
+  for (const fn of selectionHooks) fn(selected);
 }
 
 // =================================================================== floating rotate button
@@ -1152,7 +1158,7 @@ function placeRotateBtn() {
 
 rotateBtn.addEventListener('pointerdown', e => {
   const p = selected?.kind === 'part' ? parts.get(selected.id) : null;
-  if (!p || e.button !== 0) return;
+  if (!p || e.button !== 0 || !canEdit()) return;
   e.preventDefault(); e.stopPropagation();
   const c = worldPos(p).project(camera);
   const cx = (c.x * 0.5 + 0.5) * window.innerWidth, cy = (-c.y * 0.5 + 0.5) * window.innerHeight;
@@ -1328,6 +1334,7 @@ function renderInspector() {
 }
 
 inspectorEl.addEventListener('click', e => {
+  if (readOnly) return;
   const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
@@ -1353,6 +1360,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }
 });
 inspectorEl.addEventListener('input', e => {
+  if (readOnly) return;
   if (!e.target.matches('[data-turn]') || selected?.kind !== 'part') return;
   const p = parts.get(selected.id);
   p.props.turn = +e.target.value / 100;
@@ -1363,6 +1371,7 @@ inspectorEl.addEventListener('input', e => {
   if (lbl) lbl.textContent = `${e.target.value}%`;
 });
 inspectorEl.addEventListener('change', e => {
+  if (readOnly) return;
   if (e.target.matches('[data-turn]')) { renderInspector(); return; }
   if (!e.target.matches('[data-ohmsnum],[data-ohmsunit]') || selected?.kind !== 'part') return;
   const p = parts.get(selected.id);
@@ -1374,7 +1383,7 @@ inspectorEl.addEventListener('change', e => {
   if (p.type === 'resistor') applyBands(p);
   runSim();
 });
-inspectorEl.addEventListener('pointerdown', e => { if (e.target.matches('[data-turn]')) pushUndo(); });
+inspectorEl.addEventListener('pointerdown', e => { if (!readOnly && e.target.matches('[data-turn]')) pushUndo(); });
 
 function dipLeverZ(p, k) { return p.leverBaseZ[k] + (p.props.on[k] ? -0.6 : 0); }   // ON = towards the back row
 function dipName(p, k) { const n = p.props.names?.[k]; return n ? ` (${n})` : ''; }
@@ -1399,10 +1408,15 @@ for (const type of TYPES) {
   card.className = 'part-card';
   card.dataset.type = type;
   card.innerHTML = `<img src="assets/thumbs/${type}.png" alt=""><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
-  card.addEventListener('pointerdown', e => { e.preventDefault(); startPlacing(type); });
+  card.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (view === '2d') { const c = schematic.center(); app.placeNew(type, c.x, c.z); return; }
+    startPlacing(type);
+  });
   listEl.appendChild(card);
 }
 function startPlacing(type) {
+  if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; }
   cancelModes();
   pushUndo();
   const g = cursorPoint() ?? controls.target.clone();
@@ -1491,16 +1505,7 @@ function completeWire(a, b) {
   wiringFrom = null;
   preview.visible = false;
   document.body.classList.remove('wiring');
-  if (sameEp(a, b)) return;
-  if ([...wires.values()].some(w => (sameEp(w.a, a) && sameEp(w.b, b)) || (sameEp(w.a, b) && sameEp(w.b, a)))) {
-    toast('Those two points are already connected by a wire.');
-    return;
-  }
-  pushUndo();
-  const w = createWire(a, b);
-  blip(760, 0.06, 'sine', 0.05);
-  select({ kind: 'wire', id: w.id });
-  runSim();
+  if (addWire(a, b)) blip(760, 0.06, 'sine', 0.05);
 }
 
 const el = renderer.domElement;
@@ -1510,7 +1515,12 @@ el.addEventListener('pointerdown', e => {
   if (e.button !== 0) { if (wiringFrom || placing) cancelModes(); return; }
   if (placing) { finishPlacing(); controls.enabled = false; return; }
   const hit = pick();
-  if (simMode) {                                   // only switches, levers and buttons respond; everything else orbits the camera
+  if (readOnly && !simMode) {                        // may look at anything, change nothing
+    press = { hit, x: e.clientX, y: e.clientY };
+    if (hit) controls.enabled = false;
+    return;
+  }
+  if (simMode) {                                     // only switches, levers and buttons respond; everything else orbits the camera
     const p = hit?.kind === 'part' ? parts.get(hit.id) : hit?.kind === 'pin' ? parts.get(hit.ref.part) : null;
     if (!p || !SIM_CLICKABLE.has(p.type)) return;
     press = { hit: { ...hit, kind: 'part', id: p.id }, x: e.clientX, y: e.clientY, sim: true };
@@ -1535,6 +1545,7 @@ window.addEventListener('pointermove', e => {
     return;
   }
   if (simMode) { document.body.classList.toggle('hovering', (() => { const h = e.target === el && pick(); const p = h?.kind === 'part' ? parts.get(h.id) : h?.kind === 'pin' ? parts.get(h.ref.part) : null; return !!p && SIM_CLICKABLE.has(p.type); })()); return; }
+  if (readOnly) { hover(e); return; }
   if (press && !drag && !wiringFrom && press.hit && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) {
     const h = press.hit;
     const target = h.kind === 'part' ? parts.get(h.id) : h.kind === 'pin' ? parts.get(h.ref.part) : h.kind === 'hole' ? parts.get(h.board) : null;
@@ -1616,6 +1627,10 @@ window.addEventListener('pointerup', e => {
 });
 
 function click(hit) {
+  if (readOnly) {
+    if (hit?.kind === 'part' || hit?.kind === 'wire') select({ kind: hit.kind, id: hit.id }); else select(null);
+    return;
+  }
   const ep = endpointOf(hit);
   if (wiringFrom) {
     if (ep) completeWire(wiringFrom, ep);
@@ -1645,6 +1660,7 @@ window.addEventListener('keydown', e => {
   if (!dlg.classList.contains('hidden') && e.key !== 'Escape') return;
   const k = e.key.toLowerCase();
   if (simMode) { if (k === 'escape') setSimMode(false); return; }   // no editing while simulating
+  if (readOnly) { if (k === 'escape') { closeDiagram(); cancelModes(); select(null); } return; }
   if (k === 'escape') { closeDiagram(); cancelModes(); select(null); }
   if (e.ctrlKey || e.metaKey) {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
@@ -1714,6 +1730,7 @@ let saveTimer = 0;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(serialize())), 300);
+  for (const fn of changeHooks) fn();
 }
 function pushUndo() {
   undoStack.push(JSON.stringify(serialize()));
@@ -1755,10 +1772,11 @@ const EXAMPLE = {
 
 // =================================================================== toolbar
 const toggleBtn = (id, on) => document.getElementById(id).classList.toggle('on', on);
-document.getElementById('btn-example').onclick = () => { pushUndo(); loadState(EXAMPLE); toast('Example loaded: battery → switch → resistor → LED. Click the switch to turn it off.', 'good'); };
-document.getElementById('btn-undo').onclick = undo;
-document.getElementById('btn-redo').onclick = redo;
-document.getElementById('btn-clear').onclick = () => { if (!parts.size) return; pushUndo(); clearAll(); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); };
+const editOnly = fn => (...args) => { if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; } return fn(...args); };
+document.getElementById('btn-example').onclick = editOnly(() => { pushUndo(); loadState(EXAMPLE); toast('Example loaded: battery → switch → resistor → LED. Click the switch to turn it off.', 'good'); });
+document.getElementById('btn-undo').onclick = editOnly(undo);
+document.getElementById('btn-redo').onclick = editOnly(redo);
+document.getElementById('btn-clear').onclick = editOnly(() => { if (!parts.size) return; pushUndo(); clearAll(); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); });
 const SIM_CLICKABLE = new Set(['switch', 'dipswitch', 'dipswitch8', 'pushbutton']);
 let flowBeforeSim = true;
 function setSimMode(on) {
@@ -1785,9 +1803,12 @@ function applyDark() {
   toggleBtn('btn-night', night);
   localStorage.setItem(DARK_KEY, dark ? '1' : '0');
 }
-document.getElementById('btn-dark').onclick = () => { dark = !dark; applyDark(); };
+document.getElementById('btn-dark').onclick = () => { dark = !dark; applyDark(); schematic?.render(); };
 applyDark();
-document.getElementById('btn-view').onclick = () => { camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone() }; };
+document.getElementById('btn-view').onclick = () => {
+  if (view === '2d') { schematic.fit(); return; }
+  camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone() };
+};
 document.getElementById('btn-export').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(serialize(), null, 2)], { type: 'application/json' }));
@@ -1796,16 +1817,16 @@ document.getElementById('btn-export').onclick = () => {
   URL.revokeObjectURL(a.href);
 };
 const fileInput = document.getElementById('file-input');
-document.getElementById('btn-import').onclick = () => fileInput.click();
+document.getElementById('btn-import').onclick = editOnly(() => fileInput.click());
 fileInput.onchange = async () => {
   const f = fileInput.files[0];
-  if (!f) return;
-  try {
-    const s = JSON.parse(await f.text());
-    if (s.version !== 2 && s.version !== 3) throw new Error('old format');
-    pushUndo(); loadState(s); toast(`Opened ${f.name}`, 'good');
-  } catch { toast('That file is not a CircuitForge circuit.', 'warn'); }
   fileInput.value = '';
+  if (!f || !canEdit()) return;
+  const res = await readCircuitFile(f, app.validationCtx());
+  if (!res.ok) { toast(res.error, 'warn'); return; }
+  pushUndo();
+  loadState(res.state);
+  toast(res.dropped.length ? `Opened ${f.name}, but ${res.dropped.length} item${res.dropped.length === 1 ? '' : 's'} in it could not be read and were left out.` : `Opened ${f.name}`, res.dropped.length ? '' : 'good');
 };
 
 // =================================================================== build a circuit from a diagram
@@ -1842,6 +1863,7 @@ function verifyBuild(result) {
 }
 
 function buildFromNetlist(netlist, from) {
+  if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return null; }
   const result = autobuild(netlist, layout);
   if (!result.summary.parts) { toast('No parts I could build were found in that diagram.', 'warn', 7000); return null; }
   pushUndo();
@@ -2018,9 +2040,6 @@ document.getElementById('btn-saved').onclick = openSaved;
 document.getElementById('saved-close').onclick = () => savedDlg.classList.add('hidden');
 savedDlg.addEventListener('pointerdown', e => { if (e.target === savedDlg) savedDlg.classList.add('hidden'); });
 
-// handy for testing from the browser console
-window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, SAVED_CIRCUITS };
-
 // =================================================================== animation loop
 let camTween = null;
 const clock = new THREE.Clock();
@@ -2104,7 +2123,152 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
+// =================================================================== accounts, saving, sharing and the 2D view
+let readOnly = false;                 // true for people who may look and simulate, but not change the circuit
+let view = '3d';
+let geom = null;                      // pin and hole positions, shared with the 2D schematic
+const changeHooks = new Set(), selectionHooks = new Set(), viewHooks = new Set();
+let session = null, shell = null, schematic = null;
+
+const VIEW_ONLY = 'You have view-only access to this circuit.';
+const canEdit = () => !readOnly;
+
+function addWire(a, b) {
+  if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return null; }
+  if (sameEp(a, b)) return null;
+  if ([...wires.values()].some(w => (sameEp(w.a, a) && sameEp(w.b, b)) || (sameEp(w.a, b) && sameEp(w.b, a)))) {
+    toast('Those two points are already connected by a wire.');
+    return null;
+  }
+  pushUndo();
+  const w = createWire(a, b);
+  select({ kind: 'wire', id: w.id });
+  runSim();
+  return w;
+}
+
+/** the same endpoint rule the 3D view uses: a leg sitting in a breadboard hole counts as that hole */
+function endpointFor(ep) {
+  if (!ep) return null;
+  if (ep.kind === 'hole') return parts.has(ep.board) && holeByKey.has(ep.hole) ? { kind: 'hole', board: ep.board, hole: ep.hole } : null;
+  const p = parts.get(ep.part);
+  if (!p?.pins[ep.pin]) return null;
+  if (p.mount) {
+    const h = holeAtWorld(parts.get(p.mount), pinWorld(p, ep.pin));
+    if (h) return { kind: 'hole', board: p.mount, hole: h.key };
+  }
+  return { kind: 'pin', part: p.id, pin: ep.pin };
+}
+
+const app = {
+  parts, wires, serialize, loadState, runSim, select, toast,
+  getSelection: () => selected,
+  getView: () => view,
+  isReadOnly: () => readOnly,
+  isBusy: () => !!(placing || wiringFrom || drag || press || rotating) || (schematic?.busy ?? false),
+  setReadOnly(on) {
+    readOnly = !!on;
+    if (readOnly) cancelModes();
+    document.body.classList.toggle('readonly', readOnly);
+    const titleEl = document.getElementById('doc-title');
+    if (titleEl) titleEl.readOnly = readOnly;
+  },
+  validationCtx: () => ({ types: new Set(TYPES), holeKeys: new Set(holeByKey.keys()), pinNames: (type, pin) => !!geom?.pins[type]?.[pin] }),
+  endpointFor, addWire,
+  placeNew(type, x, z) {
+    if (!canEdit() || !TYPES.includes(type)) return null;
+    cancelModes();
+    pushUndo();
+    const p = createPart(type);
+    placePart(p, x, z, true);
+    refreshPickLists();
+    select({ kind: 'part', id: p.id });
+    runSim();
+    return p.id;
+  },
+  movePart(id, x, z, commit = true) {
+    const p = parts.get(id);
+    if (!p || !canEdit()) return;
+    if (commit) placePart(p, x, z, true);
+    else {
+      // while it is being dragged in the 2D view it follows the cursor; commitPart snaps it into the holes again
+      if (p.group.parent !== scene) scene.attach(p.group);
+      p.mount = null;
+      if (p.type === 'breadboard') setPose(p, Math.round(x), 0, Math.round(z));
+      else setPose(p, snap(x), legBelow[p.type] ?? 0, snap(z));
+    }
+    updateAllWires();
+    selHelper?.update();
+  },
+  commitPart(id) {
+    const p = parts.get(id);
+    if (!p) return;
+    const pos = worldPos(p);
+    placePart(p, pos.x, pos.z, true);
+    updateAllWires();
+    selHelper?.update();
+    runSim();
+  },
+  readings() {
+    const out = {};
+    for (const p of parts.values()) if (p.reading) out[p.id] = p.reading;
+    return out;
+  },
+  cursorMoved(pos) { session?.setCursor(pos); },
+  setView(v) {
+    if (v === view) return;
+    view = v;
+    cancelModes();
+    document.body.classList.toggle('view2d', v === '2d');
+    schematic.setVisible(v === '2d');
+    for (const fn of viewHooks) fn(v);
+    session?.setView(v);
+  },
+  importFile() { document.getElementById('file-input').click(); },
+  signOut() { return shell.signOut(); },
+  onChange(fn) { changeHooks.add(fn); return () => changeHooks.delete(fn); },
+  onSelection(fn) { selectionHooks.add(fn); return () => selectionHooks.delete(fn); },
+  onView(fn) { viewHooks.add(fn); fn(view); },
+};
+
+// the side panels sit under the top bar, which wraps onto more rows in a narrow window
+const topbarEl = document.getElementById('topbar');
+const syncTopbar = () => document.documentElement.style.setProperty('--topbar-h', `${topbarEl.offsetHeight}px`);
+new ResizeObserver(syncTopbar).observe(topbarEl);
+window.addEventListener('resize', syncTopbar);
+syncTopbar();
+
+session = createSession(app);
+shell = createShell(app, session);
+schematic = createSchematicView(app, host);
+app.onChange(() => { session.touch(); schematic.render(); });
+app.onSelection(sel => { session.setSelection(sel ? { kind: sel.kind, id: sel.id } : null); schematic.render(); });
+app.onView(v => schematic.setOthers(session.others));
+session.on(info => { if (view === '2d') schematic.setOthers(info.others); });
+window.addEventListener('online', () => session.retryNow());
+window.addEventListener('pagehide', () => session.flush());
+
+// handy for testing from the browser console
+window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, SAVED_CIRCUITS, app, session };
+
 // =================================================================== boot
+/** where every pin and every breadboard hole is, for the 2D schematic and for checking files */
+function geometry() {
+  const pins = {}, boxes = {};
+  for (const type of TYPES) {
+    const t = templates[type];
+    t.scene.updateMatrixWorld(true);
+    pins[type] = {};
+    t.scene.traverse(o => {
+      if (!o.userData.pin) return;
+      const p = o.getWorldPosition(new THREE.Vector3());
+      pins[type][o.userData.pin] = { x: p.x, z: p.z };
+    });
+    boxes[type] = { minX: t.box.min.x, maxX: t.box.max.x, minZ: t.box.min.z, maxZ: t.box.max.z };
+  }
+  return { pins, boxes, holes: new Map(layout.holes.map(h => [h.key, { x: h.x, z: h.z, group: h.group }])) };
+}
+
 async function boot() {
   const meta = await (await fetch('assets/models/parts.json')).json();
   layout = meta.breadboard;
@@ -2123,11 +2287,17 @@ async function boot() {
   }));
   let state = null;
   try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { /* ignore */ }
+  geom = geometry();
+  initGeom(geom);
   loadState(state?.parts?.length ? state : EXAMPLE);
   undoStack = [];
   redoStack = [];
   document.getElementById('loading').classList.add('done');
   animate();
+  syncTopbar();
+  shell.startAuth().then(async () => {
+    if (!(await shell.openShareLink())) await session.restore();
+  });
   if (!state?.parts?.length) setTimeout(() => toast('👋 Welcome! Hover over the breadboard to see which holes are connected. Click any hole or leg, then another, to add a wire.', 'good', 8000), 600);
 }
 boot().catch(err => {

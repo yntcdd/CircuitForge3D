@@ -20,8 +20,18 @@
   <header id="topbar">
     <button id="btn-saved" title="Build one of the ready-made circuits">📁 Saved circuits</button>
     <div class="brand"><span class="logo">CF</span> CircuitForge <b>3D</b></div>
+    <div class="doc">
+      <input id="doc-title" class="doc-title" value="Untitled circuit" maxlength="80" spellcheck="false" aria-label="Circuit name">
+      <span id="save-state" class="save-state">Draft in this browser</span>
+    </div>
     <div id="status" class="status idle">Loading…</div>
     <div class="tools">
+      <div id="presence" class="presence"></div>
+      <button id="btn-library" title="Your circuits: this browser, your account, and the ones shared with you">Circuits</button>
+      <button id="btn-share" title="Share this circuit and edit it together with other people">Share</button>
+      <button id="btn-publish" title="Put this circuit in the public gallery" hidden>Publish</button>
+      <a id="btn-gallery" class="btnlink" href="gallery.html" title="Browse circuits other people published">Gallery</a>
+      <span class="sep"></span>
       <button id="btn-sim" class="sim-btn" title="Simulation mode: no readings, just flip the switches and see what happens">▶ Simulate</button>
       <span class="sep"></span>
       <button id="btn-diagram" class="primary" title="Upload a picture of a circuit diagram and build it automatically">📷 Build from diagram</button>
@@ -34,11 +44,14 @@
       <button id="btn-meters" class="toggle on" title="Show readings above parts">Readings</button>
       <button id="btn-night" class="toggle" title="Dim the room so LEDs stand out">Dim lights</button>
       <button id="btn-dark" class="toggle" title="Dark interface and a dimmed room">Dark mode</button>
+      <button id="btn-view2d" class="toggle" title="Switch between the 3D breadboard and the 2D schematic of the same circuit">2D schematic</button>
       <button id="btn-view" title="Reset camera">Home view</button>
       <span class="sep"></span>
       <button id="btn-export" title="Download this circuit as a file">Save file</button>
       <button id="btn-import" title="Open a saved circuit file">Open</button>
       <input id="file-input" type="file" accept=".json,application/json" hidden>
+      <span class="sep"></span>
+      <button id="btn-account" title="Account">Sign in</button>
     </div>
   </header>
 
