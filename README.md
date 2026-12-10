@@ -31,6 +31,10 @@ Nothing else is required: no GPU (software rendering works), no internet connect
 
 ## Run it
 
+**In a browser, nothing to install:** <https://yntcdd.github.io/CircuitForge3D/web/index.html>
+
+Everything works there except **Build from diagram**, which needs the Python reader in `server.py`, so use `start.bat` for that.
+
 Double-click **`start.bat`**. It starts the local server and opens <http://localhost:8000>.
 
 Or from a terminal:
@@ -52,12 +56,12 @@ The port can be changed by setting `PORT` before starting, for example `set PORT
 | <img src="web/assets/thumbs/supply.png" width="110" alt="Power supply"> | **Power Supply** | Bench supply: 3.3, 5, 6, 9, 12, 20 or 24 V. The screen shows voltage and current. |
 | <img src="web/assets/thumbs/isource.png" width="110" alt="Current source"> | **Current Source** | Pushes a set current (1 mA … 4 A) out of its + post. |
 | <img src="web/assets/thumbs/led.png" width="110" alt="LED"> | **LED** | 5 mm, five colours. Burns out above 50 mA. |
-| <img src="web/assets/thumbs/resistor.png" width="110" alt="Resistor"> | **Resistor** | 10 Ω … 10 kΩ. The colour bands match the value. Rated 0.25 W. |
+| <img src="web/assets/thumbs/resistor.png" width="110" alt="Resistor"> | **Resistor** | Any value from 0.1 Ω to 10 GΩ: type a number and pick Ω, kΩ, MΩ or GΩ. The colour bands follow the value. Rated 0.25 W. |
 | <img src="web/assets/thumbs/switch.png" width="110" alt="Slide switch"> | **Slide Switch** | Three legs: left, common, right. Click it to slide. |
 | <img src="web/assets/thumbs/dipswitch.png" width="110" alt="Switch box"> | **Switch Box** | Four on/off switches in one blue box. Click a lever. |
 | <img src="web/assets/thumbs/dipswitch8.png" width="110" alt="Long switch box"> | **Long Switch Box** | The same in red, with eight switches. |
 | <img src="web/assets/thumbs/pushbutton.png" width="110" alt="Pushbutton"> | **Pushbutton** | Hold the mouse down on it to press. |
-| <img src="web/assets/thumbs/pot.png" width="110" alt="Potentiometer"> | **Potentiometer** | 1 kΩ, 10 kΩ or 100 kΩ. Turn the knob with the slider in the side panel. |
+| <img src="web/assets/thumbs/pot.png" width="110" alt="Potentiometer"> | **Potentiometer** | 1 kΩ, 10 kΩ or 100 kΩ. The 3D knob is only a picture of the setting — turn it with the **Knob** slider in the side panel. |
 | <img src="web/assets/thumbs/capacitor.png" width="110" alt="Capacitor"> | **Capacitor** | 100 µF. Blocks steady current; shows its voltage and stored charge. |
 | <img src="web/assets/thumbs/diode.png" width="110" alt="Diode"> | **Diode** | 1N4001: conducts one way above 0.7 V. |
 | <img src="web/assets/thumbs/buzzer.png" width="110" alt="Buzzer"> | **Piezo Buzzer** | Beeps when current flows from + to −. |
@@ -72,15 +76,17 @@ The port can be changed by setting `PORT` before starting, for example `set PORT
 ## How to use
 
 - Click a part in the list, then click the workplane or the breadboard to drop it. Legs snap into the holes.
-- Drag parts to move them (dragging a breadboard moves everything plugged into it). `R` rotates.
+- Drag parts to move them (dragging a breadboard moves everything plugged into it).
+- **Rotating:** click a part and a **⟳** button appears above it. Click it for a quarter turn, or drag it to turn the part to any angle — hold **Shift** while dragging to snap to 15° steps. `R` also turns the selected part a quarter turn. A part whose legs no longer line up with the breadboard holes comes off the board and sits on the workplane.
 - **Wires:** click a hole, a leg or a terminal, then click another one. Select a wire to change its colour.
 - Hover a breadboard hole to see, in green, every hole it is connected to — and its voltage.
 - Click a slide switch to flip it, or click a lever on a switch box. `Space` flips a selected slide switch.
 - Select a part to change it in the side panel: LED colour, resistor value, supply voltage, potentiometer knob, and so on.
-- `Delete` removes the selection. `Ctrl+Z` undoes. `Esc` cancels.
+- **Any resistance:** a resistor (or a potentiometer's total) has a number box and a unit picker — type `4.7` and choose `kΩ`, or `2` and choose `GΩ`. The quick-value buttons are still there.
+- `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
 - Camera: left-drag orbits, right-drag pans, scroll zooms. **Home view** resets it.
 
-Top bar buttons: **Current flow** (animated current in the wires), **Readings** (labels above parts), **Dim lights** (dark room so LEDs stand out), **Save file** / **Open**, **Example** (battery → switch → resistor → LED), **Undo**, **Clear**.
+Top bar buttons: **Current flow** (animated current in the wires), **Readings** (labels above parts), **Dim lights** (dark room so LEDs stand out), **Dark mode** (dark interface and a dimmed room, remembered next time), **Save file** / **Open**, **Example** (battery → switch → resistor → LED), **Undo**, **Redo**, **Clear**.
 
 ### Simulation mode
 

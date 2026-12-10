@@ -27,7 +27,7 @@ const INFO = {
   sevenseg: { name: '7-Segment Display', spec: 'Shows a digit · 10 pins' },
   isource: { name: 'Current Source', spec: 'Pushes a set current · out of +' },
   pushbutton: { name: 'Pushbutton', spec: 'Hold it down to connect' },
-  pot: { name: 'Potentiometer', spec: 'Turn the knob · 10 kΩ' },
+  pot: { name: 'Potentiometer', spec: '10 kΩ · turn it with the slider' },
   capacitor: { name: 'Capacitor', spec: 'Stores charge · 100 µF' },
   diode: { name: 'Diode', spec: 'One-way valve · 1N4001' },
   buzzer: { name: 'Piezo Buzzer', spec: 'Beeps when powered' },
@@ -51,6 +51,8 @@ const POT_VALUES = [1000, 10000, 100000];
 const SEG_CHARS = { abcdef: '0', bc: '1', abdeg: '2', abcdg: '3', bcfg: '4', acdfg: '5', acdefg: '6', cdefg: '6', abc: '7',
   abcdefg: '8', abcfg: '9', abcdfg: '9', abcefg: 'A', cdefg_: 'b', adef: 'C', bcdeg: 'd', adefg: 'E', aefg: 'F', deg: 'c', cdg: 'u' };
 const RES_VALUES = [10, 100, 220, 330, 470, 1000, 2200, 4700, 10000];
+const OHM_UNITS = [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6], ['GΩ', 1e9]];
+const OHMS_MIN = 0.1, OHMS_MAX = 1e10;
 const WIRE_COLORS = ['#2e9e44', '#e53935', '#222222', '#1e6fd9', '#f0b400', '#ff7f00', '#8e44ad', '#f5f5f5'];
 const PIN_LABEL = {
   anode: 'Anode (+) · the bent, longer leg', cathode: 'Cathode (−) · flat side of the rim',
@@ -284,6 +286,7 @@ let drag = null;
 let showFlow = true;
 let simMode = false;              // simulation mode: no readings, no editing, only switches respond
 let undoStack = [];
+let redoStack = [];
 let netResult = null;
 let simNodes = null;        // { find, epKey, index } from the last solve: lets the hover tip show voltages
 /** voltage at an endpoint, measured from the − terminal of the main power source (like a multimeter's black probe) */
@@ -934,7 +937,7 @@ function runSim() {
     }
   }
   netResult = res;
-  let lit = 0, ledCount = 0, shorted = false;
+  let lit = 0, shorted = false;
   const shown = [];
   for (const p of live) {
     const I = res.current.get('p' + p.id) ?? 0;
@@ -953,7 +956,6 @@ function runSim() {
       }
       shorted ||= r.shorted;
     } else if (p.type === 'led') {
-      ledCount++;
       r.voltage = V(p, 'anode') - V(p, 'cathode');
       r.on = res.on.get('p' + p.id) ?? false;
       r.reversed = !r.on && !p.burnt && r.voltage < -1;
@@ -1017,8 +1019,7 @@ function runSim() {
 
   if (simMode) { statusEl.className = 'status idle'; statusEl.textContent = '▶ Simulation mode · click the switches'; }
   else if (shorted) { statusEl.className = 'status short'; statusEl.textContent = '⚠️ Short circuit'; }
-  else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `🔢 Display shows ${shown.join(' ')}${lit ? ` · ${lit} LED${lit === 1 ? '' : 's'} lit` : ''}`; }
-  else if (lit) { statusEl.className = 'status lit'; statusEl.textContent = `💡 ${lit} of ${ledCount} LED${ledCount === 1 ? '' : 's'} lit`; }
+  else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `🔢 Display shows ${shown.join(' ')}`; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
   else if (live.some(p => SOURCES.has(p.type) && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
     statusEl.className = 'status lit'; statusEl.textContent = '⚡ Current is flowing · hover a hole or leg to see its voltage';
@@ -1106,7 +1107,94 @@ function select(sel) {
   renderInspector();
 }
 
+// =================================================================== floating rotate button
+const SNAP_DEG = 15;
+const rotateBtn = document.createElement('button');
+rotateBtn.className = 'rotate-btn';
+rotateBtn.type = 'button';
+rotateBtn.textContent = '⟳';
+rotateBtn.title = 'Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps';
+document.body.appendChild(rotateBtn);
+let rotating = null;
+
+/** Turn a part to any angle (in quarter turns); a breadboard carries the parts plugged into it. */
+function setPartRot(part, rot) {
+  const delta = rot - part.rot;
+  part.rot = ((rot % 4) + 4) % 4;
+  const boardY = part.group.parent === scene ? 0 : (part.group.parent?.rotation.y ?? 0);   // rot is the turn in the world
+  part.group.rotation.y = part.rot * Math.PI / 2 - boardY;
+  if (part.type === 'breadboard') {
+    for (const p of parts.values()) if (p.mount === part.id) p.rot = (((p.rot + delta) % 4) + 4) % 4;
+  }
+  part.group.updateMatrixWorld(true);
+  updateAllWires();
+  selHelper?.update();
+}
+
+function placeRotateBtn() {
+  const p = selected?.kind === 'part' && !simMode && !placing && !drag ? parts.get(selected.id) : null;
+  if (!p) { rotateBtn.style.display = 'none'; return; }
+  let x, y;
+  const m = p.meterEl.getBoundingClientRect();          // sit just above the reading when there is one
+  if (m.height) { x = m.left + m.width / 2; y = m.top - 22; }
+  else {
+    const top = worldPos(p);
+    top.y += templates[p.type].box.max.y;
+    top.project(camera);
+    if (top.z > 1) { rotateBtn.style.display = 'none'; return; }
+    x = (top.x * 0.5 + 0.5) * window.innerWidth;
+    y = (-top.y * 0.5 + 0.5) * window.innerHeight - 30;
+  }
+  rotateBtn.style.display = 'block';
+  rotateBtn.style.left = `${x}px`;
+  rotateBtn.style.top = `${y}px`;
+}
+
+rotateBtn.addEventListener('pointerdown', e => {
+  const p = selected?.kind === 'part' ? parts.get(selected.id) : null;
+  if (!p || e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const c = worldPos(p).project(camera);
+  const cx = (c.x * 0.5 + 0.5) * window.innerWidth, cy = (-c.y * 0.5 + 0.5) * window.innerHeight;
+  rotating = { part: p, cx, cy, x0: e.clientX, y0: e.clientY, a: Math.atan2(e.clientY - cy, e.clientX - cx), acc: 0, startRot: p.rot, moved: false };
+});
+window.addEventListener('pointermove', e => {
+  const r = rotating;
+  if (!r) return;
+  if (!r.moved) {
+    if (Math.hypot(e.clientX - r.x0, e.clientY - r.y0) < 5) return;
+    r.moved = true;
+    pushUndo();
+  }
+  const a = Math.atan2(e.clientY - r.cy, e.clientX - r.cx);
+  let d = a - r.a;                                        // unwrap, so a drag past ±180° keeps turning the same way
+  if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+  r.a = a;
+  r.acc -= d;                                             // the screen angle grows clockwise, a positive rotation.y is anticlockwise
+  let rot = r.startRot + r.acc / (Math.PI / 2);
+  if (e.shiftKey) rot = Math.round(rot * 90 / SNAP_DEG) * SNAP_DEG / 90;
+  setPartRot(r.part, rot);
+});
+function endRotate() {
+  const r = rotating;
+  if (!r) return;
+  rotating = null;
+  const p = r.part;
+  if (!r.moved) { pushUndo(); rotatePart(p); }            // a plain click is a quarter turn
+  else { const pos = worldPos(p); placePart(p, pos.x, pos.z, true); updateAllWires(); selHelper?.update(); }
+  runSim();
+}
+window.addEventListener('pointerup', endRotate);
+window.addEventListener('pointercancel', endRotate);
+
 let holdInspector = false;     // true while the knob slider is being dragged (re-drawing would drop the drag)
+function ohmsField(ohms) {
+  const [, mult] = [...OHM_UNITS].reverse().find(([, m]) => ohms >= m) ?? OHM_UNITS[0];
+  const num = +(ohms / mult).toPrecision(6);
+  return `<div class="ohms-field"><input type="number" min="0" step="any" value="${num}" data-ohmsnum aria-label="Resistance">
+    <select data-ohmsunit aria-label="Unit">${OHM_UNITS.map(([name, m]) =>
+      `<option value="${m}" ${m === mult ? 'selected' : ''}>${name}</option>`).join('')}</select></div>`;
+}
 function renderInspector() {
   if (holdInspector) return;
   if (!selected) { inspectorEl.classList.add('hidden'); return; }
@@ -1131,10 +1219,11 @@ function renderInspector() {
     } else if (p.type === 'resistor') {
       html += `<div class="label">Resistance</div><div class="chips">${RES_VALUES.map(v =>
         `<button class="chip ${v === p.props.ohms ? 'sel' : ''}" data-ohms="${v}">${fmtOhms(v)}</button>`).join('')}</div>`;
+      html += ohmsField(p.props.ohms);
       const [d1, d2, m] = resistorBands(p.props.ohms);
       html += `<div class="bands">${[BAND_HEX[d1], BAND_HEX[d2], BAND_HEX[m], GOLD_HEX].map(c => `<i style="background:${c}"></i>`).join('')}
         <span>${d1}${d2} × 10<sup>${m}</sup></span></div>`;
-      html += row('Current', fmtI(r.current ?? 0)) + row('Voltage across', fmtV(Math.abs(r.voltage ?? 0))) + row('Heat', fmtW(r.power ?? 0));
+      html += row('Resistance', fmtOhms(p.props.ohms)) + row('Current', fmtI(r.current ?? 0)) + row('Voltage across', fmtV(Math.abs(r.voltage ?? 0))) + row('Heat', fmtW(r.power ?? 0));
       if (p.props.ideal) html += `<p class="note">This is an <b>ideal</b> (textbook) resistor from a diagram, so it never overheats.</p>`;
       html += `<p class="note">Ohm's law: current = voltage ÷ resistance. Bigger resistance → less current → dimmer LED.</p>`;
     } else if (p.type === 'switch') {
@@ -1186,9 +1275,11 @@ function renderInspector() {
     } else if (p.type === 'pot') {
       html += `<div class="label">Total resistance</div><div class="chips">${POT_VALUES.map(v =>
         `<button class="chip ${v === p.props.ohms ? 'sel' : ''}" data-potohms="${v}">${fmtOhms(v)}</button>`).join('')}</div>`;
+      html += ohmsField(p.props.ohms);
       html += `<div class="label">Knob: <span data-turnlabel>${Math.round(p.props.turn * 100)}%</span></div><input type="range" min="0" max="100" value="${Math.round(p.props.turn * 100)}" data-turn class="range">`;
       html += row('End 1 → wiper', fmtOhms(Math.round(p.props.ohms * p.props.turn))) + row('Wiper → end 2', fmtOhms(Math.round(p.props.ohms * (1 - p.props.turn)))) + row('Wiper (from end 2)', fmtV(r.wiper ?? 0));
-      html += `<p class="note">Turning the knob slides the middle (wiper) leg along a resistor, so it can split a voltage (a voltage divider) or work as a variable resistor.</p>`;
+      html += `<p class="note">Drag the <b>Knob</b> slider above to turn it — the 3D knob follows the slider, it can't be dragged itself.
+        Turning slides the middle (wiper) leg along a resistor, so it can split a voltage (a voltage divider) or work as a variable resistor.</p>`;
     } else if (p.type === 'pushbutton') {
       html += row('State', p.props.pressed ? 'Pressed (connected)' : 'Up (open)');
       html += `<p class="note">Hold the mouse down on the button to press it. Legs on the same side (1a/1b and 2a/2b) are always joined; pressing joins side 1 to side 2.</p>`;
@@ -1271,7 +1362,18 @@ inspectorEl.addEventListener('input', e => {
   const lbl = inspectorEl.querySelector('[data-turnlabel]');
   if (lbl) lbl.textContent = `${e.target.value}%`;
 });
-inspectorEl.addEventListener('change', e => { if (e.target.matches('[data-turn]')) renderInspector(); });
+inspectorEl.addEventListener('change', e => {
+  if (e.target.matches('[data-turn]')) { renderInspector(); return; }
+  if (!e.target.matches('[data-ohmsnum],[data-ohmsunit]') || selected?.kind !== 'part') return;
+  const p = parts.get(selected.id);
+  const typed = parseFloat(inspectorEl.querySelector('[data-ohmsnum]').value) * +inspectorEl.querySelector('[data-ohmsunit]').value;
+  const ohms = Math.min(OHMS_MAX, Math.max(OHMS_MIN, typed));
+  if (!isFinite(ohms) || ohms === p.props.ohms) { renderInspector(); return; }
+  pushUndo();
+  p.props.ohms = ohms;
+  if (p.type === 'resistor') applyBands(p);
+  runSim();
+});
 inspectorEl.addEventListener('pointerdown', e => { if (e.target.matches('[data-turn]')) pushUndo(); });
 
 function dipLeverZ(p, k) { return p.leverBaseZ[k] + (p.props.on[k] ? -0.6 : 0); }   // ON = towards the back row
@@ -1539,12 +1641,15 @@ function click(hit) {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (!dlg.classList.contains('hidden') && e.key !== 'Escape') return;
   const k = e.key.toLowerCase();
   if (simMode) { if (k === 'escape') setSimMode(false); return; }   // no editing while simulating
   if (k === 'escape') { closeDiagram(); cancelModes(); select(null); }
-  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey || e.metaKey) {
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+    if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; }
+  }
   if (k === 'r') {
     if (placing) { placing.rot = (placing.rot + 1) % 4; const pos = worldPos(placing); placePart(placing, pos.x, pos.z, false); }
     else if (selected?.kind === 'part') { pushUndo(); rotatePart(parts.get(selected.id)); runSim(); }
@@ -1613,11 +1718,20 @@ function save() {
 function pushUndo() {
   undoStack.push(JSON.stringify(serialize()));
   if (undoStack.length > 80) undoStack.shift();
+  redoStack.length = 0;                                   // a new edit ends the redo history
 }
 function undo() {
   cancelModes();
   const s = undoStack.pop();
   if (!s) { toast('Nothing to undo'); return; }
+  redoStack.push(JSON.stringify(serialize()));
+  loadState(JSON.parse(s));
+}
+function redo() {
+  cancelModes();
+  const s = redoStack.pop();
+  if (!s) { toast('Nothing to redo'); return; }
+  undoStack.push(JSON.stringify(serialize()));
   loadState(JSON.parse(s));
 }
 
@@ -1643,6 +1757,7 @@ const EXAMPLE = {
 const toggleBtn = (id, on) => document.getElementById(id).classList.toggle('on', on);
 document.getElementById('btn-example').onclick = () => { pushUndo(); loadState(EXAMPLE); toast('Example loaded: battery → switch → resistor → LED. Click the switch to turn it off.', 'good'); };
 document.getElementById('btn-undo').onclick = undo;
+document.getElementById('btn-redo').onclick = redo;
 document.getElementById('btn-clear').onclick = () => { if (!parts.size) return; pushUndo(); clearAll(); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); };
 const SIM_CLICKABLE = new Set(['switch', 'dipswitch', 'dipswitch8', 'pushbutton']);
 let flowBeforeSim = true;
@@ -1661,6 +1776,17 @@ document.getElementById('btn-sim').onclick = () => setSimMode(!simMode);
 document.getElementById('btn-flow').onclick = () => { showFlow = !showFlow; toggleBtn('btn-flow', showFlow); };
 document.getElementById('btn-meters').onclick = () => toggleBtn('btn-meters', !document.body.classList.toggle('hide-meters'));
 document.getElementById('btn-night').onclick = () => { night = !night; toggleBtn('btn-night', night); };
+const DARK_KEY = 'circuitforge3d.dark';
+let dark = localStorage.getItem(DARK_KEY) === '1';
+function applyDark() {
+  document.body.classList.toggle('dark', dark);
+  toggleBtn('btn-dark', dark);
+  night = dark;                                          // a dark interface goes with a dimmed room
+  toggleBtn('btn-night', night);
+  localStorage.setItem(DARK_KEY, dark ? '1' : '0');
+}
+document.getElementById('btn-dark').onclick = () => { dark = !dark; applyDark(); };
+applyDark();
 document.getElementById('btn-view').onclick = () => { camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone() }; };
 document.getElementById('btn-export').onclick = () => {
   const a = document.createElement('a');
@@ -1893,7 +2019,7 @@ document.getElementById('saved-close').onclick = () => savedDlg.classList.add('h
 savedDlg.addEventListener('pointerdown', e => { if (e.target === savedDlg) savedDlg.classList.add('hidden'); });
 
 // handy for testing from the browser console
-window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, SAMPLE_7SEG, SAVED_CIRCUITS };
+window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, SAVED_CIRCUITS };
 
 // =================================================================== animation loop
 let camTween = null;
@@ -1974,6 +2100,7 @@ function animate() {
   controls.update();
   composer.render();
   labelRenderer.render(scene, camera);
+  placeRotateBtn();
   requestAnimationFrame(animate);
 }
 
@@ -1998,6 +2125,7 @@ async function boot() {
   try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { /* ignore */ }
   loadState(state?.parts?.length ? state : EXAMPLE);
   undoStack = [];
+  redoStack = [];
   document.getElementById('loading').classList.add('done');
   animate();
   if (!state?.parts?.length) setTimeout(() => toast('👋 Welcome! Hover over the breadboard to see which holes are connected. Click any hole or leg, then another, to add a wire.', 'good', 8000), 600);

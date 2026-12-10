@@ -8,6 +8,7 @@
   --blue-soft: #e6f0fb;
   --danger: #d93636;
   --ok: #2ea44f;
+  --field: #ffffff;
   --shadow: 0 2px 10px rgba(30, 50, 80, 0.12);
 }
 * { box-sizing: border-box; }
@@ -82,6 +83,13 @@ kbd { background: #f1f4f8; border: 1px solid var(--border); border-radius: 4px; 
 .meter.bad { border-color: var(--danger); color: var(--danger); }
 .hide-meters .meter { display: none; }
 
+.rotate-btn { position: fixed; z-index: 6; display: none; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  border: 1.5px solid var(--blue); background: #fff; color: var(--blue); font-size: 16px; line-height: 1;
+  transform: translate(-50%, -50%); box-shadow: var(--shadow); cursor: grab; touch-action: none; }
+.rotate-btn:hover { background: var(--blue); color: #fff; }
+.rotate-btn:active { cursor: grabbing; }
+.sim .rotate-btn { display: none !important; }
+
 #tip { position: fixed; z-index: 7; pointer-events: none; background: #1f2a37; color: #fff; font-size: 12px; padding: 4px 8px;
   border-radius: 5px; white-space: nowrap; box-shadow: var(--shadow); }
 #tip.hidden { display: none; }
@@ -155,4 +163,40 @@ button.sim-btn { background: #2e7d32; border-color: #2e7d32; color: #fff; font-w
   justify-content: center; background: rgba(255,255,255,.92); border: 2px solid #2e7d32; border-radius: 14px; padding: 8px 16px; font-size: 13px; }
 .sim #sim-hints { display: flex; }
 .sim #hints, .sim #palette, .sim #inspector, .sim .meter, .sim #tip,
-.sim .tools button:not(#btn-sim):not(#btn-night):not(#btn-view), .sim .tools .sep, .sim #btn-saved { display: none !important; }
+.sim .tools button:not(#btn-sim):not(#btn-night):not(#btn-dark):not(#btn-view), .sim .tools .sep, .sim #btn-saved { display: none !important; }
+
+/* ---- resistance: type a number, pick a unit */
+.ohms-field { display: flex; gap: 6px; margin-bottom: 8px; }
+.ohms-field input, .ohms-field select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--field); color: var(--text); font: inherit; font-size: 13px; }
+.ohms-field input { flex: 1; min-width: 0; }
+
+/* ---- dark mode */
+body.dark {
+  --panel: #1b2330; --border: #334052; --text: #e6ecf5; --muted: #9fb0c4; --blue: #4c9bf0; --blue-soft: #263850;
+  --field: #141b26; --shadow: 0 2px 10px rgba(0, 0, 0, 0.45); background: #0c1018;
+}
+body.dark button { background: #232d3d; }
+body.dark button:hover { background: var(--blue-soft); }
+body.dark button.toggle.on, body.dark button.primary, body.dark button.sim-btn { background: var(--blue); border-color: var(--blue); color: #fff; }
+body.dark button.sim-btn { background: #2e7d32; border-color: #2e7d32; }
+body.dark button.danger:hover { background: #3a2226; }
+body.dark .status.idle { background: #232d3d; }
+body.dark .part-card { background: #222b39; }
+body.dark .part-card:hover, body.dark .part-card.active { background: var(--blue-soft); }
+body.dark #inspector .row, body.dark .pins div { border-bottom-color: #2a3545; }
+body.dark .pins i.hi { background: #1c3a26; color: #7ee2a0; }
+body.dark .pins i.lo { background: #2a3342; color: #b9c4d2; }
+body.dark kbd { background: #2a3342; }
+body.dark .meter { background: rgba(27, 35, 48, 0.92); }
+body.dark .meter.on { color: #7ee2a0; }
+body.dark .swatch { border-color: #1b2330; }
+body.dark .rotate-btn { background: #232d3d; }
+body.dark .rotate-btn:hover { background: var(--blue); color: #fff; }
+body.dark #loading { background: #0c1018; }
+body.dark .spinner { border-color: #2a3545; }
+body.dark #sim-hints { background: rgba(27, 35, 48, 0.92); }
+body.dark #diagram-drop { background: #141b26; border-color: #3c4c61; }
+body.dark .dreader { background: #232d3d; }
+body.dark .dreader.good { background: #1c3a26; color: #7ee2a0; }
+body.dark .dreader.bad { background: #3a2226; }

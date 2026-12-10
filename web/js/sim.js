@@ -184,12 +184,14 @@ export function solveNetwork(n, elements) {
 export const BAND_HEX = ['#111111', '#7a4a1d', '#d62a1e', '#f07c12', '#f2d21b', '#2f9e3a', '#2453c9', '#7d3cc1', '#8a8a8a', '#f4f4f4'];
 export const GOLD_HEX = '#c9a227';
 export function resistorBands(ohms) {
-  const exp = Math.floor(Math.log10(ohms)) - 1;
-  const two = Math.round(ohms / 10 ** exp);
-  return [Math.floor(two / 10), two % 10, Math.max(0, exp)];
+  let exp = Math.floor(Math.log10(ohms)) - 1;
+  let two = Math.round(ohms / 10 ** exp);
+  if (two >= 100) { exp += 1; two = Math.round(ohms / 10 ** exp); }   // 9.96 kΩ rounds up to 10 × 10²
+  return [Math.floor(two / 10), two % 10, Math.max(0, Math.min(9, exp))];
 }
 export function fmtOhms(r) {
+  if (r >= 1e9) return `${+(r / 1e9).toFixed(2)} GΩ`;
   if (r >= 1e6) return `${+(r / 1e6).toFixed(2)} MΩ`;
   if (r >= 1e3) return `${+(r / 1e3).toFixed(2)} kΩ`;
-  return `${r} Ω`;
+  return `${+r.toFixed(2)} Ω`;
 }
