@@ -2317,6 +2317,8 @@ app.onView(v => schematic.setOthers(session.others));
 session.on(info => { if (view === '2d') schematic.setOthers(info.others); });
 window.addEventListener('online', () => session.retryNow());
 window.addEventListener('pagehide', () => session.flush());
+// readings and the status pill are written by the simulator, so repaint them in the new language
+window.addEventListener('circuitforge:lang', () => runSim());
 
 // handy for testing from the browser console
 window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, SAVED_CIRCUITS, app, session };
