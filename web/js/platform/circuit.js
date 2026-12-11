@@ -62,6 +62,10 @@ export function normalizeState(raw, ctx) {
     const id = Math.round(p.id);
     if (id < 0 || seen.has(id)) { dropped.push('a part'); continue; }
     seen.add(id);
+    // where the part sits on the 2D diagram, if it has been moved there by hand
+    const sch = isObj(p.sch) && isNum(p.sch.x) && isNum(p.sch.y) && Math.abs(p.sch.x) < 1e5 && Math.abs(p.sch.y) < 1e5
+      ? { x: +p.sch.x.toFixed(2), y: +p.sch.y.toFixed(2), r: isNum(p.sch.r) ? ((Math.round(p.sch.r) % 4) + 4) % 4 : 0 }
+      : null;
     parts.push({
       id,
       type: p.type,
@@ -70,6 +74,7 @@ export function normalizeState(raw, ctx) {
       rot: isNum(p.rot) ? p.rot : 0,
       props: clean(isObj(p.props) ? p.props : {}),
       burnt: p.burnt === true,
+      ...(sch ? { sch } : {}),
     });
   }
   const byId = new Map(parts.map(p => [p.id, p]));

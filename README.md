@@ -13,7 +13,7 @@ It runs entirely on your own PC: no account, no internet, no AI model and no tok
 - **Simulation mode** — hides every reading and locks the circuit so you can only flip switches, like testing a real build.
 - **Build from a diagram** — upload a picture of a schematic (or a Tinkercad export) and the app reads it and lays the circuit out on breadboards, wires and all.
 - **Saved circuits** — 14 ready-made circuits (logic gates, adders, subtractors, 7-segment displays) that build with one click.
-- **2D schematic view** — the same circuit drawn with standard symbols; move parts, wire and edit in either view and the other follows.
+- **2D schematic view** — the same circuit drawn as a circuit diagram (symbols, designators, values, junction dots, ground symbols); wire and edit in either view and the other follows.
 - **Local circuits** — save, rename, duplicate and reopen circuits in this browser (IndexedDB), no account needed.
 - **Accounts and cloud saving** — optional sign-in with Google or email; circuits sync across devices and save automatically.
 - **Real-time collaboration** — a share link with editor or viewer permission, live sync, and avatars of who is here.
@@ -151,7 +151,17 @@ Everyone editing sees each other's changes as they happen, and the avatars in th
 
 ### 2D schematic view
 
-**2D schematic** switches the same circuit to a flat drawing with standard symbols. Both views read and write the same circuit data, so a part moved or a wire added in one view shows up in the other. In the 2D view you can drag parts, click two pins to wire them, click a wire to select it, and zoom, pan and snap to the grid.
+**2D schematic** switches the same circuit to a circuit diagram: standard symbols with designators and values (R1 330 Ω, LED1, U1 7408 …), orthogonal wires with junction dots, and ground symbols wherever a net returns to the negative side of a battery or supply. Both views read and write the same circuit data, so a part or a wire added in one view shows up in the other.
+
+In the 2D view you can:
+
+- **drag a symbol** to move it on the sheet — this moves the drawing only; the part stays where it is on the 3D breadboard;
+- **press R** to turn the selected symbol a quarter turn;
+- **click two pins** to join them with a wire in the circuit itself (pins that are already connected are refused);
+- **click a wire** to select it, and **Del** to delete it;
+- **scroll** to zoom and **right-drag** (or drag the empty sheet) to pan.
+
+Parts that are joined only through the breadboard strips are drawn as plain lines with no wire to click — hover them to see *Joined by the breadboard*.
 
 ### Firebase setup
 

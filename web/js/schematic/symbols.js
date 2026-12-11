@@ -1,0 +1,302 @@
+// The symbols the 2D view draws: one per part type, drawn the way a circuit
+// diagram draws them. Coordinates are local to the symbol, which is centred on
+// (0,0) with y pointing down; the caller rotates and moves the whole symbol.
+import { fmtOhms } from '../sim.js';
+
+export const LIGHT = { ink: '#1f2a37', dim: '#5b6b7d', fill: '#ffffff', accent: '#1e78d6', paper: '#f7f9fc', on: '#e8590c' };
+export const DARK = { ink: '#e6ecf5', dim: '#9fb0c4', fill: '#141b26', accent: '#4c9bf0', paper: '#0c1018', on: '#ffb454' };
+
+/** lines keep this weight on the screen however far the sheet is zoomed */
+export const LINE_PX = 1.6;
+const line = (color, width = LINE_PX) => `stroke="${color}" stroke-width="${width}" vector-effect="non-scaling-stroke"`;
+
+const P = (x, y) => ({ x, y });
+const f = n => +n.toFixed(2);
+const pt = p => `${f(p.x)},${f(p.y)}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ln = (a, b, extra = '') => `<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" ${extra}/>`;
+const pl = (pts, extra = '') => `<polyline points="${pts.map(pt).join(' ')}" ${extra}/>`;
+const pg = (pts, extra = '') => `<polygon points="${pts.map(pt).join(' ')}" ${extra}/>`;
+const ci = (c, r, extra = '') => `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(r)}" ${extra}/>`;
+const rc = (x1, y1, x2, y2, extra = '') => `<rect x="${f(Math.min(x1, x2))}" y="${f(Math.min(y1, y2))}" width="${f(Math.abs(x2 - x1))}" height="${f(Math.abs(y2 - y1))}" ${extra}/>`;
+
+const along = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const dirOf = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / d, y: (b.y - a.y) / d }; };
+const perp = d => ({ x: -d.y, y: d.x });
+const off = (p, n, k) => ({ x: p.x + n.x * k, y: p.y + n.y * k });
+
+function zigzag(a, b, amp = 0.55, n = 6) {
+  const d = dirOf(a, b), nn = perp(d);
+  const pts = [a];
+  for (let i = 1; i <= n; i++) pts.push(off(along(a, b, i / (n + 1)), nn, (i % 2 ? 1 : -1) * amp));
+  pts.push(b);
+  return pts;
+}
+
+/** an arrow head pointing from a towards b */
+function arrowHead(a, b, size, extra) {
+  const d = dirOf(a, b), nn = perp(d);
+  const base = off(b, d, -size);
+  return pg([b, off(base, nn, size * 0.45), off(base, nn, -size * 0.45)], extra);
+}
+
+const ctxOf = c => ({
+  th: c.th,
+  ink: `stroke="${c.th.ink}" stroke-width="${LINE_PX}" vector-effect="non-scaling-stroke" fill="none" stroke-linecap="round" stroke-linejoin="round"`,
+  solid: `fill="${c.th.ink}" stroke="none"`,
+});
+
+const twoPin = (pins, box, prefix, value, body, labels) => ({ prefix, box, pins, value, body: c => body(ctxOf(c), c), labels: labels ? c => labels(ctxOf(c), c) : undefined });
+
+const resistor = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.1, 3, 1.1], 'R',
+  p => fmtOhms(p.props?.ohms ?? 330),
+  c => ln(P(-3, 0), P(-2, 0), c.ink) + pl(zigzag(P(-2, 0), P(2, 0)), c.ink) + ln(P(2, 0), P(3, 0), c.ink),
+);
+
+const led = twoPin(
+  { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -1.9, 3, 1.2], 'LED',
+  p => p.props?.color ?? 'red',
+  (c, o) => {
+    const lit = !!o.live?.on && !o.part.burnt;
+    const tri = pg([P(-0.9, -0.95), P(-0.9, 0.95), P(0.9, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="${lit ? c.th.on : 'none'}"`);
+    const a1 = P(-0.75, -1.2), b1 = P(0.1, -1.75), a2 = P(0.15, -1.2), b2 = P(1.0, -1.75);
+    return ln(P(-3, 0), P(-0.9, 0), c.ink) + tri + ln(P(0.9, -0.95), P(0.9, 0.95), c.ink) + ln(P(0.9, 0), P(3, 0), c.ink)
+      + ln(a1, b1, c.ink) + arrowHead(a1, b1, 0.42, c.solid)
+      + ln(a2, b2, c.ink) + arrowHead(a2, b2, 0.42, c.solid);
+  },
+);
+
+const diode = twoPin(
+  { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -1.1, 3, 1.1], 'D',
+  () => '1N4001',
+  c => ln(P(-3, 0), P(-0.9, 0), c.ink)
+    + pg([P(-0.9, -0.95), P(-0.9, 0.95), P(0.9, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="none"`)
+    + ln(P(0.9, -0.95), P(0.9, 0.95), c.ink) + ln(P(0.9, 0), P(3, 0), c.ink),
+);
+
+const capacitor = twoPin(
+  { pos: P(-3, 0), neg: P(3, 0) }, [-3, -1.3, 3, 1.3], 'C',
+  p => `${p.props?.uf ?? 100} µF`,
+  c => ln(P(-3, 0), P(-0.35, 0), c.ink) + ln(P(-0.35, -1.05), P(-0.35, 1.05), c.ink)
+    + ln(P(0.35, -1.05), P(0.35, 1.05), c.ink) + ln(P(0.35, 0), P(3, 0), c.ink),
+  () => [{ x: -1.0, y: -0.95, text: '+', size: 0.95 }],
+);
+
+const battery = twoPin(
+  { pos: P(0, -3), neg: P(0, 3) }, [-1.4, -3, 2.3, 3], 'BT',
+  () => '9 V',
+  c => ln(P(0, -3), P(0, -0.35), c.ink) + ln(P(-1.15, -0.35), P(1.15, -0.35), c.ink)
+    + ln(P(-0.6, 0.35), P(0.6, 0.35), c.ink) + ln(P(0, 0.35), P(0, 3), c.ink),
+  () => [{ x: 1.6, y: -0.6, text: '+', size: 1 }],
+);
+
+const supply = twoPin(
+  { pos: P(0, -3), neg: P(0, 3) }, [-1.6, -3, 1.6, 3], 'PS',
+  p => `${p.props?.volts ?? 5} V`,
+  c => ln(P(0, -3), P(0, -1.5), c.ink) + ci(P(0, 0), 1.5, c.ink) + ln(P(0, 1.5), P(0, 3), c.ink),
+  () => [{ x: 0, y: -0.72, text: '+', size: 1.1 }, { x: 0, y: 0.78, text: '−', size: 1.1 }],
+);
+
+const isource = twoPin(
+  { pos: P(0, -3), neg: P(0, 3) }, [-1.6, -3, 1.6, 3], 'I',
+  p => `${+(p.props?.amps ?? 0.02)} A`,
+  c => ln(P(0, -3), P(0, -1.5), c.ink) + ci(P(0, 0), 1.5, c.ink) + ln(P(0, 1.5), P(0, 3), c.ink)
+    + ln(P(0, 0.85), P(0, -0.85), c.ink) + arrowHead(P(0, 0.85), P(0, -0.85), 0.5, c.solid),
+);
+
+const buzzer = twoPin(
+  { pos: P(-3, 0), neg: P(3, 0) }, [-3, -1.5, 3, 1.5], 'BZ',
+  () => null,
+  c => ln(P(-3, 0), P(-1.3, 0), c.ink) + ci(P(0, 0), 1.3, c.ink) + ln(P(1.3, 0), P(3, 0), c.ink),
+  () => [{ x: 0, y: 0.05, text: '♪', size: 1.3 }],
+);
+
+const motor = twoPin(
+  { pos: P(-3, 0), neg: P(3, 0) }, [-3, -1.5, 3, 1.5], 'M',
+  () => null,
+  c => ln(P(-3, 0), P(-1.4, 0), c.ink) + ci(P(0, 0), 1.4, c.ink) + ln(P(1.4, 0), P(3, 0), c.ink),
+  () => [{ x: 0, y: 0.05, text: 'M', size: 1.25 }],
+);
+
+const slideSwitch = twoPin(
+  { left: P(-3, -1), right: P(3, -1), common: P(0, 2) }, [-3.4, -2.2, 3.4, 2.8], 'SW',
+  () => null,
+  (c, o) => {
+    const a = P(-1.5, -1), b = P(1.5, -1), m = P(0, 1.5);
+    return ln(P(-3, -1), a, c.ink) + ln(P(3, -1), b, c.ink) + ln(P(0, 2), m, c.ink)
+      + ci(a, 0.28, c.ink) + ci(b, 0.28, c.ink) + ci(m, 0.28, c.ink)
+      + ln(m, (o.part.props?.slide ?? 'left') === 'left' ? a : b, c.ink);
+  },
+);
+
+const pushbutton = twoPin(
+  { '1a': P(-3, 0), '1b': P(-3, 0), '2a': P(3, 0), '2b': P(3, 0) }, [-3.4, -2, 3.4, 1.4], 'S',
+  () => null,
+  (c, o) => {
+    const a = P(-1.3, 0), b = P(1.3, 0);
+    let s = ln(P(-3, 0), a, c.ink) + ln(P(3, 0), b, c.ink) + ci(a, 0.28, c.ink) + ci(b, 0.28, c.ink);
+    if (o.part.props?.pressed) s += ln(a, b, c.ink);
+    else s += ln(P(-1.3, -0.85), P(1.3, -0.85), c.ink) + ln(P(0, -0.85), P(0, -1.5), c.ink) + ln(P(-0.55, -1.5), P(0.55, -1.5), c.ink);
+    return s;
+  },
+);
+
+const pot = twoPin(
+  { end1: P(-3, 0), end2: P(3, 0), wiper: P(0, -3) }, [-3.4, -3, 3.4, 1.2], 'RV',
+  p => fmtOhms(p.props?.ohms ?? 10000),
+  c => ln(P(-3, 0), P(-2, 0), c.ink) + pl(zigzag(P(-2, 0), P(2, 0)), c.ink) + ln(P(2, 0), P(3, 0), c.ink)
+    + ln(P(0, -3), P(0, -1.05), c.ink) + arrowHead(P(0, -3), P(0, -0.8), 0.45, c.solid),
+);
+
+const transistor = type => twoPin(
+  { b: P(-3, 0), c: P(1.2, -3), e: P(1.2, 3) }, [-3, -3.2, 2.9, 3.2], 'Q',
+  () => (type === 'npn' ? '2N2222' : '2N3906'),
+  c => {
+    const col = [P(-1, -0.75), P(1.2, -2.2), P(1.2, -3)];
+    const emi = [P(-1, 0.75), P(1.2, 2.2), P(1.2, 3)];
+    return ln(P(-3, 0), P(-1, 0), c.ink) + ln(P(-1, -1.5), P(-1, 1.5), c.ink)
+      + pl(col, c.ink) + pl(emi, c.ink) + ci(P(0.35, 0), 2.45, c.ink)
+      + (type === 'npn' ? arrowHead(emi[0], emi[1], 0.5, c.solid) : arrowHead(emi[1], emi[0], 0.5, c.solid));
+  },
+);
+
+const servo = twoPin(
+  { vcc: P(-4, -2), gnd: P(-4, 0), sig: P(-4, 2) }, [-4, -3.2, 3.4, 3.2], 'SV',
+  () => null,
+  c => rc(-3, -3, 3, 3, c.ink) + [-2, 0, 2].map(y => ln(P(-4, y), P(-3, y), c.ink)).join(''),
+  () => [
+    { x: -2.55, y: -2, text: 'V+', size: 0.7 }, { x: -2.55, y: 0, text: 'GND', size: 0.7 }, { x: -2.55, y: 2, text: 'SIG', size: 0.7 },
+    { x: 1.05, y: 0, text: 'SERVO', size: 0.9 },
+  ],
+);
+
+/** a DIP package: pins 1..n down the left, 2n..n+1 down the right, like the real chip */
+const chip = n => {
+  const per = n / 2;
+  const pins = {};
+  for (let i = 1; i <= per; i++) pins[String(i)] = P(-4, i - 1 - (per - 1) / 2);
+  for (let j = 0; j < per; j++) pins[String(n - j)] = P(4, j - (per - 1) / 2);
+  const top = -(per - 1) / 2 - 0.9, bottom = (per - 1) / 2 + 0.9;
+  return {
+    prefix: 'U',
+    box: [-4, top - 0.3, 4, bottom + 0.3],
+    pins,
+    hideValue: true,                 // the chip name is written inside the outline
+    value: p => p.props?.chip ?? null,
+    body: c => {
+      const k = ctxOf(c);
+      let s = rc(-3, top, 3, bottom, k.ink) + `<path d="M -0.6 ${f(top)} A 0.6 0.6 0 0 0 0.6 ${f(top)}" ${k.ink}/>`;
+      for (const p of Object.values(pins)) s += ln(p, P(Math.sign(p.x) * 3, p.y), k.ink);
+      return s;
+    },
+    labels: c => [
+      ...Object.entries(pins).map(([name, p]) => ({ x: p.x < 0 ? -2.35 : 2.35, y: p.y, text: name, size: 0.62 })),
+      { x: 0, y: 0, text: String(c.part.props?.chip ?? ''), size: 1 },
+    ],
+  };
+};
+
+const dip = n => {
+  const pins = {};
+  for (let i = 1; i <= n; i++) pins[String(i)] = P(-4, i - 1 - (n - 1) / 2);
+  for (let j = 0; j < n; j++) pins[String(2 * n - j)] = P(4, j - (n - 1) / 2);
+  const top = -(n - 1) / 2 - 0.9, bottom = (n - 1) / 2 + 0.9;
+  return {
+    prefix: 'DIP',
+    box: [-4, top - 0.3, 4, bottom + 0.3],
+    pins,
+    value: () => null,
+    body: c => {
+      const k = ctxOf(c);
+      const on = c.part.props?.on ?? [];
+      let s = rc(-3, top, 3, bottom, k.ink);
+      for (let i = 0; i < n; i++) {
+        const y = i - (n - 1) / 2;
+        const a = P(-1.6, y), b = P(1.6, y);
+        s += ln(P(-4, y), a, k.ink) + ln(P(4, y), b, k.ink) + ci(a, 0.22, k.ink) + ci(b, 0.22, k.ink);
+        s += on[i] ? ln(a, b, k.ink) : ln(a, P(1.45, y - 0.55), k.ink);
+      }
+      return s;
+    },
+    labels: () => Object.entries(pins).map(([name, p]) => ({ x: p.x < 0 ? -2.35 : 2.35, y: p.y, text: name, size: 0.6 })),
+  };
+};
+
+const SEG_ORDER = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
+const sevenseg = (() => {
+  const pins = {};
+  SEG_ORDER.forEach((s, i) => { pins[s] = P(-4, i - 3.5); });
+  pins.com = P(4, 0);
+  pins.com2 = P(4, 0);
+  return {
+    prefix: 'DS',
+    box: [-4, -4.2, 4, 4.2],
+    pins,
+    value: p => (p.props?.common === 'anode' ? 'CA' : 'CC'),
+    body: c => {
+      const k = ctxOf(c);
+      const cx = 0.75, cy = 0, w = 1.9, h = 3.6;
+      const l = cx - w / 2, r = cx + w / 2, t = cy - h / 2, b = cy + h / 2, m = cy;
+      const segs = {
+        a: [P(l, t), P(r, t)], b: [P(r, t), P(r, m)], c: [P(r, m), P(r, b)], d: [P(l, b), P(r, b)],
+        e: [P(l, m), P(l, b)], f: [P(l, t), P(l, m)], g: [P(l, m), P(r, m)],
+      };
+      let s = rc(-3, -4, 3, 4, k.ink);
+      for (const [name, p] of Object.entries(pins)) s += ln(p, P(Math.sign(p.x) * 3, p.y), k.ink);
+      for (const [name, [a, b2]] of Object.entries(segs)) {
+        const lit = (c.live?.segs?.[name] ?? 0) > 0;
+        s += ln(a, b2, `${line(lit ? k.th.on : k.th.dim, lit ? 2.8 : 1.2)} stroke-linecap="round"`);
+      }
+      const dp = (c.live?.segs?.dp ?? 0) > 0;
+      s += ci(P(r + 0.5, b), 0.26, `fill="${dp ? k.th.on : 'none'}" ${line(dp ? k.th.on : k.th.dim, 1.2)}`);
+      return s;
+    },
+    labels: () => [
+      ...SEG_ORDER.map((s, i) => ({ x: -2.35, y: i - 3.5, text: s, size: 0.7 })),
+      { x: 2.2, y: 0, text: 'COM', size: 0.62 },
+    ],
+  };
+})();
+
+export const SYMBOLS = {
+  resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
+  switch: slideSwitch, pushbutton, pot,
+  npn: transistor('npn'), pnp: transistor('pnp'),
+  servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
+};
+
+/** pins that share a spot on the symbol are one terminal: a pushbutton's two legs, a display's two commons */
+const terminalCache = new Map();
+export function terminalsOf(type) {
+  let map = terminalCache.get(type);
+  if (!map) {
+    map = {};
+    const seen = new Map();
+    for (const [pin, p] of Object.entries(SYMBOLS[type]?.pins ?? {})) {
+      const k = `${p.x},${p.y}`;
+      if (!seen.has(k)) seen.set(k, seen.size);
+      map[pin] = seen.get(k);
+    }
+    terminalCache.set(type, map);
+  }
+  return map;
+}
+
+/** rotate a local point by whole quarter turns, clockwise on the page */
+export function rotate(p, r) {
+  const a = ((r % 4) + 4) % 4;
+  if (a === 0) return { x: p.x, y: p.y };
+  if (a === 1) return { x: -p.y, y: p.x };
+  if (a === 2) return { x: -p.x, y: -p.y };
+  return { x: p.y, y: -p.x };
+}
+
+/** the way a pin leaves its symbol, so wires and ground symbols point away from the body */
+export function outward(p) {
+  if (Math.abs(p.x) >= Math.abs(p.y)) return { x: Math.sign(p.x) || 1, y: 0 };
+  return { x: 0, y: Math.sign(p.y) || 1 };
+}
+
+export const text = (x, y, s, size, fill, anchor = 'middle') =>
+  `<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="middle" fill="${fill}">${esc(s)}</text>`;

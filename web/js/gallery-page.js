@@ -9,6 +9,9 @@ import { authDialog } from './platform/panels.js';
 import { cloudEnabled } from './platform/firebase.js';
 import { putLocal, newLocalId } from './platform/local.js';
 import { GALLERY_CATEGORIES } from './platform/config.js';
+import { startI18n } from './i18n.js';
+
+startI18n();
 
 const $ = id => document.getElementById(id);
 const grid = $('gal-grid'), searchEl = $('gal-search'), sortEl = $('gal-sort'), catsEl = $('gal-cats'), accountBtn = $('btn-account');

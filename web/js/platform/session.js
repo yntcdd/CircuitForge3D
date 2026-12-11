@@ -4,7 +4,7 @@ import { newLocalId, getLocal, putLocal, listLocal, deleteLocal } from './local.
 import * as cloud from './cloud.js';
 import * as collab from './collab.js';
 import { normalizeState, stableStringify } from './circuit.js';
-import { thumbSvg } from '../schematic/render.js';
+import { thumbSvg } from '../schematic/layout.js';
 
 const AUTOSAVE_MS = 700;
 const PRESENCE_MS = 1200;

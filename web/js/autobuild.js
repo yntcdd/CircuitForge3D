@@ -1261,7 +1261,7 @@ export function autobuild(netlist, layout, opts = {}) {
   warnings.push(...bestTry.warn);
   if (bestTry.overlaps) warnings.push(`${bestTry.overlaps} pair${bestTry.overlaps > 1 ? 's' : ''} of jumpers lie on top of each other in the same row on this layout.`);
   if (bestTry.crossings) warnings.push(`${bestTry.crossings} jumper crossing${bestTry.crossings > 1 ? 's' : ''} couldn't be avoided on this layout.`);
-  if (bestTry.overParts) warnings.push(`${bestTry.overParts} jumper${bestTry.overParts > 1 ? 's pass' : ' passes'} over a part on this layout.`);
+  if (bestTry.overParts) warnings.push(`${bestTry.overParts} jumper${bestTry.overParts > 1 ? 's bridge' : ' bridges'} over a part on this layout.`);
   if (bestTry.diagonals) warnings.push(`${bestTry.diagonals} jumper${bestTry.diagonals > 1 ? 's' : ''} couldn't be laid straight (horizontal or vertical).`);
 
   // ---------- 6. ids + parts

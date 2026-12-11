@@ -6,12 +6,22 @@ import { authDialog, libraryDialog, shareDialog, publishDialog, profileDialog } 
 import { watchAuth, ensureProfile, signOutNow } from './account.js';
 import { listLocal } from './local.js';
 import { cloudEnabled } from './firebase.js';
+import { t } from '../i18n.js';
+
+const DEFAULT_TITLE = 'Untitled circuit';
 
 export function createShell(app, session) {
   const $ = id => document.getElementById(id);
   const titleEl = $('doc-title'), saveEl = $('save-state'), presenceEl = $('presence');
   const accountBtn = $('btn-account'), viewBtn = $('btn-view2d');
   let menu = null, offeredCopy = false;
+
+  const shownTitle = info => (info.title === DEFAULT_TITLE ? t(DEFAULT_TITLE) : info.title);
+  const paintTitle = info => {
+    if (document.activeElement !== titleEl) titleEl.value = shownTitle(info);
+    document.title = `${shownTitle(info)} · CircuitForge 3D`;
+  };
+  window.addEventListener('circuitforge:lang', () => paintTitle(session.info()));
 
   const closeMenu = () => { menu?.remove(); menu = null; };
   window.addEventListener('pointerdown', e => {
@@ -51,8 +61,7 @@ export function createShell(app, session) {
   }
 
   session.on(info => {
-    if (document.activeElement !== titleEl) titleEl.value = info.title;
-    document.title = `${info.title} · CircuitForge 3D`;
+    paintTitle(info);
     saveEl.textContent = statusText(info);
     saveEl.classList.toggle('warn', !!info.error);
     saveEl.classList.toggle('ok', !info.error && !info.dirty && info.kind !== 'none');
@@ -70,7 +79,7 @@ export function createShell(app, session) {
   accountBtn.addEventListener('click', openMenu);
   titleEl.addEventListener('change', () => session.rename(titleEl.value).catch(e => {
     app.toast(e.message ?? String(e), 'warn');
-    titleEl.value = session.info().title;
+    titleEl.value = shownTitle(session.info());
   }));
   titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') titleEl.blur(); });
   $('btn-library').addEventListener('click', () => libraryDialog(app, session));

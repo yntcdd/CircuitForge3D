@@ -33,6 +33,9 @@ button.toggle.on { background: var(--blue); border-color: var(--blue); color: #f
 button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
 button.primary:hover { filter: brightness(1.08); }
 button.danger:hover { background: #fdecec; border-color: var(--danger); color: var(--danger); }
+select.lang { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px;
+  font: inherit; font-size: 13px; cursor: pointer; max-width: 140px; }
+body.dark select.lang { background: #232d3d; }
 
 .status { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid var(--border); }
 .status.idle { color: var(--muted); background: #f4f7fa; }
@@ -249,7 +252,8 @@ input.field:focus, select.field:focus, textarea.field:focus { outline: 2px solid
 .member { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; }
 .member-name { flex: 1; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.schematic { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; background: #f7f9fc; touch-action: none; }
+.schematic { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; background: #f7f9fc; touch-action: none; user-select: none; font-family: system-ui, 'Segoe UI', sans-serif; }
+.schematic text { pointer-events: none; }
 body.view2d .labels, body.view2d .rotate-btn, body.view2d #tip { display: none !important; }
 body.readonly #palette { display: none; }
 body.readonly #btn-undo, body.readonly #btn-redo, body.readonly #btn-clear, body.readonly #btn-import,

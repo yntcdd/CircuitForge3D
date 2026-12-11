@@ -14,7 +14,10 @@ import { createSession } from './platform/session.js';
 import { createShell } from './platform/shell.js';
 import { readCircuitFile } from './platform/circuit.js';
 import { createSchematicView } from './schematic/view.js';
-import { initGeom } from './schematic/render.js';
+import { initGeom } from './schematic/geom.js';
+import { startI18n } from './i18n.js';
+
+startI18n();
 
 // =================================================================== constants
 const TYPES = ['breadboard', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'diode', 'buzzer', 'npn', 'pnp', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
@@ -375,7 +378,7 @@ function createPart(type, opts = {}) {
   scene.add(group);
   const part = {
     id, type, group, model, rot: opts.rot ?? 0, mount: null, pins: {},
-    props: { ...defaultProps(type), ...(opts.props ?? {}) }, burnt: !!opts.burnt,
+    props: { ...defaultProps(type), ...(opts.props ?? {}) }, burnt: !!opts.burnt, sch: opts.sch ?? null,
     brightness: 0, heat: 0, lensMats: [], bands: [], reading: null, segMats: {}, segGlow: {},
   };
 
@@ -662,8 +665,8 @@ function cableCurve(p0, p3) {
 /** a jumper between two breadboard holes: down into each hole, then lying flat and straight
  *  just above the board, like a pre-bent jumper wire (not an arch) */
 const JUMPER_LIFT = 0.55, JUMPER_BEND = 0.3;
-function jumperCurve(p0, p3) {
-  const y = Math.max(p0.y, p3.y) + JUMPER_LIFT;
+function jumperCurve(p0, p3, lift = JUMPER_LIFT) {
+  const y = Math.max(p0.y, p3.y) + lift;
   const t0 = new THREE.Vector3(p0.x, y, p0.z), t3 = new THREE.Vector3(p3.x, y, p3.z);
   const run = t0.distanceTo(t3);
   const r = Math.min(JUMPER_BEND, run / 2.01, (y - Math.min(p0.y, p3.y)) / 2.01);
@@ -678,7 +681,39 @@ function jumperCurve(p0, p3) {
   path.add(new THREE.LineCurve3(a2, p3));
   return path;
 }
-function wireCurve(p0, p3, flat) { return flat ? jumperCurve(p0, p3) : cableCurve(p0, p3); }
+/** how much of a straight run from p0 to p3 lies inside a footprint, as fractions of the run */
+function runInside(p0, p3, x1, x2, z1, z2) {
+  let t0 = 0, t1 = 1;
+  for (const [d, o, lo, hi] of [[p3.x - p0.x, p0.x, x1, x2], [p3.z - p0.z, p0.z, z1, z2]]) {
+    if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return null; continue; }
+    let a = (lo - o) / d, b = (hi - o) / d;
+    if (a > b) [a, b] = [b, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+    if (t0 > t1) return null;
+  }
+  return [t0, t1];
+}
+/** a jumper whose run crosses a part is bent up and over it, so no wire ever cuts through a body */
+function liftOver(p0, p3) {
+  let top = -Infinity;
+  for (const part of parts.values()) {
+    if (part.type === 'breadboard') continue;
+    const b = templates[part.type]?.box;
+    if (!b) continue;
+    part.model.updateWorldMatrix(true, false);
+    const m = part.model.matrixWorld;
+    let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity, y = -Infinity;
+    for (const [x, z] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]]) {
+      const v = new THREE.Vector3(x, b.max.y, z).applyMatrix4(m);
+      x1 = Math.min(x1, v.x); x2 = Math.max(x2, v.x); z1 = Math.min(z1, v.z); z2 = Math.max(z2, v.z); y = Math.max(y, v.y);
+    }
+    const span = runInside(p0, p3, x1, x2, z1, z2);
+    if (!span || (span[0] <= 0 && span[1] >= 1)) continue;      // no crossing, or both ends are under the part
+    top = Math.max(top, y);
+  }
+  return top > -Infinity ? top - Math.max(p0.y, p3.y) + 0.45 : JUMPER_LIFT;
+}
+function wireCurve(p0, p3, flat) { return flat ? jumperCurve(p0, p3, liftOver(p0, p3)) : cableCurve(p0, p3); }
 function buildWire(w) {
   const p0 = epWorld(w.a), p3 = epWorld(w.b);
   const flat = w.a.kind === 'hole' && w.b.kind === 'hole';
@@ -1410,7 +1445,7 @@ for (const type of TYPES) {
   card.innerHTML = `<img src="assets/thumbs/${type}.png" alt=""><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
   card.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (view === '2d') { const c = schematic.center(); app.placeNew(type, c.x, c.z); return; }
+    if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
     startPlacing(type);
   });
   listEl.appendChild(card);
@@ -1667,7 +1702,8 @@ window.addEventListener('keydown', e => {
     if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; }
   }
   if (k === 'r') {
-    if (placing) { placing.rot = (placing.rot + 1) % 4; const pos = worldPos(placing); placePart(placing, pos.x, pos.z, false); }
+    if (view === '2d') schematic.rotateSelected();
+    else if (placing) { placing.rot = (placing.rot + 1) % 4; const pos = worldPos(placing); placePart(placing, pos.x, pos.z, false); }
     else if (selected?.kind === 'part') { pushUndo(); rotatePart(parts.get(selected.id)); runSim(); }
   }
   if ((k === 'delete' || k === 'backspace') && selected) {
@@ -1684,7 +1720,13 @@ function serialize() {
   const list = [...parts.values()].filter(p => p !== placing);
   return {
     version: 3,
-    parts: list.map(p => { const pos = worldPos(p); return { id: p.id, type: p.type, x: +pos.x.toFixed(3), z: +pos.z.toFixed(3), rot: p.rot, props: p.props, burnt: p.burnt }; }),
+    parts: list.map(p => {
+      const pos = worldPos(p);
+      return {
+        id: p.id, type: p.type, x: +pos.x.toFixed(3), z: +pos.z.toFixed(3), rot: p.rot, props: p.props, burnt: p.burnt,
+        ...(p.sch ? { sch: { x: p.sch.x, y: p.sch.y, r: p.sch.r } } : {}),
+      };
+    }),
     wires: [...wires.values()].map(w => ({ id: w.id, a: w.a, b: w.b, color: w.color })),
   };
 }
@@ -2186,6 +2228,34 @@ const app = {
     runSim();
     return p.id;
   },
+  /** which board every part is plugged into, so the diagram can follow the strips */
+  mounts() {
+    const out = {};
+    for (const p of parts.values()) if (p.mount != null) out[p.id] = p.mount;
+    return out;
+  },
+  /** drop a new part on the diagram: it lands on the workbench and appears where the sheet was clicked */
+  placeNew2d(type, sx, sy) {
+    if (!canEdit() || !TYPES.includes(type)) return null;
+    cancelModes();
+    pushUndo();
+    const p = createPart(type);
+    const t = controls.target, n = parts.size;
+    placePart(p, t.x + ((n % 5) - 2) * 3, t.z + ((n % 3) - 1) * 3, true);
+    p.sch = { x: sx, y: sy, r: 0 };
+    refreshPickLists();
+    select({ kind: 'part', id: p.id });
+    runSim();
+    save();
+    return p.id;
+  },
+  beginSchematicDrag() { if (canEdit()) pushUndo(); },
+  setSchematic(id, pos) {
+    const p = parts.get(id);
+    if (!p || !canEdit()) return;
+    p.sch = { x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), r: ((Math.round(pos.r ?? 0) % 4) + 4) % 4 };
+  },
+  commitSchematic() { save(); },
   movePart(id, x, z, commit = true) {
     const p = parts.get(id);
     if (!p || !canEdit()) return;
