@@ -53,24 +53,35 @@ function placeSymbols(parts) {
     else waiting.push({ p, def });
   }
 
-  // parts nobody has placed follow the workbench: rows by depth, left to right inside a row
-  const rows = [];
-  for (const item of [...waiting].sort((a, b) => a.p.z - b.p.z || a.p.id - b.p.id)) {
-    const row = rows[rows.length - 1];
-    if (row && item.p.z - row[0].p.z <= 4) row.push(item);
-    else rows.push([item]);
-  }
-  let cursorX = 0, cursorY = 0;
-  for (const row of rows) {
-    row.sort((a, b) => a.p.x - b.p.x || a.p.id - b.p.id);
+  // Loop layout: place source at top, arrange others in a chain below forming a loop
+  const sourceTypes = new Set(['battery', 'supply', 'isource']);
+  const sourceIdx = waiting.findIndex(w => sourceTypes.has(w.p.type));
+  
+  if (sourceIdx >= 0 && waiting.length > 1) {
+    // Extract source and sort others by connectivity
+    const source = waiting.splice(sourceIdx, 1)[0];
+    const sourceSize = boxOf(source.def.box, 0, 0, 0);
+    const sourceW = sourceSize.x2 - sourceSize.x1;
+    
+    // Place source at top center
+    const sourceX = ROW_WIDTH / 2 - sourceW / 2;
+    const sourceY = 0;
+    out.push(symbolOf(source.p, source.def, sourceX, sourceY - sourceSize.y1, 0));
+    
+    // Arrange others in a loop: top row goes right, bottom row comes back left
+    const half = Math.ceil(waiting.length / 2);
+    const topRow = waiting.slice(0, half);
+    const bottomRow = waiting.slice(half).reverse();
+    
+    let cursorX = 0, topY = sourceSize.y2 - sourceSize.y1 + GAP * 2;
     let rowH = 0;
-    for (const { p, def } of row) {
+    
+    // Top row: left to right
+    for (const { p, def } of topRow) {
       const r = autoRotation(p, def);
       const size = boxOf(def.box, 0, 0, r);
       const w = size.x2 - size.x1, h = size.y2 - size.y1;
-      if (cursorX > 0 && cursorX + w > ROW_WIDTH) { cursorY += rowH + GAP; cursorX = 0; rowH = 0; }
-      let x = cursorX - size.x1, y = cursorY - size.y1;
-      // keep clear of the symbols the user has already placed
+      let x = cursorX - size.x1, y = topY - size.y1;
       for (let i = 0; i < 60; i++) {
         const box = boxOf(def.box, x, y, r);
         const hit = out.find(s => box.x1 < s.box.x2 + 1 && box.x2 > s.box.x1 - 1 && box.y1 < s.box.y2 + 1 && box.y2 > s.box.y1 - 1);
@@ -81,8 +92,55 @@ function placeSymbols(parts) {
       cursorX += w + GAP;
       rowH = Math.max(rowH, h);
     }
-    cursorY += rowH + GAP;
-    cursorX = 0;
+    
+    // Bottom row: right to left (creates the loop return path)
+    let bottomX = cursorX - GAP;
+    const bottomY = topY + rowH + GAP * 2;
+    for (const { p, def } of bottomRow) {
+      const r = autoRotation(p, def);
+      const size = boxOf(def.box, 0, 0, r);
+      const w = size.x2 - size.x1, h = size.y2 - size.y1;
+      bottomX -= w + GAP;
+      let x = bottomX - size.x1, y = bottomY - size.y1;
+      for (let i = 0; i < 60; i++) {
+        const box = boxOf(def.box, x, y, r);
+        const hit = out.find(s => box.x1 < s.box.x2 + 1 && box.x2 > s.box.x1 - 1 && box.y1 < s.box.y2 + 1 && box.y2 > s.box.y1 - 1);
+        if (!hit) break;
+        y = hit.box.y2 + GAP - size.y1;
+      }
+      out.push(symbolOf(p, def, x, y, r));
+    }
+  } else {
+    // Fallback: original row-based layout
+    const rows = [];
+    for (const item of [...waiting].sort((a, b) => a.p.z - b.p.z || a.p.id - b.p.id)) {
+      const row = rows[rows.length - 1];
+      if (row && item.p.z - row[0].p.z <= 4) row.push(item);
+      else rows.push([item]);
+    }
+    let cursorX = 0, cursorY = 0;
+    for (const row of rows) {
+      row.sort((a, b) => a.p.x - b.p.x || a.p.id - b.p.id);
+      let rowH = 0;
+      for (const { p, def } of row) {
+        const r = autoRotation(p, def);
+        const size = boxOf(def.box, 0, 0, r);
+        const w = size.x2 - size.x1, h = size.y2 - size.y1;
+        if (cursorX > 0 && cursorX + w > ROW_WIDTH) { cursorY += rowH + GAP; cursorX = 0; rowH = 0; }
+        let x = cursorX - size.x1, y = cursorY - size.y1;
+        for (let i = 0; i < 60; i++) {
+          const box = boxOf(def.box, x, y, r);
+          const hit = out.find(s => box.x1 < s.box.x2 + 1 && box.x2 > s.box.x1 - 1 && box.y1 < s.box.y2 + 1 && box.y2 > s.box.y1 - 1);
+          if (!hit) break;
+          y = hit.box.y2 + GAP - size.y1;
+        }
+        out.push(symbolOf(p, def, x, y, r));
+        cursorX += w + GAP;
+        rowH = Math.max(rowH, h);
+      }
+      cursorY += rowH + GAP;
+      cursorX = 0;
+    }
   }
 
   // designators: R1, R2, C1, ... numbered by the order the parts were created

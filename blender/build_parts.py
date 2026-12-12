@@ -701,53 +701,159 @@ def build_transistor(kind):
     return root
 
 
-# ================================================================= DC MOTOR (hobby motor standing on two leads)
+# ================================================================= DC MOTOR (130-size hobby motor standing on its two leads)
 MOT_LEG_BELOW = 1.0
+
+M["copper"] = material("Copper_Tab", (0.86, 0.52, 0.28), metallic=1.0, rough=0.3)
+M["bronze"] = material("Bronze_Bushing", (0.72, 0.55, 0.25), metallic=1.0, rough=0.35)
+M["motor_cap"] = material("Motor_EndCap_Plastic", (0.08, 0.08, 0.09), rough=0.45)
+M["motor_dark"] = material("Motor_Vent", (0.05, 0.05, 0.055), rough=0.8)
+M["prop"] = material("Motor_Prop", (0.95, 0.62, 0.05), rough=0.4)
+M["wire_red"] = material("Wire_Red", (0.78, 0.06, 0.05), rough=0.45)
+M["wire_black"] = material("Wire_Black", (0.04, 0.04, 0.045), rough=0.45)
+M["wire_brown"] = material("Wire_Brown", (0.3, 0.15, 0.07), rough=0.45)
+M["wire_orange"] = material("Wire_Orange", (0.95, 0.45, 0.04), rough=0.45)
+M["servo_body"].diffuse_color = (0.08, 0.3, 0.85, 1)
+for _n in M["servo_body"].node_tree.nodes:
+    if _n.type == "BSDF_PRINCIPLED":
+        set_input(_n, "Base Color", (0.08, 0.3, 0.85, 1))
+        set_input(_n, "Roughness", 0.3)
+        set_input(_n, "Coat Weight", 0.5)
+M["servo_label"] = material("Servo_Label", (0.95, 0.95, 0.95), rough=0.5)
+M["servo_label_text"] = material("Servo_Label_Text", (0.08, 0.1, 0.25), rough=0.6)
+M["horn"] = material("Servo_Horn_Plastic", (0.97, 0.97, 0.95), rough=0.45)
+
+
+def flat_circle(r, flat, steps=64):
+    """A circle of radius r with two flats at y = +-flat (the shape of a hobby motor can)."""
+    pts = []
+    for i in range(steps):
+        a = math.tau * i / steps
+        x, y = r * math.cos(a), r * math.sin(a)
+        if abs(y) > flat:
+            y = math.copysign(flat, y)
+            x = math.copysign(math.sqrt(max(r * r - flat * flat, 0)), x) if abs(x) > math.sqrt(max(r * r - flat * flat, 0)) else x
+        pts.append((x, y))
+    out = []                                         # drop repeated points the clipping made
+    for p in pts:
+        if not out or (abs(p[0] - out[-1][0]) > 1e-4 or abs(p[1] - out[-1][1]) > 1e-4):
+            out.append(p)
+    return out
 
 
 def build_motor():
-    """A small hobby motor standing on the board. The shaft and propeller turn with the current,
-    and swapping the two leads reverses the direction."""
+    """A 130-size hobby motor (20 mm across, 25 mm long) standing on its two leads, shaft up.
+    The shaft and propeller turn with the current; swapping the leads reverses the direction."""
     root = empty("Motor", (0, 0, 0), None, kind="motor")
-    z0, r, h = 0.5, 1.6, 3.2
-    make("Motor_Can", bm_cyl(r, h, (0, 0, z0 + h / 2), segs=48), M["steel"], root, smooth=True, bevel=0.08)
-    make("Motor_Band", bm_cyl(r + 0.03, 0.7, (0, 0, z0 + 1.0), segs=48), M["dip_body_blue"], root, smooth=True)
-    make("Motor_EndCap", bm_cyl(r - 0.06, 0.5, (0, 0, z0 + h + 0.2), segs=48), M["chip"], root, smooth=True, bevel=0.06)
-    rotor = empty("Motor_Rotor", (0, 0, z0 + h + 0.45), root, role="rotor")
-    make("Motor_Shaft", bm_cyl(0.12, 1.3, (0, 0, z0 + h + 1.0), segs=16), M["lead"], rotor, smooth=True)
-    hub_z = z0 + h + 1.6
-    blades = [bm_cyl(0.34, 0.3, (0, 0, hub_z), segs=20)]
+    R, FLAT = 3.94, 2.95                             # 20 mm round, 15 mm across the flats
+    zc0, zc1 = 1.7, 3.2                              # plastic end cap (terminal end)
+    z1 = 11.1                                        # top of the steel can
+    make("Motor_EndCap", bm_prism(flat_circle(R - 0.06, FLAT - 0.05), zc0, zc1), M["motor_cap"], root,
+         smooth=True, bevel=0.12, sharp_angle=50)
+    make("Motor_Can", bm_prism(flat_circle(R, FLAT), zc1, z1), M["steel"], root, smooth=True, bevel=0.18, sharp_angle=50)
+    # crimp ring where the can is rolled over the cap, and the stamped vent slots near the top
+    make("Motor_Crimp", bm_prism(flat_circle(R + 0.04, FLAT + 0.04), zc1, zc1 + 0.25), M["steel"], root, smooth=True, sharp_angle=50)
+    vents = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            vents.append(bm_box((0.9, 0.08, 0.35), (sx * 1.6, sy * (FLAT + 0.02), z1 - 1.4)))
+    make("Motor_Vents", vents, M["motor_dark"], root)
+    # top: raised boss, bronze bushing, shaft
+    make("Motor_Boss", bm_cyl(1.25, 0.4, (0, 0, z1 + 0.2), segs=40), M["steel"], root, smooth=True, bevel=0.08)
+    make("Motor_Bushing", bm_cyl(0.55, 0.3, (0, 0, z1 + 0.55), segs=24), M["bronze"], root, smooth=True)
+    make("Motor_TopVents", [bm_box((0.35, 0.7, 0.04), (sx * 2.3, 0, z1 + 0.01)) for sx in (-1, 1)], M["motor_dark"], root)
+    rotor = empty("Motor_Rotor", (0, 0, z1 + 0.7), root, role="rotor")
+    make("Motor_Shaft", bm_cyl(0.2, 2.2, (0, 0, z1 + 1.6), segs=16), M["lead"], rotor, smooth=True)
+    # push-on propeller so the spin is easy to see
+    hub_z = z1 + 2.3
+    prop = [bm_cyl(0.55, 0.7, (0, 0, hub_z), segs=24), bm_cyl(0.35, 0.25, (0, 0, hub_z + 0.45), segs=20)]
     for i in range(3):
-        blade = bm_box((1.45, 0.55, 0.08), (0.95, 0, hub_z))
-        bmesh.ops.rotate(blade, cent=(0, 0, hub_z), matrix=Matrix.Rotation(i * math.tau / 3, 3, "Z"), verts=blade.verts)
-        blades.append(blade)
-    make("Motor_Prop", blades, M["btn_cap"], rotor)
-    legs = [bm_box((0.14, 0.14, MOT_LEG_BELOW + z0 + 0.1), (x, 0, (z0 + 0.1 - MOT_LEG_BELOW) / 2)) for x in (-1, 1)]
+        blade = bmesh.new()
+        L, w0, w1 = 3.3, 0.8, 1.3
+        outline = [(0.4, -w0 / 2), (L * 0.75, -w1 / 2), (L, -w1 * 0.25), (L, w1 * 0.25), (L * 0.75, w1 / 2), (0.4, w0 / 2)]
+        merge(blade, bm_prism(outline, -0.06, 0.06))
+        bmesh.ops.rotate(blade, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(22), 3, "X"), verts=blade.verts)
+        bmesh.ops.rotate(blade, cent=(0, 0, 0), matrix=Matrix.Rotation(i * math.tau / 3, 3, "Z"), verts=blade.verts)
+        bmesh.ops.translate(blade, vec=(0, 0, hub_z), verts=blade.verts)
+        prop.append(blade)
+    make("Motor_Prop", prop, M["prop"], rotor, smooth=True, sharp_angle=30)
+    # brass terminal tabs on the end cap, then a red and a black lead bent down into the board
+    tabs = [bm_box((0.6, 0.12, 0.9), (sx * 2.2, 0, zc0 - 0.3)) for sx in (-1, 1)]
+    make("Motor_Tabs", tabs, M["copper"], root)
+    make("Motor_Solder", [bm_sphere(0.2, (sx * 2.2, 0, zc0 - 0.62), segs=12) for sx in (-1, 1)], M["lead"], root, smooth=True)
+    for sx, mat, nm in ((-1, M["wire_red"], "Red"), (1, M["wire_black"], "Black")):
+        pts = [(sx * 2.2, 0, zc0 - 0.62), (sx * 2.0, 0, 0.75), (sx * 1.0, 0, 0.35), (sx * 1.0, 0, 0.0)]
+        make(f"Motor_Lead{nm}", bm_polyline(pts, 0.13), mat, root, smooth=True)
+    legs = [bm_box((0.12, 0.12, MOT_LEG_BELOW + 0.1), (x, 0, (0.1 - MOT_LEG_BELOW) / 2)) for x in (-1, 1)]
     make("Motor_Legs", legs, M["lead"], root)
+    make("Motor_Plus", [bm_text("+", 0.7, (-2.2, -(FLAT - 0.05) - 0.01, (zc0 + zc1) / 2), rot=(math.pi / 2, 0, 0))], M["post_red"], root)
     empty("Motor_Pos", (-1, 0, 0), root, pin="pos")
     empty("Motor_Neg", (1, 0, 0), root, pin="neg")
     return root
 
 
-# ================================================================= MICRO SERVO (3-pin header: GND, VCC, SIG)
+# ================================================================= MICRO SERVO (9 g servo; its cable ends in a 3-pin plug: GND, VCC, SIG)
 SV_LEG_BELOW = 1.0
 
 
 def build_servo():
-    """A micro servo standing on its 3-pin header. The horn turns on the output shaft."""
+    """A 9 g micro servo (22.2 x 11.8 x 22.7 mm, tabs 32 mm) standing beside the 3-pin plug its
+    brown / red / orange cable ends in. The plug sits on the three pins; the horn turns on the shaft."""
     root = empty("Servo", (0, 0, 0), None, kind="servo")
-    z0, W, D, H = 0.6, 7.6, 4.0, 4.2
-    make("Servo_Body", bm_box((W, D, H), (0, 0, z0 + H / 2)), M["servo_body"], root, bevel=0.08)
-    make("Servo_Tabs", [bm_box((0.9, D, 0.3), (sx * (W / 2 + 0.4), 0, z0 + H * 0.62)) for sx in (-1, 1)], M["servo_body"], root)
-    make("Servo_Label", [bm_text("SERVO", 0.6, (0, -D / 2 - 0.01, z0 + H * 0.55), rot=(math.pi / 2, 0, 0))], M["psu_text"], root)
-    sx = -W / 2 + 1.5                                    # output shaft sits over one end
-    make("Servo_Tower", bm_cyl(1.15, 1.0, (sx, 0, z0 + H + 0.5), segs=32), M["servo_body"], root, smooth=True, bevel=0.05)
-    make("Servo_Shaft", bm_cyl(0.3, 0.5, (sx, 0, z0 + H + 1.2), segs=16), M["lead"], root, smooth=True)
-    horn = empty("Servo_Horn", (sx, 0, z0 + H + 1.45), root, role="horn")
-    make("Servo_HornHub", bm_cyl(0.55, 0.25, (sx, 0, z0 + H + 1.55), segs=24), M["dip_lever"], horn, smooth=True)
-    make("Servo_HornArm", [bm_box((3.0, 0.55, 0.14), (sx + 1.3, 0, z0 + H + 1.55)),
-                           bm_box((1.2, 0.55, 0.14), (sx - 0.6, 0, z0 + H + 1.55))], M["dip_lever"], horn, bevel=0.03)
-    legs = [bm_box((0.14, 0.14, SV_LEG_BELOW + z0 + 0.1), (x, 0, (z0 + 0.1 - SV_LEG_BELOW) / 2)) for x in (-1, 0, 1)]
+    W, L = 4.65, 8.74                                 # across (x), along (y)
+    y0 = 1.7                                          # near end of the case (the cable end)
+    yc = y0 + L / 2
+    zb, zm, zt = 1.55, 7.55, 8.94                     # seams: bottom cover | middle | top cover
+    g = 0.05
+    shells = [bm_box((W, L, zb - g), (0, yc, (zb - g) / 2)),
+              bm_box((W, L, zm - zb - g), (0, yc, (zb + zm) / 2)),
+              bm_box((W, L, zt - zm), (0, yc, (zm + zt) / 2))]
+    make("Servo_Body", shells, M["servo_body"], root, bevel=0.1)
+    make("Servo_Seams", [bm_box((W - 0.12, L - 0.12, 0.12), (0, yc, z)) for z in (zb - g / 2, zm - g / 2)], M["motor_dark"], root)
+    # mounting tabs with their screw holes and slots
+    tz = 6.4
+    tabs = []
+    for sy in (-1, 1):
+        tabs.append(bm_box((W, 1.95, 0.95), (0, yc + sy * (L / 2 + 0.97), tz)))
+    make("Servo_Tabs", tabs, M["servo_body"], root, bevel=0.06)
+    make("Servo_TabHoles", [bm_cyl(0.42, 0.97, (0, yc + sy * (L / 2 + 1.05), tz), segs=20) for sy in (-1, 1)]
+         + [bm_box((0.32, 0.9, 0.97), (0, yc + sy * (L / 2 + 1.55), tz)) for sy in (-1, 1)], M["motor_dark"], root)
+    # top: the round gear boss over the output shaft, plus the small idler bump
+    sy_shaft = yc + L / 2 - W / 2                      # output shaft centred over the far end
+    make("Servo_Boss", bm_cyl(W / 2 - 0.02, 1.55, (0, sy_shaft, zt + 0.77), segs=48), M["servo_body"], root, smooth=True, bevel=0.08)
+    make("Servo_Bump", bm_cyl(1.05, 1.55, (0, sy_shaft - 2.2, zt + 0.77), segs=32), M["servo_body"], root, smooth=True, bevel=0.06)
+    make("Servo_Spline", bm_cyl(0.48, 0.55, (0, sy_shaft, zt + 1.8), segs=24), M["horn"], root, smooth=True)
+    # stick-on label on both wide faces
+    for sx in (-1, 1):
+        rot = (math.pi / 2, 0, sx * math.pi / 2)
+        make(f"Servo_Label{'R' if sx > 0 else 'L'}", bm_box((0.02, L - 1.2, 3.0), (sx * (W / 2 + 0.01), yc, (zb + zm) / 2 + 0.2)),
+             M["servo_label"], root)
+        make(f"Servo_Text{'R' if sx > 0 else 'L'}",
+             [bm_text("MICRO SERVO", 0.62, (sx * (W / 2 + 0.03), yc, (zb + zm) / 2 + 0.75), rot=rot),
+              bm_text("9g", 0.95, (sx * (W / 2 + 0.03), yc, (zb + zm) / 2 - 0.45), rot=rot)], M["servo_label_text"], root)
+    # horn: a white two-arm horn with its little holes, on the splined shaft
+    hz = zt + 2.15
+    horn = empty("Servo_Horn", (0, sy_shaft, hz), root, role="horn")
+    arms = [bm_cyl(1.3, 0.75, (0, sy_shaft, hz - 0.05), segs=32)]
+    for direction, length in ((1, 6.2), (-1, 4.2)):
+        arc = [(length + 0.55 * math.sin(math.pi * i / 10), -0.55 * math.cos(math.pi * i / 10)) for i in range(1, 10)]
+        pts = [(0.0, -1.0), (length, -0.55)] + arc + [(length, 0.55), (0.0, 1.0)]
+        bm = bm_prism([(direction * x, y) for x, y in pts] if direction > 0 else [(direction * x, y) for x, y in reversed(pts)], -0.25, 0.25)
+        bmesh.ops.translate(bm, vec=(0, sy_shaft, hz + 0.05), verts=bm.verts)
+        arms.append(bm)
+    make("Servo_HornArms", arms, M["horn"], horn, smooth=True, sharp_angle=40)
+    holes = [bm_cyl(0.19, 0.06, (d * x, sy_shaft, hz + 0.31), segs=12) for d, n in ((1, 6), (-1, 4)) for x in [1.4 + i * 0.95 for i in range(n)]]
+    holes.append(bm_cyl(0.42, 0.06, (0, sy_shaft, hz + 0.31), segs=20))
+    make("Servo_HornHoles", holes, M["motor_dark"], horn)
+    # the cable: brown (GND), red (+5 V), orange (signal) leaving the near end, into a black plug on the pins
+    for i, (mat, nm) in enumerate(((M["wire_brown"], "Brown"), (M["wire_red"], "Red"), (M["wire_orange"], "Orange"))):
+        o = i - 1
+        pts = [(o * 0.36, y0 + 0.3, 1.0), (o * 0.36, y0 - 0.25, 1.0), (o * 0.45, y0 - 0.85, 1.5),
+               (o * 0.8, 0.75, 2.55), (o * 1.0, 0.2, 2.8), (o * 1.0, 0.0, 2.5)]
+        make(f"Servo_Wire{nm}", bm_polyline(pts, 0.17), mat, root, smooth=True)
+    make("Servo_Plug", bm_box((3.0, 1.0, 2.5), (0, 0, 1.25)), M["post_black"], root, bevel=0.06)
+    make("Servo_PlugWindows", [bm_box((0.35, 0.04, 0.6), (x, -0.51, 1.6)) for x in (-1, 0, 1)], M["motor_dark"], root)
+    legs = [bm_box((0.16, 0.16, SV_LEG_BELOW + 0.1), (x, 0, (0.1 - SV_LEG_BELOW) / 2)) for x in (-1, 0, 1)]
     make("Servo_Legs", legs, M["lead"], root)
     for name, x in (("gnd", -1), ("vcc", 0), ("sig", 1)):
         empty(f"Servo_{name}", (x, 0, 0), root, pin=name)

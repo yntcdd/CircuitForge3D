@@ -19,3 +19,6 @@ firebase.json
 .firebaserc
 firebase-public/
 .firebase/
+
+# Qoder agent setup (not part of the app)
+.qoder/

@@ -140,7 +140,7 @@ sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
 const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0 };
-const LIGHT_NIGHT = { hemi: 0.05, sun: 0.08, env: 0.05, bg: 1 };
+const LIGHT_NIGHT = { hemi: 0.02, sun: 0.03, env: 0.02, bg: 1 };
 const lightNow = { ...LIGHT_DAY };
 let night = false;
 
@@ -188,6 +188,37 @@ window.addEventListener('resize', () => {
   composer.setSize(window.innerWidth, window.innerHeight);
   labelRenderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+// 2D sprite system for flat view
+const thumbTextures = {};
+const thumbLoader = new THREE.TextureLoader();
+async function loadThumbTextures() {
+  for (const type of TYPES) {
+    const tex = await thumbLoader.loadAsync(`assets/thumbs/${type}.png`);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    thumbTextures[type] = tex;
+  }
+}
+loadThumbTextures();
+
+function createPartSprite(part) {
+  const tex = thumbTextures[part.type];
+  if (!tex) return null;
+  const t = templates[part.type];
+  const box = t.box;
+  const w = box.max.x - box.min.x;
+  const h = box.max.z - box.min.z;
+  const aspect = tex.image.width / tex.image.height;
+  const scale = Math.max(w, h) * 1.2;
+  const geom = new THREE.PlaneGeometry(scale * aspect, scale);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(0, box.max.y + 0.1, 0);
+  mesh.visible = false;
+  mesh.userData.partId = part.id;
+  return mesh;
+}
 
 // the top bar wraps onto a second row on a narrow window; the panels below it follow its height
 const topbar = document.getElementById('topbar');
@@ -459,6 +490,10 @@ function createPart(type, opts = {}) {
   part.meter = new CSS2DObject(div);
   part.meter.position.set(0, t.box.max.y + (SOURCES.has(type) ? 1.5 : 1.2), 0);
   if (type !== 'breadboard') group.add(part.meter);
+
+  // 2D sprite for flat view
+  part.sprite = createPartSprite(part);
+  if (part.sprite) group.add(part.sprite);
 
   parts.set(id, part);
   refreshPickLists();
@@ -1097,7 +1132,7 @@ function runSim() {
       r.current = -I;
       r.shorted = !p.props.ideal && r.current > (p.type === 'battery' ? SPECS.battery.shortAmps : SPECS.supply.shortAmps);
       if (r.shorted && !p.reading?.shorted) {
-        toast(`⚠️ <b>Short circuit!</b> ${fmtI(r.current)} is pouring straight out of the ${p.type === 'battery' ? 'battery' : 'power supply'}. Remove that wire!`, 'warn', 7000);
+        toast(`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> <b>Short circuit!</b> ${fmtI(r.current)} is pouring straight out of the ${p.type === 'battery' ? 'battery' : 'power supply'}. Remove that wire!`, 'warn', 7000);
         blip(140, 0.35, 'sawtooth', 0.05);
       }
       shorted ||= r.shorted;
@@ -1164,8 +1199,8 @@ function runSim() {
   runSim.lastLit = lit;
 
   statusEl.hidden = false;
-  if (simMode) { statusEl.className = 'status idle'; statusEl.textContent = '▶ Simulation mode · click the switches'; }
-  else if (shorted) { statusEl.className = 'status short'; statusEl.textContent = '⚠️ Short circuit'; }
+  if (simMode) { statusEl.className = 'status idle'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-2px"><path d="M4 2l10 6-10 6V2z"/></svg> Simulation mode · click the switches'; }
+  else if (shorted) { statusEl.className = 'status short'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> Short circuit'; }
   else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `🔢 Display shows ${shown.join(' ')}`; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
   else if (live.some(p => SOURCES.has(p.type) && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
@@ -1379,7 +1414,7 @@ function renderInspector() {
     } else if (p.type === 'switch') {
       html += row('Position', p.props.slide === 'left' ? 'Left' : 'Right') + row('Current', fmtI(Math.abs(r.current ?? 0)));
       html += `<p class="note">The middle pin connects to the <b>left</b> pin when slid left, and to the <b>right</b> pin when slid right.</p>`;
-      html += `<div class="btns"><button data-act="toggle" class="primary">Slide ${p.props.slide === 'left' ? 'right ▶' : '◀ left'}</button></div>`;
+      html += `<div class="btns"><button data-act="toggle" class="primary">Slide ${p.props.slide === 'left' ? 'right <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M1 7h11M9 4l3 3-3 3"/></svg>' : '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M15 7H4M7 4L4 7l3 3"/></svg> left'}</button></div>`;
     } else if (isDip(p.type)) {
       html += `<div class="label">Switches (click one, or click a lever on the box)</div><div class="chips">${p.props.on.map((on, k) =>
         `<button class="chip ${on ? 'sel' : ''}" data-dip="${k}">${k + 1}${dipName(p, k)}: ${on ? 'ON' : 'off'}</button>`).join('')}</div>`;
@@ -1942,8 +1977,8 @@ function setSimMode(on) {
   simMode = on;
   document.body.classList.toggle('sim', on);
   const simBtn = document.getElementById('btn-sim');
-  simBtn.textContent = on ? '■' : '▶';
-  simBtn.setAttribute('aria-label', on ? '■ Stop simulation' : 'Simulate');
+  simBtn.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>';
+  simBtn.setAttribute('aria-label', on ? 'Stop simulation' : 'Simulate');
   toggleBtn('btn-flow', showFlow);
   runSim();                                        // redraws the status line and the supply screens
   toast(on ? 'Simulation mode: readings are hidden. Click the switches and watch what happens. Esc to stop.' : 'Back to building.', 'good');
@@ -1963,6 +1998,28 @@ function applyDark() {
 }
 document.getElementById('btn-dark').onclick = () => { dark = !dark; applyDark(); schematic?.render(); };
 applyDark();
+
+// Theme selector
+const THEME_KEY = 'circuitforge3d.theme';
+const themeSelect = document.getElementById('theme-select');
+const savedTheme = localStorage.getItem(THEME_KEY) || '';
+if (savedTheme) {
+  document.body.classList.add(`theme-${savedTheme}`);
+  themeSelect.value = savedTheme;
+}
+themeSelect.addEventListener('change', () => {
+  // Remove all theme classes
+  document.body.classList.remove('theme-cyberpunk', 'theme-ocean', 'theme-forest', 'theme-sunset');
+  const theme = themeSelect.value;
+  if (theme) {
+    document.body.classList.add(`theme-${theme}`);
+    localStorage.setItem(THEME_KEY, theme);
+  } else {
+    localStorage.removeItem(THEME_KEY);
+  }
+  schematic?.render();
+});
+
 document.getElementById('btn-view').onclick = () => {
   if (view === '2d') { schematic.fit(); return; }
   if (view === 'flat') { camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone(), to: topPose() }; return; }
@@ -2040,7 +2097,7 @@ function buildFromNetlist(netlist, from) {
   const notes = [...(netlist.unsupported ?? []).map(u => `Not built: ${u}`), ...result.warnings];
   if (netlist.notes) notes.unshift(netlist.notes);
   if (notes.length) setTimeout(() => toast(notes.slice(0, 6).map(n => `• ${n}`).join('<br>'), '', 10000), 400);
-  if (problems.length) toast(`⚠️ Wiring check: ${problems.slice(0, 4).join('; ')}`, 'warn', 10000);
+  if (problems.length) toast(`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> Wiring check: ${problems.slice(0, 4).join('; ')}`, 'warn', 10000);
   else console.info('[diagram] wiring check passed: every net is connected and no nets touch.');
   return { result, problems };
 }
@@ -2425,6 +2482,12 @@ const app = {
     document.body.classList.toggle('view2d', v === '2d');
     document.body.classList.toggle('flat', v === 'flat');
     schematic.setVisible(v === '2d');
+    // Toggle 3D models vs 2D sprites
+    const useSprites = v === 'flat';
+    for (const p of parts.values()) {
+      if (p.model) p.model.visible = !useSprites;
+      if (p.sprite) p.sprite.visible = useSprites;
+    }
     if (v === 'flat') {
       if (!flatPose) { savedView3d = { pos: camera.position.clone(), target: controls.target.clone() }; flatPose = true; }
       controls.enableRotate = false;
@@ -2505,6 +2568,7 @@ async function boot() {
   const loader = new GLTFLoader();
   await Promise.all(TYPES.map(async type => {
     const gltf = await loader.loadAsync(`assets/models/${type}.glb`);
+    if (type === 'battery') gltf.scene.scale.setScalar(2 / 3);
     gltf.scene.updateMatrixWorld(true);
     templates[type] = { scene: gltf.scene, box: new THREE.Box3().setFromObject(gltf.scene) };
   }));
@@ -2521,7 +2585,6 @@ async function boot() {
   shell.startAuth().then(async () => {
     if (!(await shell.openShareLink())) await session.restore();
   });
-  if (!state?.parts?.length) setTimeout(() => toast('👋 Welcome! Hover over the breadboard to see which holes are connected. Click any hole or leg, then another, to add a wire.', 'good', 8000), 600);
 }
 boot().catch(err => {
   console.error(err);
