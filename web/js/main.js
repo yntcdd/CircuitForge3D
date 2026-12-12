@@ -366,6 +366,8 @@ const parts = new Map();
 const wires = new Map();
 let nextId = 1;
 let selected = null;        // {kind:'part'|'wire', id}
+// readings float above a part only while it is selected, so the scene stays clean
+const metersVisible = p => selected?.kind === 'part' && selected.id === p.id;
 let selHelper = null;
 let placing = null;
 let wiringFrom = null;      // endpoint
@@ -1249,7 +1251,7 @@ function runSim() {
 function updateMeter(p) {
   const r = p.reading ?? {};
   const el = p.meterEl;
-  el.className = 'meter';
+  el.className = metersVisible(p) ? 'meter show' : 'meter';
   el.style.display = '';
   const tag = p.props.label ? `${p.props.label.split(' ')[0]} · ` : '';
   if (p.type === 'isource') {
@@ -1313,6 +1315,7 @@ function updateMeter(p) {
 // =================================================================== selection + inspector
 function select(sel) {
   selected = sel;
+  for (const p of parts.values()) p.meterEl?.classList.toggle('show', metersVisible(p));
   if (selHelper) { scene.remove(selHelper); selHelper.dispose(); selHelper = null; }
   for (const w of wires.values()) w.mesh.material.emissiveIntensity = sel?.kind === 'wire' && sel.id === w.id ? 0.5 : 0;
   if (sel?.kind === 'part') {

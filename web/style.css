@@ -206,8 +206,9 @@ body.dark select.lang { background: #2c394c; }
   border: 0; z-index: 4; max-width: calc(100% - 480px); }
 kbd { background: #f1f4f8; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-family: inherit; font-size: 11px; color: var(--text); }
 
-.meter { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.92);
+.meter { display: none; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.92);
   border: 1px solid var(--border); color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.meter.show { display: block; }
 .meter.on { border-color: var(--ok); color: #1d7a3a; }
 .meter.bad { border-color: var(--danger); color: var(--danger); }
 .hide-meters .meter { display: none; }
