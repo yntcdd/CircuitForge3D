@@ -571,4 +571,6 @@ export default {
   "backwards": "উল্টো",
   "Settings": "সেটিংস",
   "Setting up the workbench…": "ওয়ার্কবেঞ্চ প্রস্তুত হচ্ছে…",
+  "⇄ Flip": "⇄ উল্টান",
+  "[#] flip": "[#] উল্টান",
 };

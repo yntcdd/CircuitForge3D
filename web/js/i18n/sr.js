@@ -571,4 +571,6 @@ export default {
   "backwards": "обрнуто",
   "Settings": "Подешавања",
   "Setting up the workbench…": "Припремам радни сто…",
+  "⇄ Flip": "⇄ Окрени",
+  "[#] flip": "[#] окрени",
 };

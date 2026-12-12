@@ -571,4 +571,6 @@ export default {
   "backwards": "obrnjeno",
   "Settings": "Nastavitve",
   "Setting up the workbench…": "Pripravljam delovno mizo…",
+  "⇄ Flip": "⇄ Obrni",
+  "[#] flip": "[#] obrni",
 };

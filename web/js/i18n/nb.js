@@ -571,4 +571,6 @@ export default {
   "backwards": "bakvendt",
   "Settings": "Innstillinger",
   "Setting up the workbench…": "Gjør arbeidsbenken klar…",
+  "⇄ Flip": "⇄ Snu",
+  "[#] flip": "[#] snu",
 };

@@ -571,4 +571,6 @@ export default {
   "backwards": "obrnuto",
   "Settings": "Postavke",
   "Setting up the workbench…": "Pripremam radni stol…",
+  "⇄ Flip": "⇄ Okreni",
+  "[#] flip": "[#] okreni",
 };

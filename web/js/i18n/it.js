@@ -571,4 +571,6 @@ export default {
   "backwards": "invertito",
   "Settings": "Impostazioni",
   "Setting up the workbench…": "Preparazione del banco di lavoro…",
+  "⇄ Flip": "⇄ Capovolgi",
+  "[#] flip": "[#] capovolgi",
 };

@@ -571,4 +571,6 @@ export default {
   "backwards": "उल्टा",
   "Settings": "सेटिंग्स",
   "Setting up the workbench…": "वर्कबेंच तैयार की जा रही है…",
+  "⇄ Flip": "⇄ पलटें",
+  "[#] flip": "[#] पलटें",
 };

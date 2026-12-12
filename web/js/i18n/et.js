@@ -571,4 +571,6 @@ export default {
   "backwards": "tagurpidi",
   "Settings": "Seaded",
   "Setting up the workbench…": "Seadistan töölauda…",
+  "⇄ Flip": "⇄ Pööra",
+  "[#] flip": "[#] pööra",
 };

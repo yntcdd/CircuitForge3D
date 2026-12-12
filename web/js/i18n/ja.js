@@ -571,4 +571,6 @@ export default {
   "backwards": "逆接続",
   "Settings": "設定",
   "Setting up the workbench…": "作業台を準備しています…",
+  "⇄ Flip": "⇄ 裏返す",
+  "[#] flip": "[#] 裏返す",
 };

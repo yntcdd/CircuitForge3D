@@ -571,4 +571,6 @@ export default {
   "backwards": "invertido",
   "Settings": "Definições",
   "Setting up the workbench…": "A preparar a bancada…",
+  "⇄ Flip": "⇄ Inverter",
+  "[#] flip": "[#] inverter",
 };

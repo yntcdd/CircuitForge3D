@@ -571,4 +571,6 @@ export default {
   "backwards": "反接",
   "Settings": "设置",
   "Setting up the workbench…": "正在准备工作台…",
+  "⇄ Flip": "⇄ 翻转",
+  "[#] flip": "[#] 翻转",
 };

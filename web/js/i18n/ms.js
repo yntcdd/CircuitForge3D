@@ -571,4 +571,6 @@ export default {
   "backwards": "terbalik",
   "Settings": "Tetapan",
   "Setting up the workbench…": "Menyediakan meja kerja…",
+  "⇄ Flip": "⇄ Balik",
+  "[#] flip": "[#] balik",
 };

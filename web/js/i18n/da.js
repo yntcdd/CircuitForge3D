@@ -571,4 +571,6 @@ export default {
   "backwards": "bagvendt",
   "Settings": "Indstillinger",
   "Setting up the workbench…": "Gør arbejdsbordet klar…",
+  "⇄ Flip": "⇄ Vend",
+  "[#] flip": "[#] vend",
 };

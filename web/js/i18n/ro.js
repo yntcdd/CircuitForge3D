@@ -571,4 +571,6 @@ export default {
   "backwards": "invers",
   "Settings": "Setări",
   "Setting up the workbench…": "Pregătesc bancul de lucru…",
+  "⇄ Flip": "⇄ Întoarce",
+  "[#] flip": "[#] întoarce",
 };

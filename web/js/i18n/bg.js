@@ -571,4 +571,6 @@ export default {
   "backwards": "наобратно",
   "Settings": "Настройки",
   "Setting up the workbench…": "Подготвям работната маса…",
+  "⇄ Flip": "⇄ Обърни",
+  "[#] flip": "[#] обърни",
 };

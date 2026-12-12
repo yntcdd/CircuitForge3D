@@ -571,4 +571,6 @@ export default {
   "backwards": "fordítva",
   "Settings": "Beállítások",
   "Setting up the workbench…": "Előkészítem a munkaasztalt…",
+  "⇄ Flip": "⇄ Megfordítás",
+  "[#] flip": "[#] megfordítás",
 };

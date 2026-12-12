@@ -571,4 +571,6 @@ export default {
   "backwards": "перевернуто",
   "Settings": "Налаштування",
   "Setting up the workbench…": "Готуємо робоче місце…",
+  "⇄ Flip": "⇄ Перевернути",
+  "[#] flip": "[#] перевернути",
 };

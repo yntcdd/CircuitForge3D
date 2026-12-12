@@ -571,4 +571,6 @@ export default {
   "backwards": "baligtad",
   "Settings": "Mga Setting",
   "Setting up the workbench…": "Inihahanda ang workbench…",
+  "⇄ Flip": "⇄ Baligtarin",
+  "[#] flip": "[#] baligtarin",
 };

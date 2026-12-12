@@ -571,4 +571,6 @@ export default {
   "backwards": "กลับขั้ว",
   "Settings": "การตั้งค่า",
   "Setting up the workbench…": "กำลังเตรียมโต๊ะทำงาน…",
+  "⇄ Flip": "⇄ พลิก",
+  "[#] flip": "[#] พลิก",
 };

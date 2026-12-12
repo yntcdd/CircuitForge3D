@@ -571,4 +571,6 @@ export default {
   "backwards": "verpolt",
   "Settings": "Einstellungen",
   "Setting up the workbench…": "Werkbank wird eingerichtet…",
+  "⇄ Flip": "⇄ Umdrehen",
+  "[#] flip": "[#] umdrehen",
 };

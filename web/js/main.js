@@ -616,6 +616,20 @@ function rotatePart(part) {
   updateAllWires();
   if (selHelper) selHelper.update();
 }
+/** turn a part the other way round in one go: the battery's + and − post swap sides */
+function flipPart(part) {
+  if (part.type === 'breadboard') {
+    part.rot = (part.rot + 2) % 4;
+    part.group.rotation.y = part.rot * Math.PI / 2;
+    for (const p of parts.values()) if (p.mount === part.id) p.rot = (p.rot + 2) % 4;
+  } else {
+    const pos = worldPos(part);
+    part.rot = (part.rot + 2) % 4;
+    placePart(part, pos.x, pos.z);
+  }
+  updateAllWires();
+  if (selHelper) selHelper.update();
+}
 
 function removePart(part) {
   if (part.type === 'breadboard') {
@@ -1449,7 +1463,7 @@ function renderInspector() {
     } else if (p.type === 'breadboard') {
       html += `<p class="note">Each numbered column of 5 holes (a–e, and f–j) is connected inside. The long + and − rows along the edges are power rails. Hover a hole to see what it connects to.</p>`;
     }
-    html += `<div class="btns"><button data-act="rotate">⟳ Rotate</button><button data-act="delete" class="danger">Delete</button></div>`;
+    html += `<div class="btns"><button data-act="rotate">⟳ Rotate</button><button data-act="flip">⇄ Flip</button><button data-act="delete" class="danger">Delete</button></div>`;
   } else {
     const w = wires.get(selected.id);
     if (!w) { select(null); return; }
@@ -1476,6 +1490,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.act === 'toggle') toggleSwitch(p);
   if (t.dataset.dip !== undefined) toggleDip(p, +t.dataset.dip);
   if (t.dataset.act === 'rotate') { pushUndo(); rotatePart(p); runSim(); }
+  if (t.dataset.act === 'flip') { pushUndo(); flipPart(p); runSim(); }
   if (t.dataset.act === 'delete') { pushUndo(); removePart(p); runSim(); }
   if (t.dataset.volts) { pushUndo(); p.props.volts = +t.dataset.volts; runSim(); }
   if (t.dataset.amps) { pushUndo(); p.props.amps = +t.dataset.amps; runSim(); }
@@ -1797,6 +1812,10 @@ window.addEventListener('keydown', e => {
     if (view === '2d') schematic.rotateSelected();
     else if (placing) { placing.rot = (placing.rot + 1) % 4; const pos = worldPos(placing); placePart(placing, pos.x, pos.z, false); }
     else if (selected?.kind === 'part') { pushUndo(); rotatePart(parts.get(selected.id)); runSim(); }
+  }
+  if (k === 'f') {
+    if (view === '2d') { schematic.rotateSelected(); schematic.rotateSelected(); }
+    else if (selected?.kind === 'part') { pushUndo(); flipPart(parts.get(selected.id)); runSim(); }
   }
   if ((k === 'delete' || k === 'backspace') && selected) {
     pushUndo();

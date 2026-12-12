@@ -571,4 +571,6 @@ export default {
   "backwards": "väärinpäin",
   "Settings": "Asetukset",
   "Setting up the workbench…": "Valmistelen työpöytää…",
+  "⇄ Flip": "⇄ Käännä",
+  "[#] flip": "[#] käännä",
 };

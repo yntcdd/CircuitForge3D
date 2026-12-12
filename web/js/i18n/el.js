@@ -571,4 +571,6 @@ export default {
   "backwards": "ανάποδα",
   "Settings": "Ρυθμίσεις",
   "Setting up the workbench…": "Προετοιμάζω τον πάγκο εργασίας…",
+  "⇄ Flip": "⇄ Αντιστροφή",
+  "[#] flip": "[#] αντιστροφή",
 };

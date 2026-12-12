@@ -571,4 +571,6 @@ export default {
   "backwards": "역방향",
   "Settings": "설정",
   "Setting up the workbench…": "작업대를 준비하는 중…",
+  "⇄ Flip": "⇄ 뒤집기",
+  "[#] flip": "[#] 뒤집기",
 };

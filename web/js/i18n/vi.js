@@ -571,4 +571,6 @@ export default {
   "backwards": "ngược chiều",
   "Settings": "Cài đặt",
   "Setting up the workbench…": "Đang chuẩn bị bàn làm việc…",
+  "⇄ Flip": "⇄ Lật",
+  "[#] flip": "[#] lật",
 };

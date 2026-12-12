@@ -571,4 +571,6 @@ export default {
   "backwards": "atvirkščiai",
   "Settings": "Nustatymai",
   "Setting up the workbench…": "Ruošiu darbo stalą…",
+  "⇄ Flip": "⇄ Apgręžti",
+  "[#] flip": "[#] apgręžti",
 };

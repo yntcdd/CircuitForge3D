@@ -571,4 +571,6 @@ export default {
   "backwards": "inversée",
   "Settings": "Réglages",
   "Setting up the workbench…": "Préparation de l'atelier…",
+  "⇄ Flip": "⇄ Retourner",
+  "[#] flip": "[#] retourner",
 };

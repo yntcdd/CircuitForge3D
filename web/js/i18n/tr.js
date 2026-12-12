@@ -571,4 +571,6 @@ export default {
   "backwards": "ters",
   "Settings": "Ayarlar",
   "Setting up the workbench…": "Çalışma tezgahı hazırlanıyor…",
+  "⇄ Flip": "⇄ Çevir",
+  "[#] flip": "[#] çevir",
 };

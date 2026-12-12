@@ -571,4 +571,6 @@ export default {
   "backwards": "omgekeerd",
   "Settings": "Instellingen",
   "Setting up the workbench…": "Werkbank wordt klaargezet…",
+  "⇄ Flip": "⇄ Omkeren",
+  "[#] flip": "[#] omkeren",
 };

@@ -571,4 +571,6 @@ export default {
   "backwards": "otrādi",
   "Settings": "Iestatījumi",
   "Setting up the workbench…": "Sagatavoju darbagaldu…",
+  "⇄ Flip": "⇄ Apgriezt",
+  "[#] flip": "[#] apgriezt",
 };

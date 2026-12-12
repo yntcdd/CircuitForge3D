@@ -571,4 +571,6 @@ export default {
   "backwards": "obráceně",
   "Settings": "Nastavení",
   "Setting up the workbench…": "Připravuji pracovní stůl…",
+  "⇄ Flip": "⇄ Otočit",
+  "[#] flip": "[#] otočit",
 };
