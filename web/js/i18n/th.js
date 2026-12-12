@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · ปิด",
   "backwards": "กลับขั้ว",
   "Settings": "การตั้งค่า",
+  "Setting up the workbench…": "กำลังเตรียมโต๊ะทำงาน…",
 };

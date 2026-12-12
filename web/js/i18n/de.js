@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · aus",
   "backwards": "verpolt",
   "Settings": "Einstellungen",
+  "Setting up the workbench…": "Werkbank wird eingerichtet…",
 };

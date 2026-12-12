@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · av",
   "backwards": "bakvänt",
   "Settings": "Inställningar",
+  "Setting up the workbench…": "Förbereder arbetsbänken…",
 };

@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · izslēgts",
   "backwards": "otrādi",
   "Settings": "Iestatījumi",
+  "Setting up the workbench…": "Sagatavoju darbagaldu…",
 };

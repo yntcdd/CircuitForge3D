@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · isklj.",
   "backwards": "obrnuto",
   "Settings": "Postavke",
+  "Setting up the workbench…": "Pripremam radni stol…",
 };

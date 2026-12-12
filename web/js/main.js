@@ -2396,6 +2396,6 @@ async function boot() {
 }
 boot().catch(err => {
   console.error(err);
-  document.querySelector('#loading div:last-child').innerHTML =
+  document.querySelector('#loading .load-msg').innerHTML =
     `Couldn't load the 3D parts.<br><small>Run <b>start.bat</b> (it starts a local web server) instead of opening index.html directly.</small>`;
 });

@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · искљ.",
   "backwards": "обрнуто",
   "Settings": "Подешавања",
+  "Setting up the workbench…": "Припремам радни сто…",
 };

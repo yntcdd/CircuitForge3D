@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · изкл",
   "backwards": "наобратно",
   "Settings": "Настройки",
+  "Setting up the workbench…": "Подготвям работната маса…",
 };

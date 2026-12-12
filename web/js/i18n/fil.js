@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · patay",
   "backwards": "baligtad",
   "Settings": "Mga Setting",
+  "Setting up the workbench…": "Inihahanda ang workbench…",
 };

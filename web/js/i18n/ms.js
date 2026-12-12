@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · mati",
   "backwards": "terbalik",
   "Settings": "Tetapan",
+  "Setting up the workbench…": "Menyediakan meja kerja…",
 };

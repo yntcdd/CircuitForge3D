@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · κλειστό",
   "backwards": "ανάποδα",
   "Settings": "Ρυθμίσεις",
+  "Setting up the workbench…": "Προετοιμάζω τον πάγκο εργασίας…",
 };

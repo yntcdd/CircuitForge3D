@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · pois",
   "backwards": "väärinpäin",
   "Settings": "Asetukset",
+  "Setting up the workbench…": "Valmistelen työpöytää…",
 };

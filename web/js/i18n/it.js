@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · spento",
   "backwards": "invertito",
   "Settings": "Impostazioni",
+  "Setting up the workbench…": "Preparazione del banco di lavoro…",
 };

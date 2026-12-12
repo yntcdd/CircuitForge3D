@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · oprit",
   "backwards": "invers",
   "Settings": "Setări",
+  "Setting up the workbench…": "Pregătesc bancul de lucru…",
 };

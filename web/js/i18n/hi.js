@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · बंद",
   "backwards": "उल्टा",
   "Settings": "सेटिंग्स",
+  "Setting up the workbench…": "वर्कबेंच तैयार की जा रही है…",
 };

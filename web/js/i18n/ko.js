@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · 꺼짐",
   "backwards": "역방향",
   "Settings": "설정",
+  "Setting up the workbench…": "작업대를 준비하는 중…",
 };

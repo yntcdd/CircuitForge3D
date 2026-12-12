@@ -114,7 +114,19 @@
 
   <div id="tip" class="hidden"></div>
   <div id="toasts"></div>
-  <div id="loading"><div class="spinner"></div><div>Loading parts built in Blender…</div></div>
+  <div id="loading">
+    <div class="load-card">
+      <div class="load-mark" aria-hidden="true">CF</div>
+      <div class="load-brand">CircuitForge <b>3D</b></div>
+      <svg class="load-trace" viewBox="0 0 260 52" aria-hidden="true">
+        <path d="M8 36 H64 V16 H124 V36 H184 V16 H252"/>
+        <circle class="pad" cx="8" cy="36" r="3.5"/>
+        <circle class="pad" cx="252" cy="16" r="3.5"/>
+        <circle class="dot" cx="8" cy="36" r="4.5"/>
+      </svg>
+      <div class="load-msg">Setting up the workbench…</div>
+    </div>
+  </div>
 
   <script type="module" src="js/main.js"></script>
 </body>

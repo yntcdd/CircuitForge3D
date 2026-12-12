@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · uit",
   "backwards": "omgekeerd",
   "Settings": "Instellingen",
+  "Setting up the workbench…": "Werkbank wordt klaargezet…",
 };

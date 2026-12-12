@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · vyp",
   "backwards": "obráceně",
   "Settings": "Nastavení",
+  "Setting up the workbench…": "Připravuji pracovní stůl…",
 };

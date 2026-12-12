@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · väljas",
   "backwards": "tagurpidi",
   "Settings": "Seaded",
+  "Setting up the workbench…": "Seadistan töölauda…",
 };

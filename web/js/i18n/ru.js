@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · выкл",
   "backwards": "перевёрнут",
   "Settings": "Настройки",
+  "Setting up the workbench…": "Готовим рабочее место…",
 };

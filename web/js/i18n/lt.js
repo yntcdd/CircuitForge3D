@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · išjungta",
   "backwards": "atvirkščiai",
   "Settings": "Nustatymai",
+  "Setting up the workbench…": "Ruošiu darbo stalą…",
 };

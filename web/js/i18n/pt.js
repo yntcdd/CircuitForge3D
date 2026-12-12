@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · desligado",
   "backwards": "invertido",
   "Settings": "Definições",
+  "Setting up the workbench…": "A preparar a bancada…",
 };

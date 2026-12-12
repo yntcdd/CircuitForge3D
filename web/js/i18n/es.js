@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · apagado",
   "backwards": "invertido",
   "Settings": "Ajustes",
+  "Setting up the workbench…": "Preparando el taller…",
 };

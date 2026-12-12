@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · ki",
   "backwards": "fordítva",
   "Settings": "Beállítások",
+  "Setting up the workbench…": "Előkészítem a munkaasztalt…",
 };

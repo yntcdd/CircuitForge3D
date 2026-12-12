@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · 关",
   "backwards": "反接",
   "Settings": "设置",
+  "Setting up the workbench…": "正在准备工作台…",
 };

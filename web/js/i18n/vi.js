@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · tắt",
   "backwards": "ngược chiều",
   "Settings": "Cài đặt",
+  "Setting up the workbench…": "Đang chuẩn bị bàn làm việc…",
 };

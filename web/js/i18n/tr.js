@@ -570,4 +570,5 @@ export default {
   "{0} · off": "{0} · kapalı",
   "backwards": "ters",
   "Settings": "Ayarlar",
+  "Setting up the workbench…": "Çalışma tezgahı hazırlanıyor…",
 };
