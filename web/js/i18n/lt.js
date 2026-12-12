@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Apgręžti",
   "[#] flip": "[#] apgręžti",
   "Simulate": "Simuliuoti",
+  "Language": "Kalba",
 };

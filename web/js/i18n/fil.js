@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Baligtarin",
   "[#] flip": "[#] baligtarin",
   "Simulate": "I-simulate",
+  "Language": "Wika",
 };

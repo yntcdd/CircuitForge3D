@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Lật",
   "[#] flip": "[#] lật",
   "Simulate": "Mô phỏng",
+  "Language": "Ngôn ngữ",
 };

@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Otočiť",
   "[#] flip": "[#] otočiť",
   "Simulate": "Simulovať",
+  "Language": "Jazyk",
 };

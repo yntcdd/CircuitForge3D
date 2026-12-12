@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Çevir",
   "[#] flip": "[#] çevir",
   "Simulate": "Simüle et",
+  "Language": "Dil",
 };

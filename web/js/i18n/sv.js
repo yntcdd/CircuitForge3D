@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Vänd",
   "[#] flip": "[#] vänd",
   "Simulate": "Simulera",
+  "Language": "Språk",
 };

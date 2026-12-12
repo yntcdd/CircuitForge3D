@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Capovolgi",
   "[#] flip": "[#] capovolgi",
   "Simulate": "Simula",
+  "Language": "Lingua",
 };

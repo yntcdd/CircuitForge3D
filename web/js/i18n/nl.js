@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Omkeren",
   "[#] flip": "[#] omkeren",
   "Simulate": "Simuleren",
+  "Language": "Taal",
 };

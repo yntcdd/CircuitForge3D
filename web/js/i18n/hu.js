@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Megfordítás",
   "[#] flip": "[#] megfordítás",
   "Simulate": "Szimulálás",
+  "Language": "Nyelv",
 };

@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Pööra",
   "[#] flip": "[#] pööra",
   "Simulate": "Simuleeri",
+  "Language": "Keel",
 };

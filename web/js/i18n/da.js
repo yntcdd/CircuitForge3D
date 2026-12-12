@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Vend",
   "[#] flip": "[#] vend",
   "Simulate": "Simuler",
+  "Language": "Sprog",
 };

@@ -29,7 +29,6 @@
     <div id="status" class="status idle">Loading…</div>
     <div class="tools">
       <div id="presence" class="presence"></div>
-      <button id="btn-library" class="sim-hide" title="Your circuits: this browser, your account, and the ones shared with you">Circuits</button>
       <button id="btn-share" class="sim-hide" title="Share this circuit and edit it together with other people">Share</button>
       <button id="btn-publish" class="sim-hide" title="Put this circuit in the public gallery" hidden>Publish</button>
       <a id="btn-gallery" class="btnlink sim-hide" href="gallery.html" title="Browse circuits other people published">Gallery</a>
@@ -53,10 +52,12 @@
         <button id="btn-export" class="sim-hide" title="Download this circuit as a file">Save file</button>
         <button id="btn-import" class="sim-hide" title="Open a saved circuit file">Open</button>
         <button id="btn-clear" class="sim-hide danger" title="Remove everything">Clear</button>
+        <span class="menu-sep"></span>
+        <div class="menu-label">Language</div>
+        <select id="lang-select" class="lang" translate="no" aria-label="Language"></select>
       </div>
       <input id="file-input" type="file" accept=".json,application/json" hidden>
       <span class="sep"></span>
-      <select id="lang-select" class="lang sim-hide" translate="no" aria-label="Language" title="Language"></select>
       <button id="btn-account" class="primary sim-hide" title="Account">Sign in</button>
     </div>
   </header>

@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ 뒤집기",
   "[#] flip": "[#] 뒤집기",
   "Simulate": "시뮬레이션",
+  "Language": "언어",
 };

@@ -47,6 +47,8 @@ button.icon-btn:hover::after, button.icon-btn:focus-visible::after { opacity: 1;
 .menu.settings { display: none; max-height: calc(100vh - 90px); overflow-y: auto; }
 .menu.settings.open { display: flex; }
 .menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+.menu-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 6px 9px 3px; }
+.menu select.lang { width: calc(100% - 4px); max-width: none; margin: 0 2px 6px; padding: 6px 8px; box-sizing: border-box; }
 select.lang { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px;
   font: inherit; font-size: 13px; cursor: pointer; max-width: 140px; }
 body.dark select.lang { background: #232d3d; }

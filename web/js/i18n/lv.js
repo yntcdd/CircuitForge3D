@@ -574,4 +574,5 @@ export default {
   "⇄ Flip": "⇄ Apgriezt",
   "[#] flip": "[#] apgriezt",
   "Simulate": "Simulēt",
+  "Language": "Valoda",
 };

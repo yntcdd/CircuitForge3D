@@ -83,7 +83,6 @@ export function createShell(app, session) {
     titleEl.value = shownTitle(session.info());
   }));
   titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') titleEl.blur(); });
-  $('btn-library').addEventListener('click', () => libraryDialog(app, session));
   $('btn-share').addEventListener('click', () => shareDialog(app, session));
   $('btn-publish').addEventListener('click', () => publishDialog(app, session));
   viewBtn.addEventListener('click', () => app.setView(app.getView() === '3d' ? '2d' : '3d'));
