@@ -314,6 +314,7 @@ function pop() {
 
 // UI refs
 const toastsEl = document.getElementById('toasts');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function toast(msg, kind = '', ms = 4500) {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
@@ -434,6 +435,12 @@ function createPart(type, opts = {}) {
     props: { ...defaultProps(type), ...(opts.props ?? {}) }, burnt: !!opts.burnt, sch: opts.sch ?? null,
     brightness: 0, heat: 0, lensMats: [], bands: [], reading: null, segMats: {}, segGlow: {},
   };
+  // circuit files come from other people; keep the one prop the UI iterates a real array
+  if (isDip(type)) {
+    const want = DIP_LEVERS[type];
+    const on = Array.isArray(part.props.on) ? part.props.on : [];
+    part.props.on = Array.from({ length: want }, (_, k) => on[k] === true);
+  }
 
   model.traverse(o => {
     if (o.isMesh) {
@@ -1297,7 +1304,7 @@ const SNAP_DEG = 15;
 const rotateBtn = document.createElement('button');
 rotateBtn.className = 'rotate-btn';
 rotateBtn.type = 'button';
-rotateBtn.textContent = '⟳';
+rotateBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>';
 rotateBtn.title = 'Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps';
 document.body.appendChild(rotateBtn);
 let rotating = null;
@@ -1501,7 +1508,7 @@ function renderInspector() {
     } else if (p.type === 'breadboard') {
       html += `<p class="note">Each numbered column of 5 holes (a–e, and f–j) is connected inside. The long + and − rows along the edges are power rails. Hover a hole to see what it connects to.</p>`;
     }
-    html += `<div class="btns"><button data-act="rotate">⟳ Rotate</button><button data-act="flip">⇄ Flip</button><button data-act="delete" class="danger">Delete</button></div>`;
+    html += `<div class="btns"><button data-act="rotate"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg> Rotate</button><button data-act="flip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M7 4v16M17 4v16"/><path d="M3 8l4-4 4 4M21 16l-4 4-4-4"/></svg> Flip</button><button data-act="delete" class="danger">Delete</button></div>`;
   } else {
     const w = wires.get(selected.id);
     if (!w) { select(null); return; }
@@ -1566,7 +1573,7 @@ inspectorEl.addEventListener('change', e => {
 inspectorEl.addEventListener('pointerdown', e => { if (!readOnly && e.target.matches('[data-turn]')) pushUndo(); });
 
 function dipLeverZ(p, k) { return p.leverBaseZ[k] + (p.props.on[k] ? -0.6 : 0); }   // ON = towards the back row
-function dipName(p, k) { const n = p.props.names?.[k]; return n ? ` (${n})` : ''; }
+function dipName(p, k) { const n = p.props.names?.[k]; return n ? ` (${esc(String(n)).slice(0, 40)})` : ''; }
 function toggleDip(p, k) {
   if (k < 0 || k >= p.props.on.length) return;
   pushUndo();
@@ -2042,7 +2049,7 @@ fileInput.onchange = async () => {
   if (!res.ok) { toast(res.error, 'warn'); return; }
   pushUndo();
   loadState(res.state);
-  toast(res.dropped.length ? `Opened ${f.name}, but ${res.dropped.length} item${res.dropped.length === 1 ? '' : 's'} in it could not be read and were left out.` : `Opened ${f.name}`, res.dropped.length ? '' : 'good');
+  toast(res.dropped.length ? `Opened ${esc(f.name)}, but ${res.dropped.length} item${res.dropped.length === 1 ? '' : 's'} in it could not be read and were left out.` : `Opened ${esc(f.name)}`, res.dropped.length ? '' : 'good');
 };
 
 // =================================================================== build a circuit from a diagram
@@ -2089,7 +2096,7 @@ function buildFromNetlist(netlist, from) {
   frameAll();
   const problems = verifyBuild(result);
   const ins = result.inputs.map(i => i.name).join(', ');
-  toast(`✅ <b>Built ${netlist.title ? `“${netlist.title}”` : 'the circuit'}</b> from ${from}: ${result.summary.parts} parts, ${result.summary.wires} wires` +
+  toast(`<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-2px;color:var(--ok)"><path d="M6.5 12.5L2 8l1.4-1.4 3.1 3.1L12.6 3.6 14 5z"/></svg> <b>Built ${netlist.title ? `“${esc(netlist.title)}”` : 'the circuit'}</b> from ${esc(from)}: ${result.summary.parts} parts, ${result.summary.wires} wires` +
     `${result.summary.boards > 1 ? ` on ${result.summary.boards} breadboards` : ''}.` +
     (ins ? (result.inputs.some(i => i.index !== undefined)
       ? `<br>The inputs <b>${ins}</b> are on the switch box: click a lever (ON = 1, off = 0).`

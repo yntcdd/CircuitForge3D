@@ -13,6 +13,7 @@ const download = (name, data) => {
   a.click();
   URL.revokeObjectURL(a.href);
 };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fileName = title => `${String(title || 'circuit').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'circuit'}.json`;
 
 // ------------------------------------------------------------------ sign in
@@ -100,7 +101,7 @@ export async function libraryDialog(app, session, { tab, onChanged } = {}) {
     try {
       if (active === 'local') await session.openLocal(item.id);
       else await session.openCloud(item.id);
-      app.toast(`Opened “${item.title}”.`, 'good');
+      app.toast(`Opened “${esc(item.title ?? 'Untitled circuit')}”.`, 'good');
       m.close();
     } catch (e) { app.toast(e.message ?? String(e), 'warn'); }
     m.setBusy(false);

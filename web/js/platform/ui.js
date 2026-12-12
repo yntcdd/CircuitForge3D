@@ -31,8 +31,10 @@ window.addEventListener('keydown', e => {
 export function modal({ title, sub, body, actions = [], onClose, wide = false }) {
   const content = h('div', { class: 'mbody' }, body);
   const foot = h('div', { class: 'dbtns' }, actions);
+  const closeBtn = h('button', { class: 'dclose', title: 'Close', type: 'button', onclick: () => api.close() });
+  closeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>';
   const box = h('div', { class: `dbox${wide ? ' wide' : ''}` },
-    h('button', { class: 'dclose', title: 'Close', type: 'button', onclick: () => api.close() }, '✕'),
+    closeBtn,
     h('h2', {}, title),
     sub ? h('p', { class: 'sub' }, sub) : null,
     content,
