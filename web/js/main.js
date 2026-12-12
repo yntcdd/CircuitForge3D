@@ -9,7 +9,6 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SPECS, LED_COLORS, solveNetwork, resistorBands, BAND_HEX, GOLD_HEX, fmtOhms, CHIPS, CHIP_TITLES } from './sim.js';
 import { autobuild, SAMPLE_7SEG } from './autobuild.js';
-import { SAVED_CIRCUITS } from './saved_circuits.js';
 import { createSession } from './platform/session.js';
 import { createShell } from './platform/shell.js';
 import { readCircuitFile } from './platform/circuit.js';
@@ -142,7 +141,7 @@ sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
 const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0 };
-const LIGHT_NIGHT = { hemi: 0.02, sun: 0.03, env: 0.02, bg: 1 };
+const LIGHT_NIGHT = { hemi: 0.012, sun: 0.018, env: 0.012, bg: 1 };
 const lightNow = { ...LIGHT_DAY };
 let night = false;
 
@@ -1210,7 +1209,7 @@ function runSim() {
   statusEl.hidden = false;
   if (simMode) { statusEl.className = 'status idle'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-2px"><path d="M4 2l10 6-10 6V2z"/></svg> Simulation mode · click the switches'; }
   else if (shorted) { statusEl.className = 'status short'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> Short circuit'; }
-  else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `🔢 Display shows ${shown.join(' ')}`; }
+  else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `Display shows ${shown.join(' ')}`; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
   else if (live.some(p => SOURCES.has(p.type) && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
     // a circuit that is simply working stays quiet; the glowing wires say it already
@@ -2265,41 +2264,6 @@ document.getElementById('diagram-sample').onclick = () => {
   buildFromNetlist(SAMPLE_7SEG, 'the sample diagram');
 };
 
-// =================================================================== saved circuits
-const savedDlg = document.getElementById('saved-dialog');
-const savedList = document.getElementById('saved-list');
-function openSaved() {
-  savedList.textContent = '';
-  let group = null, items = null;
-  for (const c of SAVED_CIRCUITS) {
-    if (c.group !== group) {
-      group = c.group;
-      const h = document.createElement('div');
-      h.className = 'saved-group';
-      h.textContent = group;
-      items = document.createElement('div');
-      items.className = 'saved-items';
-      savedList.append(h, items);
-    }
-    const b = document.createElement('button');
-    b.className = 'saved-item';
-    const name = document.createElement('b');
-    name.textContent = c.name;
-    const about = document.createElement('span');
-    about.textContent = c.about;
-    b.append(name, about);
-    b.onclick = () => {
-      savedDlg.classList.add('hidden');
-      buildFromNetlist(c.netlist, `the saved circuit “${c.name}”`);
-    };
-    items.appendChild(b);
-  }
-  savedDlg.classList.remove('hidden');
-}
-document.getElementById('btn-saved').onclick = openSaved;
-document.getElementById('saved-close').onclick = () => savedDlg.classList.add('hidden');
-savedDlg.addEventListener('pointerdown', e => { if (e.target === savedDlg) savedDlg.classList.add('hidden'); });
-
 // =================================================================== animation loop
 let camTween = null;
 const clock = new THREE.Clock();
@@ -2578,7 +2542,7 @@ window.addEventListener('pagehide', () => session.flush());
 window.addEventListener('circuitforge:lang', () => runSim());
 
 // handy for testing from the browser console
-window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, SAVED_CIRCUITS, app, session };
+window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, TUTORIALS, app, session };
 
 // =================================================================== boot
 /** where every pin and every breadboard hole is, for the 2D schematic and for checking files */
