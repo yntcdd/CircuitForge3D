@@ -1282,7 +1282,7 @@ function setPartRot(part, rot) {
 }
 
 function placeRotateBtn() {
-  const p = selected?.kind === 'part' && !simMode && !placing && !drag ? parts.get(selected.id) : null;
+  const p = selected?.kind === 'part' && !simMode && !placing && !drag && view === '3d' ? parts.get(selected.id) : null;
   if (!p) { rotateBtn.style.display = 'none'; return; }
   let x, y;
   const m = p.meterEl.getBoundingClientRect();          // sit just above the reading when there is one
@@ -1965,6 +1965,7 @@ document.getElementById('btn-dark').onclick = () => { dark = !dark; applyDark();
 applyDark();
 document.getElementById('btn-view').onclick = () => {
   if (view === '2d') { schematic.fit(); return; }
+  if (view === 'flat') { camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone(), to: topPose() }; return; }
   camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone() };
 };
 document.getElementById('btn-export').onclick = () => {
@@ -1990,6 +1991,7 @@ fileInput.onchange = async () => {
 // =================================================================== build a circuit from a diagram
 /** point the camera at everything on the workplane */
 function frameAll() {
+  if (view === 'flat') { camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone(), to: topPose() }; return; }
   const box = new THREE.Box3();
   for (const p of parts.values()) box.expandByObject(p.group);
   if (box.isEmpty()) return;
@@ -2283,10 +2285,25 @@ function animate() {
 
 // =================================================================== accounts, saving, sharing and the 2D view
 let readOnly = false;                 // true for people who may look and simulate, but not change the circuit
-let view = '3d';
+let view = '3d';                      // '3d' breadboard, 'flat' top-down 2D, '2d' schematic
 let geom = null;                      // pin and hole positions, shared with the 2D schematic
 const changeHooks = new Set(), selectionHooks = new Set(), viewHooks = new Set();
 let session = null, shell = null, schematic = null;
+let savedView3d = null, flatPose = false;
+
+/** where the camera stands for the flat, top-down 2D breadboard view */
+function topPose() {
+  const box = new THREE.Box3();
+  for (const p of parts.values()) if (p.type !== 'breadboard') box.expandByObject(p.group);
+  for (const p of parts.values()) if (p.type === 'breadboard') box.expandByObject(p.group);
+  if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(-18, 3, 0), new THREE.Vector3(70, 8, 34));
+  const c = box.getCenter(new THREE.Vector3());
+  const s = box.getSize(new THREE.Vector3());
+  const half = Math.max(s.z / 2, s.x / 2 / camera.aspect, 8);
+  const dist = (half / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.5;
+  // nudge the scene right so the parts list does not sit on top of it
+  return { target: new THREE.Vector3(c.x - 10, c.y, c.z), pos: new THREE.Vector3(c.x - 10, c.y + dist, c.z + 0.02) };
+}
 
 const VIEW_ONLY = 'You have view-only access to this circuit.';
 const canEdit = () => !readOnly;
@@ -2406,7 +2423,25 @@ const app = {
     view = v;
     cancelModes();
     document.body.classList.toggle('view2d', v === '2d');
+    document.body.classList.toggle('flat', v === 'flat');
     schematic.setVisible(v === '2d');
+    if (v === 'flat') {
+      if (!flatPose) { savedView3d = { pos: camera.position.clone(), target: controls.target.clone() }; flatPose = true; }
+      controls.enableRotate = false;
+      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      const to = topPose();
+      camera.position.copy(to.pos);
+      controls.target.copy(to.target);
+      controls.update();
+    } else if (flatPose) {
+      flatPose = false;
+      controls.enableRotate = true;
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      const to = savedView3d ?? { pos: HOME.pos.clone(), target: HOME.target.clone() };
+      camera.position.copy(to.pos);
+      controls.target.copy(to.target);
+      controls.update();
+    }
     for (const fn of viewHooks) fn(v);
     session?.setView(v);
   },

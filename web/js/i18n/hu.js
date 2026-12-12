@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] megfordítás",
   "Simulate": "Szimulálás",
   "Language": "Nyelv",
+  "Schematic": "Kapcsolási rajz",
+  "2D breadboard": "2D panel",
 };

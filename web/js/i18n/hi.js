@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] पलटें",
   "Simulate": "सिम्युलेट करें",
   "Language": "भाषा",
+  "Schematic": "स्कीमैटिक",
+  "2D breadboard": "2D ब्रेडबोर्ड",
 };

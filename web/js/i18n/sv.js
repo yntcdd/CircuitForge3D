@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] vänd",
   "Simulate": "Simulera",
   "Language": "Språk",
+  "Schematic": "Schema",
+  "2D breadboard": "2D-kopplingsdäck",
 };

@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] αντιστροφή",
   "Simulate": "Προσομοίωση",
   "Language": "Γλώσσα",
+  "Schematic": "Σχηματικό",
+  "2D breadboard": "Πλακέτα 2D",
 };

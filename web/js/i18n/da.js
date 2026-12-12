@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] vend",
   "Simulate": "Simuler",
   "Language": "Sprog",
+  "Schematic": "Skema",
+  "2D breadboard": "2D-bræt",
 };

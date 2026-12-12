@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] উল্টান",
   "Simulate": "সিমুলেট করুন",
   "Language": "ভাষা",
+  "Schematic": "স্কিম্যাটিক",
+  "2D breadboard": "2D ব্রেডবোর্ড",
 };

@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] pööra",
   "Simulate": "Simuleeri",
   "Language": "Keel",
+  "Schematic": "Skeem",
+  "2D breadboard": "2D-makettplaat",
 };

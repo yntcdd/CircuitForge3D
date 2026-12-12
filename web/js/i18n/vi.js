@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] lật",
   "Simulate": "Mô phỏng",
   "Language": "Ngôn ngữ",
+  "Schematic": "Sơ đồ",
+  "2D breadboard": "Bảng mạch 2D",
 };

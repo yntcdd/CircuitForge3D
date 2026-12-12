@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] umdrehen",
   "Simulate": "Simulieren",
   "Language": "Sprache",
+  "Schematic": "Schaltplan",
+  "2D breadboard": "2D-Steckbrett",
 };

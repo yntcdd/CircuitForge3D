@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] 뒤집기",
   "Simulate": "시뮬레이션",
   "Language": "언어",
+  "Schematic": "회로도",
+  "2D breadboard": "2D 브레드보드",
 };

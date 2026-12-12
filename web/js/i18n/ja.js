@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] 裏返す",
   "Simulate": "シミュレーション",
   "Language": "言語",
+  "Schematic": "回路図",
+  "2D breadboard": "2D ブレッドボード",
 };

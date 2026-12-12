@@ -44,6 +44,15 @@ button.icon-btn::after { content: attr(aria-label); position: absolute; top: cal
 button.icon-btn:hover::after, button.icon-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .sim #btn-sim::after { left: auto; right: 0; transform: translate(0, 2px); }
 .sim #btn-sim:hover::after, .sim #btn-sim:focus-visible::after { transform: translate(0, 0); }
+.view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: #fff; }
+.view-switch button { border: 0; border-radius: 0; padding: 6px 10px; background: transparent; font-size: 12.5px; line-height: 1.2; }
+.view-switch button + button { border-left: 1px solid var(--border); }
+.view-switch button:hover { background: var(--blue-soft); }
+.view-switch button.on { background: var(--blue); color: #fff; font-weight: 600; }
+.view-switch button.on:hover { background: var(--blue); }
+body.dark .view-switch { background: #232d3d; }
+body.dark .view-switch button { background: transparent; }
+body.dark .view-switch button.on { background: var(--blue); color: #fff; }
 .menu.settings { display: none; max-height: calc(100vh - 90px); overflow-y: auto; }
 .menu.settings.open { display: flex; }
 .menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }

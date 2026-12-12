@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] apgręžti",
   "Simulate": "Simuliuoti",
   "Language": "Kalba",
+  "Schematic": "Schema",
+  "2D breadboard": "2D plokštė",
 };

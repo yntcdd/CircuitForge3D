@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] baligtarin",
   "Simulate": "I-simulate",
   "Language": "Wika",
+  "Schematic": "Schematic",
+  "2D breadboard": "2D breadboard",
 };

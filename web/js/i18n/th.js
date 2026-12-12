@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] พลิก",
   "Simulate": "จำลอง",
   "Language": "ภาษา",
+  "Schematic": "แผนภาพ",
+  "2D breadboard": "บอร์ด 2D",
 };

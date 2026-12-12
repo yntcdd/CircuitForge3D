@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] obrni",
   "Simulate": "Simuliraj",
   "Language": "Jezik",
+  "Schematic": "Shema",
+  "2D breadboard": "Plošča 2D",
 };

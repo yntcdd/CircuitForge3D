@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] inverter",
   "Simulate": "Simular",
   "Language": "Idioma",
+  "Schematic": "Esquema",
+  "2D breadboard": "Placa 2D",
 };

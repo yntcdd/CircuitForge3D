@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] käännä",
   "Simulate": "Simuloi",
   "Language": "Kieli",
+  "Schematic": "Kaavio",
+  "2D breadboard": "2D-koekytkentälevy",
 };

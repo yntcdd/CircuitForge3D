@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] snu",
   "Simulate": "Simuler",
   "Language": "Språk",
+  "Schematic": "Skjema",
+  "2D breadboard": "2D-brett",
 };

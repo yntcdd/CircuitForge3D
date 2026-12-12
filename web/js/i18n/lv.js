@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] apgriezt",
   "Simulate": "Simulēt",
   "Language": "Valoda",
+  "Schematic": "Shēma",
+  "2D breadboard": "2D maketplate",
 };

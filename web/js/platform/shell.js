@@ -13,7 +13,8 @@ const DEFAULT_TITLE = 'Untitled circuit';
 export function createShell(app, session) {
   const $ = id => document.getElementById(id);
   const titleEl = $('doc-title'), saveEl = $('save-state'), presenceEl = $('presence');
-  const accountBtn = $('btn-account'), viewBtn = $('btn-view2d');
+  const accountBtn = $('btn-account');
+  const viewButtons = [...document.querySelectorAll('#view-switch button')];
   let menu = null, offeredCopy = false;
 
   const shownTitle = info => (info.title === DEFAULT_TITLE ? t(DEFAULT_TITLE) : info.title);
@@ -85,10 +86,9 @@ export function createShell(app, session) {
   titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') titleEl.blur(); });
   $('btn-share').addEventListener('click', () => shareDialog(app, session));
   $('btn-publish').addEventListener('click', () => publishDialog(app, session));
-  viewBtn.addEventListener('click', () => app.setView(app.getView() === '3d' ? '2d' : '3d'));
+  for (const b of viewButtons) b.addEventListener('click', () => app.setView(b.dataset.view));
   app.onView(view => {
-    viewBtn.textContent = view === '3d' ? '2D schematic' : '3D view';
-    viewBtn.classList.toggle('on', view === '2d');
+    for (const b of viewButtons) b.classList.toggle('on', b.dataset.view === view);
     $('sim-hints').classList.toggle('sch', view === '2d');
   });
 

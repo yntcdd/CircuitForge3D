@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] întoarce",
   "Simulate": "Simulează",
   "Language": "Limbă",
+  "Schematic": "Schemă",
+  "2D breadboard": "Breadboard 2D",
 };

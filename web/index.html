@@ -39,13 +39,18 @@
       <button id="btn-undo" class="icon-btn sim-hide" aria-label="Undo (Ctrl+Z)">↶</button>
       <button id="btn-redo" class="icon-btn sim-hide" aria-label="Redo (Ctrl+Y)">↷</button>
       <span class="sep"></span>
+      <div id="view-switch" class="view-switch sim-hide" role="group" aria-label="View">
+        <button id="btn-view3d" data-view="3d" title="3D view">3D</button>
+        <button id="btn-viewflat" data-view="flat" title="2D breadboard">2D</button>
+        <button id="btn-viewschem" data-view="2d" title="Schematic view">Schematic</button>
+      </div>
+      <span class="sep"></span>
       <button id="btn-settings" class="gear" title="Settings" aria-label="Settings">⚙</button>
       <div id="settings-menu" class="menu settings">
         <button id="btn-flow" class="toggle on" title="Show current moving through the wires">Current flow</button>
         <button id="btn-meters" class="toggle on" title="Show readings above parts">Readings</button>
         <button id="btn-night" class="toggle" title="Dim the room so LEDs stand out">Dim lights</button>
         <button id="btn-dark" class="toggle" title="Dark interface and a dimmed room">Dark mode</button>
-        <button id="btn-view2d" class="toggle" title="Switch between the 3D breadboard and the 2D schematic of the same circuit">2D schematic</button>
         <button id="btn-view" title="Reset camera">Home view</button>
         <span class="menu-sep"></span>
         <button id="btn-example" class="sim-hide" title="Load the example circuit">Example</button>

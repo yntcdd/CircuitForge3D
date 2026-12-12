@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] girar",
   "Simulate": "Simular",
   "Language": "Idioma",
+  "Schematic": "Esquema",
+  "2D breadboard": "Protoboard 2D",
 };

@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] 翻转",
   "Simulate": "模拟",
   "Language": "语言",
+  "Schematic": "原理图",
+  "2D breadboard": "2D 面包板",
 };

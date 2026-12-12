@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] otočiť",
   "Simulate": "Simulovať",
   "Language": "Jazyk",
+  "Schematic": "Schéma",
+  "2D breadboard": "Nepájivé pole 2D",
 };

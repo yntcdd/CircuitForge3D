@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] omkeren",
   "Simulate": "Simuleren",
   "Language": "Taal",
+  "Schematic": "Schema",
+  "2D breadboard": "2D-breadboard",
 };

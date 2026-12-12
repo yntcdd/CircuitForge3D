@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] capovolgi",
   "Simulate": "Simula",
   "Language": "Lingua",
+  "Schematic": "Schema",
+  "2D breadboard": "Breadboard 2D",
 };

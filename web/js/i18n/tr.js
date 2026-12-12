@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] çevir",
   "Simulate": "Simüle et",
   "Language": "Dil",
+  "Schematic": "Şema",
+  "2D breadboard": "2D devre tahtası",
 };

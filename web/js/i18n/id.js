@@ -575,4 +575,6 @@ export default {
   "[#] flip": "[#] balik",
   "Simulate": "Simulasikan",
   "Language": "Bahasa",
+  "Schematic": "Skema",
+  "2D breadboard": "Breadboard 2D",
 };
