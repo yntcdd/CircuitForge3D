@@ -199,27 +199,40 @@ window.addEventListener('resize', () => {
   labelRenderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// 2D sprite system for flat view
-const thumbTextures = {};
-const thumbLoader = new THREE.TextureLoader();
-async function loadThumbTextures() {
+// 2D images for the flat, bird's-eye view: straight-down renders of every
+// part (made in Blender), so the view reads like a Tinkercad top view
+const flatTextures = {};
+const flatLoader = new THREE.TextureLoader();
+async function loadFlatTextures() {
   for (const type of TYPES) {
-    const tex = await thumbLoader.loadAsync(`assets/thumbs/${type}.png`);
+    let tex;
+    try {
+      tex = await flatLoader.loadAsync(`assets/thumbs2d/${type}.png`);
+    } catch {
+      tex = await flatLoader.loadAsync(`assets/thumbs/${type}.png`);
+    }
     tex.colorSpace = THREE.SRGBColorSpace;
-    thumbTextures[type] = tex;
+    flatTextures[type] = tex;
   }
 }
-loadThumbTextures();
+loadFlatTextures().then(() => {
+  // textures can arrive after a part was placed; give it its sprite now
+  for (const p of parts.values()) {
+    if (p.sprite) continue;
+    p.sprite = createPartSprite(p);
+    if (p.sprite) { p.sprite.visible = view === 'flat'; p.group.add(p.sprite); }
+  }
+});
 
 function createPartSprite(part) {
-  const tex = thumbTextures[part.type];
+  const tex = flatTextures[part.type];
   if (!tex) return null;
   const t = templates[part.type];
   const box = t.box;
   const w = box.max.x - box.min.x;
   const h = box.max.z - box.min.z;
   const aspect = tex.image.width / tex.image.height;
-  const scale = Math.max(w, h) * 1.2;
+  const scale = Math.max(w, h) * 1.18;
   const geom = new THREE.PlaneGeometry(scale * aspect, scale);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geom, mat);
@@ -2375,9 +2388,9 @@ function topPose() {
   const c = box.getCenter(new THREE.Vector3());
   const s = box.getSize(new THREE.Vector3());
   const half = Math.max(s.z / 2, s.x / 2 / camera.aspect, 8);
-  const dist = (half / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.5;
+  const dist = (half / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.25;
   // nudge the scene right so the parts list does not sit on top of it
-  return { target: new THREE.Vector3(c.x - 10, c.y, c.z), pos: new THREE.Vector3(c.x - 10, c.y + dist, c.z + 0.02) };
+  return { target: new THREE.Vector3(c.x - 14, c.y, c.z), pos: new THREE.Vector3(c.x - 14, c.y + dist, c.z + 0.02) };
 }
 
 const VIEW_ONLY = 'You have view-only access to this circuit.';
