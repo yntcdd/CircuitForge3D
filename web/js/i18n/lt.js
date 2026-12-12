@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Ruošiu darbo stalą…",
   "⇄ Flip": "⇄ Apgręžti",
   "[#] flip": "[#] apgręžti",
+  "Simulate": "Simuliuoti",
 };

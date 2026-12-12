@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "正在准备工作台…",
   "⇄ Flip": "⇄ 翻转",
   "[#] flip": "[#] 翻转",
+  "Simulate": "模拟",
 };

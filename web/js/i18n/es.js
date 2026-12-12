@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Preparando el taller…",
   "⇄ Flip": "⇄ Girar",
   "[#] flip": "[#] girar",
+  "Simulate": "Simular",
 };

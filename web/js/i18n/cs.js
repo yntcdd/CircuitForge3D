@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Připravuji pracovní stůl…",
   "⇄ Flip": "⇄ Otočit",
   "[#] flip": "[#] otočit",
+  "Simulate": "Simulovat",
 };

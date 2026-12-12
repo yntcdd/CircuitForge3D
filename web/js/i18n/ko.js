@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "작업대를 준비하는 중…",
   "⇄ Flip": "⇄ 뒤집기",
   "[#] flip": "[#] 뒤집기",
+  "Simulate": "시뮬레이션",
 };

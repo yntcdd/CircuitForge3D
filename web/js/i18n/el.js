@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Προετοιμάζω τον πάγκο εργασίας…",
   "⇄ Flip": "⇄ Αντιστροφή",
   "[#] flip": "[#] αντιστροφή",
+  "Simulate": "Προσομοίωση",
 };

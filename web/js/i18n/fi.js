@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Valmistelen työpöytää…",
   "⇄ Flip": "⇄ Käännä",
   "[#] flip": "[#] käännä",
+  "Simulate": "Simuloi",
 };

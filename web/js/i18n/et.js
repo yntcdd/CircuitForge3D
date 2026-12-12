@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Seadistan töölauda…",
   "⇄ Flip": "⇄ Pööra",
   "[#] flip": "[#] pööra",
+  "Simulate": "Simuleeri",
 };

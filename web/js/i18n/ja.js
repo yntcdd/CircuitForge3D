@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "作業台を準備しています…",
   "⇄ Flip": "⇄ 裏返す",
   "[#] flip": "[#] 裏返す",
+  "Simulate": "シミュレーション",
 };

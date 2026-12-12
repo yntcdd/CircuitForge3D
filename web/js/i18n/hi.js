@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "वर्कबेंच तैयार की जा रही है…",
   "⇄ Flip": "⇄ पलटें",
   "[#] flip": "[#] पलटें",
+  "Simulate": "सिम्युलेट करें",
 };

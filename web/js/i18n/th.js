@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "กำลังเตรียมโต๊ะทำงาน…",
   "⇄ Flip": "⇄ พลิก",
   "[#] flip": "[#] พลิก",
+  "Simulate": "จำลอง",
 };

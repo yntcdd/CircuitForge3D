@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Előkészítem a munkaasztalt…",
   "⇄ Flip": "⇄ Megfordítás",
   "[#] flip": "[#] megfordítás",
+  "Simulate": "Szimulálás",
 };

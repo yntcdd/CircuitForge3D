@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Đang chuẩn bị bàn làm việc…",
   "⇄ Flip": "⇄ Lật",
   "[#] flip": "[#] lật",
+  "Simulate": "Mô phỏng",
 };

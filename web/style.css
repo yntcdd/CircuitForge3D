@@ -34,6 +34,14 @@ button.primary { background: var(--blue); border-color: var(--blue); color: #fff
 button.primary:hover { filter: brightness(1.08); }
 button.danger:hover { background: #fdecec; border-color: var(--danger); color: var(--danger); }
 button.gear { font-size: 16px; line-height: 1; padding: 4px 10px 6px; }
+button.icon-btn { width: 36px; padding: 6px 0; display: inline-grid; place-items: center; position: relative; font-size: 15px; line-height: 1; }
+button.icon-btn::after { content: attr(aria-label); position: absolute; top: calc(100% + 7px); left: 50%;
+  transform: translate(-50%, 2px); background: rgba(23, 34, 51, .96); color: #fff; font-size: 12px; font-weight: 500;
+  padding: 4px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity .12s ease, transform .12s ease; z-index: 40; box-shadow: 0 8px 20px rgba(15, 30, 55, .28); }
+button.icon-btn:hover::after, button.icon-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.sim #btn-sim::after { left: auto; right: 0; transform: translate(0, 2px); }
+.sim #btn-sim:hover::after, .sim #btn-sim:focus-visible::after { transform: translate(0, 0); }
 .menu.settings { display: none; max-height: calc(100vh - 90px); overflow-y: auto; }
 .menu.settings.open { display: flex; }
 .menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }

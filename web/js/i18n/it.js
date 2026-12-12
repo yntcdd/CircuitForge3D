@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Preparazione del banco di lavoro…",
   "⇄ Flip": "⇄ Capovolgi",
   "[#] flip": "[#] capovolgi",
+  "Simulate": "Simula",
 };

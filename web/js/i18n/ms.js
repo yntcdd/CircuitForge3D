@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Menyediakan meja kerja…",
   "⇄ Flip": "⇄ Balik",
   "[#] flip": "[#] balik",
+  "Simulate": "Simulasikan",
 };

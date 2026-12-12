@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Sagatavoju darbagaldu…",
   "⇄ Flip": "⇄ Apgriezt",
   "[#] flip": "[#] apgriezt",
+  "Simulate": "Simulēt",
 };

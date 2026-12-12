@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Pregătesc bancul de lucru…",
   "⇄ Flip": "⇄ Întoarce",
   "[#] flip": "[#] întoarce",
+  "Simulate": "Simulează",
 };

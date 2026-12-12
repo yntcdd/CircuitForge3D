@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Werkbank wordt klaargezet…",
   "⇄ Flip": "⇄ Omkeren",
   "[#] flip": "[#] omkeren",
+  "Simulate": "Simuleren",
 };

@@ -1938,7 +1938,9 @@ function setSimMode(on) {
   else showFlow = flowBeforeSim;
   simMode = on;
   document.body.classList.toggle('sim', on);
-  document.getElementById('btn-sim').textContent = on ? '■ Stop simulation' : '▶ Simulate';
+  const simBtn = document.getElementById('btn-sim');
+  simBtn.textContent = on ? '■' : '▶';
+  simBtn.setAttribute('aria-label', on ? '■ Stop simulation' : 'Simulate');
   toggleBtn('btn-flow', showFlow);
   runSim();                                        // redraws the status line and the supply screens
   toast(on ? 'Simulation mode: readings are hidden. Click the switches and watch what happens. Esc to stop.' : 'Back to building.', 'good');

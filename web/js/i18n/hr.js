@@ -573,4 +573,5 @@ export default {
   "Setting up the workbench…": "Pripremam radni stol…",
   "⇄ Flip": "⇄ Okreni",
   "[#] flip": "[#] okreni",
+  "Simulate": "Simuliraj",
 };
