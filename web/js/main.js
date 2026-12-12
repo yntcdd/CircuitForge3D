@@ -662,6 +662,7 @@ function createWire(a, b, opts = {}) {
   nextId = Math.max(nextId, id + 1);
   const color = opts.color ?? defaultWireColor(a, b);
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, emissive: new THREE.Color(color), emissiveIntensity: 0 });
+  mat.emissiveMap = flowTexture();          // pulses that run along the wire when current flows
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.castShadow = true;
   mesh.userData.wireId = id;
@@ -672,7 +673,7 @@ function createWire(a, b, opts = {}) {
     return e;
   });
   scene.add(mesh);
-  const w = { id, a, b, color, mesh, ends, curve: null, length: 0 };
+  const w = { id, a, b, color, mesh, ends, curve: null, length: 0, flowTex: mat.emissiveMap, flowOffset: 0, flowOn: false };
   wires.set(id, w);
   buildWire(w);
   refreshPickLists();
@@ -741,6 +742,7 @@ function buildWire(w) {
   const flat = w.a.kind === 'hole' && w.b.kind === 'hole';
   w.curve = wireCurve(p0, p3, flat);
   w.length = w.curve.getLength();
+  if (w.flowTex) w.flowTex.repeat.set(Math.max(1, Math.round(w.length / FLOW_DASH)), 1);
   w.mesh.geometry.dispose();
   w.mesh.geometry = new THREE.TubeGeometry(w.curve, flat ? Math.max(32, Math.min(200, Math.round(w.length * 6) + 24)) : Math.max(24, Math.min(96, Math.round(w.length * 2))),
     flat ? 0.15 : 0.2, 8, false);
@@ -793,33 +795,101 @@ function showHighlight(board, hole) {
   hl.instanceColor.needsUpdate = true;
 }
 
-// =================================================================== current-flow dots
-const MAX_DOTS = 3000;
-const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 8, 6),
-  new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.4, 0.3), toneMapped: false }), MAX_DOTS);
-dots.count = 0;
+// =================================================================== current flow
+// Every wire that carries current glows and shows bright pulses running along it,
+// in the direction the current moves; soft orbs ride along the same path.
+const MAX_DOTS = 4000;
+const FLOW_DASH = 1.5;                    // world units between pulses
+const FLOW_COLOR = new THREE.Color(0xffb43c);
+
+function flowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 8;
+  const g = c.getContext('2d');
+  // emissive maps read RGB, so the gaps are drawn as a faint grey (alpha is not used):
+  // the whole wire stays gently lit and the pulses stand out
+  const grad = g.createLinearGradient(0, 0, 128, 0);
+  grad.addColorStop(0.00, '#2b2b2b');
+  grad.addColorStop(0.24, '#2b2b2b');
+  grad.addColorStop(0.33, '#4a4a4a');
+  grad.addColorStop(0.38, '#ffffff');
+  grad.addColorStop(0.46, '#ffffff');
+  grad.addColorStop(0.51, '#4a4a4a');
+  grad.addColorStop(0.60, '#2b2b2b');
+  grad.addColorStop(1.00, '#2b2b2b');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 8);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+const dotPositions = new Float32Array(MAX_DOTS * 3);
+const dotGeo = new THREE.BufferGeometry();
+dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPositions, 3));
+dotGeo.setDrawRange(0, 0);
+const dotTex = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.3, 'rgba(255,235,175,0.8)');
+  grad.addColorStop(1, 'rgba(255,170,40,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+const dots = new THREE.Points(dotGeo, new THREE.PointsMaterial({
+  size: 0.6, map: dotTex, color: new THREE.Color(1.7, 1.3, 0.55), transparent: true,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, sizeAttenuation: true,
+}));
 dots.frustumCulled = false;
 scene.add(dots);
-function updateDots(time) {
+
+let flowPrev = 0;
+function updateFlow(time) {
+  const dt = Math.min(0.08, Math.max(0, time - flowPrev));
+  flowPrev = time;
   let n = 0;
-  if (showFlow && netResult) {
-    for (const w of wires.values()) {
-      const I = netResult.current.get('w' + w.id) ?? 0;
-      if (Math.abs(I) < 0.0002 || !w.curve) continue;
-      const speed = Math.min(14, 2 + 3 * Math.log10(1 + Math.abs(I) * 1000));
-      const count = Math.max(2, Math.floor(w.length / 1.4));
-      const phase = (time * speed) / w.length;
-      for (let k = 0; k < count && n < MAX_DOTS; k++) {
-        let s = (phase + k / count) % 1;
-        if (I < 0) s = 1 - s;
-        const p = w.curve.getPointAt(s);
-        tmpM.makeTranslation(p.x, p.y, p.z);
-        dots.setMatrixAt(n++, tmpM);
+  for (const w of wires.values()) {
+    const I = showFlow && netResult ? (netResult.current.get('w' + w.id) ?? 0) : 0;
+    const A = Math.abs(I);
+    const live = A > 0.0002;
+    const sel = selected?.kind === 'wire' && selected.id === w.id;
+    if (live) {
+      const energy = 1 + 3.2 * Math.log10(1 + A * 1000);          // quietly small for µA, strong for amps
+      const speed = Math.min(16, 1.6 + 2.4 * Math.log10(1 + A * 1000));
+      const pulse = 0.85 + 0.15 * Math.sin(time * 5 + w.id * 1.7);
+      w.mesh.material.emissive.copy(FLOW_COLOR);
+      w.mesh.material.emissiveIntensity = Math.max(sel ? 0.5 : 0, Math.min(2.6, 0.55 + energy * 0.18) * pulse);
+      if (w.flowTex) {
+        w.flowOffset -= Math.sign(I) * (speed * dt) / FLOW_DASH;
+        w.flowTex.offset.x = w.flowOffset;
       }
+      w.flowOn = true;
+      if (w.curve) {
+        const count = Math.max(2, Math.floor(w.length / 1.1));
+        const phase = (time * speed) / w.length;
+        for (let k = 0; k < count && n < MAX_DOTS; k++) {
+          let s = (phase + k / count) % 1;
+          if (I < 0) s = 1 - s;
+          const p = w.curve.getPointAt(s);
+          dotPositions[n * 3] = p.x;
+          dotPositions[n * 3 + 1] = p.y;
+          dotPositions[n * 3 + 2] = p.z;
+          n++;
+        }
+      }
+    } else if (w.flowOn) {
+      w.flowOn = false;
+      w.mesh.material.emissive.set(w.color);
+      w.mesh.material.emissiveIntensity = sel ? 0.5 : 0;
     }
   }
-  dots.count = n;
-  dots.instanceMatrix.needsUpdate = true;
+  dotGeo.setDrawRange(0, n);
+  dotGeo.attributes.position.needsUpdate = true;
 }
 
 // smoke
@@ -2178,7 +2248,7 @@ function animate() {
     if (camTween.t >= 1) camTween = null;
   }
 
-  updateDots(time);
+  updateFlow(time);
   updateFx(dt);
   controls.update();
   composer.render();
