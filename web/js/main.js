@@ -110,6 +110,9 @@ host.appendChild(labelRenderer.domElement);
 
 const BG_DAY = new THREE.Color(0xe9eff6);
 const BG_NIGHT = new THREE.Color(0x0c1018);
+// the flat view sits on a neutral slate so the pale part drawings read clearly
+const FLAT_BG_DAY = new THREE.Color(0x5d6a76);
+const FLAT_BG_NIGHT = new THREE.Color(0x20262e);
 const scene = new THREE.Scene();
 scene.background = BG_DAY.clone();
 scene.fog = new THREE.Fog(scene.background, 160, 360);
@@ -2302,8 +2305,9 @@ function animate() {
   rimLamp.intensity = lightNow.rim;
   scene.environmentIntensity = lightNow.env;
   scene.background.lerpColors(BG_DAY, BG_NIGHT, lightNow.bg);
+  if (view === 'flat') scene.background.lerpColors(FLAT_BG_DAY, FLAT_BG_NIGHT, lightNow.bg);
   ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
-  bloom.strength = 0.15 + 0.55 * lightNow.bg;
+  bloom.strength = view === 'flat' ? 0 : 0.15 + 0.55 * lightNow.bg;
   bloom.threshold = 1.6 - 0.75 * lightNow.bg;
 
   smokeTimer += dt;
@@ -2515,6 +2519,7 @@ const app = {
     schematic.setVisible(v === '2d');
     // Toggle 3D models vs 2D sprites
     const useSprites = v === 'flat';
+    ground.visible = !useSprites;                 // the bright grid would wash out the flat drawings
     for (const p of parts.values()) {
       if (p.model) p.model.visible = !useSprites;
       if (p.sprite) p.sprite.visible = useSprites;
