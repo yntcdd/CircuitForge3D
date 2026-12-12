@@ -22,6 +22,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e9eff6; col
   flex-wrap: wrap; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); z-index: 5; }
 .brand { font-size: 17px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .brand b { color: var(--blue); }
+.corner { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.corner #btn-saved { font-size: 12.5px; padding: 4px 9px; }
 .logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--blue);
   color: #fff; font-size: 12px; font-weight: 700; }
 .tools { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; justify-content: flex-end; }

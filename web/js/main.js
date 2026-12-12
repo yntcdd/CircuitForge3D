@@ -1163,12 +1163,15 @@ function runSim() {
   buzz(live.some(p => p.type === 'buzzer' && p.reading?.on));
   runSim.lastLit = lit;
 
+  statusEl.hidden = false;
   if (simMode) { statusEl.className = 'status idle'; statusEl.textContent = '▶ Simulation mode · click the switches'; }
   else if (shorted) { statusEl.className = 'status short'; statusEl.textContent = '⚠️ Short circuit'; }
   else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `🔢 Display shows ${shown.join(' ')}`; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
   else if (live.some(p => SOURCES.has(p.type) && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
-    statusEl.className = 'status lit'; statusEl.textContent = '⚡ Current is flowing · hover a hole or leg to see its voltage';
+    // a circuit that is simply working stays quiet; the glowing wires say it already
+    statusEl.textContent = '';
+    statusEl.hidden = true;
   }
   else { statusEl.className = 'status idle'; statusEl.textContent = 'No current flowing'; }
   renderInspector();
