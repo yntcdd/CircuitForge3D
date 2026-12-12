@@ -1,5 +1,7 @@
 # CircuitForge 3D
 
+**Live app: <https://circuitforge-3d.web.app>**
+
 ![CircuitForge 3D with a full adder built on two breadboards](docs/screenshots/app.png)
 
 A 3D breadboard circuit builder, like Tinkercad Circuits but in 3D. Every part is modeled in Blender by a Python script at real-world size, then loaded into a three.js web app. There you plug parts into a breadboard, run jumper wires, and watch a real circuit simulation.
@@ -356,3 +358,25 @@ circuitsimulation/
 | The build message reports crossings or wires under a part | The layout could not avoid them; the message says how many. Move the parts or add a board by hand. |
 | "Sign in" does nothing, or says the cloud is not available | Firebase Authentication is not switched on for the project yet — see [Firebase setup](#firebase-setup). Saving in this browser still works. |
 | A shared link says you have no access | The link was replaced or sharing was stopped. Ask the owner for a new link. |
+
+## License
+
+MIT License — Copyright (c) 2026 Michael Zhang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
