@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · 와이퍼 {1}",
   "{0} · off": "{0} · 꺼짐",
   "backwards": "역방향",
+  "Settings": "설정",
 };

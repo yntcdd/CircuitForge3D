@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · Schleifer {1}",
   "{0} · off": "{0} · aus",
   "backwards": "verpolt",
+  "Settings": "Einstellungen",
 };

@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · slankiklis {1}",
   "{0} · off": "{0} · išjungta",
   "backwards": "atvirkščiai",
+  "Settings": "Nustatymai",
 };

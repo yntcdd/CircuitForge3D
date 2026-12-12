@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · cần gạt {1}",
   "{0} · off": "{0} · tắt",
   "backwards": "ngược chiều",
+  "Settings": "Cài đặt",
 };

@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · pangpahid {1}",
   "{0} · off": "{0} · patay",
   "backwards": "baligtad",
+  "Settings": "Mga Setting",
 };

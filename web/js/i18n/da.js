@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · løber {1}",
   "{0} · off": "{0} · slukket",
   "backwards": "bagvendt",
+  "Settings": "Indstillinger",
 };

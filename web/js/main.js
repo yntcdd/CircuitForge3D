@@ -193,6 +193,28 @@ window.addEventListener('resize', () => {
 const topbar = document.getElementById('topbar');
 const fitTopbar = () => document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
 new ResizeObserver(fitTopbar).observe(topbar);
+
+// the settings menu holds the buttons used less often, so the toolbar stays short
+const settingsBtn = document.getElementById('btn-settings');
+const settingsMenu = document.getElementById('settings-menu');
+const closeSettings = () => settingsMenu.classList.remove('open');
+settingsBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (settingsMenu.classList.contains('open')) { closeSettings(); return; }
+  const r = settingsBtn.getBoundingClientRect();
+  settingsMenu.style.top = `${r.bottom + 6}px`;
+  settingsMenu.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+  settingsMenu.classList.add('open');
+});
+settingsMenu.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && !b.classList.contains('toggle')) closeSettings();
+});
+window.addEventListener('pointerdown', e => {
+  if (!settingsMenu.classList.contains('open')) return;
+  if (!settingsMenu.contains(e.target) && !settingsBtn.contains(e.target)) closeSettings();
+});
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
 fitTopbar();
 
 // =================================================================== small helpers

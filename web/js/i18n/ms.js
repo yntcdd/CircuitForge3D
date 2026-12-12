@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · pengelap {1}",
   "{0} · off": "{0} · mati",
   "backwards": "terbalik",
+  "Settings": "Tetapan",
 };

@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · jezdec {1}",
   "{0} · off": "{0} · vyp",
   "backwards": "obráceně",
+  "Settings": "Nastavení",
 };

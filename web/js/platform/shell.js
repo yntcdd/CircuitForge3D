@@ -71,6 +71,7 @@ export function createShell(app, session) {
     accountBtn.replaceChildren(...(info.user
       ? [avatar(name, info.profile?.photoURL || info.user.photoURL), h('span', { class: 'acc-name' }, name || 'Account')]
       : [h('span', {}, 'Sign in')]));
+    accountBtn.classList.toggle('primary', !info.user);
     $('btn-share').disabled = false;
     $('btn-publish').hidden = !(info.kind === 'cloud' && info.role === 'owner');
     app.setReadOnlyUI?.(info.readOnly);

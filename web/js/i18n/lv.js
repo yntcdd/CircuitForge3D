@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · slīdkontakts {1}",
   "{0} · off": "{0} · izslēgts",
   "backwards": "otrādi",
+  "Settings": "Iestatījumi",
 };

@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · cursore {1}",
   "{0} · off": "{0} · spento",
   "backwards": "invertito",
+  "Settings": "Impostazioni",
 };

@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · drsnik {1}",
   "{0} · off": "{0} · izklj.",
   "backwards": "obrnjeno",
+  "Settings": "Nastavitve",
 };

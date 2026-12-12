@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · 滑片 {1}",
   "{0} · off": "{0} · 關",
   "backwards": "反接",
+  "Settings": "設定",
 };

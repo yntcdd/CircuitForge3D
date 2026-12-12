@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · csúszka {1}",
   "{0} · off": "{0} · ki",
   "backwards": "fordítva",
+  "Settings": "Beállítások",
 };

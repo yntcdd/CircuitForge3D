@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · suwak {1}",
   "{0} · off": "{0} · wył.",
   "backwards": "odwrotnie",
+  "Settings": "Ustawienia",
 };

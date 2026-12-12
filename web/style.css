@@ -33,6 +33,10 @@ button.toggle.on { background: var(--blue); border-color: var(--blue); color: #f
 button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
 button.primary:hover { filter: brightness(1.08); }
 button.danger:hover { background: #fdecec; border-color: var(--danger); color: var(--danger); }
+button.gear { font-size: 16px; line-height: 1; padding: 4px 10px 6px; }
+.menu.settings { display: none; max-height: calc(100vh - 90px); overflow-y: auto; }
+.menu.settings.open { display: flex; }
+.menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
 select.lang { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px;
   font: inherit; font-size: 13px; cursor: pointer; max-width: 140px; }
 body.dark select.lang { background: #232d3d; }
@@ -167,7 +171,7 @@ button.sim-btn { background: #2e7d32; border-color: #2e7d32; color: #fff; font-w
   justify-content: center; background: rgba(255,255,255,.92); border: 2px solid #2e7d32; border-radius: 14px; padding: 8px 16px; font-size: 13px; }
 .sim #sim-hints { display: flex; }
 .sim #hints, .sim #palette, .sim #inspector, .sim .meter, .sim #tip,
-.sim .tools button:not(#btn-sim):not(#btn-night):not(#btn-dark):not(#btn-view), .sim .tools .sep, .sim #btn-saved { display: none !important; }
+.sim .sim-hide, .sim .tools .sep, .sim #btn-saved { display: none !important; }
 
 /* ---- resistance: type a number, pick a unit */
 .ohms-field { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -259,7 +263,6 @@ body.readonly #palette { display: none; }
 body.readonly #btn-undo, body.readonly #btn-redo, body.readonly #btn-clear, body.readonly #btn-import,
 body.readonly #btn-example, body.readonly #btn-diagram, body.readonly #btn-saved, body.readonly #doc-title { opacity: .5; }
 .sim .tools a.btnlink, .sim .presence { display: none !important; }
-.sim .tools button:not(#btn-sim):not(#btn-night):not(#btn-dark):not(#btn-view):not(#btn-view2d) { display: none !important; }
 
 /* ---- gallery page */
 .gallery-page { overflow-y: auto; user-select: text; }

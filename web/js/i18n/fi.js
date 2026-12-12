@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · liukukosketin {1}",
   "{0} · off": "{0} · pois",
   "backwards": "väärinpäin",
+  "Settings": "Asetukset",
 };

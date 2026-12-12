@@ -27,32 +27,35 @@
     <div id="status" class="status idle">Loading…</div>
     <div class="tools">
       <div id="presence" class="presence"></div>
-      <button id="btn-library" title="Your circuits: this browser, your account, and the ones shared with you">Circuits</button>
-      <button id="btn-share" title="Share this circuit and edit it together with other people">Share</button>
-      <button id="btn-publish" title="Put this circuit in the public gallery" hidden>Publish</button>
-      <a id="btn-gallery" class="btnlink" href="gallery.html" title="Browse circuits other people published">Gallery</a>
+      <button id="btn-library" class="sim-hide" title="Your circuits: this browser, your account, and the ones shared with you">Circuits</button>
+      <button id="btn-share" class="sim-hide" title="Share this circuit and edit it together with other people">Share</button>
+      <button id="btn-publish" class="sim-hide" title="Put this circuit in the public gallery" hidden>Publish</button>
+      <a id="btn-gallery" class="btnlink sim-hide" href="gallery.html" title="Browse circuits other people published">Gallery</a>
       <span class="sep"></span>
       <button id="btn-sim" class="sim-btn" title="Simulation mode: no readings, just flip the switches and see what happens">▶ Simulate</button>
       <span class="sep"></span>
-      <button id="btn-diagram" class="primary" title="Upload a picture of a circuit diagram and build it automatically">📷 Build from diagram</button>
-      <button id="btn-example" title="Load the example circuit">Example</button>
-      <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
-      <button id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
-      <button id="btn-clear" title="Remove everything">Clear</button>
+      <button id="btn-diagram" class="primary sim-hide" title="Upload a picture of a circuit diagram and build it automatically">📷 Build from diagram</button>
+      <button id="btn-undo" class="sim-hide" title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button id="btn-redo" class="sim-hide" title="Redo (Ctrl+Y)">↷ Redo</button>
       <span class="sep"></span>
-      <button id="btn-flow" class="toggle on" title="Show current moving through the wires">Current flow</button>
-      <button id="btn-meters" class="toggle on" title="Show readings above parts">Readings</button>
-      <button id="btn-night" class="toggle" title="Dim the room so LEDs stand out">Dim lights</button>
-      <button id="btn-dark" class="toggle" title="Dark interface and a dimmed room">Dark mode</button>
-      <button id="btn-view2d" class="toggle" title="Switch between the 3D breadboard and the 2D schematic of the same circuit">2D schematic</button>
-      <button id="btn-view" title="Reset camera">Home view</button>
-      <span class="sep"></span>
-      <button id="btn-export" title="Download this circuit as a file">Save file</button>
-      <button id="btn-import" title="Open a saved circuit file">Open</button>
+      <button id="btn-settings" class="gear" title="Settings" aria-label="Settings">⚙</button>
+      <div id="settings-menu" class="menu settings">
+        <button id="btn-flow" class="toggle on" title="Show current moving through the wires">Current flow</button>
+        <button id="btn-meters" class="toggle on" title="Show readings above parts">Readings</button>
+        <button id="btn-night" class="toggle" title="Dim the room so LEDs stand out">Dim lights</button>
+        <button id="btn-dark" class="toggle" title="Dark interface and a dimmed room">Dark mode</button>
+        <button id="btn-view2d" class="toggle" title="Switch between the 3D breadboard and the 2D schematic of the same circuit">2D schematic</button>
+        <button id="btn-view" title="Reset camera">Home view</button>
+        <span class="menu-sep"></span>
+        <button id="btn-example" class="sim-hide" title="Load the example circuit">Example</button>
+        <button id="btn-export" class="sim-hide" title="Download this circuit as a file">Save file</button>
+        <button id="btn-import" class="sim-hide" title="Open a saved circuit file">Open</button>
+        <button id="btn-clear" class="sim-hide danger" title="Remove everything">Clear</button>
+      </div>
       <input id="file-input" type="file" accept=".json,application/json" hidden>
       <span class="sep"></span>
-      <select id="lang-select" class="lang" translate="no" aria-label="Language" title="Language"></select>
-      <button id="btn-account" title="Account">Sign in</button>
+      <select id="lang-select" class="lang sim-hide" translate="no" aria-label="Language" title="Language"></select>
+      <button id="btn-account" class="primary sim-hide" title="Account">Sign in</button>
     </div>
   </header>
 

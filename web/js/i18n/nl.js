@@ -569,4 +569,5 @@ export default {
   "{0}% · wiper {1}": "{0}% · loper {1}",
   "{0} · off": "{0} · uit",
   "backwards": "omgekeerd",
+  "Settings": "Instellingen",
 };

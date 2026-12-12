@@ -33,7 +33,8 @@ const authors = new Map();
 const trend = c => (c.likeCount ?? 0) / (1 + Math.max(0, (Date.now() - (c.lastLikedAt || c.publishedAt || Date.now())) / 86400000));
 const authorOf = c => {
   const p = authors.get(c.ownerId);
-  return p?.username ? `@${p.username}` : (c.ownerName || 'someone');
+  // the name the circuit was published under reads better than an auto-made username
+  return c.ownerName || (p?.username ? `@${p.username}` : 'someone');
 };
 
 function visible() {
@@ -51,6 +52,7 @@ function drawAccount() {
   accountBtn.replaceChildren(...(user
     ? [avatar(name, profile?.photoURL || user.photoURL), h('span', { class: 'acc-name' }, name || 'Account')]
     : [h('span', {}, 'Sign in')]));
+  accountBtn.classList.toggle('primary', !user);
 }
 
 function drawCategories() {
