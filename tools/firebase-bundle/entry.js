@@ -11,7 +11,7 @@ export {
 } from 'firebase/auth';
 export {
   getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, collection, setDoc, getDoc, getDocs, updateDoc, deleteDoc, addDoc,
+  doc, collection, collectionGroup, setDoc, getDoc, getDocs, updateDoc, deleteDoc, addDoc,
   query, where, orderBy, limit, onSnapshot, writeBatch, runTransaction,
   serverTimestamp, increment, arrayUnion, arrayRemove, deleteField,
   getCountFromServer, Timestamp,
