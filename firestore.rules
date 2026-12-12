@@ -36,6 +36,15 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // collection group queries (the "shared with me" list and the circuits you liked)
+    // are matched against these paths directly, not through their parent circuit
+    match /{path=**}/members/{uid} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /{path=**}/likes/{uid} {
+      allow read: if true;
+    }
+
     match /circuits/{cid} {
       allow read: if resource.data.published == true
         || (signedIn() && (resource.data.ownerId == request.auth.uid
