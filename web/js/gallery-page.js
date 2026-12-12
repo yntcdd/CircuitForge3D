@@ -141,7 +141,7 @@ function details(c) {
     like,
     h('button', { type: 'button', onclick: () => copyToBrowser(c) }, 'Copy to this browser'),
     h('button', { type: 'button', onclick: () => copyToAccount(c) }, 'Copy to my account'),
-    h('a', { class: 'btnlink', href: `index.html?c=${encodeURIComponent(c.id)}` }, 'Open in the simulator'),
+    h('a', { class: 'btnlink', href: `app.html?c=${encodeURIComponent(c.id)}` }, 'Open in the simulator'),
   );
   m.foot.replaceChildren(...actions);
 }
@@ -162,7 +162,7 @@ function draw() {
         h('button', { type: 'button', class: `like${likes.has(c.id) ? ' on' : ''}`, title: 'Like this circuit', onclick: () => toggleLike(c) }, `♥ ${c.likeCount ?? 0}`),
         h('span', { class: 'spacer' }),
         h('button', { type: 'button', onclick: () => details(c) }, 'Details'),
-        h('a', { class: 'btnlink', href: `index.html?c=${encodeURIComponent(c.id)}` }, 'Open'))))));
+        h('a', { class: 'btnlink', href: `app.html?c=${encodeURIComponent(c.id)}` }, 'Open'))))));
 }
 
 async function load() {

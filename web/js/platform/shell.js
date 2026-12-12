@@ -121,6 +121,11 @@ export function createShell(app, session) {
       });
     });
     await ready;
+    // the landing page's Sign in button opens this page with ?signin=1
+    if (new URLSearchParams(location.search).has('signin') && !session.info().user) {
+      history.replaceState(null, '', location.pathname);
+      authDialog(app, {});
+    }
   }
 
   /** ?c=<circuit>&k=<key>&r=<role> opens a circuit somebody shared or published */

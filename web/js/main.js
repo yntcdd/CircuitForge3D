@@ -2599,7 +2599,7 @@ window.addEventListener('pagehide', () => session.flush());
 window.addEventListener('circuitforge:lang', () => runSim());
 
 // handy for testing from the browser console
-window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, TUTORIALS, app, session };
+window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, TUTORIALS, frameAll, app, session };
 
 // =================================================================== boot
 /** where every pin and every breadboard hole is, for the 2D schematic and for checking files */
@@ -2643,6 +2643,14 @@ async function boot() {
   loadState(state?.parts?.length ? state : EXAMPLE);
   undoStack = [];
   redoStack = [];
+  // ?tutorial=<id> from the landing page opens that guided project
+  const tut = TUTORIALS.find(t => t.id === new URLSearchParams(location.search).get('tutorial'));
+  if (tut) {
+    loadState(tut.state());
+    frameAll();
+    history.replaceState(null, '', location.pathname);
+    toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
+  }
   document.getElementById('loading').classList.add('done');
   animate();
   syncTopbar();

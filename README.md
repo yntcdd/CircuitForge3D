@@ -50,7 +50,7 @@ Or from a terminal:
 python server.py
 ```
 
-Opening `web/index.html` directly does **not** work: browsers refuse to load 3D models and JavaScript modules from `file://`. If you don't need the diagram reader, any static server works too, for example `python -m http.server` inside `web/`.
+Opening `web/app.html` directly does **not** work: browsers refuse to load 3D models and JavaScript modules from `file://`. If you don't need the diagram reader, any static server works too, for example `python -m http.server` inside `web/`.
 
 The port can be changed by setting `PORT` before starting, for example `set PORT=9000` in the Command Prompt. Your circuit is saved in the browser automatically, and **Save file** / **Open** in the top bar export and import it as a `.json` file.
 
@@ -329,7 +329,8 @@ circuitsimulation/
 │  ├─ build_parts.py          builds every part, exports GLB + thumbnails + parts.json
 │  └─ circuit_parts.blend     all the parts, laid out
 ├─ web/
-│  ├─ index.html, style.css   the page
+│  ├─ index.html, app.html    landing page and editor
+│  ├─ style.css, landing.css  styles
 │  ├─ gallery.html            the circuit gallery page
 │  ├─ js/main.js              3D view, placing, wiring, simulation, side panels
 │  ├─ js/sim.js               circuit solver and part specifications

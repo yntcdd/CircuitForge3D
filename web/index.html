@@ -3,140 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CircuitForge 3D</title>
+  <title>CircuitForge 3D — build breadboard circuits in your browser</title>
+  <meta name="description" content="Snap 3D parts onto a breadboard, wire them up and watch the current flow. Beginner tutorials, a schematic view and a gallery of circuits.">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three/build/three.module.js",
-      "three/addons/": "./vendor/three/addons/"
-    }
-  }
+  <link rel="stylesheet" href="landing.css">
+  <script>
+    // shared and gallery links (?c=..., ?k=...) go straight to the editor
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.has('c') || q.has('k')) location.replace('app.html' + location.search);
+    })();
   </script>
 </head>
-<body>
-  <div id="viewport"></div>
-
-  <header id="topbar">
-    <div class="corner">
-      <div class="brand"><span class="logo">CF</span> CircuitForge <b>3D</b></div>
-    </div>
-    <div class="doc">
-      <input id="doc-title" class="doc-title" value="Untitled circuit" maxlength="80" spellcheck="false" aria-label="Circuit name">
-      <span id="save-state" class="save-state">Draft in this browser</span>
-    </div>
-    <div id="status" class="status idle">Loading…</div>
-    <div class="tools">
-      <div id="presence" class="presence"></div>
-      <button id="btn-share" class="sim-hide" title="Share this circuit and edit it together with other people">Share</button>
-      <button id="btn-publish" class="sim-hide" title="Put this circuit in the public gallery" hidden>Publish</button>
-      <a id="btn-gallery" class="btnlink sim-hide" href="gallery.html" title="Browse circuits other people published">Gallery</a>
-      <span class="sep"></span>
-      <button id="btn-sim" class="sim-btn icon-btn" aria-label="Simulate"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg></button>
-      <span class="sep"></span>
-      <button id="btn-diagram" class="primary sim-hide" title="Upload a picture of a circuit diagram and build it automatically"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Build from diagram</button>
-      <button id="btn-undo" class="icon-btn sim-hide" aria-label="Undo (Ctrl+Z)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h11a5 5 0 0 1 0 10h-3"/><path d="M3 10l4-4M3 10l4 4"/></svg></button>
-      <button id="btn-redo" class="icon-btn sim-hide" aria-label="Redo (Ctrl+Y)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10H10a5 5 0 0 0 0 10h3"/><path d="M21 10l-4-4M21 10l-4 4"/></svg></button>
-      <span class="sep"></span>
-      <div id="view-switch" class="view-switch sim-hide" role="group" aria-label="View">
-        <button id="btn-view3d" data-view="3d" title="3D view">3D</button>
-        <button id="btn-viewflat" data-view="flat" title="2D breadboard">2D</button>
-        <button id="btn-viewschem" data-view="2d" title="Schematic view">Schematic</button>
-      </div>
-      <span class="sep"></span>
-      <button id="btn-tutorials" class="sim-hide" title="Step-by-step beginner projects">Tutorials</button>
-      <button id="btn-settings" class="gear" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <div id="settings-menu" class="menu settings">
-        <button id="btn-flow" class="toggle on" title="Show current moving through the wires">Current flow</button>
-        <button id="btn-meters" class="toggle on" title="Show readings above parts">Readings</button>
-        <button id="btn-night" class="toggle" title="Dim the room so LEDs stand out">Dim lights</button>
-        <button id="btn-dark" class="toggle" title="Dark interface and a dimmed room">Dark mode</button>
-        <button id="btn-view" title="Reset camera">Home view</button>
-        <span class="menu-sep"></span>
-        <div class="menu-label">Theme</div>
-        <select id="theme-select" class="lang" aria-label="Theme">
-          <option value="">Default</option>
-          <option value="cyberpunk">Cyberpunk</option>
-          <option value="ocean">Ocean</option>
-          <option value="forest">Forest</option>
-          <option value="sunset">Sunset</option>
-        </select>
-        <span class="menu-sep"></span>
-        <button id="btn-example" class="sim-hide" title="Load the example circuit">Example</button>
-        <button id="btn-export" class="sim-hide" title="Download this circuit as a file">Save file</button>
-        <button id="btn-import" class="sim-hide" title="Open a saved circuit file">Open</button>
-        <button id="btn-clear" class="sim-hide danger" title="Remove everything">Clear</button>
-        <span class="menu-sep"></span>
-        <div class="menu-label">Language</div>
-        <select id="lang-select" class="lang" translate="no" aria-label="Language"></select>
-      </div>
-      <input id="file-input" type="file" accept=".json,application/json" hidden>
-      <span class="sep"></span>
-      <button id="btn-account" class="primary sim-hide" title="Account">Sign in</button>
-    </div>
+<body class="landing">
+  <header class="lp-nav">
+    <a class="brand" href="index.html"><span class="logo">CF</span> CircuitForge <b>3D</b></a>
+    <nav class="lp-links">
+      <a class="lp-link" href="gallery.html">Gallery</a>
+      <a class="btn" href="app.html?signin=1">Sign in</a>
+      <a class="btn primary" href="app.html">Start building</a>
+    </nav>
   </header>
 
-  <aside id="palette">
-    <h2>Components</h2>
-    <p class="sub">Click one, then click to place it</p>
-    <div id="part-list"></div>
-  </aside>
-
-  <aside id="inspector" class="hidden"></aside>
-
-  <footer id="sim-hints">
-    <span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M4 2l10 6-10 6V2z"/></svg> <b>Simulation mode</b></span>
-    <span><kbd>Click</kbd> a switch, lever or button to flip it</span>
-    <span><kbd>Left-drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Scroll</kbd> zoom</span>
-  </footer>
-  <footer id="hints">
-    <span><kbd>Drag</kbd> parts onto the breadboard</span>
-    <span><kbd>Click</kbd> a hole or leg, then another <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M1 7h11M9 4l3 3-3 3"/></svg> wire</span>
-    <span><kbd>Click</kbd> a switch to slide it</span>
-    <span><kbd>R</kbd> rotate</span>
-    <span><kbd>F</kbd> flip</span>
-    <span><kbd>Del</kbd> delete</span>
-    <span><kbd>Left-drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Scroll</kbd> zoom</span>
-  </footer>
-
-  <div id="diagram-dialog" class="hidden">
-    <div class="dbox">
-      <button id="diagram-close" class="dclose" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-      <h2>Build a circuit from a diagram</h2>
-      <p class="sub">Upload a screenshot of a circuit diagram (schematic), or a Tinkercad circuit exported as <b>.brd</b>. The app reads which parts it has and how they connect, then the circuit is laid out on breadboards for you, wires and all.</p>
-      <div id="diagram-reader" class="dreader">Checking the diagram reader…</div>
-      <div id="diagram-drop">
-        <img id="diagram-preview" alt="">
-        <div class="dhint"><b>Drop an image here</b><br>or click to choose one · or paste it with Ctrl+V</div>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Breadboard circuits, right in your browser</span>
+        <h1>Build a circuit.<br><em>Watch it come alive.</em></h1>
+        <p class="lede">Snap real 3D parts onto a breadboard, run wires between them, and watch current
+          flow through the circuit you just built. Start from a guided project, flip to a schematic
+          view, or open a circuit somebody else published.</p>
+        <div class="cta">
+          <a class="btn primary big" href="app.html">Start building</a>
+          <a class="btn big" href="gallery.html">Explore the gallery</a>
+        </div>
+        <ul class="points">
+          <li>Nothing to install</li>
+          <li>Step-by-step tutorials</li>
+          <li>37 languages</li>
+        </ul>
       </div>
-      <input id="diagram-file" type="file" accept="image/*,.brd,.xml" hidden>
-      <div id="diagram-status" class="dstatus"></div>
-      <div class="dbtns">
-        <button id="diagram-sample" title="Build the 74LS47 decoder diagram without needing the internet">Try the sample: 74LS47 → 7-segment</button>
-        <span style="flex:1"></span>
-        <button id="diagram-pick">Choose image or .brd…</button>
-        <button id="diagram-build" class="primary" disabled>Build it</button>
+      <div class="hero-art">
+        <video src="assets/landing/drop.mp4" poster="assets/landing/poster.jpg" autoplay muted loop playsinline aria-label="Parts dropping onto a breadboard"></video>
+        <div class="art-glow" aria-hidden="true"></div>
       </div>
-      <p class="dfoot"><b>Pictures:</b> resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams. <b>Tinkercad:</b> click <i>Schematic view</i> and screenshot it, or use Export → <i>Download for Eagle (.brd)</i> for an exact copy. Everything is read on this PC by plain Python code — no AI, no internet, no tokens.</p>
-    </div>
-  </div>
+    </section>
 
-  <div id="tip" class="hidden"></div>
-  <div id="toasts"></div>
-  <div id="loading">
-    <div class="load-card">
-      <div class="load-mark" aria-hidden="true">CF</div>
-      <div class="load-brand">CircuitForge <b>3D</b></div>
-      <svg class="load-trace" viewBox="0 0 260 52" aria-hidden="true">
-        <path d="M8 36 H64 V16 H124 V36 H184 V16 H252"/>
-        <circle class="pad" cx="8" cy="36" r="3.5"/>
-        <circle class="pad" cx="252" cy="16" r="3.5"/>
-        <circle class="dot" cx="8" cy="36" r="4.5"/>
-      </svg>
-      <div class="load-msg">Setting up the workbench…</div>
-    </div>
-  </div>
+    <section class="projects">
+      <div class="section-head">
+        <h2>Start with a project</h2>
+        <p>Short guided builds. Open one, press Simulate, and follow the steps.</p>
+      </div>
+      <div class="cards">
+        <a class="card" href="app.html?tutorial=first-led">
+          <img src="assets/landing/first-led.jpg" alt="A battery, resistor and LED wired in a loop">
+          <div class="card-body">
+            <b>Light your first LED</b>
+            <span>A battery, a resistor and an LED — the classic first circuit.</span>
+            <i>Start here</i>
+          </div>
+        </a>
+        <a class="card" href="app.html?tutorial=switch-led">
+          <img src="assets/landing/switch-led.jpg" alt="A slide switch controlling an LED">
+          <div class="card-body">
+            <b>Switch-controlled light</b>
+            <span>Add a slide switch to make and break the loop.</span>
+            <i>Beginner</i>
+          </div>
+        </a>
+        <a class="card" href="app.html?tutorial=doorbell">
+          <img src="assets/landing/doorbell.jpg" alt="A pushbutton and buzzer on a breadboard">
+          <div class="card-body">
+            <b>Pushbutton doorbell</b>
+            <span>A momentary switch and a buzzer that sounds while you hold it.</span>
+            <i>Beginner</i>
+          </div>
+        </a>
+      </div>
+    </section>
 
-  <script type="module" src="js/main.js"></script>
+    <section class="banner">
+      <div>
+        <h2>Built by and for curious makers</h2>
+        <p>Save circuits to your account, share a link with a friend, or publish your build to the
+          gallery. Everything runs in the browser — no install, no account needed to try it.</p>
+      </div>
+      <a class="btn primary big" href="app.html">Open the editor</a>
+    </section>
+  </main>
+
+  <footer class="lp-foot">
+    <span>CircuitForge 3D</span>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="gallery.html">Gallery</a>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="https://github.com/yntcdd/CircuitForge3D/blob/main/LICENSE" rel="noopener">MIT license</a>
+  </footer>
 </body>
 </html>
