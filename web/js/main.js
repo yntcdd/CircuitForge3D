@@ -16,6 +16,8 @@ import { readCircuitFile } from './platform/circuit.js';
 import { createSchematicView } from './schematic/view.js';
 import { initGeom } from './schematic/geom.js';
 import { startI18n } from './i18n.js';
+import { modal, h as dom } from './platform/ui.js';
+import { TUTORIALS } from './tutorials.js';
 
 startI18n();
 
@@ -1972,6 +1974,40 @@ const EXAMPLE = {
 const toggleBtn = (id, on) => document.getElementById(id).classList.toggle('on', on);
 const editOnly = fn => (...args) => { if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; } return fn(...args); };
 document.getElementById('btn-example').onclick = editOnly(() => { pushUndo(); loadState(EXAMPLE); toast('Example loaded: battery → switch → resistor → LED. Click the switch to turn it off.', 'good'); });
+
+// ------------------------------------------------------------------ tutorials
+function openTutorials() {
+  const m = modal({
+    title: 'Beginner projects',
+    sub: 'Guided builds you can follow step by step. Load one, then press Simulate and try it.',
+    body: [],
+  });
+  const showDetail = t => m.setBody(dom('div', {},
+    dom('button', { type: 'button', class: 'tut-back', onclick: showList }, 'All tutorials'),
+    dom('h3', {}, t.title),
+    dom('p', { class: 'sub' }, t.about),
+    dom('div', { class: 'tut-parts' }, ...t.parts.map(p => dom('span', {}, p))),
+    dom('ol', { class: 'tut-steps' }, ...t.steps.map(s => dom('li', {}, s))),
+    t.tip ? dom('p', { class: 'note' }, t.tip) : null,
+    dom('div', { class: 'tut-actions' },
+      dom('button', { type: 'button', class: 'primary', onclick: () => loadTutorial(t, m) }, 'Load this project'))));
+  const showList = () => m.setBody(dom('div', { class: 'tut-list' },
+    ...TUTORIALS.map(t => dom('button', { type: 'button', class: 'tut-card', onclick: () => showDetail(t) },
+      dom('b', {}, t.title),
+      dom('span', { class: 'tut-meta' }, `${t.level} · about ${t.minutes} min`),
+      dom('p', {}, t.about)))));
+  showList();
+}
+function loadTutorial(t, m) {
+  if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; }
+  pushUndo();
+  loadState(t.state());
+  select(null);
+  frameAll();
+  m.close();
+  toast(`Tutorial loaded: ${t.title}. Press Simulate, then follow the steps.`, 'good', 6000);
+}
+document.getElementById('btn-tutorials').onclick = () => openTutorials();
 document.getElementById('btn-undo').onclick = editOnly(undo);
 document.getElementById('btn-redo').onclick = editOnly(redo);
 document.getElementById('btn-clear').onclick = editOnly(() => { if (!parts.size) return; pushUndo(); clearAll(); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); });
