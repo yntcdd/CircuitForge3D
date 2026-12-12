@@ -140,10 +140,19 @@ sun.shadow.bias = -0.0003;
 sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
-const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0 };
-const LIGHT_NIGHT = { hemi: 0.012, sun: 0.018, env: 0.012, bg: 1 };
+const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0, lamp: 0, rim: 0 };
+const LIGHT_NIGHT = { hemi: 0.1, sun: 0.12, env: 0.07, bg: 1, lamp: 420, rim: 110 };
 const lightNow = { ...LIGHT_DAY };
 let night = false;
+
+// a warm work lamp overhead and a cool rim fill, so the dark room is lit from
+// above instead of being one flat dim square
+const workLamp = new THREE.PointLight(0xffe9c4, 0, 0, 1.8);
+workLamp.position.set(-8, 46, -2);
+scene.add(workLamp);
+const rimLamp = new THREE.PointLight(0xbcd4ff, 0, 0, 1.8);
+rimLamp.position.set(30, 36, 26);
+scene.add(rimLamp);
 
 // Tinkercad-style blue workplane grid
 function workplaneTexture() {
@@ -2276,9 +2285,11 @@ function animate() {
   for (const k in lightNow) lightNow[k] += (L[k] - lightNow[k]) * Math.min(1, dt * 4);
   hemi.intensity = lightNow.hemi;
   sun.intensity = lightNow.sun;
+  workLamp.intensity = lightNow.lamp;
+  rimLamp.intensity = lightNow.rim;
   scene.environmentIntensity = lightNow.env;
   scene.background.lerpColors(BG_DAY, BG_NIGHT, lightNow.bg);
-  ground.material.color.setScalar(1 - 0.8 * lightNow.bg);
+  ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
   bloom.strength = 0.15 + 0.55 * lightNow.bg;
   bloom.threshold = 1.6 - 0.75 * lightNow.bg;
 
