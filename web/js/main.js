@@ -353,6 +353,31 @@ const statusEl = document.getElementById('status');
 const inspectorEl = document.getElementById('inspector');
 const tipEl = document.getElementById('tip');
 
+// a thin scroll hint pinned to the left screen edge for the parts list; the
+// native scrollbar is hidden, so this stays out of the way until the pointer
+// is over the list
+const palEl = document.getElementById('palette');
+const palBar = document.createElement('div');
+palBar.id = 'pal-scroll';
+document.body.append(palBar);
+function syncPalBar() {
+  const max = palEl.scrollHeight - palEl.clientHeight;
+  if (max < 4) { palBar.classList.remove('on'); return; }
+  const h = Math.max(26, (palEl.clientHeight / palEl.scrollHeight) * palEl.clientHeight);
+  const r = palEl.getBoundingClientRect();
+  const top = r.top + (palEl.scrollTop / max) * (palEl.clientHeight - h);
+  palBar.style.height = `${h}px`;
+  palBar.style.top = `${top}px`;
+  palBar.classList.toggle('on', palEl.matches(':hover'));
+}
+palEl.addEventListener('pointerenter', syncPalBar);
+palEl.addEventListener('pointerleave', syncPalBar);
+palEl.addEventListener('scroll', syncPalBar, { passive: true });
+window.addEventListener('resize', syncPalBar);
+const palObserver = new ResizeObserver(syncPalBar);
+palObserver.observe(palEl);
+palObserver.observe(document.getElementById('part-list'));
+
 // =================================================================== state
 const templates = {};
 let layout = null;          // breadboard hole layout from parts.json

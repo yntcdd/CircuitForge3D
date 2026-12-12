@@ -38,8 +38,7 @@ body.theme-cyberpunk .status { background: #0a0a1a; border-color: #ff00ff40; }
 body.theme-cyberpunk .menu { background: #0a0a1a; border-color: #ff00ff40; box-shadow: 0 4px 30px rgba(255, 0, 255, 0.3); }
 body.theme-cyberpunk .schematic { background: #050510; }
 body.theme-cyberpunk kbd { background: #0a0a1a; border-color: #ff00ff40; color: #00ffff; }
-body.theme-cyberpunk #palette::-webkit-scrollbar-thumb { background: #ff00ff40; }
-body.theme-cyberpunk #palette::-webkit-scrollbar-thumb:hover { background: #ff00ff80; }
+body.theme-cyberpunk #pal-scroll.on { box-shadow: 0 0 8px #ff00ff; }
 body.theme-cyberpunk .part-card:hover { border-color: #ff00ff; box-shadow: 0 0 10px #ff00ff40; }
 body.theme-cyberpunk .status { color: #00ffff; }
 body.theme-cyberpunk .status.ok { color: #00ff88; border-color: #00ff88; }
@@ -167,10 +166,13 @@ body.dark select.lang { background: #2c394c; }
 @keyframes blink { to { opacity: .65; } }
 
 #palette { position: fixed; top: calc(var(--topbar-h) + 12px); left: 12px; bottom: 60px; width: 220px; padding: 12px;
-  background: none; border: 0; z-index: 4; overflow-y: auto; scrollbar-width: thin; }
-#palette::-webkit-scrollbar { width: 6px; }
-#palette::-webkit-scrollbar-thumb { background: rgba(0,0,0,.2); border-radius: 3px; }
-#palette::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,.35); }
+  background: none; border: 0; z-index: 4; overflow-y: auto; scrollbar-width: none; }
+#palette::-webkit-scrollbar { display: none; }
+#pal-scroll { position: fixed; left: 3px; width: 3px; border-radius: 2px; background: rgba(0,0,0,.18);
+  opacity: 0; transition: opacity .15s; z-index: 6; pointer-events: none; }
+#pal-scroll.on { opacity: 1; }
+body.dark #pal-scroll { background: rgba(255,255,255,.22); }
+body.theme-cyberpunk #pal-scroll { background: #ff00ff99; }
 #palette h2 { margin: 0; font-size: 15px; }
 .sub { margin: 2px 0 10px; color: var(--muted); font-size: 12px; }
 .part-card { display: flex; align-items: center; gap: 8px; padding: 6px; margin-bottom: 6px; border: 1px solid transparent;
@@ -488,8 +490,6 @@ body.dark .meter.on { color: #7ee2a0; }
 body.dark .swatch { border-color: #1b2330; }
 body.dark .rotate-btn { background: #2c394c; }
 body.dark .rotate-btn:hover { background: var(--blue); color: #fff; }
-body.dark #palette::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
-body.dark #palette::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.35); }
 body.dark #loading { background-color: #0c1018;
   background-image:
     radial-gradient(1100px 560px at 50% 18%, #17212e 0%, rgba(23, 33, 46, 0) 62%),
