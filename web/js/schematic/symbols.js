@@ -259,9 +259,37 @@ const sevenseg = (() => {
   };
 })();
 
+/** an Arduino Uno: two header rows of pins around a labelled board outline */
+const arduino = (() => {
+  const pins = {};
+  for (let i = 0; i <= 13; i++) pins[`d${i}`] = P(-6.5 + i, -6.6);
+  for (let i = 0; i <= 5; i++) pins[`a${i}`] = P(-6.5 + i, 6.6);
+  ['vin', 'gnd', '5v', '3v3'].forEach((name, i) => { pins[name] = P(1 + i, 6.6); });
+  return {
+    prefix: 'A',
+    box: [-7.5, -5.5, 7.5, 5.5],
+    pins,
+    hideValue: true,
+    value: () => null,
+    body: c => {
+      const k = ctxOf(c);
+      let s = rc(-7.5, -5.5, 7.5, 5.5, k.ink) + rc(-6.9, -4.9, 6.9, 4.9, `${line(k.th.dim, 1)} stroke-dasharray="0.6 0.5"`);
+      for (const p of Object.values(pins)) s += ln(p, P(p.x, Math.sign(p.y) * 5.5), k.ink);
+      return s;
+    },
+    labels: () => [
+      ...Array.from({ length: 14 }, (_, i) => ({ x: -6.5 + i, y: -4.35, text: `D${i}`, size: 0.44 })),
+      ...Array.from({ length: 6 }, (_, i) => ({ x: -6.5 + i, y: 4.35, text: `A${i}`, size: 0.44 })),
+      ...['VIN', 'GND', '5V', '3V3'].map((text, i) => ({ x: 1 + i, y: 4.35, text, size: 0.36 })),
+      { x: 0.4, y: -0.4, text: 'ARDUINO UNO', size: 1.05 },
+      { x: 0.4, y: 0.9, text: 'USB · 5 V', size: 0.6 },
+    ],
+  };
+})();
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
-  switch: slideSwitch, pushbutton, pot,
+  switch: slideSwitch, pushbutton, pot, arduino,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };

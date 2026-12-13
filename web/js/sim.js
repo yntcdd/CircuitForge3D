@@ -30,6 +30,9 @@ export const SPECS = {
   transistor: { vbe: 0.7, rs: 2, ibMin: 0.0002, vceSat: 0.2, rOn: 1.5 },
   motor: { r: 12, iOn: 0.02, iFull: 0.3, maxSpeed: 30 },   // rad/s at full current
   servo: { rIdle: 500, vMin: 4.0 },            // ~10 mA idle; needs a real 5 V supply to move
+  // the Uno's header acts as the board's own bench supply (USB powered in this app):
+  // 5 V and 3.3 V rails, configurable H/L/floating digital pins
+  arduino: { r5: 0.6, r33: 1.5, rOut: 40, rLow: 12, rFloat: 1e6, vLow: 0.15 },
   chip: {
     vMin: 4.0,          // a TTL chip needs at least ~4 V between VCC and GND to work
     vThreshold: 1.4,    // input voltage above this reads as logic HIGH

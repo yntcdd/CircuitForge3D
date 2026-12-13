@@ -21,9 +21,11 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'diode', 'buzzer', 'npn', 'pnp', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'diode', 'buzzer', 'npn', 'pnp', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
+const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
+  arduino: { name: 'Arduino Uno', spec: '5 V logic · click pins to set HIGH/LOW' },
   battery: { name: '9V Battery', spec: '9 volts' },
   led: { name: 'LED', spec: '5 mm · pick a color' },
   resistor: { name: 'Resistor', spec: 'Limits current · 330 Ω' },
@@ -76,6 +78,10 @@ const PIN_LABEL = {
   gnd: 'Ground (brown lead)', vcc: 'Power +5 V (red lead)', sig: 'Signal (orange lead)',
 };
 function pinLabel(part, pin) {
+  if (part.type === 'arduino') {
+    if (/^[da]\d+$/.test(pin)) return `${pin.toUpperCase()} · digital/analog pin`;
+    return { '5v': '5 V output', '3v3': '3.3 V output', gnd: 'Ground', vin: 'VIN · power in' }[pin] ?? pin;
+  }
   if (part.type === 'ic14' || part.type === 'ic16') return `Pin ${pin} · ${CHIPS[part.props.chip]?.pinNames[pin] ?? ''}`;
   if (part.type === 'motor') return pin === 'pos' ? 'Terminal A (current in here spins it anticlockwise, seen from above)' : 'Terminal B';
   if (isTransistor(part.type)) return `${PIN_LABEL[pin]} · ${part.type === 'npn' ? 'NPN' : 'PNP'} (flat face towards you, left to right: E, B, C)`;
@@ -461,6 +467,7 @@ function refreshPickLists() {
 // =================================================================== parts
 function defaultProps(type) {
   if (type === 'led') return { color: 'red' };
+  if (type === 'arduino') return { modes: {} };
   if (type === 'resistor') return { ohms: 330 };
   if (type === 'switch') return { slide: 'left' };
   if (isDip(type)) return { on: Array(DIP_LEVERS[type]).fill(false) };
@@ -1072,6 +1079,20 @@ function runSim() {
     if (p.type === 'battery') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.battery.rInternal, E: SPECS.battery.voltage });
     if (p.type === 'supply') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / (p.props.ideal ? 1e-4 : SPECS.supply.rInternal), E: p.props.volts });
     if (p.type === 'isource') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.isource.rParallel, E: 0, I: p.props.amps });
+    if (p.type === 'arduino') {
+      const g = pn(p, 'gnd');
+      base.push({ id: `${id}_5v`, a: pn(p, '5v'), b: g, G: 1 / SPECS.arduino.r5, E: 5.0 });
+      base.push({ id: `${id}_3v3`, a: pn(p, '3v3'), b: g, G: 1 / SPECS.arduino.r33, E: 3.3 });
+      base.push({ id: `${id}_vin`, a: pn(p, 'vin'), b: g, G: 1 / SPECS.arduino.rFloat, E: 0 });
+      const modes = p.props.modes && typeof p.props.modes === 'object' ? p.props.modes : {};
+      for (const pin of ARDUINO_LOGIC_PINS) {
+        const mode = modes[pin] ?? 'X';
+        const spec = mode === 'H' ? { G: 1 / SPECS.arduino.rOut, E: 5.0 }
+          : mode === 'L' ? { G: 1 / SPECS.arduino.rLow, E: SPECS.arduino.vLow }
+            : { G: 1 / SPECS.arduino.rFloat, E: 0 };
+        base.push({ id: `p${p.id}_${pin}`, a: pn(p, pin), b: g, ...spec });
+      }
+    }
     if (p.type === 'capacitor') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.capacitor.rLeak, E: 0 });
     if (p.type === 'buzzer') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.buzzer.r, E: 0 });
     if (p.type === 'motor') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.motor.r, E: 0 });
@@ -1187,6 +1208,11 @@ function runSim() {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.current = -I;
       r.open = Math.abs(r.voltage) > SPECS.isource.vMax;
+    } else if (p.type === 'arduino') {
+      r.voltage = V(p, '5v') - V(p, 'gnd');
+      r.current = ['5v', '3v3', ...ARDUINO_LOGIC_PINS].reduce((sum, pin) => sum + Math.abs(res.current.get(`p${p.id}_${pin}`) ?? 0), 0);
+      const modes = p.props.modes ?? {};
+      r.highPins = ARDUINO_LOGIC_PINS.filter(x => (modes[x] ?? 'X') === 'H');
     } else if (SOURCES.has(p.type)) {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.current = -I;
@@ -1263,7 +1289,7 @@ function runSim() {
   else if (shorted) { statusEl.className = 'status short'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> Short circuit'; }
   else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `Display shows ${shown.join(' ')}`; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
-  else if (live.some(p => SOURCES.has(p.type) && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
+  else if (live.some(p => (SOURCES.has(p.type) || p.type === 'arduino') && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
     // a circuit that is simply working stays quiet; the glowing wires say it already
     statusEl.textContent = '';
     statusEl.hidden = true;
@@ -1290,6 +1316,10 @@ function updateMeter(p) {
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
     if (r.reversed) el.classList.add('bad');
+  } else if (p.type === 'arduino') {
+    const high = (r.highPins ?? []).map(x => x.toUpperCase());
+    el.textContent = `${tag}UNO · ${high.length ? `${high.slice(0, 3).join(' ')}${high.length > 3 ? '…' : ''} high` : '5 V ready'}`;
+    if (high.length) el.classList.add('on');
   } else if (p.type === 'buzzer') {
     el.textContent = r.on ? `${tag}beeping` : `${tag}quiet`;
     if (r.on) el.classList.add('on');
@@ -1534,6 +1564,19 @@ function renderInspector() {
         `<button class="chip ${v === p.props.volts ? 'sel' : ''}" data-volts="${v}">${v} V</button>`).join('')}</div>`;
       html += row('Voltage', fmtV(r.voltage ?? 0)) + row('Current', fmtI(r.current ?? 0)) + row('Power', fmtW((r.voltage ?? 0) * (r.current ?? 0)));
       html += `<p class="note">A bench supply gives a steady voltage. Logic chips (74xx) need <b>5 V</b>. Red post is <b>+</b>, black post is <b>−</b>.${p.props.ideal ? ' This one is an <b>ideal</b> source from a diagram (no current limit).' : ''}</p>`;
+    } else if (p.type === 'arduino') {
+      const modes = p.props.modes ?? {};
+      const pinChip = pin => {
+        const m = modes[pin] ?? 'X';
+        const hint = m === 'H' ? 'drives 5 V out' : m === 'L' ? 'pulls to ground' : 'input, floating';
+        return `<button class="chip ${m === 'H' ? 'sel' : ''}" data-apin="${pin}" title="${pin.toUpperCase()}: ${hint}">${pin.toUpperCase()}${m === 'X' ? '' : ` ${m}`}</button>`;
+      };
+      html += `<div class="label">Digital pins</div><div class="chips">${ARDUINO_LOGIC_PINS.slice(0, 14).map(pinChip).join('')}</div>`;
+      html += `<div class="label">Analog pins</div><div class="chips">${ARDUINO_LOGIC_PINS.slice(14).map(pinChip).join('')}</div>`;
+      html += row('5 V output', fmtV(r.voltage ?? 5)) + row('Board current', fmtI(r.current ?? 0));
+      html += `<p class="note">The Uno powers itself over USB here, so it drives its own <b>5 V</b>, <b>3.3 V</b> and <b>GND</b> pins —
+        wire those to a load and a digital pin to complete the loop. A pin set to <b>H</b> pushes 5 V out (through about 40 Ω, so use a
+        resistor for LEDs), <b>L</b> pulls to ground, and <b>X</b> floats. Click the pin here, or click the header pin in simulation mode.</p>`;
     } else if (isChip(p)) {
       const def = CHIPS[p.props.chip];
       if (p.type === 'ic14') {
@@ -1575,7 +1618,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -1596,6 +1639,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.uf) { pushUndo(); p.props.uf = +t.dataset.uf; runSim(); }
   if (t.dataset.potohms) { pushUndo(); p.props.ohms = +t.dataset.potohms; runSim(); }
   if (t.dataset.chip) { pushUndo(); p.props.chip = t.dataset.chip; drawChipLabel(p); runSim(); }
+  if (t.dataset.apin) { pushUndo(); cycleArduinoPin(p, t.dataset.apin); }
   if (t.dataset.common) { pushUndo(); p.props.common = t.dataset.common; runSim(); }
   if (t.dataset.segcolor) { pushUndo(); p.props.color = t.dataset.segcolor; applySegLook(p); runSim(); }
   if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }
@@ -1639,6 +1683,18 @@ function toggleSwitch(p) {
   pushUndo();
   p.props.slide = p.props.slide === 'left' ? 'right' : 'left';
   blip(p.props.slide === 'left' ? 320 : 260, 0.05, 'square', 0.04);
+  runSim();
+}
+const arduinoPinMode = (p, pin) => p.props.modes?.[pin] ?? 'X';
+/** X (input) -> H (drives 5 V) -> L (pulls to ground) -> X */
+function cycleArduinoPin(p, pin) {
+  if (!ARDUINO_LOGIC_PINS.includes(pin)) return;
+  const cur = arduinoPinMode(p, pin);
+  const next = cur === 'X' ? 'H' : cur === 'H' ? 'L' : 'X';
+  p.props.modes = { ...(p.props.modes ?? {}), [pin]: next };
+  blip(next === 'H' ? 760 : next === 'L' ? 420 : 300, 0.05, 'sine', 0.04);
+  if (selected?.kind === 'part' && selected.id === p.id) renderInspector();
+  save();
   runSim();
 }
 
@@ -1785,7 +1841,7 @@ window.addEventListener('pointermove', e => {
     if (g) placePart(placing, g.x, g.z, false);
     return;
   }
-  if (simMode) { document.body.classList.toggle('hovering', (() => { const h = e.target === el && pick(); const p = h?.kind === 'part' ? parts.get(h.id) : h?.kind === 'pin' ? parts.get(h.ref.part) : null; return !!p && SIM_CLICKABLE.has(p.type); })()); return; }
+  if (simMode) { document.body.classList.toggle('hovering', (() => { const h = e.target === el && pick(); const p = h?.kind === 'part' ? parts.get(h.id) : h?.kind === 'pin' ? parts.get(h.ref.part) : null; return !!p && (SIM_CLICKABLE.has(p.type) || (p.type === 'arduino' && h.kind === 'pin')); })()); return; }
   if (readOnly) { hover(e); return; }
   if (press && !drag && !wiringFrom && press.hit && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) {
     const h = press.hit;
@@ -1859,6 +1915,10 @@ window.addEventListener('pointerup', e => {
     const p = moved ? null : parts.get(press.hit.id);
     if (p?.type === 'switch') toggleSwitch(p);
     if (isDip(p?.type) && press.hit.point) toggleDip(p, Math.round(p.group.worldToLocal(press.hit.point.clone()).x + (p.props.on.length - 1) / 2));
+    if (!moved && press.hit.kind === 'pin') {
+      const ap = parts.get(press.hit.ref?.part);
+      if (ap?.type === 'arduino') { pushUndo(); cycleArduinoPin(ap, press.hit.ref.pin); }
+    }
   } else if (press) {
     click(press.hit);
   }

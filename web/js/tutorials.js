@@ -120,4 +120,32 @@ export const TUTORIALS = [
       ],
     }),
   },
+  {
+    id: 'arduino-led',
+    title: 'Drive an LED from the Arduino',
+    level: 'Intermediate',
+    minutes: 10,
+    about: 'The Uno is a tiny computer with pins you can switch on and off. Light an LED straight from digital pin D13.',
+    parts: ['Arduino Uno', '330 Ω resistor', 'Red LED'],
+    steps: [
+      'The Uno is USB-powered in this app, so it already supplies 5 V and GND — no battery needed.',
+      'Wire D13 (top header) to a 330 Ω resistor, then the resistor to the LED anode, and the LED cathode to any GND pin.',
+      'Click the Uno, then click the D13 chip in the side panel: H pushes 5 V out, L pulls to ground, X floats.',
+      'Or press Simulate and click the D13 header pin on the board to cycle it — H lights the LED, L turns it off.',
+      'On a real Uno you would write pinMode(13, OUTPUT); digitalWrite(13, HIGH); in your sketch.',
+    ],
+    tip: 'That is the whole idea behind every Arduino sketch: read an input, decide, then drive an output.',
+    state: () => ({
+      version: 3,
+      parts: [
+        { id: 1, type: 'arduino', x: -8, z: 6, rot: 0, props: { modes: {} } },
+        resistor(2, 12), led(3, 26),
+      ],
+      wires: [
+        { id: 10, a: pin(1, 'd13'), b: pin(2, 'p1'), color: GREEN },
+        { id: 11, a: pin(2, 'p2'), b: pin(3, 'anode'), color: GREEN },
+        { id: 12, a: pin(3, 'cathode'), b: pin(1, 'gnd'), color: DARK },
+      ],
+    }),
+  },
 ];

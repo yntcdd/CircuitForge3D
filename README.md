@@ -59,6 +59,7 @@ The port can be changed by setting `PORT` before starting, for example `set PORT
 | | Part | What it does |
 |---|---|---|
 | <img src="web/assets/thumbs/breadboard.png" width="110" alt="Breadboard"> | **Breadboard** | Full size: 60 columns, rows a–e and f–j, plus power rails. Up to 4 boards can be used at once. |
+| <img src="web/assets/thumbs/arduino.png" width="110" alt="Arduino Uno"> | **Arduino Uno** | USB-powered 5 V board: D0–D13 and A0–A5, each switchable HIGH/LOW/floating, plus 5V, 3V3, GND and VIN pins. |
 | <img src="web/assets/thumbs/battery.png" width="110" alt="9V battery"> | **9V Battery** | 9 V with 1.5 Ω inside, like a real one. |
 | <img src="web/assets/thumbs/supply.png" width="110" alt="Power supply"> | **Power Supply** | Bench supply: 3.3, 5, 6, 9, 12, 20 or 24 V. The screen shows voltage and current. |
 | <img src="web/assets/thumbs/isource.png" width="110" alt="Current source"> | **Current Source** | Pushes a set current (1 mA … 4 A) out of its + post. |
