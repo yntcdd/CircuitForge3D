@@ -235,6 +235,17 @@ export function createSession(app) {
     } catch { return false; }               // it was deleted or the access is gone: keep the draft
   }
 
+  /** a re-opened draft keeps the name it was given last time */
+  function adoptDraftTitle() {
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem(OPEN_KEY)); } catch { /* nothing saved */ }
+    if (last?.kind !== 'none' || !last.title || last.title === title) return false;
+    title = last.title;
+    remember();
+    notify();
+    return true;
+  }
+
   /** copy every circuit saved in this browser into the signed-in account */
   async function copyLocalToCloud() {
     if (!user) throw new Error('SIGN_IN_REQUIRED');
@@ -256,7 +267,7 @@ export function createSession(app) {
 
   return {
     info, touch, flush, leave, openLocal, saveAsLocal, openCloud, saveToCloud, rename, copyLocalToCloud, removeLocal,
-    adopt, restore,
+    adopt, restore, adoptDraftTitle,
     on(fn) { listeners.add(fn); fn(info()); return () => listeners.delete(fn); },
     setUser(u, p) { user = u; profile = p ?? profile; notify(); },
     setCursor(c) { cursor = c; schedulePresence(); },

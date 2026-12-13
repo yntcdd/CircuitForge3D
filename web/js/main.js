@@ -1618,7 +1618,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -2470,6 +2470,7 @@ function animate() {
 // =================================================================== accounts, saving, sharing and the 2D view
 let readOnly = false;                 // true for people who may look and simulate, but not change the circuit
 let view = '3d';                      // '3d' breadboard, 'flat' top-down 2D, '2d' schematic
+let booted = false;                   // false until the saved circuit has been loaded
 let geom = null;                      // pin and hole positions, shared with the 2D schematic
 const changeHooks = new Set(), selectionHooks = new Set(), viewHooks = new Set();
 let session = null, shell = null, schematic = null;
@@ -2660,7 +2661,9 @@ session.on(info => { if (view === '2d') schematic.setOthers(info.others); });
 window.addEventListener('online', () => session.retryNow());
 window.addEventListener('pagehide', () => session.flush());
 // readings and the status pill are written by the simulator, so repaint them in the new language
-window.addEventListener('circuitforge:lang', () => runSim());
+// a language switch repaints readings, but never before boot: an early runSim
+// would save an empty board over the draft that is about to be restored
+window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
 
 // handy for testing from the browser console
 window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, TUTORIALS, frameAll, app, session };
@@ -2718,7 +2721,10 @@ async function boot() {
     history.replaceState(null, '', location.pathname);
     toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
   }
+  booted = true;
   document.getElementById('loading').classList.add('done');
+  // a plain draft reopened from this browser keeps the name it was given
+  if (!openedTutorial && !new URLSearchParams(location.search).has('c') && state?.parts?.length) session.adoptDraftTitle?.();
   animate();
   syncTopbar();
   shell.startAuth().then(async () => {
