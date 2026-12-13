@@ -2110,13 +2110,17 @@ function openTutorials() {
       dom('p', {}, t.about)))));
   showList();
 }
-function loadTutorial(t, m) {
+async function loadTutorial(t, m) {
   if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; }
+  // start a fresh draft: the tutorial must never be written into whatever
+  // circuit (cloud, shared or local) happened to be open before
+  await session?.leave().catch(() => {});
   pushUndo();
   loadState(t.state());
   select(null);
   frameAll();
   m.close();
+  await session?.rename?.(t.title).catch(() => {});
   toast(`Tutorial loaded: ${t.title}. Press Simulate, then follow the steps.`, 'good', 6000);
 }
 document.getElementById('btn-tutorials').onclick = () => openTutorials();
@@ -2704,9 +2708,12 @@ async function boot() {
   undoStack = [];
   redoStack = [];
   // ?tutorial=<id> from the landing page opens that guided project
+  let openedTutorial = false;
   const tut = TUTORIALS.find(t => t.id === new URLSearchParams(location.search).get('tutorial'));
   if (tut) {
+    openedTutorial = true;
     loadState(tut.state());
+    session?.rename?.(tut.title).catch(() => {});
     frameAll();
     history.replaceState(null, '', location.pathname);
     toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
@@ -2715,6 +2722,8 @@ async function boot() {
   animate();
   syncTopbar();
   shell.startAuth().then(async () => {
+    // a tutorial link must win over the circuit that was open last time
+    if (openedTutorial) return;
     if (!(await shell.openShareLink())) await session.restore();
   });
 }
