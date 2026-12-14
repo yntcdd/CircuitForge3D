@@ -2716,9 +2716,12 @@ async function boot() {
   loadState(state?.parts?.length ? state : EXAMPLE);
   undoStack = [];
   redoStack = [];
-  // ?tutorial=<id> from the landing page opens that guided project
+  // ?tutorial=<id> from the landing page opens that guided project,
+  // ?new=1 ("Start building") opens an empty bench instead of the last circuit
+  const params = new URLSearchParams(location.search);
   let openedTutorial = false;
-  const tut = TUTORIALS.find(t => t.id === new URLSearchParams(location.search).get('tutorial'));
+  const freshStart = params.has('new');
+  const tut = TUTORIALS.find(t => t.id === params.get('tutorial'));
   if (tut) {
     openedTutorial = true;
     if (tut.netlist) buildFromNetlist(tut.netlist, 'the home page');
@@ -2727,16 +2730,20 @@ async function boot() {
     frameAll();
     history.replaceState(null, '', location.pathname);
     if (!tut.netlist) toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
+  } else if (freshStart) {
+    loadState({ version: 3, parts: [], wires: [] });
+    session?.leave?.().catch(() => {});
+    history.replaceState(null, '', location.pathname);
   }
   booted = true;
   document.getElementById('loading').classList.add('done');
   // a plain draft reopened from this browser keeps the name it was given
-  if (!openedTutorial && !new URLSearchParams(location.search).has('c') && state?.parts?.length) session.adoptDraftTitle?.();
+  if (!openedTutorial && !freshStart && !params.has('c') && state?.parts?.length) session.adoptDraftTitle?.();
   animate();
   syncTopbar();
   shell.startAuth().then(async () => {
-    // a tutorial link must win over the circuit that was open last time
-    if (openedTutorial) return;
+    // a tutorial link or an empty start must win over the circuit that was open last time
+    if (openedTutorial || freshStart) return;
     if (!(await shell.openShareLink())) await session.restore();
   });
 }
