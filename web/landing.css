@@ -131,6 +131,9 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.028em; text-wrap: balan
 }
 
 /* ---------- small screens */
+@media (max-width: 760px) {
+  .wordmark-text { display: none; }
+}
 @media (max-width: 900px) {
   .nav-links { gap: 16px; }
   .nav-links > a:not(.pill) { display: none; }
