@@ -2115,13 +2115,18 @@ async function loadTutorial(t, m) {
   // start a fresh draft: the tutorial must never be written into whatever
   // circuit (cloud, shared or local) happened to be open before
   await session?.leave().catch(() => {});
-  pushUndo();
-  loadState(t.state());
-  select(null);
-  frameAll();
+  if (t.netlist) {
+    // breadboard projects come from the same auto-builder the gallery uses
+    buildFromNetlist(t.netlist, 'the tutorial');
+  } else {
+    pushUndo();
+    loadState(t.state());
+    select(null);
+    frameAll();
+    toast(`Tutorial loaded: ${t.title}. Press Simulate, then follow the steps.`, 'good', 6000);
+  }
   m.close();
   await session?.rename?.(t.title).catch(() => {});
-  toast(`Tutorial loaded: ${t.title}. Press Simulate, then follow the steps.`, 'good', 6000);
 }
 document.getElementById('btn-tutorials').onclick = () => openTutorials();
 document.getElementById('btn-undo').onclick = editOnly(undo);
@@ -2715,11 +2720,12 @@ async function boot() {
   const tut = TUTORIALS.find(t => t.id === new URLSearchParams(location.search).get('tutorial'));
   if (tut) {
     openedTutorial = true;
-    loadState(tut.state());
+    if (tut.netlist) buildFromNetlist(tut.netlist, 'the home page');
+    else loadState(tut.state());
     session?.rename?.(tut.title).catch(() => {});
     frameAll();
     history.replaceState(null, '', location.pathname);
-    toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
+    if (!tut.netlist) toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
   }
   booted = true;
   document.getElementById('loading').classList.add('done');

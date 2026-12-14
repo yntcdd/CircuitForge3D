@@ -1,6 +1,9 @@
 // Beginner projects: tiny working circuits with step-by-step instructions.
 // Each tutorial loads ordinary parts and wires, so everything the user sees
 // in the 3D view, the 2D view and the simulator is the same data.
+import { SAVED_CIRCUITS } from './saved_circuits.js';
+import { SAMPLE_7SEG } from './autobuild.js';
+
 const pin = (part, name) => ({ kind: 'pin', part, pin: name });
 const RED = '#e53935', DARK = '#222222', GREEN = '#2e9e44';
 
@@ -207,5 +210,73 @@ export const TUTORIALS = [
         { id: 15, a: pin(5, 'cathode'), b: pin(1, 'gnd'), color: DARK },
       ],
     }),
+  },
+
+  // ---- three breadboard builds of rising difficulty (shown on the home page)
+  {
+    id: 'breadboard-basics',
+    title: 'Your first breadboard circuit',
+    level: 'Start here',
+    minutes: 8,
+    about: 'Battery, switch, resistor and LED built on a real breadboard — learn how the rows and rails are joined inside the plastic.',
+    parts: ['Breadboard', '9 V battery', 'Slide switch', '330 Ω resistor', 'Red LED'],
+    steps: [
+      'The wide board is a breadboard. Each numbered column of five holes is joined inside; the long + and − rows along the edges are power rails.',
+      'The battery feeds the + and − rails with two jumpers, and the switch, resistor and LED sit in the columns between them.',
+      'Press Simulate and click the switch: the loop closes, current flows and the LED lights.',
+      'Hover any hole to see every hole it is connected to — that is the whole secret of a breadboard.',
+      'Drag a leg into a different column and watch the circuit change.',
+    ],
+    tip: 'A breadboard is just a lot of hidden wires. Once you know the rows and rails, everything clicks.',
+    state: () => ({
+      version: 3,
+      parts: [
+        { id: 1, type: 'breadboard', x: 0, z: 0, rot: 0 },
+        battery(2, -42, -4),
+        { id: 3, type: 'switch', x: -24.5, z: -2.5, rot: 0, props: { slide: 'left' } },
+        { id: 4, type: 'resistor', x: -22.5, z: -3.5, rot: 0, props: { ohms: 330 } },
+        { id: 5, type: 'led', x: -20, z: -1.5, rot: 2, props: { color: 'red' } },
+      ],
+      wires: [
+        { id: 10, a: pin(2, 'pos'), b: { kind: 'hole', board: 1, hole: 'Fp1' }, color: RED },
+        { id: 11, a: pin(2, 'neg'), b: { kind: 'hole', board: 1, hole: 'Fn2' }, color: DARK },
+        { id: 12, a: { kind: 'hole', board: 1, hole: 'Fp5' }, b: { kind: 'hole', board: 1, hole: 'j5' }, color: RED },
+        { id: 13, a: { kind: 'hole', board: 1, hole: 'j11' }, b: { kind: 'hole', board: 1, hole: 'Fn11' }, color: DARK },
+      ],
+    }),
+  },
+  {
+    id: 'breadboard-and',
+    title: 'An AND gate on the breadboard',
+    level: 'Intermediate',
+    minutes: 12,
+    about: 'A 7408 logic chip takes its power from the rails, two switches feed its inputs, and its output lights an LED through a resistor.',
+    parts: ['Breadboard', '7408 logic chip', 'input switches', '330 Ω resistor', 'Red LED', 'Power supply'],
+    steps: [
+      'The 7408 is a quad AND chip: pin 14 needs +5 V and pin 7 needs ground, or nothing inside it works.',
+      'Inputs A and B sit on the switch box: ON = 1, off = 0. The LED lights only when both are 1.',
+      'Press Simulate and flip the levers through all four combinations.',
+      'Select the chip to watch which pins read H (1) and L (0) live.',
+      'A chip output can only supply a few milliamps — that is why the LED needs its 330 Ω resistor.',
+    ],
+    tip: 'AND truth table: 0·0=0, 0·1=0, 1·0=0, 1·1=1. Only the last row lights the LED.',
+    netlist: SAVED_CIRCUITS.find(c => c.name === 'AND').netlist,
+  },
+  {
+    id: 'breadboard-display',
+    title: 'Wire a 7-segment decoder',
+    level: 'Advanced',
+    minutes: 18,
+    about: 'The gallery’s decoder project: a 74LS47 turns four lever bits into a digit, driving seven segments through seven resistors.',
+    parts: ['Breadboard', '74LS47 decoder', '4-lever switch box', 'seven 330 Ω resistors', '7-segment display', 'Power supply'],
+    steps: [
+      'Each lever is one bit of a binary number: four levers make 0–15, and 0–9 show as digits.',
+      'The 74LS47 decodes A, B, C, D into the seven segment lines a–g, each through its own resistor.',
+      'Press Simulate and flip the levers — the display changes digit as the number changes.',
+      'Select the display to see which segments are lit and how much current each draws.',
+      'This is the same circuit as “Display with decoder” in the gallery, on one breadboard.',
+    ],
+    tip: 'Common-anode displays share one + pin: the decoder pulls each segment LOW to light it.',
+    netlist: SAMPLE_7SEG,
   },
 ];

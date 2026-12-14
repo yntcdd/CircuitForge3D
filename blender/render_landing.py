@@ -1,23 +1,16 @@
-"""Render the landing-page hero animation: an Arduino-powered full subtractor
-assembles itself on a breadboard.
+"""Render the landing-page hero animation: the gallery's "Display with decoder"
+circuit assembles itself on two breadboards.
 
-Circuit (electrically correct):
-  A, B, Bin come from Uno pins D2, D3, D4.
-  X1  = A xor B          (7486 gate 1)
-  D   = X1 xor Bin       (7486 gate 2)  -> R1 -> red LED
-  X1' = not X1           (7400 gate 1 wired as inverter)
-  A'  = not A            (7400 gate 2 wired as inverter)
-  T1  = X1' and Bin      (7408 gate 1)
-  T2  = A'  and B        (7408 gate 2)
-  Bout= T1 or T2         (7432 gate 1)  -> R2 -> green LED
-  Every VCC pin chains to the Uno 5 V header, every GND pin chains to Uno GND.
+That project is the 74LS47 BCD-to-7-segment decoder: a bench supply, the
+decoder chip, a four-lever switch box (the four BCD bits), seven 330 ohm
+segment resistors and a common-anode 7-segment display.
 
-Pieces click on with no bounce, the wires grow, both outputs light up, then
-everything powers down and the pieces vanish so the clip loops from an empty
-board.
+Pieces click into place with no bounce, the wiring grows connection by
+connection, the display lights up showing 8, then everything powers down and
+the pieces vanish so the clip loops from an empty bench.
 
 Run:  blender -b blender/circuit_parts.blend --python blender/render_landing.py
-Output: web/assets/landing/frames/*.png + poster.png (encode to MP4 after)
+Output: web/assets/landing/frames/*.png + poster.png (encoded to MP4 after)
 """
 import math
 import os
@@ -48,7 +41,6 @@ try:
 except Exception:
     pass
 
-# -------- backdrop
 world = scene.world or bpy.data.worlds.new("World")
 scene.world = world
 world.use_nodes = True
@@ -69,7 +61,10 @@ def hierarchy(ob):
         yield from hierarchy(child)
 
 
-keep = set(hierarchy(bpy.data.objects["Breadboard"]))
+BOARDS = ["Breadboard"]
+keep = set()
+for name in BOARDS:
+    keep |= set(hierarchy(bpy.data.objects[name]))
 for ob in bpy.data.objects:
     if ob.type in ("MESH", "EMPTY"):
         ob.hide_render = ob not in keep
@@ -104,31 +99,27 @@ def clone(src_name, tag):
 
 
 parts = {
-    "uno": clone("ArduinoUno", "HeroUno"),
-    "x86": clone("DIP14", "Chip7486"),
-    "n00": clone("DIP14", "Chip7400"),
-    "a08": clone("DIP14", "Chip7408"),
-    "o32": clone("DIP14", "Chip7432"),
-    "r1": clone("Resistor", "HeroR1"),
-    "r2": clone("Resistor", "HeroR2"),
-    "d1": clone("LED", "HeroD1"),
-    "d2": clone("LED", "HeroD2"),
+    "psu": clone("PowerSupply", "HeroPSU"),
+    "u1": clone("DIP16", "Hero74LS47"),
+    "sw": clone("DIPSwitch4", "HeroSwitches"),
+    "ds": clone("SevenSegment", "HeroDisplay"),
 }
+for i in range(1, 8):
+    parts[f"r{i}"] = clone("Resistor", f"HeroR{i}")
 
 TARGETS = {
-    "uno": (-7.0, -23.0, 0.0),
-    "x86": (-24.0, 1.0, board_top),
-    "n00": (-15.0, 1.0, board_top),
-    "a08": (-6.0, 1.0, board_top),
-    "o32": (3.0, 1.0, board_top),
-    "r1": (11.0, 5.0, board_top),
-    "r2": (11.0, -3.0, board_top),
-    "d1": (17.0, 5.0, board_top),
-    "d2": (17.0, -3.0, board_top),
+    "psu": (-40.0, 5.0, 0.0),
+    "u1": (-19.0, 1.5, board_top),
+    "sw": (-6.0, 1.5, board_top),
+    "ds": (13.0, 1.0, board_top),
 }
+for i in range(1, 8):
+    TARGETS[f"r{i}"] = (-26.0 + (i - 1) * 5.6, 7.0, board_top)
 for key, ob in parts.items():
     ob.location = TARGETS[key]
     ob.rotation_euler = (0, 0, 0)
+for i in range(1, 8):
+    parts[f"r{i}"].rotation_euler = (0, 0, math.pi / 2)   # segments run front to back
 bpy.context.view_layer.update()
 
 
@@ -162,10 +153,8 @@ WIRE = {
     "blue": wire_mat("HeroWire_Blue", (0.13, 0.35, 0.9), 0.4),
 }
 
-WIRES_OUT = []
 
-
-def add_wire(a, b, color, start, length=11, lift=2.2, bend=0.0):
+def add_wire(a, b, color, start, length=10, lift=2.0, bend=0.0):
     cu = bpy.data.curves.new("wire", "CURVE")
     cu.dimensions = "3D"
     cu.bevel_depth = 0.07
@@ -186,120 +175,97 @@ def add_wire(a, b, color, start, length=11, lift=2.2, bend=0.0):
     cu.keyframe_insert("bevel_factor_end", frame=start)
     cu.bevel_factor_end = 1.0
     cu.keyframe_insert("bevel_factor_end", frame=start + length)
-    # un-draw at the very end so the loop restarts on an empty board
     cu.bevel_factor_end = 1.0
-    cu.keyframe_insert("bevel_factor_end", frame=136 + start % 8)
+    cu.keyframe_insert("bevel_factor_end", frame=138)
     cu.bevel_factor_end = 0.0
-    cu.keyframe_insert("bevel_factor_end", frame=146 + start % 8)
-    WIRES_OUT.append(ob)
-    return ob
+    cu.keyframe_insert("bevel_factor_end", frame=146)
 
 
-# -------- the full subtractor, wire by wire
-chain = [
-    # power: Uno 5 V and GND chain through every chip
-    (P("uno", "5v"), P("x86", "14"), "red"),
-    (P("x86", "14"), P("n00", "14"), "red"),
-    (P("n00", "14"), P("a08", "14"), "red"),
-    (P("a08", "14"), P("o32", "14"), "red"),
-    (P("uno", "gnd"), P("x86", "7"), "black"),
-    (P("x86", "7"), P("n00", "7"), "black"),
-    (P("n00", "7"), P("a08", "7"), "black"),
-    (P("a08", "7"), P("o32", "7"), "black"),
-    # inputs from the Uno
-    (P("uno", "d2"), P("x86", "1"), "blue"),          # A
-    (P("uno", "d3"), P("x86", "2"), "blue"),          # B
-    (P("uno", "d4"), P("x86", "5"), "orange"),        # Bin
-    # XOR1 (A xor B) feeds the second XOR and the inverter
-    (P("x86", "3"), P("x86", "4"), "green"),
-    (P("x86", "3"), P("n00", "1"), "green"),
-    (P("x86", "3"), P("n00", "2"), "green"),
-    # NOT gates (inputs tied together)
-    (P("n00", "1"), P("n00", "2"), "green"),
-    (P("n00", "4"), P("n00", "5"), "green"),
-    (P("uno", "d2"), P("n00", "4"), "blue"),
-    (P("uno", "d2"), P("n00", "5"), "blue"),
-    # Difference = XOR1 xor Bin, out on pin 6
-    (P("x86", "6"), P("r1", "p1"), "orange"),
-    (P("r1", "p2"), P("d1", "anode"), "orange"),
-    (P("d1", "cathode"), P("uno", "gnd"), "black"),
-    # T1 = XNOR and Bin
-    (P("n00", "3"), P("a08", "1"), "green"),
-    (P("uno", "d4"), P("a08", "2"), "orange"),
-    # T2 = NOT A and B
-    (P("n00", "6"), P("a08", "4"), "green"),
-    (P("uno", "d3"), P("a08", "5"), "blue"),
-    # Bout = T1 or T2
-    (P("a08", "3"), P("o32", "1"), "green"),
-    (P("a08", "6"), P("o32", "2"), "green"),
-    (P("o32", "3"), P("r2", "p1"), "green"),
-    (P("r2", "p2"), P("d2", "anode"), "green"),
-    (P("d2", "cathode"), P("uno", "gnd"), "black"),
+SEGS = {"a": "13", "b": "12", "c": "11", "d": "10", "e": "9", "f": "15", "g": "14"}
+wires = [
+    # power
+    (P("psu", "pos"), P("u1", "16"), "red"),
+    (P("psu", "pos"), P("ds", "com"), "red"),
+    (P("psu", "neg"), P("u1", "8"), "black"),
+    # lamp-test / blanking pins tied high
+    (P("u1", "16"), P("u1", "3"), "orange"),
+    (P("u1", "3"), P("u1", "4"), "orange"),
+    (P("u1", "4"), P("u1", "5"), "orange"),
+    # BCD inputs from the four levers
+    (P("sw", "1"), P("u1", "7"), "blue"),
+    (P("sw", "2"), P("u1", "1"), "blue"),
+    (P("sw", "3"), P("u1", "2"), "blue"),
+    (P("sw", "4"), P("u1", "6"), "blue"),
+    (P("psu", "pos"), P("sw", "8"), "red"),
+    (P("sw", "8"), P("sw", "7"), "red"),
+    (P("sw", "7"), P("sw", "6"), "red"),
+    (P("sw", "6"), P("sw", "5"), "red"),
 ]
-for i, (a, b, color) in enumerate(chain):
-    add_wire(a, b, color, start=36 + i * 2, length=10 + (i % 3) * 2,
-             lift=1.6 + (i % 5) * 0.55, bend=((i % 3) - 1) * 1.6)
+for i, (seg, dpin) in enumerate(SEGS.items(), start=1):
+    wires.append((P("u1", dpin), P(f"r{i}", "p1"), "green"))
+    wires.append((P(f"r{i}", "p2"), P("ds", seg), "green"))
+for i, (a, b, color) in enumerate(wires):
+    add_wire(a, b, color, start=38 + i * 2, length=9 + (i % 3) * 2,
+             lift=1.5 + (i % 5) * 0.5, bend=((i % 3) - 1) * 1.4)
 
 # -------- parts click in: fast fall, one settle, no bounce
-ORDER = ["uno", "x86", "n00", "a08", "o32", "r1", "r2", "d1", "d2"]
+ORDER = ["psu", "u1", "sw", "ds"] + [f"r{i}" for i in range(1, 8)]
 for i, key in enumerate(ORDER):
     ob = parts[key]
     tz = TARGETS[key][2]
     start = 1 + i * 4
-    ob.location.z = tz + 30 + i * 2
+    ob.location.z = tz + 28 + i * 2
     ob.keyframe_insert("location", frame=start)
     ob.location.z = tz + 2.0
     ob.keyframe_insert("location", frame=start + 8)
     ob.location.z = tz
     ob.keyframe_insert("location", frame=start + 11)
-    ob.rotation_euler = (0, 0, math.radians(20 - i * 4))
+    rot = ob.rotation_euler.copy()
+    ob.rotation_euler = (rot.x, rot.y, rot.z + math.radians(16 - i * 3))
     ob.keyframe_insert("rotation_euler", frame=start)
-    ob.rotation_euler = (0, 0, 0)
+    ob.rotation_euler = rot
     ob.keyframe_insert("rotation_euler", frame=start + 10)
 
-# -------- LEDs come on when the last wire lands, then switch off at the end
-def led_glow(led_root, color, on_a=104, on_b=112, off_a=138, off_b=146):
-    for ob in hierarchy(led_root):
+# -------- the display lights up showing 8, then switches off at the end
+SEG_MATS = {f"Seg_{s}" for s in "abcdefg"}
+
+
+def seg_glow(display_root, color, on_a=106, on_b=114, off_a=134, off_b=142):
+    for ob in hierarchy(display_root):
         if ob.type != "MESH":
             continue
         for slot in ob.material_slots:
             mat = slot.material
-            if not mat or not mat.name.startswith("LED_Epoxy"):
+            if not mat or mat.name not in SEG_MATS:
                 continue
             gm = mat.copy()
-            gm.name = f"HeroGlow_{ob.name}"
+            gm.name = f"HeroSeg_{ob.name}"
             gm.use_nodes = True
             bsdf = next(n for n in gm.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            bsdf.inputs["Base Color"].default_value = (0.9, 0.05, 0.03, 1)
             bsdf.inputs["Emission Color"].default_value = (*color, 1)
-            if "Transmission Weight" in bsdf.inputs:
-                bsdf.inputs["Transmission Weight"].default_value = 0.15
             s = bsdf.inputs["Emission Strength"]
-            for frame, value in ((1, 0.0), (on_a, 0.0), (on_b, 1.6), (off_a, 1.6), (off_b, 0.0)):
+            for frame, value in ((1, 0.0), (on_a, 0.0), (on_b, 6.0), (off_a, 6.0), (off_b, 0.0)):
                 s.default_value = value
                 s.keyframe_insert("default_value", frame=frame)
             slot.material = gm
-    lamp = bpy.data.objects.new("HeroLedLight", bpy.data.lights.new("HeroLedLight", "POINT"))
+    lamp = bpy.data.objects.new("HeroDisplayLight", bpy.data.lights.new("HeroDisplayLight", "POINT"))
     lamp.data.color = color
-    lamp.data.shadow_soft_size = 0.8
-    lamp.location = pin_world(led_root, "anode") + Vector((0, 0, 2.4))
+    lamp.data.shadow_soft_size = 1.2
+    lamp.location = pin_world(display_root, "com") + Vector((0, 0, 1.8))
     scene.collection.objects.link(lamp)
-    for frame, value in ((1, 0.0), (on_a, 0.0), (on_b, 20.0), (off_a, 20.0), (off_b, 0.0)):
+    for frame, value in ((1, 0.0), (on_a, 0.0), (on_b, 30.0), (off_a, 30.0), (off_b, 0.0)):
         lamp.data.energy = value
         lamp.data.keyframe_insert("energy", frame=frame)
 
 
-led_glow(parts["d1"], (1.0, 0.08, 0.04))
-led_glow(parts["d2"], (0.1, 1.0, 0.25))
+seg_glow(parts["ds"], (1.0, 0.07, 0.03))
 
 # -------- pieces sink away after the light show, so the loop restarts clean
 for key, ob in parts.items():
-    cur = ob.scale.copy()
-    ob.scale = cur
     ob.keyframe_insert("scale", frame=146)
     ob.scale = (0.01, 0.01, 0.01)
     ob.keyframe_insert("scale", frame=154)
-    ob.location.z = TARGETS[key][2] - 1.2
-    ob.keyframe_insert("location", frame=154)
 
 # -------- lighting
 def area(name, energy, loc, target, size, color):
@@ -313,28 +279,28 @@ def area(name, energy, loc, target, size, color):
     return lamp
 
 
-area("LKey", 8200, (-34, -44, 46), (-6, -6, 3), 34, (1.0, 0.93, 0.82))
-area("LFill", 3000, (26, -28, 28), (-6, -6, 3), 26, (0.62, 0.78, 1.0))
-area("LRim", 3400, (0, 34, 32), (-6, -4, 4), 28, (0.85, 0.65, 1.0))
+area("LKey", 8200, (-34, -44, 46), (-6, -4, 3), 34, (1.0, 0.93, 0.82))
+area("LFill", 3000, (26, -28, 28), (-6, -4, 3), 26, (0.62, 0.78, 1.0))
+area("LRim", 3400, (0, 34, 32), (-6, 0, 4), 28, (0.85, 0.65, 1.0))
 
 # -------- camera: wide, slow push-in
 cam_data = bpy.data.cameras.new("HeroCam")
-cam_data.lens = 30
+cam_data.lens = 32
 cam = bpy.data.objects.new("HeroCam", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
-start_target = Vector((-8, -10, 4))
-cam.location = (-26, -84, 50)
+start_target = Vector((-7, -1, 4))
+cam.location = (-27, -76, 46)
 cam.rotation_euler = (start_target - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam.keyframe_insert("location", frame=1)
 cam.keyframe_insert("rotation_euler", frame=1)
-end_target = Vector((-9, -11, 3.5))
-cam.location = (-22, -74, 44)
-cam.rotation_euler = (end_target - Vector((-22, -74, 44))).to_track_quat("-Z", "Y").to_euler()
+end_target = Vector((-8, -1, 3.5))
+cam.location = (-23, -66, 41)
+cam.rotation_euler = (end_target - Vector((-23, -66, 41))).to_track_quat("-Z", "Y").to_euler()
 cam.keyframe_insert("location", frame=156)
 cam.keyframe_insert("rotation_euler", frame=156)
 
-# -------- output: PNG frames + poster (encoded to MP4 afterwards)
+# -------- output: PNG frames + poster
 frames_dir = os.path.join(OUT_DIR, "frames")
 os.makedirs(frames_dir, exist_ok=True)
 scene.render.image_settings.file_format = "PNG"
@@ -342,7 +308,7 @@ scene.render.image_settings.color_mode = "RGB"
 scene.render.filepath = os.path.join(frames_dir, "f_")
 bpy.ops.render.render(animation=True)
 
-scene.frame_set(126)
+scene.frame_set(124)
 scene.render.filepath = os.path.join(OUT_DIR, "poster.png")
 bpy.ops.render.render(write_still=True)
 print("[landing] rendered frames + poster")
