@@ -2644,6 +2644,7 @@ const app = {
   },
   importFile() { document.getElementById('file-input').click(); },
   signOut() { return shell.signOut(); },
+  stopCameraTween() { camTween = null; },
   onChange(fn) { changeHooks.add(fn); return () => changeHooks.delete(fn); },
   onSelection(fn) { selectionHooks.add(fn); return () => selectionHooks.delete(fn); },
   onView(fn) { viewHooks.add(fn); fn(view); },
@@ -2671,7 +2672,7 @@ window.addEventListener('pagehide', () => session.flush());
 window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
 
 // handy for testing from the browser console
-window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, SAMPLE_7SEG, TUTORIALS, frameAll, app, session };
+window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session };
 
 // =================================================================== boot
 /** where every pin and every breadboard hole is, for the 2D schematic and for checking files */
