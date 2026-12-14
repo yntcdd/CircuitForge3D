@@ -149,14 +149,14 @@ sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
 const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0, lamp: 0, rim: 0 };
-const LIGHT_NIGHT = { hemi: 0.1, sun: 0.12, env: 0.07, bg: 1, lamp: 420, rim: 110 };
+const LIGHT_NIGHT = { hemi: 0.06, sun: 0.07, env: 0.045, bg: 1, lamp: 230, rim: 45 };
 const lightNow = { ...LIGHT_DAY };
 let night = false;
 
 // a warm work lamp overhead and a cool rim fill, so the dark room is lit from
 // above instead of being one flat dim square
-const workLamp = new THREE.PointLight(0xffe9c4, 0, 0, 1.8);
-workLamp.position.set(-8, 46, -2);
+const workLamp = new THREE.PointLight(0xffe9c4, 0, 0, 2.3);
+workLamp.position.set(-8, 44, -2);
 scene.add(workLamp);
 const rimLamp = new THREE.PointLight(0xbcd4ff, 0, 0, 1.8);
 rimLamp.position.set(30, 36, 26);
@@ -357,6 +357,13 @@ function toast(msg, kind = '', ms = 4500) {
 const statusEl = document.getElementById('status');
 const inspectorEl = document.getElementById('inspector');
 const tipEl = document.getElementById('tip');
+document.getElementById('palette-tab')?.addEventListener('click', () => document.body.classList.toggle('palette-open'));
+const infoBtnEl = document.getElementById('btn-info');
+infoBtnEl?.addEventListener('click', () => {
+  const open = document.body.classList.toggle('info-open');
+  infoBtnEl.classList.toggle('on', open);
+  infoBtnEl.setAttribute('aria-label', open ? 'Hide info' : 'Info');
+});
 
 // a thin scroll hint pinned to the left screen edge for the parts list; the
 // native scrollbar is hidden, so this stays out of the way until the pointer
