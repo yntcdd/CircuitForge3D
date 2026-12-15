@@ -120,7 +120,6 @@ const FLAT_BG_DAY = new THREE.Color(0x5d6a76);
 const FLAT_BG_NIGHT = new THREE.Color(0x20262e);
 const scene = new THREE.Scene();
 scene.background = BG_DAY.clone();
-scene.fog = new THREE.Fog(scene.background, 160, 360);
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.5, 1000);
 const HOME = { pos: new THREE.Vector3(-14, 72, 88), target: new THREE.Vector3(-18, 3, 0) };   // the whole full-size board
@@ -149,7 +148,7 @@ sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
 const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0, lamp: 0, rim: 0 };
-const LIGHT_NIGHT = { hemi: 0.06, sun: 0.07, env: 0.045, bg: 1, lamp: 230, rim: 45 };
+const LIGHT_NIGHT = { hemi: 0.25, sun: 0.32, env: 0.15, bg: 1, lamp: 0, rim: 0 };
 const lightNow = { ...LIGHT_DAY };
 let night = false;
 
@@ -2639,6 +2638,126 @@ window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
 // handy for testing from the browser console
 window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session };
 
+
+// =================================================================== guided tutorials
+// A tutorial walks through building its circuit step by step: each press of
+// Next places the next parts or draws the next wires, and the guide text
+// says which buttons to press to do it yourself.
+let guide = null;
+let guideEls = null;
+const GUIDE_PIN = { pos: '+ post', neg: '− post', p1: 'leg 1', p2: 'leg 2', anode: 'anode (+)', cathode: 'cathode (−)',
+  left: 'left pin', common: 'middle pin', right: 'right pin', end1: 'end 1', end2: 'end 2', wiper: 'wiper' };
+
+function ensureGuideEls() {
+  if (guideEls) return guideEls;
+  const wrap = document.createElement('div');
+  wrap.id = 'guide';
+  wrap.className = 'hidden';
+  wrap.innerHTML = '<div class="guide-head"><b class="guide-title"></b><span class="guide-count"></span>'
+    + '<button type="button" class="guide-x" title="Close the guide" aria-label="Close the guide">'
+    + '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>'
+    + '<p class="guide-text"></p>'
+    + '<div class="guide-btns"><button type="button" class="guide-back">Back</button>'
+    + '<button type="button" class="guide-next primary">Next</button></div>';
+  document.body.append(wrap);
+  const q = sel => wrap.querySelector(sel);
+  guideEls = { wrap, title: q('.guide-title'), count: q('.guide-count'), text: q('.guide-text'), back: q('.guide-back'), next: q('.guide-next'), x: q('.guide-x') };
+  guideEls.back.onclick = () => { if (guide && guide.index > 0) { guide.index--; showGuideStep(); } };
+  guideEls.next.onclick = guideNext;
+  guideEls.x.onclick = () => endGuide(false);
+  return guideEls;
+}
+
+function guideEpName(ep, partById) {
+  if (ep.kind === 'hole') return `breadboard hole ${ep.hole}`;
+  const p = partById.get(ep.part);
+  const name = p ? (INFO[p.type]?.name ?? p.type) : 'part';
+  return `${name} ${GUIDE_PIN[ep.pin] ?? ep.pin}`;
+}
+
+function buildGuideSteps(tut) {
+  let finalState;
+  if (tut.netlist) finalState = autobuild(tut.netlist, layout).state;
+  else finalState = tut.state();
+  if (!finalState || !(finalState.parts ?? []).length) return [];
+  const parts = finalState.parts ?? [], wires = finalState.wires ?? [];
+  const steps = [];
+  const boardParts = parts.filter(p => p.type === 'breadboard');
+  const restParts = parts.filter(p => p.type !== 'breadboard');
+  const acc = [];
+  const addParts = list => {
+    acc.push(...list);
+    const names = [...new Set(list.map(p => INFO[p.type]?.name ?? p.type))];
+    steps.push({ kind: 'parts', names, state: { version: 3, parts: acc.slice(), wires: [] } });
+  };
+  for (const b of boardParts) addParts([b]);
+  const pChunk = Math.max(1, Math.ceil(restParts.length / 4));
+  for (let i = 0; i < restParts.length; i += pChunk) addParts(restParts.slice(i, i + pChunk));
+  const partById = new Map(parts.map(p => [p.id, p]));
+  const wChunk = Math.max(2, Math.ceil(wires.length / 8));
+  for (let i = 0; i < wires.length; i += wChunk) {
+    const list = wires.slice(i, i + wChunk);
+    steps.push({
+      kind: 'wires',
+      desc: list.map(w => `${guideEpName(w.a, partById)} → ${guideEpName(w.b, partById)}`),
+      state: { version: 3, parts: parts.slice(), wires: wires.slice(0, i + list.length) },
+    });
+  }
+  steps.push({ kind: 'sim', state: finalState });
+  return steps;
+}
+
+function showGuideStep() {
+  if (!guide) return;
+  const els = ensureGuideEls();
+  const st = guide.steps[guide.index];
+  els.wrap.classList.remove('hidden');
+  els.title.textContent = guide.tut.title;
+  els.count.textContent = `Step ${guide.index + 1} of ${guide.steps.length}`;
+  if (st.kind === 'parts') {
+    els.text.innerHTML = `Press the <b>Components</b> tab, choose <b>${esc(st.names.join(', '))}</b> and click the window to place it — or press <b>Next</b> and the guide places it for you.`
+      + `<br><span class="guide-hint">R rotates · F flips · Del deletes</span>`;
+    els.next.textContent = 'Next';
+  } else if (st.kind === 'wires') {
+    els.text.innerHTML = 'Draw the wires: click one pin or hole, then the other. Press <b>Next</b> to let the guide draw them:'
+      + `<br><span class="guide-list">${st.desc.map(x => esc(x)).join('<br>')}</span>`;
+    els.next.textContent = 'Next';
+  } else {
+    els.text.innerHTML = 'Everything is wired. Press the <b>Simulate</b> button (the play icon in the top bar) and click the switches or levers to see it work.';
+    els.next.textContent = 'Press Simulate';
+  }
+  els.back.disabled = guide.index === 0;
+  cancelModes();
+  loadState(st.state);
+  select(null);
+  frameAll();
+}
+
+function guideNext() {
+  if (!guide) return;
+  if (guide.steps[guide.index].kind === 'sim') { endGuide(true); return; }
+  guide.index++;
+  showGuideStep();
+}
+
+function endGuide(runSimulation) {
+  if (!guide) return;
+  guide = null;
+  guideEls?.wrap.classList.add('hidden');
+  if (runSimulation) setSimMode(true);
+}
+
+function startTutorialGuide(tut) {
+  const steps = buildGuideSteps(tut);
+  if (!steps.length) { toast('That tutorial could not be built.', 'warn'); return; }
+  // the tutorial is a fresh draft, never an edit of whatever circuit was open
+  session?.leave?.().catch(() => {});
+  session?.rename?.(tut.title).catch(() => {});
+  guide = { tut, steps, index: 0 };
+  showGuideStep();
+}
+
+
 // =================================================================== boot
 /** where every pin and every breadboard hole is, for the 2D schematic and for checking files */
 function geometry() {
@@ -2689,12 +2808,8 @@ async function boot() {
   const tut = TUTORIALS.find(t => t.id === params.get('tutorial'));
   if (tut) {
     openedTutorial = true;
-    if (tut.netlist) buildFromNetlist(tut.netlist, 'the home page');
-    else loadState(tut.state());
-    session?.rename?.(tut.title).catch(() => {});
-    frameAll();
+    startTutorialGuide(tut);
     history.replaceState(null, '', location.pathname);
-    if (!tut.netlist) toast(`Tutorial loaded: ${tut.title}. Press Simulate, then follow the steps.`, 'good', 6000);
   } else if (freshStart) {
     loadState({ version: 3, parts: [], wires: [] });
     session?.leave?.().catch(() => {});

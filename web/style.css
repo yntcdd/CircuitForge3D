@@ -531,3 +531,19 @@ body.dark #diagram-drop { background: #1a2331; border-color: #3c4c61; }
 body.dark .dreader { background: #2c394c; }
 body.dark .dreader.good { background: #1c3a26; color: #7ee2a0; }
 body.dark .dreader.bad { background: #3a2226; }
+
+/* ---- guided tutorial bar */
+#guide { position: fixed; z-index: 8; left: 50%; bottom: 14px; transform: translateX(-50%);
+  width: min(640px, calc(100% - 108px)); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow); padding: 11px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+#guide.hidden { display: none; }
+.guide-head { display: flex; align-items: center; gap: 10px; }
+.guide-title { font-size: 14px; }
+.guide-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+.guide-x { padding: 3px 7px; font-size: 12px; line-height: 1; }
+.guide-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); }
+.guide-hint { color: var(--muted); font-size: 12px; }
+.guide-list { display: inline-block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.guide-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.guide-btns button { padding: 6px 14px; font-size: 13px; }
+.guide-back[disabled] { opacity: .45; cursor: default; }
