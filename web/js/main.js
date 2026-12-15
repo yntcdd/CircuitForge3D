@@ -357,7 +357,10 @@ function toast(msg, kind = '', ms = 4500) {
 const statusEl = document.getElementById('status');
 const inspectorEl = document.getElementById('inspector');
 const tipEl = document.getElementById('tip');
-document.getElementById('palette-tab')?.addEventListener('click', () => document.body.classList.toggle('palette-open'));
+document.getElementById('palette-tab')?.addEventListener('click', e => {
+  const closed = document.body.classList.toggle('palette-closed');
+  e.currentTarget.setAttribute('aria-expanded', closed ? 'false' : 'true');
+});
 const infoBtnEl = document.getElementById('btn-info');
 infoBtnEl?.addEventListener('click', () => {
   const open = document.body.classList.toggle('info-open');
