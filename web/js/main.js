@@ -1209,7 +1209,6 @@ function runSim() {
   }
   netResult = res;
   let lit = 0, shorted = false;
-  const shown = [];
   for (const p of live) {
     const I = res.current.get('p' + p.id) ?? 0;
     const r = { current: I };
@@ -1248,7 +1247,6 @@ function runSim() {
       r.current = Object.values(r.segs).reduce((a, b) => a + b, 0);
       r.char = on ? (SEG_CHARS[on] ?? '?') : '';
       r.lit = on.length + (r.segs.dp > 0 ? 1 : 0);
-      if (r.lit) shown.push(r.char || '.');
     } else if (p.type === 'diode') {
       r.voltage = V(p, 'anode') - V(p, 'cathode');
       r.on = res.on.get('p' + p.id) ?? false;
@@ -1296,7 +1294,6 @@ function runSim() {
   statusEl.hidden = false;
   if (simMode) { statusEl.className = 'status idle'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-2px"><path d="M4 2l10 6-10 6V2z"/></svg> Simulation mode · click the switches'; }
   else if (shorted) { statusEl.className = 'status short'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> Short circuit'; }
-  else if (shown.length) { statusEl.className = 'status lit'; statusEl.textContent = `Display shows ${shown.join(' ')}`; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
   else if (live.some(p => (SOURCES.has(p.type) || p.type === 'arduino') && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
     // a circuit that is simply working stays quiet; the glowing wires say it already
