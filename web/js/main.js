@@ -2370,7 +2370,9 @@ function animate() {
   scene.environmentIntensity = lightNow.env;
   scene.background.lerpColors(BG_DAY, BG_NIGHT, lightNow.bg);
   if (view === 'flat') scene.background.lerpColors(FLAT_BG_DAY, FLAT_BG_NIGHT, lightNow.bg);
-  ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
+  // in the flat view the grid stays visible but is toned down so the pale part drawings read clearly
+  if (view === 'flat') ground.material.color.setScalar(lightNow.bg > 0.5 ? 0.38 : 0.58);
+  else ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
   bloom.strength = view === 'flat' ? 0 : 0.15 + 0.55 * lightNow.bg;
   bloom.threshold = 1.6 - 0.75 * lightNow.bg;
 
@@ -2584,7 +2586,6 @@ const app = {
     schematic.setVisible(v === '2d');
     // Toggle 3D models vs 2D sprites
     const useSprites = v === 'flat';
-    ground.visible = !useSprites;                 // the bright grid would wash out the flat drawings
     for (const p of parts.values()) {
       if (p.model) p.model.visible = !useSprites;
       if (p.sprite) p.sprite.visible = useSprites;
