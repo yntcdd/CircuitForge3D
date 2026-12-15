@@ -28,12 +28,12 @@
     <div id="status" class="status idle">Loading…</div>
     <div class="tools">
       <div id="presence" class="presence"></div>
-      <button id="btn-share" class="sim-hide" title="Share this circuit and edit it together with other people">Share</button>
+      <button id="btn-share" class="icon-btn sim-hide" aria-label="Share this circuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/></svg></button>
       <button id="btn-publish" class="sim-hide" title="Put this circuit in the public gallery" hidden>Publish</button>
       <span class="sep"></span>
       <button id="btn-sim" class="sim-btn icon-btn" aria-label="Simulate"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg></button>
       <span class="sep"></span>
-      <button id="btn-diagram" class="primary sim-hide" title="Upload a picture of a circuit diagram and build it automatically"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Build from diagram</button>
+      <button id="btn-diagram" class="icon-btn primary sim-hide" aria-label="Build from diagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button id="btn-undo" class="icon-btn sim-hide" aria-label="Undo (Ctrl+Z)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h11a5 5 0 0 1 0 10h-3"/><path d="M3 10l4-4M3 10l4 4"/></svg></button>
       <button id="btn-redo" class="icon-btn sim-hide" aria-label="Redo (Ctrl+Y)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10H10a5 5 0 0 0 0 10h3"/><path d="M21 10l-4-4M21 10l-4 4"/></svg></button>
       <span class="sep"></span>
@@ -78,8 +78,6 @@
 
   <button id="palette-tab" type="button" title="Show or hide the components" aria-expanded="true">Components <svg class="chev" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <aside id="palette">
-    <h2>Components</h2>
-    <p class="sub">Click one, then click to place it</p>
     <div id="part-list"></div>
   </aside>
 
