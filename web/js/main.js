@@ -130,8 +130,9 @@ controls.target.copy(HOME.target);
 controls.enableDamping = true;
 controls.maxPolarAngle = 1.45;
 controls.minDistance = 8;
-controls.maxDistance = 220;
+controls.maxDistance = 440;
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+controls.rotateSpeed = -1;   // orbit follows the mouse: drag right -> camera right, drag up -> camera up
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -345,10 +346,42 @@ function pop() {
 // UI refs
 const toastsEl = document.getElementById('toasts');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function makeSwipable(el) {
+  let startX = 0, dx = 0, dragging = false;
+  el.addEventListener('pointerdown', e => {
+    dragging = true; startX = e.clientX; dx = 0;
+    el.classList.add('swiping');
+    el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    el.style.transform = `translateX(${dx}px)`;
+    el.style.opacity = String(Math.max(0.15, 1 - Math.abs(dx) / 180));
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove('swiping');
+    if (Math.abs(dx) > 70) {
+      el.style.transition = 'transform .18s ease, opacity .18s ease';
+      el.style.transform = `translateX(${dx > 0 ? 320 : -320}px)`;
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 190);
+    } else {
+      el.style.transition = 'transform .15s ease, opacity .15s ease';
+      el.style.transform = ''; el.style.opacity = '';
+      setTimeout(() => { el.style.transition = ''; }, 160);
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
 function toast(msg, kind = '', ms = 4500) {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
   el.innerHTML = msg;
+  makeSwipable(el);
   toastsEl.appendChild(el);
   setTimeout(() => el.classList.add('fade'), ms);
   setTimeout(() => el.remove(), ms + 600);
@@ -382,7 +415,7 @@ function syncPalBar() {
   const top = r.top + (palEl.scrollTop / max) * (palEl.clientHeight - h);
   palBar.style.height = `${h}px`;
   palBar.style.top = `${top}px`;
-  palBar.classList.toggle('on', palEl.matches(':hover'));
+  palBar.classList.add('on');
 }
 palEl.addEventListener('pointerenter', syncPalBar);
 palEl.addEventListener('pointerleave', syncPalBar);
@@ -1832,11 +1865,6 @@ el.addEventListener('pointerdown', e => {
   }
   press = { hit, x: e.clientX, y: e.clientY };
   if (hit) controls.enabled = false;
-  if (hit?.kind === 'part' && parts.get(hit.id)?.type === 'pushbutton') {   // momentary: connected while held
-    const b = parts.get(hit.id);
-    b.props.pressed = true; press.button = b;
-    blip(300, 0.04, 'square', 0.04); runSim();
-  }
 }, { capture: true });
 
 window.addEventListener('pointermove', e => {
@@ -1951,13 +1979,7 @@ function click(hit) {
   }
   if (!hit) { select(null); return; }
   if (hit.kind === 'part') {
-    const p = parts.get(hit.id);
-    select({ kind: 'part', id: p.id });
-    if (p.type === 'switch') toggleSwitch(p);
-    if (isDip(p.type) && hit.point) {
-      const local = p.group.worldToLocal(hit.point.clone());
-      toggleDip(p, Math.round(local.x + (p.props.on.length - 1) / 2));
-    }
+    select({ kind: 'part', id: hit.id });       // switches only flip once Simulate is on
   } else if (hit.kind === 'wire') select({ kind: 'wire', id: hit.id });
 }
 
