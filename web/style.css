@@ -550,9 +550,13 @@ body.dark .dreader.bad { background: #3a2226; }
 .guide-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); }
 .guide-hint { color: var(--muted); font-size: 12px; }
 .guide-list { display: inline-block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.guide-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.guide-btns { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
 .guide-btns button { padding: 6px 14px; font-size: 13px; }
 .guide-back[disabled] { opacity: .45; cursor: default; }
+.guide-sp { flex: 1; }
+.guide-do { font-size: 12px !important; padding: 5px 10px !important; }
+.guide-text { max-height: 34vh; overflow-y: auto; }
+#guide .hidden { display: none; }
 
 .toast.swiping { transition: none !important; cursor: grabbing; }
 

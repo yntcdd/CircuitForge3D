@@ -2678,13 +2678,16 @@ window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNet
 
 
 // =================================================================== guided tutorials
-// A tutorial walks through building its circuit step by step: each press of
-// Next places the next parts or draws the next wires, and the guide text
-// says which buttons to press to do it yourself.
+// Each step is an instruction, not an autopilot: it says where every part
+// goes and which two points every wire joins. Next only moves to the next
+// instruction - the reader builds the circuit. "Do it for me" is an optional
+// helper that performs the current step for them.
 let guide = null;
 let guideEls = null;
-const GUIDE_PIN = { pos: '+ post', neg: '− post', p1: 'leg 1', p2: 'leg 2', anode: 'anode (+)', cathode: 'cathode (−)',
+const GUIDE_PIN = { pos: '+ post', neg: '- post', p1: 'leg 1', p2: 'leg 2', anode: 'anode (+)', cathode: 'cathode (-)',
   left: 'left pin', common: 'middle pin', right: 'right pin', end1: 'end 1', end2: 'end 2', wiper: 'wiper' };
+const BB_ROWS = { a: -5.5, b: -4.5, c: -3.5, d: -2.5, e: -1.5, f: 1.5, g: 2.5, h: 3.5, i: 4.5, j: 5.5 };
+const BB_HALF_W = 31.5, BB_HALF_D = 10.5;
 
 function ensureGuideEls() {
   if (guideEls) return guideEls;
@@ -2695,22 +2698,77 @@ function ensureGuideEls() {
     + '<button type="button" class="guide-x" title="Close the guide" aria-label="Close the guide">'
     + '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>'
     + '<p class="guide-text"></p>'
-    + '<div class="guide-btns"><button type="button" class="guide-back">Back</button>'
+    + '<div class="guide-btns"><button type="button" class="guide-do" title="Let the guide perform this step for you">Do it for me</button>'
+    + '<span class="guide-sp"></span>'
+    + '<button type="button" class="guide-back">Back</button>'
     + '<button type="button" class="guide-next primary">Next</button></div>';
   document.body.append(wrap);
   const q = sel => wrap.querySelector(sel);
-  guideEls = { wrap, title: q('.guide-title'), count: q('.guide-count'), text: q('.guide-text'), back: q('.guide-back'), next: q('.guide-next'), x: q('.guide-x') };
+  guideEls = { wrap, title: q('.guide-title'), count: q('.guide-count'), text: q('.guide-text'), do: q('.guide-do'), back: q('.guide-back'), next: q('.guide-next'), x: q('.guide-x') };
   guideEls.back.onclick = () => { if (guide && guide.index > 0) { guide.index--; showGuideStep(); } };
   guideEls.next.onclick = guideNext;
+  guideEls.do.onclick = () => {
+    if (!guide) return;
+    const st = guide.steps[guide.index];
+    if (!st.state) return;
+    cancelModes();
+    loadState(st.state);
+    select(null);
+    frameAll();
+  };
   guideEls.x.onclick = () => endGuide(false);
   return guideEls;
 }
 
 function guideEpName(ep, partById) {
-  if (ep.kind === 'hole') return `breadboard hole ${ep.hole}`;
+  if (ep.kind === 'hole') {
+    const row = /^([a-j])(\d+)$/.exec(ep.hole);
+    if (row) return `breadboard hole ${ep.hole} (row ${row[1]}, column ${row[2]})`;
+    const rail = /^([NF])([pn])(\d+)$/.exec(ep.hole);
+    if (rail) {
+      const info = holeByKey.get(ep.hole);
+      return `the ${info?.label ?? 'power rail'} hole, column ${rail[3]}`;
+    }
+    return `breadboard hole ${ep.hole}`;
+  }
   const p = partById.get(ep.part);
   const name = p ? (INFO[p.type]?.name ?? p.type) : 'part';
-  return `${name} ${GUIDE_PIN[ep.pin] ?? ep.pin}`;
+  const pin = /^[da]\d+$/.test(ep.pin) ? `pin ${ep.pin.toUpperCase()}` : (GUIDE_PIN[ep.pin] ?? `pin ${ep.pin}`);
+  return `${name} ${pin}`;
+}
+
+function guideRowOf(lz) {
+  const yb = -lz;
+  let best = 'a', bd = 1e9;
+  for (const [r, y] of Object.entries(BB_ROWS)) {
+    const d = Math.abs(y - yb);
+    if (d < bd) { bd = d; best = r; }
+  }
+  return best;
+}
+
+/** plain words for where a part belongs, read from its real position in the finished circuit */
+function guidePlaceHint(part, allBoards) {
+  if (part.type === 'breadboard') {
+    return allBoards.length > 1 ? 'on the table, beside the first breadboard' : 'on the table - this is the base for everything';
+  }
+  const board = allBoards.find(b => Math.abs(part.x - b.x) <= BB_HALF_W + 2 && Math.abs(part.z - b.z) <= BB_HALF_D + 2);
+  if (!allBoards.length) {
+    return part.x < -10 ? 'on the table, toward the left' : part.x > 10 ? 'on the table, toward the right' : 'on the table, in the middle';
+  }
+  if (!board) {
+    const b0 = allBoards[0];
+    const lx = part.x - b0.x, lz = part.z - b0.z;
+    if (Math.abs(lx) > BB_HALF_W + 2) return `on the table, ${lx < 0 ? 'to the left' : 'to the right'} of the breadboard`;
+    return `on the table, ${lz > 0 ? 'in front of' : 'behind'} the breadboard`;
+  }
+  const lx = part.x - board.x, lz = part.z - board.z;
+  const col = Math.max(1, Math.min(60, Math.round(lx + 30.5)));
+  const row = guideRowOf(lz);
+  const lie = (part.rot ?? 0) % 2 === 0 ? 'lying left to right' : 'lying front to back';
+  if (part.type === 'resistor') return `plug it into the breadboard at column ${col}, row ${row} (${lie})`;
+  if (part.type === 'led') return `plug its legs into the breadboard at column ${col}, row ${row}`;
+  return `plug it into the breadboard at column ${col}, around row ${row}`;
 }
 
 function buildGuideSteps(tut) {
@@ -2720,15 +2778,18 @@ function buildGuideSteps(tut) {
   if (!finalState || !(finalState.parts ?? []).length) return [];
   const parts = finalState.parts ?? [], wires = finalState.wires ?? [];
   const steps = [];
-  const boardParts = parts.filter(p => p.type === 'breadboard');
+  const allBoards = parts.filter(p => p.type === 'breadboard');
   const restParts = parts.filter(p => p.type !== 'breadboard');
   const acc = [];
   const addParts = list => {
     acc.push(...list);
-    const names = [...new Set(list.map(p => INFO[p.type]?.name ?? p.type))];
-    steps.push({ kind: 'parts', names, state: { version: 3, parts: acc.slice(), wires: [] } });
+    steps.push({
+      kind: 'parts',
+      items: list.map(p => ({ name: INFO[p.type]?.name ?? p.type, hint: guidePlaceHint(p, allBoards) })),
+      state: { version: 3, parts: acc.slice(), wires: [] },
+    });
   };
-  for (const b of boardParts) addParts([b]);
+  for (const b of allBoards) addParts([b]);
   const pChunk = Math.max(1, Math.ceil(restParts.length / 4));
   for (let i = 0; i < restParts.length; i += pChunk) addParts(restParts.slice(i, i + pChunk));
   const partById = new Map(parts.map(p => [p.id, p]));
@@ -2737,7 +2798,7 @@ function buildGuideSteps(tut) {
     const list = wires.slice(i, i + wChunk);
     steps.push({
       kind: 'wires',
-      desc: list.map(w => `${guideEpName(w.a, partById)} → ${guideEpName(w.b, partById)}`),
+      desc: list.map(w => `${guideEpName(w.a, partById)}  ->  ${guideEpName(w.b, partById)}`),
       state: { version: 3, parts: parts.slice(), wires: wires.slice(0, i + list.length) },
     });
   }
@@ -2753,22 +2814,22 @@ function showGuideStep() {
   els.title.textContent = guide.tut.title;
   els.count.textContent = `Step ${guide.index + 1} of ${guide.steps.length}`;
   if (st.kind === 'parts') {
-    els.text.innerHTML = `Press the <b>Components</b> tab, choose <b>${esc(st.names.join(', '))}</b> and click the window to place it — or press <b>Next</b> and the guide places it for you.`
-      + `<br><span class="guide-hint">R rotates · F flips · Del deletes</span>`;
+    const lines = st.items.map(it => `<b>${esc(it.name)}</b> - ${esc(it.hint)}`);
+    els.text.innerHTML = 'Open the <b>Components</b> tab, pick the part, then click the window to place it:'
+      + `<br><span class="guide-list">${lines.join('<br>')}</span>`
+      + '<br><span class="guide-hint">R rotates - F flips - Del deletes. Press <b>Next</b> when you are done, or "Do it for me".</span>';
     els.next.textContent = 'Next';
   } else if (st.kind === 'wires') {
-    els.text.innerHTML = 'Draw the wires: click one pin or hole, then the other. Press <b>Next</b> to let the guide draw them:'
-      + `<br><span class="guide-list">${st.desc.map(x => esc(x)).join('<br>')}</span>`;
+    els.text.innerHTML = 'Wire these connections - click the first point (pin or hole), then the second:'
+      + `<br><span class="guide-list">${st.desc.map(x => esc(x)).join('<br>')}</span>`
+      + '<br><span class="guide-hint">Press <b>Next</b> when the wires are in, or "Do it for me".</span>';
     els.next.textContent = 'Next';
   } else {
-    els.text.innerHTML = 'Everything is wired. Press the <b>Simulate</b> button (the play icon in the top bar) and click the switches or levers to see it work.';
+    els.text.innerHTML = 'Now test your build: press the <b>Simulate</b> button (the play icon in the top bar) and click the switches or levers.';
     els.next.textContent = 'Press Simulate';
   }
   els.back.disabled = guide.index === 0;
-  cancelModes();
-  loadState(st.state);
-  select(null);
-  frameAll();
+  els.do.hidden = st.kind === 'sim';
 }
 
 function guideNext() {
@@ -2788,10 +2849,14 @@ function endGuide(runSimulation) {
 function startTutorialGuide(tut) {
   const steps = buildGuideSteps(tut);
   if (!steps.length) { toast('That tutorial could not be built.', 'warn'); return; }
-  // the tutorial is a fresh draft, never an edit of whatever circuit was open
+  // the tutorial is a fresh, empty draft: the reader builds it following the steps
   session?.leave?.().catch(() => {});
   session?.rename?.(tut.title).catch(() => {});
   guide = { tut, steps, index: 0 };
+  cancelModes();
+  loadState({ version: 3, parts: [], wires: [] });
+  select(null);
+  frameAll();
   showGuideStep();
 }
 
