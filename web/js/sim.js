@@ -43,6 +43,7 @@ export const SPECS = {
   crystal: { r: 1e9 },                   // open at DC; it matters for timing, not DC levels
   regulator: { dropout: 1.2, rOut: 0.15, rPass: 0.4 },   // 7805 / LM317 linear regulator
   lm358: { gain: 200, rOut: 50, vMin: 3 },                // dual op-amp modelled as a high-gain source
+  sensor: { vMin: 3.0, rOut: 200, vOut: 3.3 },            // 3-pin sensor modules: output follows the reading
   chip: {
     vMin: 4.0,          // a TTL chip needs at least ~4 V between VCC and GND to work
     vThreshold: 1.4,    // input voltage above this reads as logic HIGH

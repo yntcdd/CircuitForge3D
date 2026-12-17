@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -57,15 +57,20 @@ const INFO = {
   regulator: { name: '7805 Regulator', spec: 'Holds the output at 5 V' },
   lm317: { name: 'LM317 Regulator', spec: 'Adjustable voltage · pick the output' },
   lm358: { name: 'LM358 Op-Amp', spec: 'Dual operational amplifier · 8 pins' },
+  rgbled: { name: 'RGB LED', spec: 'Red, green and blue in one lens · 4 legs' },
+  pir: { name: 'PIR Motion Sensor', spec: 'Output goes HIGH when it sees motion' },
+  ir: { name: 'IR Obstacle Sensor', spec: 'Output goes LOW when something is close' },
+  sound: { name: 'Sound Sensor', spec: 'Analog output follows loudness' },
+  soil: { name: 'Soil Moisture Sensor', spec: 'Analog output follows moisture' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino']],
   ['Breadboards', ['breadboard']],
   ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'crystal']],
-  ['Diodes, LEDs & fuses', ['led', 'diode', 'zener', 'schottky', 'fuse']],
-  ['Sensors', ['ldr', 'thermistor']],
+  ['Diodes, LEDs & fuses', ['led', 'rgbled', 'diode', 'zener', 'schottky', 'fuse']],
+  ['Sensors', ['ldr', 'thermistor', 'pir', 'ir', 'sound', 'soil']],
   ['Transistors', ['npn', 'pnp', 'mosfet']],
   ['Logic & analog ICs', ['ic14', 'ic16', 'lm358']],
   ['Displays', ['sevenseg']],
@@ -93,6 +98,7 @@ const WIRE_COLORS = ['#2e9e44', '#e53935', '#222222', '#1e6fd9', '#f0b400', '#ff
 const PIN_LABEL = {
   anode: 'Anode (+) · the bent, longer leg', cathode: 'Cathode (−) · flat side of the rim',
   g: 'Gate', d: 'Drain', s: 'Source', in: 'Input', out: 'Output', adj: 'Adjust (reference)',
+  r: 'Resistor lead', k: 'Cathode (−) · flat side of the rim',
   p1: 'Resistor lead', p2: 'Resistor lead',
   left: 'Left pin', common: 'Common (middle) pin', right: 'Right pin',
   pos: '+ terminal', neg: '− terminal',
@@ -112,6 +118,7 @@ function pinLabel(part, pin) {
   }
   if (part.type === 'ic14' || part.type === 'ic16') return `Pin ${pin} · ${CHIPS[part.props.chip]?.pinNames[pin] ?? ''}`;
   if (part.type === 'motor') return pin === 'pos' ? 'Terminal A (current in here spins it anticlockwise, seen from above)' : 'Terminal B';
+  if (part.type === 'rgbled') return { r: 'Red anode (+)', g: 'Green anode (+)', b: 'Blue anode (+)', k: 'Common cathode (−) · longest leg' }[pin] ?? pin;
   if (isTransistor(part.type)) return `${PIN_LABEL[pin]} · ${part.type === 'npn' ? 'NPN' : 'PNP'} (flat face towards you, left to right: E, B, C)`;
   if (isDip(part.type)) { const n = DIP_LEVERS[part.type]; const k = +pin <= n ? +pin : 2 * n + 1 - +pin; return `Pin ${pin} · switch ${k}${dipName(part, k - 1)}`; }
   if (part.type === 'sevenseg') {
@@ -567,6 +574,11 @@ function defaultProps(type) {
   if (type === 'regulator') return {};
   if (type === 'lm317') return { volts: 5 };
   if (type === 'lm358') return {};
+  if (type === 'rgbled') return {};
+  if (type === 'pir') return { motion: false };
+  if (type === 'ir') return { obstacle: false };
+  if (type === 'sound') return { level: 50 };
+  if (type === 'soil') return { moisture: 40 };
   return {};
 }
 
@@ -593,7 +605,7 @@ function createPart(type, opts = {}) {
   model.traverse(o => {
     if (o.isMesh) {
       const name = o.material.name;
-      if (name === 'LED_Epoxy') {
+      if (name === 'LED_Epoxy' || name === 'RGB_Epoxy') {
         o.material = new THREE.MeshPhysicalMaterial({ roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.9 });
         part.lensMats.push(o.material);
       } else {
@@ -625,11 +637,11 @@ function createPart(type, opts = {}) {
     node.add(hit);
   }
 
-  if (type === 'led') {
+  if (type === 'led' || type === 'rgbled') {
     part.light = new THREE.PointLight(0xff2a12, 0, 18, 1.5);
     part.light.position.set(0, 4, 0);
     model.add(part.light);
-    applyLedLook(part);
+    if (type === 'led') applyLedLook(part);
   }
   if (type === 'resistor') applyBands(part);
   if (type === 'switch') part.slider.position.x = part.sliderBaseX + (part.props.slide === 'left' ? -0.42 : 0.42);
@@ -664,6 +676,26 @@ function applyLedLook(part) {
     m.roughness = part.burnt ? 0.7 : 0.08;
   }
   part.light.color.set(c.glow);
+}
+
+const RGB_MIX = { r: [1.0, 0.08, 0.04], g: [0.1, 1.0, 0.25], b: [0.12, 0.3, 1.0] };
+function tintRgbLens(p, r) {
+  const ch = r.channels ?? {};
+  const lvl = k => Math.max(0, Math.min(1, (ch[k]?.current ?? 0) / SPECS.led.iFull));
+  const amt = { r: lvl('r'), g: lvl('g'), b: lvl('b') };
+  const mix = [0, 0, 0];
+  for (const k of ['r', 'g', 'b']) for (let i = 0; i < 3; i++) mix[i] += RGB_MIX[k][i] * amt[k];
+  const top = Math.max(amt.r, amt.g, amt.b);
+  for (const m of p.lensMats) {
+    m.color.setRGB(0.85 * (top ? mix[0] / top : 0.6), 0.85 * (top ? mix[1] / top : 0.6), 0.85 * (top ? mix[2] / top : 0.6));
+    m.emissive.setRGB(mix[0], mix[1], mix[2]);
+    m.emissiveIntensity = top > 0.01 ? 0.9 : 0;
+    m.opacity = top > 0.01 ? 0.95 : 0.75;
+  }
+  if (p.light) {
+    p.light.color.setRGB(mix[0], mix[1], mix[2]);
+    p.light.intensity = top > 0.01 ? 2.5 * top : 0;
+  }
 }
 
 function applyBands(part) {
@@ -1149,6 +1181,16 @@ function connectivity(live) {
 const isChip = p => p.type === 'ic14' || p.type === 'ic16';
 const ldrOhms = p => Math.max(50, Math.round(SPECS.ldr.rMid * Math.pow(50 / Math.max(1, Math.min(100, p.props.light ?? 50)), SPECS.ldr.dark)));
 const thermOhms = p => Math.round(SPECS.thermistor.r25 * Math.exp(SPECS.thermistor.beta * (1 / (273.15 + Math.max(-20, Math.min(120, p.props.temp ?? 25))) - 1 / 298.15)));
+const RGB_CH = ['r', 'g', 'b'];
+const RGB_VF = { r: 1.8, g: 2.2, b: 3.0 };
+const isSensorModule = t => t === 'pir' || t === 'ir' || t === 'sound' || t === 'soil';
+const sensorOut = p => {
+  if (p.type === 'pir') return p.props.motion ? SPECS.sensor.vOut : 0;
+  if (p.type === 'ir') return p.props.obstacle ? 0.05 : SPECS.sensor.vOut;
+  if (p.type === 'sound') return SPECS.sensor.vOut * Math.max(0, Math.min(100, p.props.level ?? 50)) / 100;
+  if (p.type === 'soil') return SPECS.sensor.vOut * Math.max(0, Math.min(100, p.props.moisture ?? 40)) / 100;
+  return 0;
+};
 
 function runSim() {
   const live = [...parts.values()].filter(p => p !== placing);
@@ -1217,6 +1259,14 @@ function runSim() {
       pn(p, p.type === 'lm317' ? 'adj' : 'gnd');
     }
     if (p.type === 'lm358') for (const n of ['1', '2', '3', '4', '5', '6', '7', '8']) pn(p, n);
+    if (p.type === 'rgbled') {
+      pn(p, 'k');
+      for (const ch of RGB_CH) {
+        pn(p, ch);
+        base.push({ id: `p${p.id}_${ch}`, a: pn(p, ch), b: pn(p, 'k'), G: 1 / SPECS.led.rs, E: RGB_VF[ch], diode: true });
+      }
+    }
+    if (isSensorModule(p.type)) { pn(p, 'vcc'); pn(p, 'gnd'); pn(p, 'out'); }
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
     if (p.type === 'switch') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
     if (isDip(p.type)) {
@@ -1247,6 +1297,8 @@ function runSim() {
   for (const p of mosfets) p.state = { on: false };
   for (const p of regs) p.state = { on: false };
   for (const p of opamps) p.state = { pwr: false, out1: 0, out2: 0 };
+  const sensors = live.filter(p => isSensorModule(p.type));
+  for (const p of sensors) p.state = { on: false };
   for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
   let res;
   for (let pass = 0; pass < 16; pass++) {
@@ -1275,6 +1327,9 @@ function runSim() {
       const target = p.type === 'regulator' ? 5 : (p.props.volts ?? 5);
       if (p.state?.on) els.push({ id: `rs${p.id}`, a: pn(p, 'out'), b: pn(p, ref), G: 1 / SPECS.regulator.rOut, E: target });
       else els.push({ id: `rp${p.id}`, a: pn(p, 'in'), b: pn(p, 'out'), G: 1 / SPECS.regulator.rPass, E: 0 });
+    }
+    for (const p of sensors) {
+      if (p.state?.on) els.push({ id: `sd${p.id}`, a: pn(p, 'out'), b: pn(p, 'gnd'), G: 1 / SPECS.sensor.rOut, E: sensorOut(p) });
     }
     for (const p of opamps) {
       els.push({ id: `oq${p.id}`, a: pn(p, '8'), b: pn(p, '4'), G: 1 / 5000, E: 0 });
@@ -1327,6 +1382,12 @@ function runSim() {
       const out2 = pwr ? Math.max(0, Math.min(vp, p.state.out2 + swing(res.V[pn(p, '5')] - res.V[pn(p, '6')]))) : 0;
       if (pwr !== p.state.pwr || Math.abs(out1 - p.state.out1) > 0.02 || Math.abs(out2 - p.state.out2) > 0.02) changed = true;
       p.state = { pwr, out1, out2 };
+    }
+    for (const p of sensors) {
+      const vin = res.V[pn(p, 'vcc')] - res.V[pn(p, 'gnd')];
+      const on = vin > SPECS.sensor.vMin;
+      if (on !== !!p.state?.on) changed = true;
+      p.state = { on, vin };
     }
     if (!changed) break;
   }
@@ -1457,6 +1518,16 @@ function runSim() {
       r.out2 = V(p, '7') - V(p, '4');
       r.diff1 = V(p, '3') - V(p, '2');
       r.diff2 = V(p, '5') - V(p, '6');
+    } else if (p.type === 'rgbled') {
+      r.channels = {};
+      for (const ch of RGB_CH) {
+        r.channels[ch] = { current: res.current.get(`p${p.id}_${ch}`) ?? 0, on: res.on.get(`p${p.id}_${ch}`) ?? false };
+      }
+      r.current = r.channels.r.current + r.channels.g.current + r.channels.b.current;
+      tintRgbLens(p, r);
+    } else if (isSensorModule(p.type)) {
+      r.powered = !!p.state?.on;
+      r.voltage = V(p, 'out') - V(p, 'gnd');
     } else if (p.type === 'capacitor') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.charge = p.props.uf * 1e-6 * r.voltage;
@@ -1556,6 +1627,22 @@ function updateMeter(p) {
   } else if (p.type === 'lm358') {
     el.textContent = !r.powered ? `${tag}no power` : `${tag}out ${fmtV(r.out1 ?? 0)} / ${fmtV(r.out2 ?? 0)}`;
     el.classList.add(r.powered ? 'on' : 'bad');
+  } else if (p.type === 'rgbled') {
+    const lit = RGB_CH.filter(ch => r.channels?.[ch]?.on);
+    el.textContent = lit.length ? `${tag}${lit.map(ch => ch.toUpperCase()).join('+')} · ${fmtI(r.current ?? 0)}` : `${tag}off`;
+    if (lit.length) el.classList.add('on');
+  } else if (p.type === 'pir') {
+    el.textContent = r.voltage > 1.5 ? `${tag}MOTION` : `${tag}clear`;
+    if (r.voltage > 1.5) el.classList.add('on');
+  } else if (p.type === 'ir') {
+    el.textContent = r.voltage < 1.5 ? `${tag}obstacle` : `${tag}clear`;
+    if (r.voltage < 1.5) el.classList.add('on');
+  } else if (p.type === 'sound') {
+    el.textContent = `${tag}${fmtV(r.voltage ?? 0)}`;
+    if (r.voltage > 0.4) el.classList.add('on');
+  } else if (p.type === 'soil') {
+    el.textContent = `${tag}${fmtV(r.voltage ?? 0)}`;
+    if (r.voltage > 0.4) el.classList.add('on');
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
     if (r.reversed) el.classList.add('bad');
@@ -1858,6 +1945,26 @@ function renderInspector() {
       html += row('Supply', fmtV(r.voltage ?? 0)) + row('Power', r.powered ? 'On' : 'Off (needs 3 V+)');
       html += row('Amp 1 output', `${fmtV(r.out1 ?? 0)} (in+ − in− ${fmtV(r.diff1 ?? 0)})`) + row('Amp 2 output', `${fmtV(r.out2 ?? 0)} (in+ − in− ${fmtV(r.diff2 ?? 0)})`);
       html += `<p class="note">The <b>LM358</b> holds two operational amplifiers in one 8-pin chip. Each output moves to make its <b>+</b> and <b>−</b> inputs equal. Power: pin 8 = V+ (5 V), pin 4 = V− (ground). Pin order: 1 OUT1, 2 IN1−, 3 IN1+, 4 V−, 5 IN2+, 6 IN2−, 7 OUT2, 8 V+.</p>`;
+    } else if (p.type === 'rgbled') {
+      const ch = r.channels ?? {};
+      html += row('Red', `${fmtI(Math.max(0, ch.r?.current ?? 0))}${ch.r?.on ? '' : ' · off'}`) + row('Green', `${fmtI(Math.max(0, ch.g?.current ?? 0))}${ch.g?.on ? '' : ' · off'}`) + row('Blue', `${fmtI(Math.max(0, ch.b?.current ?? 0))}${ch.b?.on ? '' : ' · off'}`);
+      html += `<p class="note">An RGB LED is three LEDs in one dome sharing a <b>common cathode</b> (the <b>k</b> leg, −). Give each anode its own resistor — red drops about 1.8 V, green 2.2 V, blue 3.0 V. Mix the three to make any colour.</p>`;
+    } else if (p.type === 'pir') {
+      html += `<div class="label">Sensing</div><div class="chips"><button class="chip ${p.props.motion ? 'sel' : ''}" data-boolprop="motion">${p.props.motion ? 'Motion detected' : 'No motion'}</button></div>`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', `${r.voltage > 1.5 ? 'HIGH' : 'LOW'} · ${fmtV(r.voltage ?? 0)}`);
+      html += `<p class="note">A <b>PIR</b> motion sensor watches infrared heat moving in front of its white dome. Its output pin goes <b>HIGH (3.3 V)</b> while it sees motion. Click the chip above to trigger it, then watch an LED or the Arduino pin respond.</p>`;
+    } else if (p.type === 'ir') {
+      html += `<div class="label">Sensing</div><div class="chips"><button class="chip ${p.props.obstacle ? 'sel' : ''}" data-boolprop="obstacle">${p.props.obstacle ? 'Obstacle close' : 'Path clear'}</button></div>`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', `${r.voltage < 1.5 ? 'LOW' : 'HIGH'} · ${fmtV(r.voltage ?? 0)}`);
+      html += `<p class="note">The <b>IR obstacle sensor</b> shines infrared light and watches for its reflection. When something comes close, the output goes <b>LOW (0 V)</b>; otherwise it sits HIGH. That is why it is called active-low.</p>`;
+    } else if (p.type === 'sound') {
+      html += `<div class="label">Loudness: <span data-sliderlabel="level">${p.props.level}%</span></div><input type="range" min="0" max="100" value="${p.props.level}" data-slider="level" data-unit="%" class="range">`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', fmtV(r.voltage ?? 0));
+      html += `<p class="note">A microphone on the board turns sound into a voltage. Its analog output follows the <b>loudness</b> — slide it up to simulate a clap or shout.</p>`;
+    } else if (p.type === 'soil') {
+      html += `<div class="label">Moisture: <span data-sliderlabel="moisture">${p.props.moisture}%</span></div><input type="range" min="0" max="100" value="${p.props.moisture}" data-slider="moisture" data-unit="%" class="range">`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', fmtV(r.voltage ?? 0));
+      html += `<p class="note">The two metal prongs sit in the soil and measure how well it conducts. Damp soil lets more current through, so the analog output rises with <b>moisture</b>.</p>`;
     } else if (p.type === 'arduino') {
       const modes = p.props.modes ?? {};
       const pinChip = pin => {
@@ -1912,7 +2019,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -1939,6 +2046,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.cuf) { pushUndo(); p.props.uf = +t.dataset.cuf; renderInspector(); runSim(); }
   if (t.dataset.mh) { pushUndo(); p.props.mh = +t.dataset.mh; renderInspector(); runSim(); }
   if (t.dataset.vset) { pushUndo(); p.props.volts = +t.dataset.vset; renderInspector(); runSim(); }
+  if (t.dataset.boolprop) { pushUndo(); p.props[t.dataset.boolprop] = !p.props[t.dataset.boolprop]; renderInspector(); runSim(); }
   if (t.dataset.common) { pushUndo(); p.props.common = t.dataset.common; runSim(); }
   if (t.dataset.segcolor) { pushUndo(); p.props.color = t.dataset.segcolor; applySegLook(p); runSim(); }
   if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; p.blown = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }

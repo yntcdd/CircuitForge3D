@@ -405,11 +405,54 @@ const lm358 = (() => {
   };
 })();
 
+
+const rgbled = (() => {
+  const pins = { r: P(-3, -1.7), g: P(-3, 0), b: P(-3, 1.7), k: P(3, 0) };
+  const rows = [-1.7, 0, 1.7];
+  return {
+    prefix: 'D', box: [-3, -2.5, 3, 2.5], pins, hideValue: true,
+    value: p => p.props?.color ?? 'RGB',
+    body: c => {
+      const k = ctxOf(c);
+      let s = '';
+      for (const y of rows) {
+        s += ln(P(-3, y), P(-1.8, y), k.ink)
+          + pg([P(-1.8, y - 0.42), P(-1.8, y + 0.42), P(-0.9, y)], `${line(k.th.ink)} stroke-linejoin="round" fill="none"`)
+          + ln(P(-0.9, y), P(0.9, y), k.ink);
+      }
+      s += ln(P(0.9, -1.7), P(0.9, 1.7), k.ink) + ln(P(0.9, 0), P(3, 0), k.ink);
+      return s;
+    },
+    labels: () => [
+      { x: -2.45, y: -1.7, text: 'r', size: 0.62 }, { x: -2.45, y: 0, text: 'g', size: 0.62 },
+      { x: -2.45, y: 1.7, text: 'b', size: 0.62 }, { x: 2.45, y: 0, text: 'k', size: 0.62 },
+    ],
+  };
+})();
+
+const sensorSym = (tag, prefix) => ({
+  prefix, box: [-3, -2, 3, 2], pins: { vcc: P(-3, -1), gnd: P(-3, 1), out: P(3, 0) }, hideValue: true,
+  value: () => tag,
+  body: c => {
+    const k = ctxOf(c);
+    return rc(-2, -1.5, 2, 1.5, k.ink)
+      + ln(P(-3, -1), P(-2, -1), k.ink) + ln(P(-3, 1), P(-2, 1), k.ink) + ln(P(2, 0), P(3, 0), k.ink);
+  },
+  labels: () => [
+    { x: -1.45, y: -1, text: 'VCC', size: 0.56 }, { x: -1.45, y: 1, text: 'GND', size: 0.56 },
+    { x: 1.45, y: 0, text: 'OUT', size: 0.56 }, { x: 0, y: 0.55, text: tag, size: 0.8 },
+  ],
+});
+const pir = sensorSym('PIR', 'S');
+const ir = sensorSym('IR', 'S');
+const sound = sensorSym('MIC', 'S');
+const soil = sensorSym('SOIL', 'S');
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
   zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
-  crystal, regulator, lm317, lm358,
+  crystal, regulator, lm317, lm358, rgbled, pir, ir, sound, soil,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };
