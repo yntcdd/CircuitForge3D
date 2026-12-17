@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -72,8 +72,10 @@ const INFO = {
   abuzzer: { name: 'Active Buzzer', spec: 'Built-in oscillator · steady beep from DC' },
   vibmotor: { name: 'Vibration Motor', spec: 'Coin motor with an off-centre weight' },
   solenoid: { name: 'Solenoid', spec: 'Electromagnet coil pulls its plunger in' },
+  keypad44: { name: '4×4 Keypad', spec: 'Membrane keypad · 4 rows and 4 columns' },
+  rotary: { name: 'Rotary Switch', spec: '4-position selector · 5 pins' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino']],
@@ -84,7 +86,7 @@ const PART_GROUPS = [
   ['Transistors', ['npn', 'pnp', 'mosfet']],
   ['Logic & analog ICs', ['ic14', 'ic16', 'lm358']],
   ['Displays', ['sevenseg']],
-  ['Switches & inputs', ['switch', 'toggle', 'dipswitch', 'dipswitch8', 'pushbutton', 'captouch']],
+  ['Switches & inputs', ['switch', 'toggle', 'rotary', 'dipswitch', 'dipswitch8', 'pushbutton', 'captouch', 'keypad44']],
   ['Motors & outputs', ['motor', 'servo', 'vibmotor', 'solenoid', 'buzzer', 'abuzzer', 'relay']],
   ['Power', ['battery', 'supply', 'isource', 'regulator', 'lm317']],
 ];
@@ -129,6 +131,8 @@ function pinLabel(part, pin) {
   if (part.type === 'ic14' || part.type === 'ic16') return `Pin ${pin} · ${CHIPS[part.props.chip]?.pinNames[pin] ?? ''}`;
   if (part.type === 'motor') return pin === 'pos' ? 'Terminal A (current in here spins it anticlockwise, seen from above)' : 'Terminal B';
   if (part.type === 'rgbled') return { r: 'Red anode (+)', g: 'Green anode (+)', b: 'Blue anode (+)', k: 'Common cathode (−) · longest leg' }[pin] ?? pin;
+  if (part.type === 'keypad44') return /^r[1-4]$/.test(pin) ? `Row ${pin[1]}` : `Column ${pin[1]}`;
+  if (part.type === 'rotary') return pin === 'common' ? 'Common pin' : `Position ${pin}`;
   if (isTransistor(part.type)) return `${PIN_LABEL[pin]} · ${part.type === 'npn' ? 'NPN' : 'PNP'} (flat face towards you, left to right: E, B, C)`;
   if (isDip(part.type)) { const n = DIP_LEVERS[part.type]; const k = +pin <= n ? +pin : 2 * n + 1 - +pin; return `Pin ${pin} · switch ${k}${dipName(part, k - 1)}`; }
   if (part.type === 'sevenseg') {
@@ -595,6 +599,8 @@ function defaultProps(type) {
   if (type === 'captouch') return { touched: false };
   if (type === 'mq2') return { gas: 0 };
   if (type === 'photodiode') return { light: 50 };
+  if (type === 'keypad44') return { keys: Array(16).fill(false) };
+  if (type === 'rotary') return { position: 1 };
   return {};
 }
 
@@ -616,6 +622,10 @@ function createPart(type, opts = {}) {
     const want = DIP_LEVERS[type];
     const on = Array.isArray(part.props.on) ? part.props.on : [];
     part.props.on = Array.from({ length: want }, (_, k) => on[k] === true);
+  }
+  if (type === 'keypad44') {
+    const keys = Array.isArray(part.props.keys) ? part.props.keys : [];
+    part.props.keys = Array.from({ length: 16 }, (_, k) => keys[k] === true);
   }
 
   model.traverse(o => {
@@ -1305,6 +1315,18 @@ function runSim() {
     }
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
     if (p.type === 'switch' || p.type === 'toggle') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
+    if (p.type === 'rotary') {
+      pn(p, 'common');
+      for (let k = 1; k <= 4; k++) pn(p, String(k));
+      const pos = Math.max(1, Math.min(4, Math.round(p.props.position ?? 1)));
+      base.push({ id, a: pn(p, 'common'), b: pn(p, String(pos)), G: 1 / SPECS.switch.rOn, E: 0 });
+    }
+    if (p.type === 'keypad44') {
+      for (const pin of ['r1', 'r2', 'r3', 'r4', 'c1', 'c2', 'c3', 'c4']) pn(p, pin);
+      p.props.keys.forEach((on, k) => {
+        if (on) base.push({ id: `${id}_${k}`, a: pn(p, `r${Math.floor(k / 4) + 1}`), b: pn(p, `c${k % 4 + 1}`), G: 1 / SPECS.switch.rOn, E: 0 });
+      });
+    }
     if (isDip(p.type)) {
       const n = DIP_LEVERS[p.type];
       for (let k = 1; k <= 2 * n; k++) pn(p, String(k));
@@ -1553,6 +1575,13 @@ function runSim() {
       r.voltage = V(p, 'p1') - V(p, 'p2');
       r.blown = !!p.blown;
       r.current = p.blown ? 0 : I;
+    } else if (p.type === 'rotary') {
+      r.position = Math.max(1, Math.min(4, Math.round(p.props.position ?? 1)));
+      r.current = I;
+    } else if (p.type === 'keypad44') {
+      r.pressed = [];
+      p.props.keys.forEach((on, k) => { if (on) r.pressed.push(k); });
+      r.current = r.pressed.reduce((sum, k) => sum + Math.abs(res.current.get(`p${p.id}_${k}`) ?? 0), 0);
     } else if (p.type === 'ldr' || p.type === 'thermistor') {
       r.ohms = p.type === 'ldr' ? ldrOhms(p) : thermOhms(p);
       r.voltage = V(p, 'p1') - V(p, 'p2');
@@ -1788,6 +1817,12 @@ function updateMeter(p) {
   else if (p.type === 'switch' || p.type === 'toggle') {
     if (p.props.label?.includes('(')) { el.textContent = `${p.props.label.match(/\((.*)\)/)[1]} = ${p.props.slide === 'right' ? 1 : 0}`; el.classList.toggle('on', p.props.slide === 'right'); }
     else el.style.display = 'none';
+  } else if (p.type === 'rotary') {
+    el.textContent = `${tag}pos ${r.position ?? 1}${Math.abs(r.current ?? 0) > 1e-4 ? ` · ${fmtI(Math.abs(r.current))}` : ''}`;
+    if (Math.abs(r.current ?? 0) > 1e-4) el.classList.add('on');
+  } else if (p.type === 'keypad44') {
+    if (r.pressed?.length) { el.textContent = `${tag}key ${r.pressed.map(k => k + 1).join('+')} · ${fmtI(r.current)}`; el.classList.add('on'); }
+    else el.textContent = `${tag}no key`;
   } else if (isChip(p)) {
     if (!r.powered) { el.textContent = `${tag}no power`; el.classList.add('bad'); }
     else { el.textContent = `${tag}${p.props.chip}`; el.classList.add('on'); }
@@ -1938,6 +1973,18 @@ function renderInspector() {
       html += row('Position', p.props.slide === 'left' ? 'Left' : 'Right') + row('Current', fmtI(Math.abs(r.current ?? 0)));
       html += `<p class="note">${isTog ? 'A toggle switch is a lever-driven changeover switch: the' : 'The'} middle (<b>common</b>) pin connects to the <b>left</b> pin when the lever is left${isTog ? '' : ' / slid left'}, and to the <b>right</b> pin when it is right.</p>`;
       html += `<div class="btns"><button data-act="toggle" class="primary">${isTog ? 'Flip' : 'Slide'} ${p.props.slide === 'left' ? 'right <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M1 7h11M9 4l3 3-3 3"/></svg>' : '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M15 7H4M7 4L4 7l3 3"/></svg> left'}</button></div>`;
+    } else if (p.type === 'rotary') {
+      const pos = r.position ?? 1;
+      html += `<div class="label">Position (click a contact)</div><div class="chips">${[1, 2, 3, 4].map(n =>
+        `<button class="chip ${pos === n ? 'sel' : ''}" data-rot="${n}">${n}</button>`).join('')}</div>`;
+      html += row('Common connected to', `Position ${pos}`) + row('Current', fmtI(Math.abs(r.current ?? 0)));
+      html += `<p class="note">A <b>rotary switch</b> is a selector: turning the knob connects the <b>common</b> pin to one of the numbered contacts (1–4). Clicking it in simulate mode also turns it to the next position.</p>`;
+    } else if (p.type === 'keypad44') {
+      const pressed = r.pressed ?? [];
+      html += `<div class="label">Keys (click to press)</div><div class="chips kp-chips">${p.props.keys.map((on, k) =>
+        `<button class="chip ${on ? 'sel' : ''}" data-key="${k}">${k + 1}</button>`).join('')}</div>`;
+      html += row('Keys held', pressed.length ? pressed.map(k => k + 1).join(', ') : 'none') + row('Current', fmtI(r.current ?? 0));
+      html += `<p class="note">Inside a <b>4×4 membrane keypad</b> the 16 buttons sit at the crossings of 4 rows (pins <b>R1–R4</b>) and 4 columns (pins <b>C1–C4</b>). Pressing a key joins its row pin to its column pin — that lets a microcontroller find 16 keys with only 8 pins by scanning rows and columns.</p>`;
     } else if (isDip(p.type)) {
       html += `<div class="label">Switches (click one, or click a lever on the box)</div><div class="chips">${p.props.on.map((on, k) =>
         `<button class="chip ${on ? 'sel' : ''}" data-dip="${k}">${k + 1}${dipName(p, k)}: ${on ? 'ON' : 'off'}</button>`).join('')}</div>`;
@@ -2152,7 +2199,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop],[data-key],[data-rot]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -2180,6 +2227,8 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.mh) { pushUndo(); p.props.mh = +t.dataset.mh; renderInspector(); runSim(); }
   if (t.dataset.vset) { pushUndo(); p.props.volts = +t.dataset.vset; renderInspector(); runSim(); }
   if (t.dataset.boolprop) { pushUndo(); p.props[t.dataset.boolprop] = !p.props[t.dataset.boolprop]; renderInspector(); runSim(); }
+  if (t.dataset.key !== undefined) { pushUndo(); const k = +t.dataset.key; if (p.type === 'keypad44' && k >= 0 && k < 16) p.props.keys[k] = !p.props.keys[k]; renderInspector(); runSim(); }
+  if (t.dataset.rot) { pushUndo(); p.props.position = +t.dataset.rot; renderInspector(); runSim(); }
   if (t.dataset.common) { pushUndo(); p.props.common = t.dataset.common; runSim(); }
   if (t.dataset.segcolor) { pushUndo(); p.props.color = t.dataset.segcolor; applySegLook(p); runSim(); }
   if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; p.blown = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }
@@ -2233,6 +2282,12 @@ function toggleSwitch(p) {
   pushUndo();
   p.props.slide = p.props.slide === 'left' ? 'right' : 'left';
   blip(p.props.slide === 'left' ? 320 : 260, 0.05, 'square', 0.04);
+  runSim();
+}
+function cycleRotary(p) {
+  pushUndo();
+  p.props.position = ((Math.round(p.props.position ?? 1)) % 4) + 1;
+  blip(300 + p.props.position * 40, 0.05, 'square', 0.04);
   runSim();
 }
 const arduinoPinMode = (p, pin) => p.props.modes?.[pin] ?? 'X';
@@ -2474,6 +2529,7 @@ window.addEventListener('pointerup', e => {
     const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6;   // a drag is not a click
     const p = moved ? null : parts.get(press.hit.id);
     if (p?.type === 'switch' || p?.type === 'toggle') toggleSwitch(p);
+    if (p?.type === 'rotary') cycleRotary(p);
     if (isDip(p?.type) && press.hit.point) toggleDip(p, Math.round(p.group.worldToLocal(press.hit.point.clone()).x + (p.props.on.length - 1) / 2));
     if (!moved && press.hit.kind === 'pin') {
       const ap = parts.get(press.hit.ref?.part);

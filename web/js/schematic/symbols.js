@@ -532,13 +532,65 @@ const solenoid = twoPin(
     + ln(P(0, -1.9), P(0, -0.9), c.ink) + arrowHead(P(0, -1.9), P(0, -0.7), 0.5, c.solid),
 );
 
+
+const keypadSym = {
+  prefix: 'KP', box: [-3, -3, 3, 3],
+  pins: { r1: P(-4, -2.4), r2: P(-4, -0.8), r3: P(-4, 0.8), r4: P(-4, 2.4), c1: P(4, -2.4), c2: P(4, -0.8), c3: P(4, 0.8), c4: P(4, 2.4) },
+  hideValue: true, value: () => '4×4 KEYPAD',
+  body: c => {
+    const k = ctxOf(c);
+    const keys = c.part.props?.keys ?? [];
+    const rows = [-1.6, -0.55, 0.55, 1.6], cols = [-1.6, -0.55, 0.55, 1.6];
+    let s = rc(-2.3, -2.7, 2.3, 2.7, k.ink);
+    for (const pin of [['r1', -2.4], ['r2', -0.8], ['r3', 0.8], ['r4', 2.4]]) s += ln(P(-4, pin[1]), P(-2.3, pin[1]), k.ink);
+    for (const pin of [['c1', -2.4], ['c2', -0.8], ['c3', 0.8], ['c4', 2.4]]) s += ln(P(4, pin[1]), P(2.3, pin[1]), k.ink);
+    for (const y of rows) s += ln(P(-1.6, y), P(1.6, y), k.ink);
+    for (const x of cols) s += ln(P(x, -1.6), P(x, 1.6), k.ink);
+    for (let r = 0; r < 4; r++) for (let cI = 0; cI < 4; cI++) {
+      const on = keys[r * 4 + cI];
+      s += ci(P(cols[cI], rows[r]), 0.26, on ? `fill="${c.th.on}" stroke="${c.th.on}"` : `fill="${c.th.fill}" stroke="${c.th.ink}" stroke-width="1.2"`);
+    }
+    return s;
+  },
+  labels: () => [
+    { x: 0, y: 3.75, text: '4×4 KEYPAD', size: 0.72 },
+    { x: -2.75, y: -2.4, text: 'R1', size: 0.42 }, { x: -2.75, y: -0.8, text: 'R2', size: 0.42 },
+    { x: -2.75, y: 0.8, text: 'R3', size: 0.42 }, { x: -2.75, y: 2.4, text: 'R4', size: 0.42 },
+    { x: 2.75, y: -2.4, text: 'C1', size: 0.42 }, { x: 2.75, y: -0.8, text: 'C2', size: 0.42 },
+    { x: 2.75, y: 0.8, text: 'C3', size: 0.42 }, { x: 2.75, y: 2.4, text: 'C4', size: 0.42 },
+  ],
+};
+const rotarySym = {
+  prefix: 'SW', box: [-4, -2.6, 4, 2.6],
+  pins: { common: P(-4, 0), '1': P(4, -2.2), '2': P(4, -0.75), '3': P(4, 0.75), '4': P(4, 2.2) },
+  hideValue: true, value: () => 'ROTARY',
+  body: c => {
+    const k = ctxOf(c);
+    const pos = String(Math.max(1, Math.min(4, Math.round(c.part.props?.position ?? 1))));
+    const com = P(-1.9, 0), cts = { '1': P(1.9, -1.6), '2': P(1.9, -0.55), '3': P(1.9, 0.55), '4': P(1.9, 1.6) };
+    let s = ci(P(0, 0), 2.05, k.ink);
+    s += ln(P(-4, 0), com, k.ink) + ci(com, 0.26, k.ink);
+    for (const [n, pt] of Object.entries(cts)) {
+      const pin = P(4, parseFloat(n) <= 2 ? (parseFloat(n) === 1 ? -2.2 : -0.75) : (n === '3' ? 0.75 : 2.2));
+      s += ln(pt, pin, k.ink) + ci(pt, 0.22, k.ink);
+    }
+    s += ln(com, cts[pos], k.ink);
+    return s;
+  },
+  labels: () => [
+    { x: 2.05, y: -1.6, text: '1', size: 0.5 }, { x: 2.05, y: -0.55, text: '2', size: 0.5 },
+    { x: 2.05, y: 0.55, text: '3', size: 0.5 }, { x: 2.05, y: 1.6, text: '4', size: 0.5 },
+    { x: 0, y: 3.7, text: 'ROTARY', size: 0.72 },
+  ],
+};
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
   zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
   crystal, regulator, lm317, lm358, rgbled, pir, ir, sound, soil,
   toggle: slideSwitch, relay: relaySym, hall, captouch, mq2,
-  irled, photodiode, abuzzer, vibmotor, solenoid,
+  irled, photodiode, abuzzer, vibmotor, solenoid, keypad44: keypadSym, rotary: rotarySym,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };
