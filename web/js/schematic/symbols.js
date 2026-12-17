@@ -287,9 +287,77 @@ const arduino = (() => {
   };
 })();
 
+
+const diodeShape = (c, { bar }) => ln(P(-3, 0), P(-0.9, 0), c.ink)
+  + pg([P(-0.9, -0.95), P(-0.9, 0.95), P(0.9, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="none"`)
+  + bar + ln(P(0.9, 0), P(3, 0), c.ink);
+
+const zener = twoPin(
+  { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -1.2, 3, 1.2], 'ZD',
+  p => `${p.props?.volts ?? 5.1} V`,
+  c => diodeShape(c, { bar: pl([P(1.35, -1.0), P(0.9, -0.62), P(0.9, 0.62), P(0.45, 1.0)], c.ink) }),
+);
+
+const schottky = twoPin(
+  { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -1.2, 3, 1.2], 'SD',
+  () => '0.3 V',
+  c => diodeShape(c, { bar: pl([P(1.35, -1.02), P(0.9, -1.02), P(0.9, 1.02), P(0.45, 1.02)], c.ink) }),
+);
+
+const fuse = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.1, 3, 1.1], 'F',
+  p => `${p.props?.amps ?? 0.5} A`,
+  c => ln(P(-3, 0), P(-1.8, 0), c.ink) + rc(-1.8, -0.85, 1.8, 0.85, c.ink) + ln(P(-1.8, 0), P(1.8, 0), c.ink) + ln(P(1.8, 0), P(3, 0), c.ink),
+);
+
+const ldr = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.9, 3, 1.3], 'LDR',
+  p => `${p.props?.light ?? 50}% light`,
+  c => ln(P(-3, 0), P(-1.8, 0), c.ink) + rc(-1.8, -0.85, 1.8, 0.85, c.ink) + ln(P(1.8, 0), P(3, 0), c.ink)
+    + ln(P(2.3, -2.1), P(0.9, -0.8), c.ink) + arrowHead(P(2.3, -2.1), P(0.8, -0.7), 0.42, c.solid)
+    + ln(P(3.2, -1.2), P(1.8, 0.1), c.ink) + arrowHead(P(3.2, -1.2), P(1.7, 0.2), 0.42, c.solid),
+);
+
+const thermistor = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.5, 3, 1.5], 'TH',
+  p => `${p.props?.temp ?? 25} °C`,
+  c => ln(P(-3, 0), P(-1.8, 0), c.ink) + rc(-1.8, -0.85, 1.8, 0.85, c.ink) + ln(P(1.8, 0), P(3, 0), c.ink)
+    + pl([P(2.1, -1.6), P(-0.9, 1.5), P(-1.9, 1.5)], c.ink),
+);
+
+const ceramic = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.3, 3, 1.3], 'C',
+  p => `${p.props?.uf ?? 0.1} µF`,
+  c => ln(P(-3, 0), P(-0.35, 0), c.ink) + ln(P(-0.35, -1.1), P(-0.35, 1.1), c.ink)
+    + ln(P(0.35, -1.1), P(0.35, 1.1), c.ink) + ln(P(0.35, 0), P(3, 0), c.ink),
+);
+
+const inductor = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.3, 3, 1.2], 'L',
+  p => `${p.props?.mh ?? 10} mH`,
+  c => ln(P(-3, 0), P(-1.8, 0), c.ink) + ln(P(1.8, 0), P(3, 0), c.ink)
+    + `<path d="M -1.8 0 a 0.45 0.45 0 0 1 0.9 0 a 0.45 0.45 0 0 1 0.9 0 a 0.45 0.45 0 0 1 0.9 0 a 0.45 0.45 0 0 1 0.9 0" ${c.ink} fill="none"/>`,
+);
+
+const mosfet = twoPin(
+  { g: P(-3, 0), d: P(1.2, -3), s: P(1.2, 3) }, [-3, -3.2, 2.9, 3.2], 'Q',
+  () => 'N-MOS',
+  c => {
+    const gate = pl([P(-3, 0), P(-1.6, 0)], c.ink) + ln(P(-1.6, -1.1), P(-1.6, 1.1), c.ink);
+    const ch1 = ln(P(-1.05, -1.25), P(-1.05, -0.65), c.ink);
+    const ch2 = ln(P(-1.05, -0.3), P(-1.05, 0.3), c.ink);
+    const ch3 = ln(P(-1.05, 0.65), P(-1.05, 1.25), c.ink);
+    const drain = pl([P(1.2, -3), P(1.2, -1.0), P(-1.05, -1.0)], c.ink);
+    const source = pl([P(-1.05, 1.0), P(1.2, 1.0), P(1.2, 3)], c.ink);
+    const arrow = ln(P(-1.05, 0), P(0.25, 0), c.ink) + arrowHead(P(0.25, 0), P(-0.4, 0), 0.42, c.solid);
+    return gate + ch1 + ch2 + ch3 + drain + source + arrow;
+  },
+);
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
+  zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };

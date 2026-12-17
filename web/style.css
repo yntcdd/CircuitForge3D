@@ -197,6 +197,8 @@ body.dark #pal-scroll { background: rgba(255,255,255,.32); }
 body.theme-cyberpunk #pal-scroll { background: #ff00ff99; }
 #palette h2 { margin: 0; font-size: 15px; }
 .sub { margin: 2px 0 10px; color: var(--muted); font-size: 12px; }
+.part-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 12px 2px 5px; }
+.part-group:first-child { margin-top: 0; }
 .part-card { display: flex; align-items: center; gap: 8px; padding: 6px; margin-bottom: 6px; border: 1px solid transparent;
   border-radius: 8px; cursor: grab; background: none; transition: border-color .12s, background .12s; }
 .part-card:hover { border-color: var(--blue); background: var(--blue-soft); }

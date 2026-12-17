@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'diode', 'buzzer', 'npn', 'pnp', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -45,8 +45,30 @@ const INFO = {
   pnp: { name: 'PNP Transistor', spec: '2N3906 · switches the + side' },
   motor: { name: 'DC Motor', spec: 'Spins when current flows · swap the leads to reverse it' },
   servo: { name: 'Micro Servo', spec: 'Horn turns to follow the signal pin' },
+  ceramic: { name: 'Ceramic Capacitor', spec: 'Small non-polarised cap · 100 nF' },
+  inductor: { name: 'Inductor', spec: 'Coil of wire · 10 mH' },
+  zener: { name: 'Zener Diode', spec: 'Clamps in reverse · 5.1 V' },
+  schottky: { name: 'Schottky Diode', spec: 'Low 0.3 V forward drop' },
+  fuse: { name: 'Fuse', spec: 'Melts open above its rating · 0.5 A' },
+  ldr: { name: 'Photoresistor (LDR)', spec: 'Resistance falls in light' },
+  thermistor: { name: 'Thermistor', spec: 'NTC · resistance falls when hot' },
+  mosfet: { name: 'N-Channel MOSFET', spec: 'Gate above 2 V switches drain to source' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'diode', 'buzzer', 'npn', 'pnp', 'motor', 'servo']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo']);
+// the Components panel, grouped and ordered like a real parts catalogue
+const PART_GROUPS = [
+  ['Development boards', ['arduino']],
+  ['Breadboards', ['breadboard']],
+  ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor']],
+  ['Diodes, LEDs & fuses', ['led', 'diode', 'zener', 'schottky', 'fuse']],
+  ['Sensors', ['ldr', 'thermistor']],
+  ['Transistors', ['npn', 'pnp', 'mosfet']],
+  ['Logic ICs', ['ic14', 'ic16']],
+  ['Displays', ['sevenseg']],
+  ['Switches & inputs', ['switch', 'dipswitch', 'dipswitch8', 'pushbutton']],
+  ['Motors & outputs', ['motor', 'servo', 'buzzer']],
+  ['Power', ['battery', 'supply', 'isource']],
+];
 const DIP_LEVERS = { dipswitch: 4, dipswitch8: 8 };          // switches per box, and half of its pins
 const isDip = t => t in DIP_LEVERS;
 const isTransistor = t => t === 'npn' || t === 'pnp';
@@ -66,6 +88,7 @@ const OHMS_MIN = 0.1, OHMS_MAX = 1e10;
 const WIRE_COLORS = ['#2e9e44', '#e53935', '#222222', '#1e6fd9', '#f0b400', '#ff7f00', '#8e44ad', '#f5f5f5'];
 const PIN_LABEL = {
   anode: 'Anode (+) · the bent, longer leg', cathode: 'Cathode (−) · flat side of the rim',
+  g: 'Gate', d: 'Drain', s: 'Source',
   p1: 'Resistor lead', p2: 'Resistor lead',
   left: 'Left pin', common: 'Common (middle) pin', right: 'Right pin',
   pos: '+ terminal', neg: '− terminal',
@@ -527,6 +550,13 @@ function defaultProps(type) {
   if (type === 'pushbutton') return { pressed: false };
   if (type === 'pot') return { ohms: 10000, turn: 0.5 };
   if (type === 'capacitor') return { uf: 100 };
+  if (type === 'ceramic') return { uf: 0.1 };
+  if (type === 'inductor') return { mh: 10 };
+  if (type === 'zener') return { volts: 5.1 };
+  if (type === 'fuse') return { amps: 0.5 };
+  if (type === 'ldr') return { light: 50 };
+  if (type === 'thermistor') return { temp: 25 };
+  if (type === 'mosfet') return {};
   return {};
 }
 
@@ -1107,6 +1137,8 @@ function connectivity(live) {
 }
 
 const isChip = p => p.type === 'ic14' || p.type === 'ic16';
+const ldrOhms = p => Math.max(50, Math.round(SPECS.ldr.rMid * Math.pow(50 / Math.max(1, Math.min(100, p.props.light ?? 50)), SPECS.ldr.dark)));
+const thermOhms = p => Math.round(SPECS.thermistor.r25 * Math.exp(SPECS.thermistor.beta * (1 / (273.15 + Math.max(-20, Math.min(120, p.props.temp ?? 25))) - 1 / 298.15)));
 
 function runSim() {
   const live = [...parts.values()].filter(p => p !== placing);
@@ -1157,6 +1189,18 @@ function runSim() {
       base.push({ id, a: pn(p, 'end1'), b: pn(p, 'wiper'), G: 1 / r1, E: 0 }, { id: `q${p.id}`, a: pn(p, 'wiper'), b: pn(p, 'end2'), G: 1 / r2, E: 0 });
     }
     if (p.type === 'diode') { pn(p, 'anode'); pn(p, 'cathode'); if (!p.burnt) base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.diode.rs, E: SPECS.diode.vf, diode: true }); }
+    if (p.type === 'schottky') { pn(p, 'anode'); pn(p, 'cathode'); base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.schottky.rs, E: SPECS.schottky.vf, diode: true }); }
+    if (p.type === 'zener') {
+      pn(p, 'anode'); pn(p, 'cathode');
+      base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.zener.rs, E: SPECS.zener.vf, diode: true });
+      base.push({ id: `${id}_rev`, a: pn(p, 'cathode'), b: pn(p, 'anode'), G: 1 / SPECS.zener.rs, E: p.props.volts ?? 5.1, diode: true });
+    }
+    if (p.type === 'fuse') { pn(p, 'p1'); pn(p, 'p2'); if (!p.blown) base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.fuse.r, E: 0 }); }
+    if (p.type === 'ldr') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / ldrOhms(p), E: 0 });
+    if (p.type === 'thermistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / thermOhms(p), E: 0 });
+    if (p.type === 'ceramic') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.capacitor.rLeak, E: 0 });
+    if (p.type === 'inductor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.inductor.r, E: 0 });
+    if (p.type === 'mosfet') { pn(p, 'g'); pn(p, 'd'); pn(p, 's'); }
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
     if (p.type === 'switch') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
     if (isDip(p.type)) {
@@ -1181,6 +1225,8 @@ function runSim() {
   // logic chips and transistors: solve, read their inputs, and repeat until nothing changes
   const chips = live.filter(isChip);
   const transistors = live.filter(p => isTransistor(p.type));
+  const mosfets = live.filter(p => p.type === 'mosfet');
+  for (const p of mosfets) p.state = { on: false };
   for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
   let res;
   for (let pass = 0; pass < 16; pass++) {
@@ -1200,6 +1246,9 @@ function runSim() {
       if (!p.state?.on) continue;
       const pnp = p.type === 'pnp';
       els.push({ id: `t${p.id}`, a: pn(p, pnp ? 'e' : 'c'), b: pn(p, pnp ? 'c' : 'e'), G: 1 / SPECS.transistor.rOn, E: SPECS.transistor.vceSat });
+    }
+    for (const p of mosfets) {
+      if (p.state?.on) els.push({ id: `m${p.id}`, a: pn(p, 'd'), b: pn(p, 's'), G: 1 / SPECS.mosfet.rdsOn, E: 0 });
     }
     res = solveNetwork(index.size, els);
     simNodes = { find, epKey, index };
@@ -1221,6 +1270,12 @@ function runSim() {
       if (on !== !!p.state?.on) changed = true;
       p.state = { on, ib };
     }
+    for (const p of mosfets) {
+      const vgs = res.V[pn(p, 'g')] - res.V[pn(p, 's')];
+      const on = vgs > SPECS.mosfet.vth;
+      if (on !== !!p.state?.on) changed = true;
+      p.state = { on, vgs };
+    }
     if (!changed) break;
   }
   const V = (p, pin) => res.V[pn(p, pin)] ?? 0;
@@ -1229,6 +1284,13 @@ function runSim() {
   for (const p of live) {
     if (p.burnt) continue;
     const I = p.type === 'sevenseg' ? Math.max(...SEGS.map(s => res.current.get(`s${p.id}_${s}`) ?? 0)) : res.current.get('p' + p.id) ?? 0;
+    if (p.type === 'fuse' && !p.blown && Math.abs(I) > (p.props.amps ?? 0.5)) {
+      p.blown = true;
+      smoke(p.group.localToWorld(new THREE.Vector3(0, 2, 0)), 14, true);
+      pop();
+      toast(`<b>Fuse blown!</b> ${fmtI(Math.abs(I))} went through it, but this fuse is rated ${p.props.amps} A. Select it and press Replace fuse, or Ctrl+Z.`, 'warn', 8000);
+      return runSim();
+    }
     if (p.type === 'diode' && I > SPECS.diode.iMax) {
       p.burnt = true;
       smoke(p.group.localToWorld(new THREE.Vector3(0, 2, 0)), 16, true);
@@ -1289,6 +1351,30 @@ function runSim() {
     } else if (p.type === 'diode') {
       r.voltage = V(p, 'anode') - V(p, 'cathode');
       r.on = res.on.get('p' + p.id) ?? false;
+    } else if (p.type === 'schottky') {
+      r.voltage = V(p, 'anode') - V(p, 'cathode');
+      r.on = res.on.get('p' + p.id) ?? false;
+    } else if (p.type === 'zener') {
+      r.voltage = V(p, 'anode') - V(p, 'cathode');
+      r.on = res.on.get('p' + p.id) ?? false;
+      r.zener = res.on.get(`p${p.id}_rev`) ?? false;
+    } else if (p.type === 'fuse') {
+      r.voltage = V(p, 'p1') - V(p, 'p2');
+      r.blown = !!p.blown;
+      r.current = p.blown ? 0 : I;
+    } else if (p.type === 'ldr' || p.type === 'thermistor') {
+      r.ohms = p.type === 'ldr' ? ldrOhms(p) : thermOhms(p);
+      r.voltage = V(p, 'p1') - V(p, 'p2');
+    } else if (p.type === 'ceramic') {
+      r.voltage = V(p, 'p1') - V(p, 'p2');
+      r.charge = p.props.uf * 1e-6 * r.voltage;
+    } else if (p.type === 'inductor') {
+      r.voltage = V(p, 'p1') - V(p, 'p2');
+    } else if (p.type === 'mosfet') {
+      r.voltage = V(p, 'd') - V(p, 's');
+      r.vgs = V(p, 'g') - V(p, 's');
+      r.on = p.state?.on ?? false;
+      r.current = res.current.get(`m${p.id}`) ?? 0;
     } else if (p.type === 'capacitor') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.charge = p.props.uf * 1e-6 * r.voltage;
@@ -1358,6 +1444,25 @@ function updateMeter(p) {
     if (p.burnt) { el.textContent = 'burnt out'; el.classList.add('bad'); }
     else if (r.on) { el.textContent = `${tag}${fmtI(r.current)}`; el.classList.add('on'); }
     else el.textContent = `${tag}blocking`;
+  } else if (p.type === 'zener') {
+    if (r.zener) { el.textContent = `${tag}clamping ${fmtV(Math.abs(r.voltage ?? 0))}`; el.classList.add('on'); }
+    else if (r.on) { el.textContent = `${tag}${fmtI(r.current)}`; el.classList.add('on'); }
+    else el.textContent = `${tag}blocking`;
+  } else if (p.type === 'schottky') {
+    if (r.on) { el.textContent = `${tag}${fmtI(r.current)}`; el.classList.add('on'); }
+    else el.textContent = `${tag}blocking`;
+  } else if (p.type === 'fuse') {
+    el.textContent = r.blown ? `${tag}blown` : `${tag}${fmtI(Math.abs(r.current ?? 0))}`;
+    if (r.blown) el.classList.add('bad');
+  } else if (p.type === 'ldr' || p.type === 'thermistor') {
+    el.textContent = `${tag}${fmtOhms(r.ohms ?? 0)} · ${fmtV(r.voltage ?? 0)}`;
+  } else if (p.type === 'ceramic') {
+    el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
+  } else if (p.type === 'inductor') {
+    el.textContent = `${tag}${p.props.mh} mH · ${fmtI(Math.abs(r.current ?? 0))}`;
+  } else if (p.type === 'mosfet') {
+    el.textContent = r.on ? `${tag}ON · ${fmtI(Math.abs(r.current ?? 0))}` : `${tag}off`;
+    if (r.on) el.classList.add('on');
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
     if (r.reversed) el.classList.add('bad');
@@ -1609,6 +1714,42 @@ function renderInspector() {
         `<button class="chip ${v === p.props.volts ? 'sel' : ''}" data-volts="${v}">${v} V</button>`).join('')}</div>`;
       html += row('Voltage', fmtV(r.voltage ?? 0)) + row('Current', fmtI(r.current ?? 0)) + row('Power', fmtW((r.voltage ?? 0) * (r.current ?? 0)));
       html += `<p class="note">A bench supply gives a steady voltage. Logic chips (74xx) need <b>5 V</b>. Red post is <b>+</b>, black post is <b>−</b>.${p.props.ideal ? ' This one is an <b>ideal</b> source from a diagram (no current limit).' : ''}</p>`;
+    } else if (p.type === 'zener') {
+      html += `<div class="label">Zener voltage</div><div class="chips">${[3.3, 5.1, 6.2, 9.1].map(v =>
+        `<button class="chip ${v === p.props.volts ? 'sel' : ''}" data-zvolts="${v}">${v} V</button>`).join('')}</div>`;
+      html += row('Voltage', fmtV(r.voltage ?? 0)) + row('State', r.zener ? 'Clamping (reverse breakdown)' : r.on ? 'Conducting forward' : 'Blocking');
+      html += `<p class="note">Forward it behaves like a normal diode (0.7 V). Wired backwards it blocks until the voltage reaches its <b>zener voltage</b>, then holds the voltage there — that is how it makes a stable reference.</p>`;
+    } else if (p.type === 'schottky') {
+      html += row('Voltage', fmtV(r.voltage ?? 0)) + row('State', r.on ? 'Conducting' : 'Blocking');
+      html += `<p class="note">A Schottky diode has a much smaller forward drop (<b>0.3 V</b>) than a normal diode, so it wastes less power. Same one-way valve rule.</p>`;
+    } else if (p.type === 'fuse') {
+      html += `<div class="label">Rating</div><div class="chips">${[0.1, 0.5, 1, 2].map(v =>
+        `<button class="chip ${v === p.props.amps ? 'sel' : ''}" data-famps="${v}">${v} A</button>`).join('')}</div>`;
+      html += row('State', p.blown ? 'Blown (open)' : 'Intact') + row('Current', fmtI(Math.abs(r.current ?? 0)));
+      if (p.blown) html += `<div class="btns"><button data-act="repair" class="primary">Replace fuse</button></div>`;
+      html += `<p class="note">A fuse is a thin wire that melts when the current passes its <b>rating</b>. It protects the rest of the circuit — once blown it is an open gap.</p>`;
+    } else if (p.type === 'ldr') {
+      html += `<div class="label">Light: <span data-sliderlabel="light">${p.props.light}%</span></div><input type="range" min="1" max="100" value="${p.props.light}" data-slider="light" data-unit="%" class="range">`;
+      html += row('Resistance', fmtOhms(r.ohms ?? 0)) + row('Voltage across', fmtV(r.voltage ?? 0));
+      html += `<p class="note">A photoresistor's resistance <b>falls</b> when more light hits it. Slide the light up to simulate shining a torch on it.</p>`;
+    } else if (p.type === 'thermistor') {
+      html += `<div class="label">Temperature: <span data-sliderlabel="temp">${p.props.temp} °C</span></div><input type="range" min="0" max="100" value="${p.props.temp}" data-slider="temp" data-unit=" °C" class="range">`;
+      html += row('Resistance', fmtOhms(r.ohms ?? 0)) + row('Voltage across', fmtV(r.voltage ?? 0));
+      html += `<p class="note">This is an <b>NTC</b> thermistor: as it warms up its resistance drops (10 kΩ at 25 °C).</p>`;
+    } else if (p.type === 'ceramic') {
+      html += `<div class="label">Capacitance</div><div class="chips">${[[0.01, '10 nF'], [0.1, '100 nF'], [1, '1 µF'], [10, '10 µF']].map(([v, l]) =>
+        `<button class="chip ${v === p.props.uf ? 'sel' : ''}" data-cuf="${v}">${l}</button>`).join('')}</div>`;
+      html += row('Voltage', fmtV(r.voltage ?? 0)) + row('Stored charge', `${((r.charge ?? 0) * 1e6).toFixed(2)} µC`);
+      html += `<p class="note">A small ceramic capacitor. There is no + or − leg — it can go either way round. Like any capacitor it blocks steady DC.</p>`;
+    } else if (p.type === 'inductor') {
+      html += `<div class="label">Inductance</div><div class="chips">${[[1, '1 mH'], [10, '10 mH'], [100, '100 mH']].map(([v, l]) =>
+        `<button class="chip ${v === p.props.mh ? 'sel' : ''}" data-mh="${v}">${l}</button>`).join('')}</div>`;
+      html += row('Resistance', 'coil wire') + row('Current', fmtI(Math.abs(r.current ?? 0))) + row('Voltage across', fmtV(r.voltage ?? 0));
+      html += `<p class="note">An inductor is a coil of wire. At steady DC it is just a small resistance — it only fights <b>changes</b> in current.</p>`;
+    } else if (p.type === 'mosfet') {
+      html += row('Gate voltage', `${fmtV(r.vgs ?? 0)} (threshold ${SPECS.mosfet.vth} V)`) + row('State', r.on ? 'Conducting (ON)' : 'Blocking (off)')
+        + row('Drain current', fmtI(Math.abs(r.current ?? 0))) + row('Drain-source voltage', fmtV(r.voltage ?? 0));
+      html += `<p class="note">An N-channel MOSFET is a <b>voltage</b>-controlled switch: when the gate is more than about <b>${SPECS.mosfet.vth} V</b> above the source, drain and source connect through a tiny resistance. Unlike a transistor it needs almost no gate current. Legs, flat face towards you, left to right: <b>G, D, S</b>.</p>`;
     } else if (p.type === 'arduino') {
       const modes = p.props.modes ?? {};
       const pinChip = pin => {
@@ -1663,7 +1804,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -1685,12 +1826,26 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.potohms) { pushUndo(); p.props.ohms = +t.dataset.potohms; runSim(); }
   if (t.dataset.chip) { pushUndo(); p.props.chip = t.dataset.chip; drawChipLabel(p); runSim(); }
   if (t.dataset.apin) { pushUndo(); cycleArduinoPin(p, t.dataset.apin); }
+  if (t.dataset.zvolts) { pushUndo(); p.props.volts = +t.dataset.zvolts; renderInspector(); runSim(); }
+  if (t.dataset.famps) { pushUndo(); p.props.amps = +t.dataset.famps; renderInspector(); runSim(); }
+  if (t.dataset.cuf) { pushUndo(); p.props.uf = +t.dataset.cuf; renderInspector(); runSim(); }
+  if (t.dataset.mh) { pushUndo(); p.props.mh = +t.dataset.mh; renderInspector(); runSim(); }
   if (t.dataset.common) { pushUndo(); p.props.common = t.dataset.common; runSim(); }
   if (t.dataset.segcolor) { pushUndo(); p.props.color = t.dataset.segcolor; applySegLook(p); runSim(); }
-  if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }
+  if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; p.blown = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }
 });
 inspectorEl.addEventListener('input', e => {
   if (readOnly) return;
+  if (e.target.matches('[data-slider]') && selected?.kind === 'part') {
+    const p = parts.get(selected.id);
+    p.props[e.target.dataset.slider] = +e.target.value;
+    holdInspector = true;
+    runSim();
+    holdInspector = false;
+    const lbl = inspectorEl.querySelector(`[data-sliderlabel="${e.target.dataset.slider}"]`);
+    if (lbl) lbl.textContent = `${e.target.value}${e.target.dataset.unit ?? ''}`;
+    return;
+  }
   if (!e.target.matches('[data-turn]') || selected?.kind !== 'part') return;
   const p = parts.get(selected.id);
   p.props.turn = +e.target.value / 100;
@@ -1702,7 +1857,7 @@ inspectorEl.addEventListener('input', e => {
 });
 inspectorEl.addEventListener('change', e => {
   if (readOnly) return;
-  if (e.target.matches('[data-turn]')) { renderInspector(); return; }
+  if (e.target.matches('[data-turn],[data-slider]')) { renderInspector(); return; }
   if (!e.target.matches('[data-ohmsnum],[data-ohmsunit]') || selected?.kind !== 'part') return;
   const p = parts.get(selected.id);
   const typed = parseFloat(inspectorEl.querySelector('[data-ohmsnum]').value) * +inspectorEl.querySelector('[data-ohmsunit]').value;
@@ -1713,7 +1868,7 @@ inspectorEl.addEventListener('change', e => {
   if (p.type === 'resistor') applyBands(p);
   runSim();
 });
-inspectorEl.addEventListener('pointerdown', e => { if (!readOnly && e.target.matches('[data-turn]')) pushUndo(); });
+inspectorEl.addEventListener('pointerdown', e => { if (!readOnly && e.target.matches('[data-turn],[data-slider]')) pushUndo(); });
 
 function dipLeverZ(p, k) { return p.leverBaseZ[k] + (p.props.on[k] ? -0.6 : 0); }   // ON = towards the back row
 function dipName(p, k) { const n = p.props.names?.[k]; return n ? ` (${esc(String(n)).slice(0, 40)})` : ''; }
@@ -1745,26 +1900,32 @@ function cycleArduinoPin(p, pin) {
 
 // =================================================================== palette
 const listEl = document.getElementById('part-list');
-for (const type of TYPES) {
-  const card = document.createElement('div');
-  card.className = 'part-card';
-  card.dataset.type = type;
-  card.innerHTML = `<img src="assets/thumbs/${type}.png" alt=""><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
-  card.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
-    startPlacing(type);
-  });
-  // reachable from the keyboard too: Tab to a part, Enter or Space picks it up
-  card.tabIndex = 0;
-  card.setAttribute('role', 'button');
-  card.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
-    startPlacing(type);
-  });
-  listEl.appendChild(card);
+for (const [groupName, groupTypes] of PART_GROUPS) {
+  const head = document.createElement('div');
+  head.className = 'part-group';
+  head.textContent = groupName;
+  listEl.appendChild(head);
+  for (const type of groupTypes) {
+    const card = document.createElement('div');
+    card.className = 'part-card';
+    card.dataset.type = type;
+    card.innerHTML = `<img src="assets/thumbs/${type}.png" alt=""><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
+    card.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
+      startPlacing(type);
+    });
+    // reachable from the keyboard too: Tab to a part, Enter or Space picks it up
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
+      startPlacing(type);
+    });
+    listEl.appendChild(card);
+  }
 }
 function startPlacing(type) {
   if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; }
