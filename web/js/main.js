@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -67,20 +67,25 @@ const INFO = {
   hall: { name: 'Hall Effect Sensor', spec: 'Output goes LOW near a magnet' },
   captouch: { name: 'Capacitive Touch Sensor', spec: 'Output goes HIGH when touched' },
   mq2: { name: 'MQ-2 Gas Sensor', spec: 'Analog + digital outputs follow gas' },
+  irled: { name: 'Infrared LED', spec: 'Emits invisible IR light · 1.2 V drop' },
+  photodiode: { name: 'Photodiode', spec: 'Makes current when light falls on it' },
+  abuzzer: { name: 'Active Buzzer', spec: 'Built-in oscillator · steady beep from DC' },
+  vibmotor: { name: 'Vibration Motor', spec: 'Coin motor with an off-centre weight' },
+  solenoid: { name: 'Solenoid', spec: 'Electromagnet coil pulls its plunger in' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino']],
   ['Breadboards', ['breadboard']],
   ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'crystal']],
-  ['Diodes, LEDs & fuses', ['led', 'rgbled', 'diode', 'zener', 'schottky', 'fuse']],
+  ['Diodes, LEDs & fuses', ['led', 'rgbled', 'irled', 'photodiode', 'diode', 'zener', 'schottky', 'fuse']],
   ['Sensors', ['ldr', 'thermistor', 'pir', 'ir', 'sound', 'soil', 'hall', 'mq2']],
   ['Transistors', ['npn', 'pnp', 'mosfet']],
   ['Logic & analog ICs', ['ic14', 'ic16', 'lm358']],
   ['Displays', ['sevenseg']],
   ['Switches & inputs', ['switch', 'toggle', 'dipswitch', 'dipswitch8', 'pushbutton', 'captouch']],
-  ['Motors & outputs', ['motor', 'servo', 'buzzer', 'relay']],
+  ['Motors & outputs', ['motor', 'servo', 'vibmotor', 'solenoid', 'buzzer', 'abuzzer', 'relay']],
   ['Power', ['battery', 'supply', 'isource', 'regulator', 'lm317']],
 ];
 const DIP_LEVERS = { dipswitch: 4, dipswitch8: 8 };          // switches per box, and half of its pins
@@ -589,6 +594,7 @@ function defaultProps(type) {
   if (type === 'hall') return { field: false };
   if (type === 'captouch') return { touched: false };
   if (type === 'mq2') return { gas: 0 };
+  if (type === 'photodiode') return { light: 50 };
   return {};
 }
 
@@ -1254,6 +1260,16 @@ function runSim() {
       base.push({ id, a: pn(p, 'end1'), b: pn(p, 'wiper'), G: 1 / r1, E: 0 }, { id: `q${p.id}`, a: pn(p, 'wiper'), b: pn(p, 'end2'), G: 1 / r2, E: 0 });
     }
     if (p.type === 'diode') { pn(p, 'anode'); pn(p, 'cathode'); if (!p.burnt) base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.diode.rs, E: SPECS.diode.vf, diode: true }); }
+    if (p.type === 'irled') { pn(p, 'anode'); pn(p, 'cathode'); if (!p.burnt) base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.led.rs, E: SPECS.irled.vf, diode: true }); }
+    if (p.type === 'photodiode') {
+      pn(p, 'anode'); pn(p, 'cathode');
+      base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.photodiode.rs, E: SPECS.photodiode.vf, diode: true });
+      const light = Math.max(0, Math.min(100, p.props.light ?? 50));
+      if (light > 0) base.push({ id: `${id}_ph`, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.photodiode.rLeak, I: SPECS.photodiode.iFull * light / 100, E: 0 });
+    }
+    if (p.type === 'abuzzer') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.abuzzer.r, E: 0 });
+    if (p.type === 'vibmotor') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.vibmotor.r, E: 0 });
+    if (p.type === 'solenoid') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.solenoid.r, E: 0 });
     if (p.type === 'schottky') { pn(p, 'anode'); pn(p, 'cathode'); base.push({ id, a: pn(p, 'anode'), b: pn(p, 'cathode'), G: 1 / SPECS.schottky.rs, E: SPECS.schottky.vf, diode: true }); }
     if (p.type === 'zener') {
       pn(p, 'anode'); pn(p, 'cathode');
@@ -1447,7 +1463,7 @@ function runSim() {
       toast(`💥 <b>Diode burned out!</b> ${fmtI(I)} went through it, but a 1N4001 can only take about 1 A. Add a resistor.`, 'warn', 8000);
       return runSim();
     }
-    if ((p.type === 'led' || p.type === 'sevenseg') && I > SPECS.led.iMax) {
+    if ((p.type === 'led' || p.type === 'irled' || p.type === 'sevenseg') && I > SPECS.led.iMax) {
       p.burnt = true;
       if (p.type === 'led') applyLedLook(p); else applySegLook(p);
       smoke(p.group.localToWorld(new THREE.Vector3(0, 4.5, 0)), 16, true);
@@ -1500,6 +1516,17 @@ function runSim() {
       r.on = res.on.get('p' + p.id) ?? false;
       r.reversed = !r.on && !p.burnt && r.voltage < -1;
       if (r.on) lit++;
+    } else if (p.type === 'irled') {
+      r.voltage = V(p, 'anode') - V(p, 'cathode');
+      r.on = (res.on.get('p' + p.id) ?? false) && !p.burnt;
+      r.reversed = !r.on && !p.burnt && r.voltage < -1;
+      if (r.on) lit++;
+    } else if (p.type === 'photodiode') {
+      const light = Math.max(0, Math.min(100, p.props.light ?? 50));
+      r.voltage = V(p, 'anode') - V(p, 'cathode');
+      r.photo = SPECS.photodiode.iFull * light / 100;
+      r.conducting = res.on.get('p' + p.id) ?? false;
+      r.current = I;
     } else if (p.type === 'resistor') {
       r.voltage = V(p, 'p1') - V(p, 'p2');
       r.power = I * I * p.props.ohms;
@@ -1573,9 +1600,15 @@ function runSim() {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.charge = p.props.uf * 1e-6 * r.voltage;
       r.reversed = r.voltage < -0.5;
-    } else if (p.type === 'buzzer') {
+    } else if (p.type === 'buzzer' || p.type === 'abuzzer') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
-      r.on = I > SPECS.buzzer.iOn;
+      r.on = I > (p.type === 'abuzzer' ? SPECS.abuzzer.iOn : SPECS.buzzer.iOn);
+    } else if (p.type === 'vibmotor') {
+      r.voltage = V(p, 'pos') - V(p, 'neg');
+      r.on = Math.abs(I) > SPECS.vibmotor.iOn;
+    } else if (p.type === 'solenoid') {
+      r.voltage = V(p, 'pos') - V(p, 'neg');
+      r.on = I > SPECS.solenoid.iOn;
     } else if (p.type === 'motor') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.on = Math.abs(I) > SPECS.motor.iOn;
@@ -1607,7 +1640,7 @@ function runSim() {
     updateMeter(p);
   }
   if (lit > (runSim.lastLit ?? 0)) blip(880, 0.1, 'triangle', 0.04);
-  buzz(live.some(p => p.type === 'buzzer' && p.reading?.on));
+  buzz(live.some(p => (p.type === 'buzzer' || p.type === 'abuzzer') && p.reading?.on));
   runSim.lastLit = lit;
 
   statusEl.hidden = false;
@@ -1695,6 +1728,21 @@ function updateMeter(p) {
     if (r.digital < 1.5) el.classList.add('on');
   } else if (p.type === 'relay') {
     el.textContent = r.on ? `${tag}coil ON · NO closed` : `${tag}NC closed`;
+    if (r.on) el.classList.add('on');
+  } else if (p.type === 'irled') {
+    if (p.burnt) { el.textContent = 'burnt out'; el.classList.add('bad'); }
+    else if (r.on) { el.textContent = `${tag}emitting IR`; el.classList.add('on'); }
+    else el.textContent = `${tag}off`;
+  } else if (p.type === 'photodiode') {
+    el.textContent = `${tag}${fmtI(r.photo ?? 0)} in light`;
+  } else if (p.type === 'abuzzer') {
+    el.textContent = r.on ? `${tag}beeping` : `${tag}quiet`;
+    if (r.on) el.classList.add('on');
+  } else if (p.type === 'vibmotor') {
+    el.textContent = r.on ? `${tag}buzzing ${fmtI(Math.abs(r.current ?? 0))}` : `${tag}still`;
+    if (r.on) el.classList.add('on');
+  } else if (p.type === 'solenoid') {
+    el.textContent = r.on ? `${tag}pulled in · ${fmtI(Math.abs(r.current ?? 0))}` : `${tag}released`;
     if (r.on) el.classList.add('on');
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
@@ -1911,6 +1959,22 @@ function renderInspector() {
     } else if (p.type === 'buzzer') {
       html += row('State', r.on ? 'Beeping' : 'Quiet') + row('Current', fmtI(r.current ?? 0)) + row('Voltage', fmtV(r.voltage ?? 0));
       html += `<p class="note">The buzzer beeps when current flows from its <b>+</b> leg to its <b>−</b> leg.</p>`;
+    } else if (p.type === 'abuzzer') {
+      html += row('State', r.on ? 'Beeping (steady)' : 'Quiet') + row('Current', fmtI(r.current ?? 0)) + row('Voltage', fmtV(r.voltage ?? 0));
+      html += `<p class="note">An <b>active buzzer</b> has its own oscillator inside, so it makes a steady tone whenever DC power reaches its <b>+</b> and <b>−</b> legs. It needs more current than a logic pin gives — switch it with a transistor for a loud beep. The longer leg is <b>+</b>.</p>`;
+    } else if (p.type === 'vibmotor') {
+      html += row('State', r.on ? 'Buzzing' : 'Still') + row('Current', fmtI(Math.abs(r.current ?? 0))) + row('Voltage', fmtV(Math.abs(r.voltage ?? 0)));
+      html += `<p class="note">A <b>vibration motor</b> is a tiny DC motor with an off-centre weight. When current flows it spins and the lopsided weight shakes the whole device — that is how phones buzz. It only turns one way and needs only a few volts; switch it with a transistor.</p>`;
+    } else if (p.type === 'solenoid') {
+      html += row('State', r.on ? 'Plunger pulled in' : 'Plunger released') + row('Current', fmtI(Math.abs(r.current ?? 0))) + row('Voltage', fmtV(Math.abs(r.voltage ?? 0)));
+      html += `<p class="note">A <b>solenoid</b> is a coil wound around a movable iron plunger. Current in the coil makes a magnetic field that pulls the plunger in; switch the current off and a spring pushes it back. Solenoids are used for door locks, valves and pinball flippers.</p>`;
+    } else if (p.type === 'irled') {
+      html += row('State', p.burnt ? 'Burnt out' : r.on ? 'Emitting infrared' : 'Off') + row('Forward voltage', fmtV(r.voltage ?? 0)) + row('Current', fmtI(Math.abs(r.current ?? 0)));
+      html += `<p class="note">An <b>infrared LED</b> works just like a normal LED but emits light beyond red, which our eyes cannot see. Remote controls use it at 38 kHz, and an IR receiver or photodiode can sense it. Its forward drop is only about 1.2 V, so it still needs a series resistor.</p>`;
+    } else if (p.type === 'photodiode') {
+      html += `<div class="label">Light: <span data-sliderlabel="light">${p.props.light}%</span></div><input type="range" min="0" max="100" value="${p.props.light}" data-slider="light" data-unit="%" class="range">`;
+      html += row('Photocurrent', fmtI(r.photo ?? 0)) + row('Voltage', fmtV(r.voltage ?? 0)) + row('Mode', r.conducting ? 'Forward conducting' : 'Reverse biased');
+      html += `<p class="note">A <b>photodiode</b> is a diode that lets a small reverse current flow when light hits its junction — about ${(SPECS.photodiode.iFull * 1000).toFixed(0)} mA in full light here. Wire it <b>backwards</b> (cathode to +) with a resistor and the voltage across the resistor follows the light, perfect for light meters and IR receivers.</p>`;
     } else if (isTransistor(p.type)) {
       const pnp = p.type === 'pnp';
       html += row('State', r.on ? 'Conducting (ON)' : 'Blocking (off)') + row('Base current', fmtI(Math.abs(r.ib ?? 0)))

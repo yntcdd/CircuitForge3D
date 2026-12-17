@@ -45,6 +45,11 @@ export const SPECS = {
   lm358: { gain: 200, rOut: 50, vMin: 3 },                // dual op-amp modelled as a high-gain source
   sensor: { vMin: 3.0, rOut: 200, vOut: 3.3 },            // 3-pin sensor modules: output follows the reading
   relay: { vMin: 3.0, vIn: 2.0, rCoil: 70, rIn: 10000, rOn: 0.1 },   // relay module: 5 V coil driver + changeover contact
+  photodiode: { vf: 0.7, rs: 2, iFull: 0.001, rLeak: 1e8 },   // forward like a diode; reverse photocurrent follows light
+  irled: { vf: 0.9, iOn: 0.0005 },                            // infrared LED: ~1.2 V measured forward drop, invisible light
+  abuzzer: { r: 150, iOn: 0.015 },                            // active buzzer: built-in oscillator
+  vibmotor: { r: 45, iOn: 0.015 },                            // coin vibration motor
+  solenoid: { r: 30, iOn: 0.04 },                             // electromagnet coil pulls when enough current flows
   chip: {
     vMin: 4.0,          // a TTL chip needs at least ~4 V between VCC and GND to work
     vThreshold: 1.4,    // input voltage above this reads as logic HIGH

@@ -488,12 +488,57 @@ const mq2 = {
   ],
 };
 
+
+const irled = twoPin(
+  { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -1.9, 3, 1.2], 'D',
+  () => 'IR',
+  (c, o) => {
+    const lit = !!o.live?.on && !o.part.burnt;
+    const tri = pg([P(-0.9, -0.95), P(-0.9, 0.95), P(0.9, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="${lit ? c.th.on : 'none'}"`);
+    const a1 = P(-0.75, -1.2), b1 = P(0.1, -1.75), a2 = P(0.15, -1.2), b2 = P(1.0, -1.75);
+    return ln(P(-3, 0), P(-0.9, 0), c.ink) + tri + ln(P(0.9, -0.95), P(0.9, 0.95), c.ink) + ln(P(0.9, 0), P(3, 0), c.ink)
+      + ln(a1, b1, c.ink) + arrowHead(a1, b1, 0.42, c.solid)
+      + ln(a2, b2, c.ink) + arrowHead(a2, b2, 0.42, c.solid);
+  },
+);
+const photodiode = twoPin(
+  { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -2.2, 3, 1.2], 'D',
+  () => 'PD',
+  c => {
+    const a1 = P(2.7, -1.9), b1 = P(1.4, -0.9), a2 = P(1.5, -2.3), b2 = P(0.2, -1.3);
+    return ln(P(-3, 0), P(-0.9, 0), c.ink)
+      + pg([P(-0.9, -0.95), P(-0.9, 0.95), P(0.9, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="none"`)
+      + ln(P(0.9, -0.95), P(0.9, 0.95), c.ink) + ln(P(0.9, 0), P(3, 0), c.ink)
+      + ln(a1, b1, c.ink) + arrowHead(a1, b1, 0.42, c.solid)
+      + ln(a2, b2, c.ink) + arrowHead(a2, b2, 0.42, c.solid);
+  },
+);
+const abuzzer = twoPin(
+  { pos: P(-3, 0), neg: P(3, 0) }, [-3, -1.5, 3, 1.5], 'BZ',
+  () => 'active',
+  c => ln(P(-3, 0), P(-1.3, 0), c.ink) + ci(P(0, 0), 1.3, c.ink) + ln(P(1.3, 0), P(3, 0), c.ink),
+  () => [{ x: 0, y: 0.05, text: 'A', size: 1.2 }],
+);
+const vibmotor = twoPin(
+  { pos: P(-3, 0), neg: P(3, 0) }, [-3, -1.5, 3, 1.5], 'M',
+  () => 'vib',
+  c => ln(P(-3, 0), P(-1.4, 0), c.ink) + ci(P(0, 0), 1.4, c.ink) + ln(P(1.4, 0), P(3, 0), c.ink) + ci(P(0.55, -0.55), 0.32, c.solid),
+  () => [{ x: -0.25, y: 0.05, text: 'M', size: 1.15 }],
+);
+const solenoid = twoPin(
+  { pos: P(-3, 0), neg: P(3, 0) }, [-3, -2, 3, 1.6], 'L',
+  () => 'solenoid',
+  c => ln(P(-3, 0), P(-2, 0), c.ink) + pl(zigzag(P(-2, 0), P(2, 0), 0.55, 6), c.ink) + ln(P(2, 0), P(3, 0), c.ink)
+    + ln(P(0, -1.9), P(0, -0.9), c.ink) + arrowHead(P(0, -1.9), P(0, -0.7), 0.5, c.solid),
+);
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
   zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
   crystal, regulator, lm317, lm358, rgbled, pir, ir, sound, soil,
   toggle: slideSwitch, relay: relaySym, hall, captouch, mq2,
+  irled, photodiode, abuzzer, vibmotor, solenoid,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };
