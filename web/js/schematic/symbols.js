@@ -448,11 +448,52 @@ const ir = sensorSym('IR', 'S');
 const sound = sensorSym('MIC', 'S');
 const soil = sensorSym('SOIL', 'S');
 
+
+const relaySym = {
+  prefix: 'K', box: [-4, -3, 4, 3],
+  pins: { vcc: P(-4, -2), gnd: P(-4, 0), in: P(-4, 2), com: P(4, 2), no: P(4, 0), nc: P(4, -2) },
+  hideValue: true, value: () => 'RELAY',
+  body: c => {
+    const k = ctxOf(c);
+    let s = rc(-2.7, -0.6, 1.7, 1.2, k.ink);
+    s += ln(P(-4, -2), P(-2.7, -2), k.ink) + ln(P(-2.7, 0), P(-4, 0), k.ink) + ln(P(-4, 2), P(-2.7, 2), k.ink);
+    const m = P(2.2, 1.6);
+    s += ln(P(4, 2), m, k.ink) + ci(m, 0.28, k.ink) + ln(m, P(3, -2), k.ink);
+    s += ci(P(4, 0), 0.28, k.ink) + ln(P(4, 0), P(3.2, 0), k.ink);
+    return s;
+  },
+  labels: () => [
+    { x: -3.1, y: -2, text: 'VCC', size: 0.52 }, { x: -3.2, y: 0, text: 'GND', size: 0.52 }, { x: -3.4, y: 2, text: 'IN', size: 0.52 },
+    { x: 3.1, y: 2, text: 'COM', size: 0.52 }, { x: 3.35, y: 0, text: 'NO', size: 0.52 }, { x: 3.1, y: -2, text: 'NC', size: 0.52 },
+    { x: -0.5, y: 1.55, text: 'RELAY', size: 0.5 },
+  ],
+};
+const hall = sensorSym('HALL', 'U');
+const captouch = sensorSym('TOUCH', 'U');
+const mq2 = {
+  prefix: 'U', box: [-4, -2.2, 4, 2.2],
+  pins: { vcc: P(-4, -1.5), gnd: P(-4, 1.5), do: P(4, -1.5), ao: P(4, 1.5) },
+  hideValue: true, value: () => 'MQ-2',
+  body: c => {
+    const k = ctxOf(c);
+    return rc(-2.6, -1.6, 2.6, 1.6, k.ink)
+      + ln(P(-4, -1.5), P(-2.6, -1.5), k.ink) + ln(P(-4, 1.5), P(-2.6, 1.5), k.ink)
+      + ln(P(2.6, -1.5), P(4, -1.5), k.ink) + ln(P(2.6, 1.5), P(4, 1.5), k.ink)
+      + ci(P(0, 0), 0.75, k.ink);
+  },
+  labels: () => [
+    { x: -1.9, y: -1.5, text: 'VCC', size: 0.5 }, { x: -1.9, y: 1.5, text: 'GND', size: 0.5 },
+    { x: 2.05, y: -1.5, text: 'DO', size: 0.5 }, { x: 2.05, y: 1.5, text: 'AO', size: 0.5 },
+    { x: 0, y: 0, text: 'MQ-2', size: 0.62 },
+  ],
+};
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
   zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
   crystal, regulator, lm317, lm358, rgbled, pir, ir, sound, soil,
+  toggle: slideSwitch, relay: relaySym, hall, captouch, mq2,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };

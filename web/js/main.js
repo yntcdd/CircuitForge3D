@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -62,20 +62,25 @@ const INFO = {
   ir: { name: 'IR Obstacle Sensor', spec: 'Output goes LOW when something is close' },
   sound: { name: 'Sound Sensor', spec: 'Analog output follows loudness' },
   soil: { name: 'Soil Moisture Sensor', spec: 'Analog output follows moisture' },
+  toggle: { name: 'Toggle Switch', spec: 'SPDT lever · click it to flip' },
+  relay: { name: 'Relay Module', spec: 'Coil switches a separate contact · 6 pins' },
+  hall: { name: 'Hall Effect Sensor', spec: 'Output goes LOW near a magnet' },
+  captouch: { name: 'Capacitive Touch Sensor', spec: 'Output goes HIGH when touched' },
+  mq2: { name: 'MQ-2 Gas Sensor', spec: 'Analog + digital outputs follow gas' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino']],
   ['Breadboards', ['breadboard']],
   ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'crystal']],
   ['Diodes, LEDs & fuses', ['led', 'rgbled', 'diode', 'zener', 'schottky', 'fuse']],
-  ['Sensors', ['ldr', 'thermistor', 'pir', 'ir', 'sound', 'soil']],
+  ['Sensors', ['ldr', 'thermistor', 'pir', 'ir', 'sound', 'soil', 'hall', 'mq2']],
   ['Transistors', ['npn', 'pnp', 'mosfet']],
   ['Logic & analog ICs', ['ic14', 'ic16', 'lm358']],
   ['Displays', ['sevenseg']],
-  ['Switches & inputs', ['switch', 'dipswitch', 'dipswitch8', 'pushbutton']],
-  ['Motors & outputs', ['motor', 'servo', 'buzzer']],
+  ['Switches & inputs', ['switch', 'toggle', 'dipswitch', 'dipswitch8', 'pushbutton', 'captouch']],
+  ['Motors & outputs', ['motor', 'servo', 'buzzer', 'relay']],
   ['Power', ['battery', 'supply', 'isource', 'regulator', 'lm317']],
 ];
 const DIP_LEVERS = { dipswitch: 4, dipswitch8: 8 };          // switches per box, and half of its pins
@@ -579,6 +584,11 @@ function defaultProps(type) {
   if (type === 'ir') return { obstacle: false };
   if (type === 'sound') return { level: 50 };
   if (type === 'soil') return { moisture: 40 };
+  if (type === 'toggle') return { slide: 'left' };
+  if (type === 'relay') return {};
+  if (type === 'hall') return { field: false };
+  if (type === 'captouch') return { touched: false };
+  if (type === 'mq2') return { gas: 0 };
   return {};
 }
 
@@ -1183,12 +1193,15 @@ const ldrOhms = p => Math.max(50, Math.round(SPECS.ldr.rMid * Math.pow(50 / Math
 const thermOhms = p => Math.round(SPECS.thermistor.r25 * Math.exp(SPECS.thermistor.beta * (1 / (273.15 + Math.max(-20, Math.min(120, p.props.temp ?? 25))) - 1 / 298.15)));
 const RGB_CH = ['r', 'g', 'b'];
 const RGB_VF = { r: 1.8, g: 2.2, b: 3.0 };
-const isSensorModule = t => t === 'pir' || t === 'ir' || t === 'sound' || t === 'soil';
+const isSensorModule = t => t === 'pir' || t === 'ir' || t === 'sound' || t === 'soil' || t === 'hall' || t === 'captouch' || t === 'mq2';
 const sensorOut = p => {
   if (p.type === 'pir') return p.props.motion ? SPECS.sensor.vOut : 0;
   if (p.type === 'ir') return p.props.obstacle ? 0.05 : SPECS.sensor.vOut;
   if (p.type === 'sound') return SPECS.sensor.vOut * Math.max(0, Math.min(100, p.props.level ?? 50)) / 100;
   if (p.type === 'soil') return SPECS.sensor.vOut * Math.max(0, Math.min(100, p.props.moisture ?? 40)) / 100;
+  if (p.type === 'hall') return p.props.field ? 0.05 : SPECS.sensor.vOut;
+  if (p.type === 'captouch') return p.props.touched ? SPECS.sensor.vOut : 0;
+  if (p.type === 'mq2') return 0.1 + 4.4 * Math.max(0, Math.min(100, p.props.gas ?? 0)) / 100;
   return 0;
 };
 
@@ -1266,9 +1279,16 @@ function runSim() {
         base.push({ id: `p${p.id}_${ch}`, a: pn(p, ch), b: pn(p, 'k'), G: 1 / SPECS.led.rs, E: RGB_VF[ch], diode: true });
       }
     }
-    if (isSensorModule(p.type)) { pn(p, 'vcc'); pn(p, 'gnd'); pn(p, 'out'); }
+    if (isSensorModule(p.type)) {
+      pn(p, 'vcc'); pn(p, 'gnd');
+      for (const pin of (p.type === 'mq2' ? ['do', 'ao'] : ['out'])) pn(p, pin);
+    }
+    if (p.type === 'relay') {
+      for (const pin of ['vcc', 'gnd', 'in', 'com', 'no', 'nc']) pn(p, pin);
+      base.push({ id: `ri${id}`, a: pn(p, 'in'), b: pn(p, 'gnd'), G: 1 / SPECS.relay.rIn, E: 0 });
+    }
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
-    if (p.type === 'switch') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
+    if (p.type === 'switch' || p.type === 'toggle') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
     if (isDip(p.type)) {
       const n = DIP_LEVERS[p.type];
       for (let k = 1; k <= 2 * n; k++) pn(p, String(k));
@@ -1299,6 +1319,8 @@ function runSim() {
   for (const p of opamps) p.state = { pwr: false, out1: 0, out2: 0 };
   const sensors = live.filter(p => isSensorModule(p.type));
   for (const p of sensors) p.state = { on: false };
+  const relays = live.filter(p => p.type === 'relay');
+  for (const p of relays) p.state = { on: false };
   for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
   let res;
   for (let pass = 0; pass < 16; pass++) {
@@ -1329,7 +1351,14 @@ function runSim() {
       else els.push({ id: `rp${p.id}`, a: pn(p, 'in'), b: pn(p, 'out'), G: 1 / SPECS.regulator.rPass, E: 0 });
     }
     for (const p of sensors) {
-      if (p.state?.on) els.push({ id: `sd${p.id}`, a: pn(p, 'out'), b: pn(p, 'gnd'), G: 1 / SPECS.sensor.rOut, E: sensorOut(p) });
+      if (p.state?.on) {
+        els.push({ id: `sd${p.id}`, a: pn(p, p.type === 'mq2' ? 'ao' : 'out'), b: pn(p, 'gnd'), G: 1 / SPECS.sensor.rOut, E: sensorOut(p) });
+        if (p.type === 'mq2') els.push({ id: `sdd${p.id}`, a: pn(p, 'do'), b: pn(p, 'gnd'), G: 1 / SPECS.sensor.rOut, E: (p.props.gas ?? 0) >= 50 ? 0.05 : SPECS.sensor.vOut });
+      }
+    }
+    for (const p of relays) {
+      els.push({ id: `rc${p.id}`, a: pn(p, 'com'), b: pn(p, p.state.on ? 'no' : 'nc'), G: 1 / SPECS.relay.rOn, E: 0 });
+      if (p.state.on) els.push({ id: `rl${p.id}`, a: pn(p, 'vcc'), b: pn(p, 'gnd'), G: 1 / SPECS.relay.rCoil, E: 0 });
     }
     for (const p of opamps) {
       els.push({ id: `oq${p.id}`, a: pn(p, '8'), b: pn(p, '4'), G: 1 / 5000, E: 0 });
@@ -1388,6 +1417,13 @@ function runSim() {
       const on = vin > SPECS.sensor.vMin;
       if (on !== !!p.state?.on) changed = true;
       p.state = { on, vin };
+    }
+    for (const p of relays) {
+      const vin = res.V[pn(p, 'vcc')] - res.V[pn(p, 'gnd')];
+      const vinIn = res.V[pn(p, 'in')] - res.V[pn(p, 'gnd')];
+      const on = vin > SPECS.relay.vMin && vinIn > SPECS.relay.vIn;
+      if (on !== !!p.state?.on) changed = true;
+      p.state = { on };
     }
     if (!changed) break;
   }
@@ -1527,7 +1563,12 @@ function runSim() {
       tintRgbLens(p, r);
     } else if (isSensorModule(p.type)) {
       r.powered = !!p.state?.on;
-      r.voltage = V(p, 'out') - V(p, 'gnd');
+      r.voltage = V(p, p.type === 'mq2' ? 'ao' : 'out') - V(p, 'gnd');
+      if (p.type === 'mq2') r.digital = V(p, 'do') - V(p, 'gnd');
+    } else if (p.type === 'relay') {
+      r.on = !!p.state?.on;
+      r.current = res.current.get(`rc${p.id}`) ?? 0;
+      r.coil = res.current.get(`rl${p.id}`) ?? 0;
     } else if (p.type === 'capacitor') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.charge = p.props.uf * 1e-6 * r.voltage;
@@ -1643,6 +1684,18 @@ function updateMeter(p) {
   } else if (p.type === 'soil') {
     el.textContent = `${tag}${fmtV(r.voltage ?? 0)}`;
     if (r.voltage > 0.4) el.classList.add('on');
+  } else if (p.type === 'hall') {
+    el.textContent = r.voltage < 1.5 ? `${tag}magnet` : `${tag}no field`;
+    if (r.voltage < 1.5) el.classList.add('on');
+  } else if (p.type === 'captouch') {
+    el.textContent = r.voltage > 1.5 ? `${tag}touched` : `${tag}idle`;
+    if (r.voltage > 1.5) el.classList.add('on');
+  } else if (p.type === 'mq2') {
+    el.textContent = `${tag}${fmtV(r.voltage ?? 0)}${r.digital < 1.5 ? ' · alarm' : ''}`;
+    if (r.digital < 1.5) el.classList.add('on');
+  } else if (p.type === 'relay') {
+    el.textContent = r.on ? `${tag}coil ON · NO closed` : `${tag}NC closed`;
+    if (r.on) el.classList.add('on');
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
     if (r.reversed) el.classList.add('bad');
@@ -1684,7 +1737,7 @@ function updateMeter(p) {
       el.classList.toggle('on', p.props.on.some(Boolean));
     } else el.textContent = `${tag}` + p.props.on.map((on, k) => `${k + 1}:${on ? 'on' : 'off'}`).join(' ');
   }
-  else if (p.type === 'switch') {
+  else if (p.type === 'switch' || p.type === 'toggle') {
     if (p.props.label?.includes('(')) { el.textContent = `${p.props.label.match(/\((.*)\)/)[1]} = ${p.props.slide === 'right' ? 1 : 0}`; el.classList.toggle('on', p.props.slide === 'right'); }
     else el.style.display = 'none';
   } else if (isChip(p)) {
@@ -1832,10 +1885,11 @@ function renderInspector() {
       html += row('Resistance', fmtOhms(p.props.ohms)) + row('Current', fmtI(r.current ?? 0)) + row('Voltage across', fmtV(Math.abs(r.voltage ?? 0))) + row('Heat', fmtW(r.power ?? 0));
       if (p.props.ideal) html += `<p class="note">This is an <b>ideal</b> (textbook) resistor from a diagram, so it never overheats.</p>`;
       html += `<p class="note">Ohm's law: current = voltage ÷ resistance. Bigger resistance → less current → dimmer LED.</p>`;
-    } else if (p.type === 'switch') {
+    } else if (p.type === 'switch' || p.type === 'toggle') {
+      const isTog = p.type === 'toggle';
       html += row('Position', p.props.slide === 'left' ? 'Left' : 'Right') + row('Current', fmtI(Math.abs(r.current ?? 0)));
-      html += `<p class="note">The middle pin connects to the <b>left</b> pin when slid left, and to the <b>right</b> pin when slid right.</p>`;
-      html += `<div class="btns"><button data-act="toggle" class="primary">Slide ${p.props.slide === 'left' ? 'right <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M1 7h11M9 4l3 3-3 3"/></svg>' : '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M15 7H4M7 4L4 7l3 3"/></svg> left'}</button></div>`;
+      html += `<p class="note">${isTog ? 'A toggle switch is a lever-driven changeover switch: the' : 'The'} middle (<b>common</b>) pin connects to the <b>left</b> pin when the lever is left${isTog ? '' : ' / slid left'}, and to the <b>right</b> pin when it is right.</p>`;
+      html += `<div class="btns"><button data-act="toggle" class="primary">${isTog ? 'Flip' : 'Slide'} ${p.props.slide === 'left' ? 'right <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M1 7h11M9 4l3 3-3 3"/></svg>' : '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M15 7H4M7 4L4 7l3 3"/></svg> left'}</button></div>`;
     } else if (isDip(p.type)) {
       html += `<div class="label">Switches (click one, or click a lever on the box)</div><div class="chips">${p.props.on.map((on, k) =>
         `<button class="chip ${on ? 'sel' : ''}" data-dip="${k}">${k + 1}${dipName(p, k)}: ${on ? 'ON' : 'off'}</button>`).join('')}</div>`;
@@ -1965,6 +2019,21 @@ function renderInspector() {
       html += `<div class="label">Moisture: <span data-sliderlabel="moisture">${p.props.moisture}%</span></div><input type="range" min="0" max="100" value="${p.props.moisture}" data-slider="moisture" data-unit="%" class="range">`;
       html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', fmtV(r.voltage ?? 0));
       html += `<p class="note">The two metal prongs sit in the soil and measure how well it conducts. Damp soil lets more current through, so the analog output rises with <b>moisture</b>.</p>`;
+    } else if (p.type === 'hall') {
+      html += `<div class="label">Magnetic field</div><div class="chips"><button class="chip ${p.props.field ? 'sel' : ''}" data-boolprop="field">${p.props.field ? 'Magnet nearby' : 'No magnet'}</button></div>`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', `${r.voltage < 1.5 ? 'LOW' : 'HIGH'} · ${fmtV(r.voltage ?? 0)}`);
+      html += `<p class="note">A <b>Hall effect sensor</b> switches when a magnet comes near. Its output is <b>LOW</b> with a magnet present and <b>HIGH</b> otherwise — just like the common A3144 module.</p>`;
+    } else if (p.type === 'captouch') {
+      html += `<div class="label">Touch pad</div><div class="chips"><button class="chip ${p.props.touched ? 'sel' : ''}" data-boolprop="touched">${p.props.touched ? 'Being touched' : 'Not touched'}</button></div>`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Output', `${r.voltage > 1.5 ? 'HIGH' : 'LOW'} · ${fmtV(r.voltage ?? 0)}`);
+      html += `<p class="note">A <b>capacitive touch sensor</b> senses your finger on its pad (your body adds capacitance). Its output goes <b>HIGH (3.3 V)</b> while touched, so it can replace a pushbutton with no moving parts.</p>`;
+    } else if (p.type === 'mq2') {
+      html += `<div class="label">Gas level: <span data-sliderlabel="gas">${p.props.gas}%</span></div><input type="range" min="0" max="100" value="${p.props.gas}" data-slider="gas" data-unit="%" class="range">`;
+      html += row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Analog out', fmtV(r.voltage ?? 0)) + row('Digital out', r.digital < 1.5 ? 'LOW · gas alarm' : 'HIGH · clear');
+      html += `<p class="note">The <b>MQ-2</b> heats a tin-oxide layer that conducts better when smoke or gas is around. <b>AO</b> gives a voltage that rises with concentration; <b>DO</b> flips LOW once the gas crosses about 50 % (its threshold pot).</p>`;
+    } else if (p.type === 'relay') {
+      html += row('Input signal', r.on ? 'Energised' : 'Off') + row('Contact', r.on ? 'COM joined to NO' : 'COM joined to NC') + row('Contact current', fmtI(Math.abs(r.current ?? 0))) + row('Coil current', fmtI(Math.abs(r.coil ?? 0)));
+      html += `<p class="note">A <b>relay module</b> lets a small signal switch a separate circuit. Drive <b>IN</b> above 2 V while powered from 5 V and the coil energises: the common contact (<b>COM</b>) snaps from <b>NC</b> (normally closed) to <b>NO</b> (normally open). The two sides are electrically isolated, so the relay can switch a different voltage.</p>`;
     } else if (p.type === 'arduino') {
       const modes = p.props.modes ?? {};
       const pinChip = pin => {
@@ -2340,7 +2409,7 @@ window.addEventListener('pointerup', e => {
   } else if (press?.sim) {
     const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6;   // a drag is not a click
     const p = moved ? null : parts.get(press.hit.id);
-    if (p?.type === 'switch') toggleSwitch(p);
+    if (p?.type === 'switch' || p?.type === 'toggle') toggleSwitch(p);
     if (isDip(p?.type) && press.hit.point) toggleDip(p, Math.round(p.group.worldToLocal(press.hit.point.clone()).x + (p.props.on.length - 1) / 2));
     if (!moved && press.hit.kind === 'pin') {
       const ap = parts.get(press.hit.ref?.part);
@@ -2403,7 +2472,7 @@ window.addEventListener('keydown', e => {
     else removeWire(wires.get(selected.id));
     runSim();
   }
-  if (k === ' ' && selected?.kind === 'part' && parts.get(selected.id).type === 'switch') { e.preventDefault(); toggleSwitch(parts.get(selected.id)); }
+  if (k === ' ' && selected?.kind === 'part' && ['switch', 'toggle'].includes(parts.get(selected.id).type)) { e.preventDefault(); toggleSwitch(parts.get(selected.id)); }
 });
 
 // =================================================================== save / load / undo
