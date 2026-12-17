@@ -354,10 +354,62 @@ const mosfet = twoPin(
   },
 );
 
+
+const crystal = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.5, 3, 1.5], 'Y',
+  () => '16 MHz',
+  c => ln(P(-3, 0), P(-0.85, 0), c.ink) + ln(P(-0.85, -1.25), P(-0.85, 1.25), c.ink)
+    + rc(-0.55, -1.05, 0.55, 1.05, c.ink) + ln(P(0.85, -1.25), P(0.85, 1.25), c.ink) + ln(P(0.85, 0), P(3, 0), c.ink),
+);
+
+const regulatorBody = labelsFn => c => {
+  const k = ctxOf(c);
+  let s = rc(-2, -1.7, 2, 1.8, k.ink);
+  for (const p of Object.values(labelsFn)) s += ln(p, P(p.x < 0 ? -2 : p.x > 0 ? 2 : 0, p.x === 0 ? 1.8 : p.y), k.ink);
+  return s;
+};
+const regulatorPins = { in: P(-3, 0), gnd: P(0, 3), out: P(3, 0) };
+const lm317Pins = { in: P(-3, 0), adj: P(0, 3), out: P(3, 0) };
+const regulator = {
+  prefix: 'VR', box: [-3, -2, 3, 3.2], pins: regulatorPins, hideValue: true,
+  value: () => '5 V',
+  body: c => { const k = ctxOf(c); return rc(-2, -1.7, 2, 1.8, k.ink)
+    + ln(regulatorPins.in, P(-2, 0), k.ink) + ln(regulatorPins.gnd, P(0, 1.8), k.ink) + ln(regulatorPins.out, P(2, 0), k.ink); },
+  labels: () => [{ x: 0, y: 0, text: '7805', size: 0.9 }],
+};
+const lm317 = {
+  prefix: 'VR', box: [-3, -2, 3, 3.2], pins: lm317Pins, hideValue: true,
+  value: p => `${p.props?.volts ?? 5} V`,
+  body: c => { const k = ctxOf(c); return rc(-2, -1.7, 2, 1.8, k.ink)
+    + ln(lm317Pins.in, P(-2, 0), k.ink) + ln(lm317Pins.adj, P(0, 1.8), k.ink) + ln(lm317Pins.out, P(2, 0), k.ink); },
+  labels: () => [{ x: 0, y: 0, text: 'LM317', size: 0.9 }, { x: 0, y: 1.1, text: 'ADJ', size: 0.55 }],
+};
+const lm358 = (() => {
+  const pins = {};
+  for (let i = 0; i < 4; i++) pins[String(i + 1)] = P(-4, i - 1.5);
+  for (let i = 0; i < 4; i++) pins[String(8 - i)] = P(4, i - 1.5);
+  const top = -2.4, bottom = 2.4;
+  return {
+    prefix: 'U', box: [-4, top - 0.3, 4, bottom + 0.3], pins, hideValue: true,
+    value: () => 'LM358',
+    body: c => {
+      const k = ctxOf(c);
+      let s = rc(-3, top, 3, bottom, k.ink);
+      for (const p of Object.values(pins)) s += ln(p, P(Math.sign(p.x) * 3, p.y), k.ink);
+      return s;
+    },
+    labels: () => [
+      ...Object.entries(pins).map(([n, p]) => ({ x: p.x < 0 ? -2.3 : 2.3, y: p.y, text: n, size: 0.6 })),
+      { x: 0, y: 0, text: 'LM358', size: 0.95 },
+    ],
+  };
+})();
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
   zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
+  crystal, regulator, lm317, lm358,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };

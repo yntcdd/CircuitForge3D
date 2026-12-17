@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -53,21 +53,25 @@ const INFO = {
   ldr: { name: 'Photoresistor (LDR)', spec: 'Resistance falls in light' },
   thermistor: { name: 'Thermistor', spec: 'NTC · resistance falls when hot' },
   mosfet: { name: 'N-Channel MOSFET', spec: 'Gate above 2 V switches drain to source' },
+  crystal: { name: 'Crystal Oscillator', spec: 'Quartz resonator · 16 MHz' },
+  regulator: { name: '7805 Regulator', spec: 'Holds the output at 5 V' },
+  lm317: { name: 'LM317 Regulator', spec: 'Adjustable voltage · pick the output' },
+  lm358: { name: 'LM358 Op-Amp', spec: 'Dual operational amplifier · 8 pins' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino']],
   ['Breadboards', ['breadboard']],
-  ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor']],
+  ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'crystal']],
   ['Diodes, LEDs & fuses', ['led', 'diode', 'zener', 'schottky', 'fuse']],
   ['Sensors', ['ldr', 'thermistor']],
   ['Transistors', ['npn', 'pnp', 'mosfet']],
-  ['Logic ICs', ['ic14', 'ic16']],
+  ['Logic & analog ICs', ['ic14', 'ic16', 'lm358']],
   ['Displays', ['sevenseg']],
   ['Switches & inputs', ['switch', 'dipswitch', 'dipswitch8', 'pushbutton']],
   ['Motors & outputs', ['motor', 'servo', 'buzzer']],
-  ['Power', ['battery', 'supply', 'isource']],
+  ['Power', ['battery', 'supply', 'isource', 'regulator', 'lm317']],
 ];
 const DIP_LEVERS = { dipswitch: 4, dipswitch8: 8 };          // switches per box, and half of its pins
 const isDip = t => t in DIP_LEVERS;
@@ -88,7 +92,7 @@ const OHMS_MIN = 0.1, OHMS_MAX = 1e10;
 const WIRE_COLORS = ['#2e9e44', '#e53935', '#222222', '#1e6fd9', '#f0b400', '#ff7f00', '#8e44ad', '#f5f5f5'];
 const PIN_LABEL = {
   anode: 'Anode (+) · the bent, longer leg', cathode: 'Cathode (−) · flat side of the rim',
-  g: 'Gate', d: 'Drain', s: 'Source',
+  g: 'Gate', d: 'Drain', s: 'Source', in: 'Input', out: 'Output', adj: 'Adjust (reference)',
   p1: 'Resistor lead', p2: 'Resistor lead',
   left: 'Left pin', common: 'Common (middle) pin', right: 'Right pin',
   pos: '+ terminal', neg: '− terminal',
@@ -99,7 +103,9 @@ const PIN_LABEL = {
   e: 'Emitter', b: 'Base', c: 'Collector',
   gnd: 'Ground (brown lead)', vcc: 'Power +5 V (red lead)', sig: 'Signal (orange lead)',
 };
+const LM358_PINS = { 1: 'OUT1', 2: 'IN1−', 3: 'IN1+', 4: 'V− (ground)', 5: 'IN2+', 6: 'IN2−', 7: 'OUT2', 8: 'V+ (supply)' };
 function pinLabel(part, pin) {
+  if (part.type === 'lm358') return `Pin ${pin} · ${LM358_PINS[pin] ?? ''}`;
   if (part.type === 'arduino') {
     if (/^[da]\d+$/.test(pin)) return `${pin.toUpperCase()} · digital/analog pin`;
     return { '5v': '5 V output', '3v3': '3.3 V output', gnd: 'Ground', vin: 'VIN · power in' }[pin] ?? pin;
@@ -557,6 +563,10 @@ function defaultProps(type) {
   if (type === 'ldr') return { light: 50 };
   if (type === 'thermistor') return { temp: 25 };
   if (type === 'mosfet') return {};
+  if (type === 'crystal') return {};
+  if (type === 'regulator') return {};
+  if (type === 'lm317') return { volts: 5 };
+  if (type === 'lm358') return {};
   return {};
 }
 
@@ -1201,6 +1211,12 @@ function runSim() {
     if (p.type === 'ceramic') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.capacitor.rLeak, E: 0 });
     if (p.type === 'inductor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.inductor.r, E: 0 });
     if (p.type === 'mosfet') { pn(p, 'g'); pn(p, 'd'); pn(p, 's'); }
+    if (p.type === 'crystal') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.crystal.r, E: 0 });
+    if (p.type === 'regulator' || p.type === 'lm317') {
+      pn(p, 'in'); pn(p, 'out');
+      pn(p, p.type === 'lm317' ? 'adj' : 'gnd');
+    }
+    if (p.type === 'lm358') for (const n of ['1', '2', '3', '4', '5', '6', '7', '8']) pn(p, n);
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
     if (p.type === 'switch') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
     if (isDip(p.type)) {
@@ -1226,7 +1242,11 @@ function runSim() {
   const chips = live.filter(isChip);
   const transistors = live.filter(p => isTransistor(p.type));
   const mosfets = live.filter(p => p.type === 'mosfet');
+  const regs = live.filter(p => p.type === 'regulator' || p.type === 'lm317');
+  const opamps = live.filter(p => p.type === 'lm358');
   for (const p of mosfets) p.state = { on: false };
+  for (const p of regs) p.state = { on: false };
+  for (const p of opamps) p.state = { pwr: false, out1: 0, out2: 0 };
   for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
   let res;
   for (let pass = 0; pass < 16; pass++) {
@@ -1249,6 +1269,19 @@ function runSim() {
     }
     for (const p of mosfets) {
       if (p.state?.on) els.push({ id: `m${p.id}`, a: pn(p, 'd'), b: pn(p, 's'), G: 1 / SPECS.mosfet.rdsOn, E: 0 });
+    }
+    for (const p of regs) {
+      const ref = p.type === 'lm317' ? 'adj' : 'gnd';
+      const target = p.type === 'regulator' ? 5 : (p.props.volts ?? 5);
+      if (p.state?.on) els.push({ id: `rs${p.id}`, a: pn(p, 'out'), b: pn(p, ref), G: 1 / SPECS.regulator.rOut, E: target });
+      else els.push({ id: `rp${p.id}`, a: pn(p, 'in'), b: pn(p, 'out'), G: 1 / SPECS.regulator.rPass, E: 0 });
+    }
+    for (const p of opamps) {
+      els.push({ id: `oq${p.id}`, a: pn(p, '8'), b: pn(p, '4'), G: 1 / 5000, E: 0 });
+      if (p.state?.pwr) {
+        els.push({ id: `oa${p.id}_1`, a: pn(p, '1'), b: pn(p, '4'), G: 1 / SPECS.lm358.rOut, E: p.state.out1 });
+        els.push({ id: `oa${p.id}_2`, a: pn(p, '7'), b: pn(p, '4'), G: 1 / SPECS.lm358.rOut, E: p.state.out2 });
+      }
     }
     res = solveNetwork(index.size, els);
     simNodes = { find, epKey, index };
@@ -1275,6 +1308,25 @@ function runSim() {
       const on = vgs > SPECS.mosfet.vth;
       if (on !== !!p.state?.on) changed = true;
       p.state = { on, vgs };
+    }
+    for (const p of regs) {
+      const ref = p.type === 'lm317' ? 'adj' : 'gnd';
+      const target = p.type === 'regulator' ? 5 : (p.props.volts ?? 5);
+      const vin = res.V[pn(p, 'in')] - res.V[pn(p, ref)];
+      const on = vin > target + SPECS.regulator.dropout;
+      if (on !== !!p.state?.on) changed = true;
+      p.state = { on, vin };
+    }
+    for (const p of opamps) {
+      const vp = res.V[pn(p, '8')] - res.V[pn(p, '4')];
+      const pwr = vp > SPECS.lm358.vMin;
+      // the output swings to drive (in+ minus in-) to zero; 0.8 is the damping
+      // factor that keeps both followers and amplifiers stable across passes
+      const swing = diff => diff * 0.8;
+      const out1 = pwr ? Math.max(0, Math.min(vp, p.state.out1 + swing(res.V[pn(p, '3')] - res.V[pn(p, '2')]))) : 0;
+      const out2 = pwr ? Math.max(0, Math.min(vp, p.state.out2 + swing(res.V[pn(p, '5')] - res.V[pn(p, '6')]))) : 0;
+      if (pwr !== p.state.pwr || Math.abs(out1 - p.state.out1) > 0.02 || Math.abs(out2 - p.state.out2) > 0.02) changed = true;
+      p.state = { pwr, out1, out2 };
     }
     if (!changed) break;
   }
@@ -1317,6 +1369,21 @@ function runSim() {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.current = -I;
       r.open = Math.abs(r.voltage) > SPECS.isource.vMax;
+    } else if (p.type === 'crystal') {
+      r.voltage = V(p, 'p1') - V(p, 'p2');
+    } else if (p.type === 'regulator' || p.type === 'lm317') {
+      const ref = p.type === 'lm317' ? 'adj' : 'gnd';
+      r.vin = V(p, 'in') - V(p, ref);
+      r.voltage = V(p, 'out') - V(p, ref);
+      r.regulated = !!p.state?.on;
+      r.current = Math.abs(res.current.get((p.state?.on ? `rs${p.id}` : `rp${p.id}`)) ?? 0);
+    } else if (p.type === 'lm358') {
+      r.powered = !!p.state?.pwr;
+      r.voltage = V(p, '8') - V(p, '4');
+      r.out1 = V(p, '1') - V(p, '4');
+      r.out2 = V(p, '7') - V(p, '4');
+      r.diff1 = V(p, '3') - V(p, '2');
+      r.diff2 = V(p, '5') - V(p, '6');
     } else if (p.type === 'arduino') {
       r.voltage = V(p, '5v') - V(p, 'gnd');
       r.current = ['5v', '3v3', ...ARDUINO_LOGIC_PINS].reduce((sum, pin) => sum + Math.abs(res.current.get(`p${p.id}_${pin}`) ?? 0), 0);
@@ -1375,6 +1442,21 @@ function runSim() {
       r.vgs = V(p, 'g') - V(p, 's');
       r.on = p.state?.on ?? false;
       r.current = res.current.get(`m${p.id}`) ?? 0;
+    } else if (p.type === 'crystal') {
+      r.voltage = V(p, 'p1') - V(p, 'p2');
+    } else if (p.type === 'regulator' || p.type === 'lm317') {
+      const ref = p.type === 'lm317' ? 'adj' : 'gnd';
+      r.vin = V(p, 'in') - V(p, ref);
+      r.voltage = V(p, 'out') - V(p, ref);
+      r.regulated = !!p.state?.on;
+      r.current = Math.abs(res.current.get((p.state?.on ? `rs${p.id}` : `rp${p.id}`)) ?? 0);
+    } else if (p.type === 'lm358') {
+      r.powered = !!p.state?.pwr;
+      r.voltage = V(p, '8') - V(p, '4');
+      r.out1 = V(p, '1') - V(p, '4');
+      r.out2 = V(p, '7') - V(p, '4');
+      r.diff1 = V(p, '3') - V(p, '2');
+      r.diff2 = V(p, '5') - V(p, '6');
     } else if (p.type === 'capacitor') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.charge = p.props.uf * 1e-6 * r.voltage;
@@ -1463,6 +1545,17 @@ function updateMeter(p) {
   } else if (p.type === 'mosfet') {
     el.textContent = r.on ? `${tag}ON · ${fmtI(Math.abs(r.current ?? 0))}` : `${tag}off`;
     if (r.on) el.classList.add('on');
+  } else if (p.type === 'crystal') {
+    el.textContent = `${tag}quartz`;
+  } else if (p.type === 'regulator') {
+    el.textContent = r.regulated ? `${tag}5 V · ${fmtI(r.current ?? 0)}` : `${tag}dropout ${fmtV(r.vin ?? 0)}`;
+    el.classList.add(r.regulated ? 'on' : 'bad');
+  } else if (p.type === 'lm317') {
+    el.textContent = r.regulated ? `${tag}${fmtV(r.voltage ?? 0)} · ${fmtI(r.current ?? 0)}` : `${tag}dropout ${fmtV(r.vin ?? 0)}`;
+    el.classList.add(r.regulated ? 'on' : 'bad');
+  } else if (p.type === 'lm358') {
+    el.textContent = !r.powered ? `${tag}no power` : `${tag}out ${fmtV(r.out1 ?? 0)} / ${fmtV(r.out2 ?? 0)}`;
+    el.classList.add(r.powered ? 'on' : 'bad');
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
     if (r.reversed) el.classList.add('bad');
@@ -1750,6 +1843,21 @@ function renderInspector() {
       html += row('Gate voltage', `${fmtV(r.vgs ?? 0)} (threshold ${SPECS.mosfet.vth} V)`) + row('State', r.on ? 'Conducting (ON)' : 'Blocking (off)')
         + row('Drain current', fmtI(Math.abs(r.current ?? 0))) + row('Drain-source voltage', fmtV(r.voltage ?? 0));
       html += `<p class="note">An N-channel MOSFET is a <b>voltage</b>-controlled switch: when the gate is more than about <b>${SPECS.mosfet.vth} V</b> above the source, drain and source connect through a tiny resistance. Unlike a transistor it needs almost no gate current. Legs, flat face towards you, left to right: <b>G, D, S</b>.</p>`;
+    } else if (p.type === 'crystal') {
+      html += row('Type', 'Quartz crystal · 16 MHz') + row('Voltage across', fmtV(r.voltage ?? 0));
+      html += `<p class="note">A quartz crystal is a mechanical resonator that makes clock signals. At steady DC it is an open circuit — it matters for the <b>timing</b> of a circuit, not for its DC levels.</p>`;
+    } else if (p.type === 'regulator') {
+      html += row('Input', fmtV(r.vin ?? 0)) + row('Output', fmtV(r.voltage ?? 0)) + row('State', r.regulated ? 'Regulated at 5 V' : 'Dropout (input too low)');
+      html += `<p class="note">A <b>7805</b> linear regulator holds its output at <b>5 V</b> as long as the input is about 1.2 V higher. Legs, flat face towards you, left to right: <b>IN, GND, OUT</b>. The extra voltage turns into heat.</p>`;
+    } else if (p.type === 'lm317') {
+      html += `<div class="label">Output voltage</div><div class="chips">${[3.3, 5, 9, 12].map(v =>
+        `<button class="chip ${v === (p.props.volts ?? 5) ? 'sel' : ''}" data-vset="${v}">${v} V</button>`).join('')}</div>`;
+      html += row('Input', fmtV(r.vin ?? 0)) + row('Output', fmtV(r.voltage ?? 0)) + row('State', r.regulated ? 'Regulated' : 'Dropout (input too low)');
+      html += `<p class="note">An <b>LM317</b> is an adjustable regulator: a resistor divider on its ADJ pin sets the output. Here the chips pick the set voltage; the output is measured from the <b>ADJ</b> pin. Legs: <b>IN, ADJ, OUT</b>.</p>`;
+    } else if (p.type === 'lm358') {
+      html += row('Supply', fmtV(r.voltage ?? 0)) + row('Power', r.powered ? 'On' : 'Off (needs 3 V+)');
+      html += row('Amp 1 output', `${fmtV(r.out1 ?? 0)} (in+ − in− ${fmtV(r.diff1 ?? 0)})`) + row('Amp 2 output', `${fmtV(r.out2 ?? 0)} (in+ − in− ${fmtV(r.diff2 ?? 0)})`);
+      html += `<p class="note">The <b>LM358</b> holds two operational amplifiers in one 8-pin chip. Each output moves to make its <b>+</b> and <b>−</b> inputs equal. Power: pin 8 = V+ (5 V), pin 4 = V− (ground). Pin order: 1 OUT1, 2 IN1−, 3 IN1+, 4 V−, 5 IN2+, 6 IN2−, 7 OUT2, 8 V+.</p>`;
     } else if (p.type === 'arduino') {
       const modes = p.props.modes ?? {};
       const pinChip = pin => {
@@ -1804,7 +1912,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -1830,6 +1938,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.famps) { pushUndo(); p.props.amps = +t.dataset.famps; renderInspector(); runSim(); }
   if (t.dataset.cuf) { pushUndo(); p.props.uf = +t.dataset.cuf; renderInspector(); runSim(); }
   if (t.dataset.mh) { pushUndo(); p.props.mh = +t.dataset.mh; renderInspector(); runSim(); }
+  if (t.dataset.vset) { pushUndo(); p.props.volts = +t.dataset.vset; renderInspector(); runSim(); }
   if (t.dataset.common) { pushUndo(); p.props.common = t.dataset.common; runSim(); }
   if (t.dataset.segcolor) { pushUndo(); p.props.color = t.dataset.segcolor; applySegLook(p); runSim(); }
   if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; p.blown = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }

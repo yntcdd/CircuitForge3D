@@ -40,6 +40,9 @@ export const SPECS = {
   thermistor: { r25: 10000, beta: 3500 }, // NTC: 10 kΩ at 25 °C
   inductor: { r: 0.05 },                 // a coil is just a wire at DC
   mosfet: { vth: 2.0, rdsOn: 0.8 },      // N-channel: gate above 2 V closes drain-source
+  crystal: { r: 1e9 },                   // open at DC; it matters for timing, not DC levels
+  regulator: { dropout: 1.2, rOut: 0.15, rPass: 0.4 },   // 7805 / LM317 linear regulator
+  lm358: { gain: 200, rOut: 50, vMin: 3 },                // dual op-amp modelled as a high-gain source
   chip: {
     vMin: 4.0,          // a TTL chip needs at least ~4 V between VCC and GND to work
     vThreshold: 1.4,    // input voltage above this reads as logic HIGH
