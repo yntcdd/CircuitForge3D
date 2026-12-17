@@ -528,26 +528,28 @@ infoBtnEl?.addEventListener('click', () => {
 // native scrollbar is hidden, so this stays out of the way until the pointer
 // is over the list
 const palEl = document.getElementById('palette');
+const palListEl = document.getElementById('part-list');
 const palBar = document.createElement('div');
 palBar.id = 'pal-scroll';
 document.body.append(palBar);
 function syncPalBar() {
-  const max = palEl.scrollHeight - palEl.clientHeight;
+  if (document.body.classList.contains('palette-closed')) { palBar.classList.remove('on'); return; }
+  const max = palListEl.scrollHeight - palListEl.clientHeight;
   if (max < 4) { palBar.classList.remove('on'); return; }
-  const h = Math.max(26, (palEl.clientHeight / palEl.scrollHeight) * palEl.clientHeight);
-  const r = palEl.getBoundingClientRect();
-  const top = r.top + (palEl.scrollTop / max) * (palEl.clientHeight - h);
+  const h = Math.max(26, (palListEl.clientHeight / palListEl.scrollHeight) * palListEl.clientHeight);
+  const r = palListEl.getBoundingClientRect();
+  const top = r.top + (palListEl.scrollTop / max) * (palListEl.clientHeight - h);
   palBar.style.height = `${h}px`;
   palBar.style.top = `${top}px`;
   palBar.classList.add('on');
 }
 palEl.addEventListener('pointerenter', syncPalBar);
 palEl.addEventListener('pointerleave', syncPalBar);
-palEl.addEventListener('scroll', syncPalBar, { passive: true });
+palListEl.addEventListener('scroll', syncPalBar, { passive: true });
 window.addEventListener('resize', syncPalBar);
 const palObserver = new ResizeObserver(syncPalBar);
 palObserver.observe(palEl);
-palObserver.observe(document.getElementById('part-list'));
+palObserver.observe(palListEl);
 
 // =================================================================== state
 const templates = {};
@@ -2931,7 +2933,7 @@ function cycleArduinoPin(p, pin) {
 }
 
 // =================================================================== palette
-const listEl = document.getElementById('part-list');
+const listEl = palListEl;
 // the "Important" view: the parts beginners reach for most; "All" shows the full catalogue
 const IMPORTANT_TYPES = new Set([
   'arduino', 'breadboard',
@@ -3054,7 +3056,7 @@ function applyPalFilter(resetScroll = false) {
   palAllBtn.classList.toggle('active', palScope === 'all');
   palImportantBtn.setAttribute('aria-selected', palScope === 'important' ? 'true' : 'false');
   palAllBtn.setAttribute('aria-selected', palScope === 'all' ? 'true' : 'false');
-  if (resetScroll) palEl.scrollTop = 0;
+  if (resetScroll) palListEl.scrollTop = 0;
   syncPalBar();
 }
 function setPalScope(scope) {
