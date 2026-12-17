@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>Circuit gallery · CircuitForge 3D</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -11,7 +12,7 @@
   <header id="topbar">
     <a class="brand" href="index.html" title="Go to the home page"><span class="logo">CF</span> <span class="brand-name">CircuitForge <b>3D</b></span></a>
     <div class="tools">
-      <a class="btnlink" href="app.html"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M15 7H4M7 4L4 7l3 3"/></svg> Back to the simulator</a>
+      <a class="btnlink" href="app.html"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 8H3M6 5L3 8l3 3"/></svg> Back to the simulator</a>
       <select id="lang-select" class="lang" translate="no" aria-label="Language" title="Language"></select>
       <button id="btn-account" class="primary" title="Account">Sign in</button>
     </div>
@@ -23,7 +24,7 @@
       <p>Circuits other people published. Open one to look at it and simulate it, or copy it to build your own version.</p>
     </div>
     <div class="gal-controls">
-      <input id="gal-search" type="search" placeholder="Search by name, description or creator" aria-label="Search the gallery">
+      <input id="gal-search" type="search" enterkeyhint="search" placeholder="Search by name, description or creator" aria-label="Search the gallery">
       <div id="gal-cats" class="tabs"></div>
       <select id="gal-sort" class="field" style="width:auto" aria-label="Sort">
         <option value="recent">Recently added</option>

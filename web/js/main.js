@@ -397,7 +397,7 @@ const infoBtnEl = document.getElementById('btn-info');
 infoBtnEl?.addEventListener('click', () => {
   const open = document.body.classList.toggle('info-open');
   infoBtnEl.classList.toggle('on', open);
-  infoBtnEl.setAttribute('aria-label', open ? 'Hide info' : 'Info');
+  infoBtnEl.setAttribute('aria-pressed', open ? 'true' : 'false');   // the label stays "Show or hide the hints"
 });
 
 // a thin scroll hint pinned to the left screen edge for the parts list; the
@@ -1744,6 +1744,15 @@ for (const type of TYPES) {
   card.dataset.type = type;
   card.innerHTML = `<img src="assets/thumbs/${type}.png" alt=""><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
   card.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
+    startPlacing(type);
+  });
+  // reachable from the keyboard too: Tab to a part, Enter or Space picks it up
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
     startPlacing(type);
