@@ -133,6 +133,13 @@ controls.minDistance = 8;
 controls.maxDistance = 440;
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 controls.rotateSpeed = -1;   // orbit follows the mouse: drag right -> camera right, drag up -> camera up
+// horizontal turning pivots around the middle of the screen: dragging in the
+// upper half turns the opposite way to dragging in the lower half
+const baseRotateLeft = controls._rotateLeft.bind(controls);
+controls._rotateLeft = angle => {
+  const y = controls._rotateEnd ? controls._rotateEnd.y : window.innerHeight / 2;
+  baseRotateLeft(y < window.innerHeight / 2 ? -angle : angle);
+};
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
