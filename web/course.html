@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Beginner's Course — CircuitForge 3D</title>
+  <meta name="description" content="A beginner's electronics course built into CircuitForge 3D: twelve short lessons on the main parts, each with a hands-on project in the 3D circuit simulator.">
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="course.css">
+</head>
+<body class="landing course">
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="index.html" aria-label="CircuitForge 3D home">
+        <span class="mark">CF</span>
+        <span class="wordmark-text">CircuitForge <b>3D</b></span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="index.html#projects">Projects</a>
+        <a href="course.html" aria-current="page">Course</a>
+        <a href="gallery.html">Gallery</a>
+        <a class="nav-signin" href="app.html?signin=1">Sign in</a>
+        <a class="pill pill-small" href="app.html?new=1">Open editor</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-hero">
+      <span class="course-eyebrow">Beginner's Course</span>
+      <h1>Learn electronics<br><span class="grad">by building it.</span></h1>
+      <p class="hero-sub">Twelve short lessons on the parts that matter most — LEDs, resistors, switches, breadboards, diodes, transistors, sensors, logic chips, timers, motors and Arduino. Every lesson ends with a working project you build and simulate right in the 3D editor.</p>
+      <div class="course-progress-card" aria-live="polite">
+        <div class="cp-top"><span id="cp-label">0 of 12 lessons complete</span><span id="cp-pct">0%</span></div>
+        <div class="cp-bar"><i id="cp-fill"></i></div>
+        <div class="cp-meta">12 lessons · 12 hands-on projects · about 2 hours · no parts kit or experience needed</div>
+        <div class="cp-done" id="cp-done">Course complete! You have built and checked every lesson — try the gallery projects or the 100-part library next.</div>
+      </div>
+      <div class="cta">
+        <a class="pill pill-primary" href="#lesson" id="cp-start">Start lesson 1</a>
+        <a class="pill pill-ghost" href="app.html?new=1">Open the editor</a>
+      </div>
+    </section>
+
+    <section class="course-layout">
+      <aside class="course-outline" id="course-outline" aria-label="Course outline"></aside>
+      <div class="course-main">
+        <article id="lesson" class="lesson"></article>
+        <nav class="lesson-nav" aria-label="Lesson navigation">
+          <button id="prev" class="pill pill-ghost pill-small" type="button">← Previous lesson</button>
+          <button id="next" class="pill pill-primary pill-small" type="button">Next lesson →</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>CircuitForge 3D — built by Michael Zhang</span>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="index.html">Home</a>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="gallery.html">Gallery</a>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a>
+    <span class="dot" aria-hidden="true"></span>
+    <a href="https://github.com/yntcdd/CircuitForge3D/blob/main/LICENSE" rel="noopener">MIT license</a>
+  </footer>
+
+  <script src="js/course-page.js"></script>
+</body>
+</html>

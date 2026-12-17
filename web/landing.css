@@ -104,6 +104,25 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.028em; text-wrap: balan
 .fcol b { display: block; font-size: 17px; letter-spacing: -0.01em; }
 .fcol p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
 
+
+/* ---------- beginner's course promo band */
+.course-promo { max-width: 1120px; margin: 110px auto 0; padding: 0 24px; }
+.cp-card { position: relative; overflow: hidden; border-radius: 28px; padding: 46px 44px; background: linear-gradient(135deg, #0b1c33 0%, #10274a 52%, #0a2f45 100%); color: #f5f7fb; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 34px; align-items: center; box-shadow: 0 30px 70px rgba(10, 25, 50, 0.28); }
+.cp-card::after { content: ""; position: absolute; right: -120px; top: -140px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 169, 154, 0.35), transparent 65%); pointer-events: none; }
+.cp-card .cp-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7fd8ff; }
+.cp-card h2 { margin: 12px 0 0; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; color: #fff; }
+.cp-card p { margin: 14px 0 0; font-size: 15.5px; line-height: 1.65; color: #c6d3e4; max-width: 52ch; }
+.cp-card .pill-primary { background: #fff; color: #0b1c33; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); }
+.cp-card .pill-primary:hover { background: #f0f4f9; }
+.cp-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.cp-rows { display: grid; gap: 10px; position: relative; z-index: 1; }
+.cp-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 13.5px; color: #e4ecf7; }
+.cp-row b { color: #fff; font-weight: 600; }
+.cp-step { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: linear-gradient(135deg, #00a99a, #0071e3); color: #fff; }
+@media (max-width: 900px) {
+  .cp-card { grid-template-columns: 1fr; padding: 32px 24px; }
+}
+
 /* ---------- closing */
 .closing { position: relative; max-width: 1120px; margin: 0 auto; padding: 140px 24px 150px; text-align: center; }
 .closing h2 { font-size: clamp(32px, 4.6vw, 58px); line-height: 1.08; }
