@@ -2932,16 +2932,67 @@ function cycleArduinoPin(p, pin) {
 
 // =================================================================== palette
 const listEl = document.getElementById('part-list');
+// the "Important" view: the parts beginners reach for most; "All" shows the full catalogue
+const IMPORTANT_TYPES = new Set([
+  'arduino', 'breadboard',
+  'resistor', 'pot', 'capacitor', 'inductor',
+  'led', 'rgbled', 'diode', 'zener', 'schottky',
+  'ldr', 'thermistor', 'pir', 'hcsr04', 'sound', 'soil',
+  'npn', 'pnp', 'mosfet',
+  'timer555', 'ic14', 'ic16', 'lm358',
+  'sevenseg', 'lcd1602', 'oled096',
+  'switch', 'toggle', 'pushbutton', 'dipswitch', 'keypad44',
+  'motor', 'servo', 'buzzer', 'relay', 'neopixel',
+  'battery', 'supply', 'regulator', 'lm317',
+]);
+const SEARCH_HINTS = {
+  resistor: 'ohm ohms resistance', pot: 'potentiometer variable resistor trimmer', capacitor: 'electrolytic cap',
+  ceramic: 'capacitor disc', inductor: 'coil henry choke', transformer: 'coil ac', led: 'light lamp diode',
+  rgbled: 'rgb colour color light', irled: 'infrared ir light', photodiode: 'light sensor diode',
+  diode: 'rectifier 1n4001', zener: 'voltage reference clamp', schottky: 'fast diode', fuse: 'protection',
+  ldr: 'photoresistor light sensor', thermistor: 'temperature heat sensor', pir: 'motion sensor hc-sr501',
+  hcsr501: 'motion sensor pir', ir: 'obstacle infrared sensor', sound: 'microphone mic sensor', soil: 'moisture water sensor',
+  hall: 'magnetic magnet sensor', mq2: 'gas smoke sensor', hcsr04: 'ultrasonic distance sensor',
+  dht11: 'temperature humidity sensor', bmp280: 'pressure barometer sensor', ds18b20: 'temperature thermometer sensor',
+  rotaryencoder: 'encoder knob', joystick: 'thumbstick analog', rfid: 'card reader rc522',
+  npn: 'transistor 2n2222 switch', pnp: 'transistor 2n3906 switch', mosfet: 'transistor fet switch',
+  ic14: 'logic chip gate 7400 7402 7404 7408 7432 7486 and or not xor nand nor',
+  ic16: '74ls47 decoder bcd display chip', timer555: '555 timer chip oscillator',
+  dff7474: 'flip flop chip memory 7474', adder7483: 'adder chip 7483 74ls283', l293d: 'motor driver chip h-bridge',
+  l298n: 'motor driver h-bridge module', lm358: 'op-amp opamp amplifier chip', regulator: '7805 voltage regulator 5v',
+  lm317: 'voltage regulator adjustable', sevenseg: '7 segment display digit led', seg4: '4 digit seven segment display',
+  matrix8x8: 'led matrix display 8x8', lcd1602: 'lcd screen display 16x2 character', lcd2004: 'lcd screen display 20x4 character',
+  oled096: 'oled screen display i2c', oled130: 'oled screen display i2c', tft24: 'tft screen display colour color',
+  tft35: 'tft touch screen display colour', nokia5110: 'lcd screen display nokia', epaper: 'e-paper display screen',
+  servo: 'motor sg90', motor: 'dc motor spin', stepper: 'motor step', bldc: 'brushless motor',
+  vibmotor: 'vibration motor buzz', solenoid: 'coil electromagnet', buzzer: 'piezo beep sound speaker',
+  abuzzer: 'active beep sound speaker', relay: 'switch coil', neopixel: 'led strip rgb addressable',
+  switch: 'slide', toggle: 'lever switch', pushbutton: 'button tactile press', dipswitch: 'dip switch box',
+  keypad44: 'keypad 4x4 matrix keys', rotary: 'rotary switch selector', captouch: 'touch sensor',
+  arduino: 'uno board microcontroller', m2560: 'mega board microcontroller', nano: 'board microcontroller',
+  leonardo: 'board microcontroller', esp32: 'wifi bluetooth board microcontroller', esp8266: 'nodemcu wifi board',
+  pico: 'raspberry pi pico board rp2040', atmega328p: 'chip microcontroller', breadboard: 'prototyping board',
+  miniboard: 'mini breadboard', halfboard: 'half breadboard', solderboard: 'solderable breadboard', perfboard: 'prototyping',
+  protoboard: 'pcb prototype', bbps: 'power supply module', jumpers: 'jumper wire wires', battery: '9v power',
+  aabattery: 'aa battery holder 3v power', usbpower: 'usb power supply 5v adapter', supply: 'power supply bench',
+  barreljack: 'dc jack power socket', isource: 'current source',
+};
+const PAL_CARDS = [];
+const PAL_SECTIONS = [];
 for (const [groupName, groupTypes] of PART_GROUPS) {
+  const section = document.createElement('div');
+  section.className = 'part-section';
   const head = document.createElement('div');
   head.className = 'part-group';
   head.textContent = groupName;
-  listEl.appendChild(head);
+  section.appendChild(head);
+  listEl.appendChild(section);
+  const secEntry = { el: section, cards: [], visible: false };
   for (const type of groupTypes) {
     const card = document.createElement('div');
     card.className = 'part-card';
     card.dataset.type = type;
-    card.innerHTML = `<img src="assets/thumbs/${type}.png" alt=""><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
+    card.innerHTML = `<img src="assets/thumbs/${type}.png" alt="" loading="lazy"><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
     card.addEventListener('pointerdown', e => {
       e.preventDefault();
       if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
@@ -2956,9 +3007,91 @@ for (const [groupName, groupTypes] of PART_GROUPS) {
       if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
       startPlacing(type);
     });
-    listEl.appendChild(card);
+    section.appendChild(card);
+    const entry = { el: card, section: secEntry, type, hay: `${INFO[type].name} ${INFO[type].spec} ${type} ${groupName} ${SEARCH_HINTS[type] ?? ''}`.toLowerCase() };
+    secEntry.cards.push(entry);
+    PAL_CARDS.push(entry);
   }
+  PAL_SECTIONS.push(secEntry);
 }
+
+let palScope = 'important';        // 'important' | 'all'
+let palQuery = '';
+const palSearchEl = document.getElementById('pal-search');
+const palClearEl = document.getElementById('pal-clear');
+const palEmptyEl = document.getElementById('pal-empty');
+const palImportantBtn = document.getElementById('pal-important');
+const palAllBtn = document.getElementById('pal-all');
+function applyPalFilter(resetScroll = false) {
+  const tokens = palQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const inScope = t => palScope === 'all' || IMPORTANT_TYPES.has(t);
+  const hiddenOutside = new Set();
+  let shown = 0;
+  for (const s of PAL_SECTIONS) s.visible = false;
+  for (const c of PAL_CARDS) {
+    const textMatch = tokens.every(tok => c.hay.includes(tok));
+    const visible = textMatch && inScope(c.type);
+    c.el.style.display = visible ? '' : 'none';
+    c.el.tabIndex = visible ? 0 : -1;
+    if (visible) { shown++; c.section.visible = true; }
+    if (textMatch && !inScope(c.type)) hiddenOutside.add(c.type);
+  }
+  for (const s of PAL_SECTIONS) s.el.style.display = s.visible ? '' : 'none';
+  if (!shown) {
+    palEmptyEl.style.display = '';
+    if (tokens.length && palScope === 'important' && hiddenOutside.size) {
+      const n = hiddenOutside.size;
+      palEmptyEl.innerHTML = `No important parts match “${esc(palQuery.trim())}”. <button type="button" id="pal-search-all">Show ${n} match${n === 1 ? '' : 'es'} in All components</button>`;
+      document.getElementById('pal-search-all').onclick = () => setPalScope('all');
+    } else {
+      palEmptyEl.textContent = tokens.length ? `No components match “${palQuery.trim()}”.` : 'No components here.';
+    }
+  } else {
+    palEmptyEl.style.display = 'none';
+    palEmptyEl.textContent = '';
+  }
+  palImportantBtn.classList.toggle('active', palScope === 'important');
+  palAllBtn.classList.toggle('active', palScope === 'all');
+  palImportantBtn.setAttribute('aria-selected', palScope === 'important' ? 'true' : 'false');
+  palAllBtn.setAttribute('aria-selected', palScope === 'all' ? 'true' : 'false');
+  if (resetScroll) palEl.scrollTop = 0;
+  syncPalBar();
+}
+function setPalScope(scope) {
+  palScope = scope === 'all' ? 'all' : 'important';
+  applyPalFilter(true);
+}
+palImportantBtn.addEventListener('click', () => setPalScope('important'));
+palAllBtn.addEventListener('click', () => setPalScope('all'));
+palSearchEl.addEventListener('input', () => {
+  palQuery = palSearchEl.value;
+  palClearEl.hidden = !palQuery;
+  applyPalFilter(true);
+});
+palSearchEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && palQuery) {
+    e.preventDefault();
+    palSearchEl.value = '';
+    palQuery = '';
+    palClearEl.hidden = true;
+    applyPalFilter(true);
+  } else if (e.key === 'Enter') {
+    const visible = PAL_CARDS.filter(c => c.el.style.display !== 'none');
+    if (visible.length === 1) {
+      e.preventDefault();
+      if (view === '2d') { const c = schematic.center(); app.placeNew2d(visible[0].type, c.x, c.y); return; }
+      startPlacing(visible[0].type);
+    }
+  }
+});
+palClearEl.addEventListener('click', () => {
+  palSearchEl.value = '';
+  palQuery = '';
+  palClearEl.hidden = true;
+  applyPalFilter(true);
+  palSearchEl.focus();
+});
+applyPalFilter(false);
 function startPlacing(type) {
   if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; }
   cancelModes();

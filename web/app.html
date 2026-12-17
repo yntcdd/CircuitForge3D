@@ -79,6 +79,18 @@
 
   <button id="palette-tab" type="button" title="Show or hide the components" aria-expanded="true">Components <svg class="chev" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <aside id="palette">
+    <div id="pal-filter" class="pal-filter">
+      <div class="pal-seg" role="tablist" aria-label="Which components to show">
+        <button type="button" id="pal-important" class="pal-seg-btn active" role="tab" aria-selected="true">Important</button>
+        <button type="button" id="pal-all" class="pal-seg-btn" role="tab" aria-selected="false">All</button>
+      </div>
+      <div class="pal-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="pal-search" type="search" placeholder="Search components" aria-label="Search components" spellcheck="false" autocomplete="off">
+        <button type="button" id="pal-clear" class="pal-clear" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div id="pal-empty" class="pal-empty" style="display:none"></div>
+    </div>
     <div id="part-list"></div>
   </aside>
 
