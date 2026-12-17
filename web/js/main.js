@@ -1084,11 +1084,13 @@ function runInside(p0, p3, x1, x2, z1, z2) {
   }
   return [t0, t1];
 }
-/** a jumper whose run crosses a part is bent up and over it, so no wire ever cuts through a body */
+/** a jumper whose run crosses a part is bent up and over it, so no wire ever cuts through a body.
+ *  Resistors are the exception: a real jumper slides underneath their raised body, so a flat
+ *  run at normal jumper height already clears the resistor without arcing over it. */
 function liftOver(p0, p3) {
   let top = -Infinity;
   for (const part of parts.values()) {
-    if (isBreadboardType(part.type)) continue;
+    if (isBreadboardType(part.type) || (part.type === 'resistor' && part.mount)) continue;
     const b = templates[part.type]?.box;
     if (!b) continue;
     part.model.updateWorldMatrix(true, false);
