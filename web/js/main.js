@@ -20,7 +20,7 @@ import { TUTORIALS } from './tutorials.js';
 startI18n();
 
 // =================================================================== constants
-const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'sevenseg'];
+const TYPES = ['breadboard', 'arduino', 'battery', 'supply', 'isource', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'ic14', 'ic16', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico', 'atmega328p', 'miniboard', 'halfboard', 'solderboard', 'perfboard', 'protoboard', 'bbps', 'jumpers', 'transformer', 'timer555', 'dff7474', 'adder7483', 'l293d', 'l298n', 'hcsr04', 'dht11', 'bmp280', 'ds18b20', 'rotaryencoder', 'joystick', 'rfid', 'hcsr501', 'hc05', 'nrf24', 'ds3231', 'microsd', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper', 'seg4', 'matrix8x8', 'stepper', 'bldc', 'neopixel', 'aabattery', 'usbpower', 'barreljack', 'sevenseg'];
 const ARDUINO_LOGIC_PINS = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
 const INFO = {
   breadboard: { name: 'Breadboard', spec: 'Full size · 60 columns · power rails' },
@@ -74,26 +74,75 @@ const INFO = {
   solenoid: { name: 'Solenoid', spec: 'Electromagnet coil pulls its plunger in' },
   keypad44: { name: '4×4 Keypad', spec: 'Membrane keypad · 4 rows and 4 columns' },
   rotary: { name: 'Rotary Switch', spec: '4-position selector · 5 pins' },
+  m2560: { name: 'Arduino Mega 2560', spec: 'Big board · many pins · 5 V logic' },
+  nano: { name: 'Arduino Nano', spec: 'Tiny breadboard board · 5 V logic' },
+  leonardo: { name: 'Arduino Leonardo', spec: 'ATmega32U4 board · 5 V logic' },
+  esp32: { name: 'ESP32 DevKit', spec: 'Wi-Fi + Bluetooth board · 3.3 V logic' },
+  esp8266: { name: 'ESP8266 NodeMCU', spec: 'Wi-Fi board · 3.3 V logic' },
+  pico: { name: 'Raspberry Pi Pico', spec: 'RP2040 board · 3.3 V logic' },
+  atmega328p: { name: 'ATmega328P', spec: 'The chip inside an Uno · 28-pin DIP' },
+  miniboard: { name: 'Mini Breadboard', spec: '170 points · 17 columns' },
+  halfboard: { name: 'Half-Size Breadboard', spec: '400 points · 30 columns + rails' },
+  solderboard: { name: 'Solderable Breadboard', spec: 'Solder-pad prototyping board' },
+  perfboard: { name: 'Perfboard', spec: 'Isolated pad prototyping board' },
+  protoboard: { name: 'PCB Prototype Board', spec: 'Blue prototype PCB · blank pads' },
+  bbps: { name: 'Breadboard Power Supply', spec: 'Plugs into rails · 5 V and 3.3 V outputs' },
+  jumpers: { name: 'Jumper Wire Set', spec: 'Pre-cut jumper wires · use the wire tool' },
+  transformer: { name: 'Transformer', spec: 'Two isolated windings · AC only' },
+  timer555: { name: '555 Timer IC', spec: '8-pin timer · threshold and trigger' },
+  dff7474: { name: '7474 D Flip-Flop', spec: 'Dual D-type flip-flop · 14 pins' },
+  adder7483: { name: '7483 4-Bit Adder', spec: 'Adds two 4-bit numbers · 16 pins' },
+  l293d: { name: 'L293D Motor Driver', spec: 'Dual H-bridge · 16 pins' },
+  l298n: { name: 'L298N Motor Driver', spec: 'Dual H-bridge module · 12 pins' },
+  hcsr04: { name: 'HC-SR04 Ultrasonic', spec: 'Distance sensor · TRIG in, ECHO out' },
+  dht11: { name: 'DHT11 Temp & Humidity', spec: 'Temperature and humidity sensor' },
+  bmp280: { name: 'BMP280 Pressure', spec: 'Barometric pressure sensor' },
+  ds18b20: { name: 'DS18B20 Temperature', spec: 'Digital thermometer · 3 legs' },
+  rotaryencoder: { name: 'Rotary Encoder', spec: 'Quadrature knob with push switch' },
+  joystick: { name: 'Joystick Module', spec: 'Two analog axes + push switch' },
+  rfid: { name: 'RFID RC522 Module', spec: '13.56 MHz card reader · SPI' },
+  hcsr501: { name: 'HC-SR501 Motion Sensor', spec: 'PIR motion module · output HIGH on motion' },
+  hc05: { name: 'HC-05 Bluetooth', spec: 'Serial Bluetooth module' },
+  nrf24: { name: 'NRF24L01 Radio', spec: '2.4 GHz SPI radio module' },
+  ds3231: { name: 'DS3231 RTC', spec: 'Real-time clock with backup cell' },
+  microsd: { name: 'MicroSD Card Module', spec: 'SPI card reader/writer' },
+  lcd1602: { name: '16×2 LCD Display', spec: 'Two lines of 16 characters' },
+  lcd2004: { name: '20×4 LCD Display', spec: 'Four lines of 20 characters' },
+  oled096: { name: '0.96" OLED Display', spec: '128×64 monochrome OLED' },
+  oled130: { name: '1.3" OLED Display', spec: '128×64 larger OLED' },
+  tft24: { name: '2.4" TFT LCD', spec: 'Colour screen module' },
+  tft35: { name: '3.5" TFT Touchscreen', spec: 'Large colour touch screen' },
+  seg4: { name: '4-Digit 7-Segment', spec: 'Four digits · 12 pins' },
+  matrix8x8: { name: '8×8 LED Matrix', spec: '64 LEDs · 8 row + 8 column pins' },
+  nokia5110: { name: 'Nokia 5110 LCD', spec: '84×48 monochrome LCD' },
+  epaper: { name: 'E-Paper Display', spec: 'Low-power electronic paper' },
+  stepper: { name: 'Stepper Motor', spec: 'Unipolar 5-wire · 4 phase coils' },
+  bldc: { name: 'Brushless Motor', spec: '3-phase outrunner · needs an ESC' },
+  neopixel: { name: 'NeoPixel Strip', spec: '8 addressable RGB LEDs · 3 pins' },
+  aabattery: { name: 'AA Battery Holder', spec: '2 × AA cells · 3 V' },
+  usbpower: { name: 'USB Power Supply', spec: '5 V USB wall adapter' },
+  barreljack: { name: 'DC Barrel Jack', spec: '2-terminal DC power input' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'bbps', 'transformer', 'timer555', 'dff7474', 'adder7483', 'l293d', 'l298n', 'hcsr04', 'dht11', 'bmp280', 'ds18b20', 'rotaryencoder', 'joystick', 'rfid', 'hcsr501', 'hc05', 'nrf24', 'ds3231', 'microsd', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper', 'seg4', 'matrix8x8', 'stepper', 'bldc', 'neopixel', 'aabattery', 'usbpower', 'barreljack']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
-  ['Development boards', ['arduino']],
-  ['Breadboards', ['breadboard']],
-  ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'crystal']],
+  ['Development boards', ['arduino', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico', 'atmega328p']],
+  ['Breadboards', ['breadboard', 'halfboard', 'miniboard', 'solderboard', 'perfboard', 'protoboard', 'bbps', 'jumpers']],
+  ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'transformer', 'crystal']],
   ['Diodes, LEDs & fuses', ['led', 'rgbled', 'irled', 'photodiode', 'diode', 'zener', 'schottky', 'fuse']],
-  ['Sensors', ['ldr', 'thermistor', 'pir', 'ir', 'sound', 'soil', 'hall', 'mq2']],
+  ['Sensors', ['ldr', 'thermistor', 'pir', 'hcsr501', 'ir', 'sound', 'soil', 'hall', 'mq2', 'hcsr04', 'dht11', 'ds18b20', 'bmp280', 'rotaryencoder', 'joystick', 'rfid']],
   ['Transistors', ['npn', 'pnp', 'mosfet']],
-  ['Logic & analog ICs', ['ic14', 'ic16', 'lm358']],
-  ['Displays', ['sevenseg']],
+  ['Logic & analog ICs', ['timer555', 'ic14', 'ic16', 'dff7474', 'adder7483', 'l293d', 'lm358']],
+  ['Displays', ['sevenseg', 'seg4', 'matrix8x8', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper']],
   ['Switches & inputs', ['switch', 'toggle', 'rotary', 'dipswitch', 'dipswitch8', 'pushbutton', 'captouch', 'keypad44']],
-  ['Motors & outputs', ['motor', 'servo', 'vibmotor', 'solenoid', 'buzzer', 'abuzzer', 'relay']],
-  ['Power', ['battery', 'supply', 'isource', 'regulator', 'lm317']],
+  ['Motors & outputs', ['motor', 'servo', 'stepper', 'bldc', 'vibmotor', 'solenoid', 'buzzer', 'abuzzer', 'relay', 'neopixel', 'l298n']],
+  ['Power', ['battery', 'aabattery', 'usbpower', 'supply', 'isource', 'bbps', 'barreljack', 'regulator', 'lm317']],
+  ['Communication & storage', ['hc05', 'nrf24', 'ds3231', 'microsd']],
 ];
 const DIP_LEVERS = { dipswitch: 4, dipswitch8: 8 };          // switches per box, and half of its pins
 const isDip = t => t in DIP_LEVERS;
 const isTransistor = t => t === 'npn' || t === 'pnp';
-const SOURCES = new Set(['battery', 'supply', 'isource']);
+const SOURCES = new Set(['battery', 'aabattery', 'usbpower', 'supply', 'isource']);
 const SEGS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
 const GATE_CHIPS = ['7400', '7402', '7404', '7408', '7432', '7486'];
 const SUPPLY_VOLTS = [3.3, 5, 6, 9, 12, 20, 24];
@@ -121,10 +170,18 @@ const PIN_LABEL = {
   e: 'Emitter', b: 'Base', c: 'Collector',
   gnd: 'Ground (brown lead)', vcc: 'Power +5 V (red lead)', sig: 'Signal (orange lead)',
 };
+const TIMER555_PINS = { 1: 'GND', 2: 'TRIG (trigger, active low)', 3: 'OUT (output)', 4: 'RESET (active low)', 5: 'CTRL (control voltage)', 6: 'THRESH (threshold)', 7: 'DISCH (discharge, open collector)', 8: 'VCC (+5 V)' };
+const DFF7474_PINS = { 1: '1CLR (clear, active low)', 2: '1D (data)', 3: '1CLK (clock)', 4: '1PRE (preset, active low)', 5: '1Q (output)', 6: '1Q̄ (inverted output)', 7: 'GND', 8: '2Q̄ (inverted output)', 9: '2Q (output)', 10: '2PRE (preset, active low)', 11: '2CLK (clock)', 12: '2D (data)', 13: '2CLR (clear, active low)', 14: 'VCC (+5 V)' };
+const ADDER7483_PINS = { 1: 'S2 (sum, 2s)', 2: 'B2 (input, 2s)', 3: 'A2 (input, 2s)', 4: 'S1 (sum, 1s)', 5: 'A1 (input, 1s)', 6: 'B1 (input, 1s)', 7: 'C0 (carry in)', 8: 'GND', 9: 'C4 (carry out)', 10: 'S4 (sum, 8s)', 11: 'B4 (input, 8s)', 12: 'A4 (input, 8s)', 13: 'S3 (sum, 4s)', 14: 'A3 (input, 4s)', 15: 'B3 (input, 4s)', 16: 'VCC (+5 V)' };
+const L293D_PINS = { 1: '1,2EN (enable channel 1)', 2: '1A (input channel 1)', 3: '1Y (output channel 1)', 4: 'GND', 5: 'GND', 6: '2Y (output channel 2)', 7: '2A (input channel 2)', 8: 'VCC2 (motor supply)', 9: '3,4EN (enable channel 2)', 10: '3A (input channel 3)', 11: '3Y (output channel 3)', 12: 'GND', 13: 'GND', 14: '4Y (output channel 4)', 15: '4A (input channel 4)', 16: 'VCC1 (logic supply, +5 V)' };
+const L298N_PINS = { vcc: 'Motor supply (+12 V)', gnd: 'Ground', ena: 'ENA (enable A)', in1: 'IN1 (motor A input 1)', in2: 'IN2 (motor A input 2)', enb: 'ENB (enable B)', in3: 'IN3 (motor B input 1)', in4: 'IN4 (motor B input 2)', out1: 'OUT1 (motor A terminal 1)', out2: 'OUT2 (motor A terminal 2)', out3: 'OUT3 (motor B terminal 1)', out4: 'OUT4 (motor B terminal 2)' };
+const BOARD_TYPES = new Set(['arduino', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico']);
+const isBoard = t => BOARD_TYPES.has(t);
+const isBreadboardType = t => t === 'breadboard' || t === 'miniboard' || t === 'halfboard';
 const LM358_PINS = { 1: 'OUT1', 2: 'IN1−', 3: 'IN1+', 4: 'V− (ground)', 5: 'IN2+', 6: 'IN2−', 7: 'OUT2', 8: 'V+ (supply)' };
 function pinLabel(part, pin) {
   if (part.type === 'lm358') return `Pin ${pin} · ${LM358_PINS[pin] ?? ''}`;
-  if (part.type === 'arduino') {
+  if (isBoard(part.type)) {
     if (/^[da]\d+$/.test(pin)) return `${pin.toUpperCase()} · digital/analog pin`;
     return { '5v': '5 V output', '3v3': '3.3 V output', gnd: 'Ground', vin: 'VIN · power in' }[pin] ?? pin;
   }
@@ -133,6 +190,16 @@ function pinLabel(part, pin) {
   if (part.type === 'rgbled') return { r: 'Red anode (+)', g: 'Green anode (+)', b: 'Blue anode (+)', k: 'Common cathode (−) · longest leg' }[pin] ?? pin;
   if (part.type === 'keypad44') return /^r[1-4]$/.test(pin) ? `Row ${pin[1]}` : `Column ${pin[1]}`;
   if (part.type === 'rotary') return pin === 'common' ? 'Common pin' : `Position ${pin}`;
+  if (part.type === 'timer555') return TIMER555_PINS[pin] ?? pin;
+  if (part.type === 'dff7474') return DFF7474_PINS[pin] ?? pin;
+  if (part.type === 'adder7483') return ADDER7483_PINS[pin] ?? pin;
+  if (part.type === 'l293d') return L293D_PINS[pin] ?? pin;
+  if (part.type === 'l298n') return L298N_PINS[pin] ?? pin;
+  if (part.type === 'seg4') return /^d[1-4]$/.test(pin) ? `Digit ${pin[1]} common` : pin === 'dp' ? 'Decimal point' : `Segment ${pin}`;
+  if (part.type === 'matrix8x8') return pin[0] === 'r' ? `Row ${pin[1]}` : `Column ${pin[1]}`;
+  if (part.type === 'atmega328p') return pin === '7' ? 'VCC (+5 V)' : pin === '8' || pin === '22' ? 'GND' : `Port pin ${pin}`;
+  if (part.type === 'miniboard' || part.type === 'halfboard') return pin;
+  if (part.type === 'stepper') return pin === 'common' ? 'Common (red wire, +)' : `Phase ${pin.toUpperCase()} coil`;
   if (isTransistor(part.type)) return `${PIN_LABEL[pin]} · ${part.type === 'npn' ? 'NPN' : 'PNP'} (flat face towards you, left to right: E, B, C)`;
   if (isDip(part.type)) { const n = DIP_LEVERS[part.type]; const k = +pin <= n ? +pin : 2 * n + 1 - +pin; return `Pin ${pin} · switch ${k}${dipName(part, k - 1)}`; }
   if (part.type === 'sevenseg') {
@@ -512,14 +579,29 @@ let simNodes = null;        // { find, epKey, index } from the last solve: lets 
 function probeVolts(ep) {
   if (!netResult || !simNodes) return null;
   const at = simNodes.index.get(simNodes.find(simNodes.epKey(ep)));
-  const src = [...parts.values()].find(p => p.type === 'supply' || p.type === 'battery') ?? [...parts.values()].find(p => p.type === 'isource');
+  const src = [...parts.values()].find(p => p.type === 'supply' || p.type === 'battery' || p.type === 'aabattery' || p.type === 'usbpower') ?? [...parts.values()].find(p => p.type === 'isource');
   if (at == null || !src) return null;
   const ref = simNodes.index.get(simNodes.find(`P${src.id}:neg`));
   if (ref == null) return null;
   return netResult.V[at] - netResult.V[ref];
 }
 
-const boards = () => [...parts.values()].filter(p => p.type === 'breadboard');
+const holesForBoardCache = new Map();
+function holesForBoard(board) {
+  const t = board.type ?? 'breadboard';
+  if (!holesForBoardCache.has(t)) {
+    const hs = t === 'miniboard' ? layout.holes.filter(h => Math.abs(h.x) <= 8.5 + 1e-6 && Math.abs(h.z) < 6)
+      : t === 'halfboard' ? layout.holes.filter(h => Math.abs(h.x) <= 14.5 + 1e-6)
+      : layout.holes;
+    holesForBoardCache.set(t, { list: hs, keys: new Set(hs.map(h => h.key)) });
+  }
+  return holesForBoardCache.get(t).list;
+}
+function boardHasHole(board, key) {
+  holesForBoard(board);
+  return holesForBoardCache.get(board.type ?? 'breadboard').keys.has(key);
+}
+const boards = () => [...parts.values()].filter(p => isBreadboardType(p.type));
 const pinWorld = (part, pin) => { part.group.updateMatrixWorld(true); return part.pins[pin].getWorldPosition(new THREE.Vector3()); };
 function holeWorld(board, hole, dy = 0) {
   board.group.updateMatrixWorld(true);
@@ -529,7 +611,7 @@ function holeAtWorld(board, p, tol = 0.3) {
   board.group.updateMatrixWorld(true);
   const l = board.group.worldToLocal(p.clone());
   const h = holeByCoord.get(coordKey(l.x, l.z));
-  if (!h || Math.abs(l.x - h.x) > tol || Math.abs(l.z - h.z) > tol || Math.abs(l.y - layout.topY) > 1) return null;
+  if (!h || !boardHasHole(board, h.key) || Math.abs(l.x - h.x) > tol || Math.abs(l.z - h.z) > tol || Math.abs(l.y - layout.topY) > 1) return null;
   return h;
 }
 function holeNear(board, p) {
@@ -541,7 +623,7 @@ function holeNear(board, p) {
   for (let dx = -1; dx <= 1; dx++) {
     for (let dz = -1; dz <= 1; dz++) {
       const h = holeByCoord.get(coordKey(Math.floor(l.x) + 0.5 + dx, Math.floor(l.z) + 0.5 + dz));
-      const d = h ? Math.hypot(l.x - h.x, l.z - h.z) : Infinity;
+      const d = h && boardHasHole(board, h.key) ? Math.hypot(l.x - h.x, l.z - h.z) : Infinity;
       if (d < bestD) { best = h; bestD = d; }
     }
   }
@@ -556,7 +638,7 @@ function refreshPickLists() {
     if (p === placing) continue;
     p.model.traverse(o => {
       if (o.userData.pinRef) pinHits.push(o);
-      else if (o.isMesh && o.userData.partId != null) (p.type === 'breadboard' ? boardMeshes : partMeshes).push(o);
+      else if (o.isMesh && o.userData.partId != null) (isBreadboardType(p.type) ? boardMeshes : partMeshes).push(o);
     });
   }
   for (const w of wires.values()) wireMeshes.push(w.mesh, ...w.ends);
@@ -565,7 +647,6 @@ function refreshPickLists() {
 // =================================================================== parts
 function defaultProps(type) {
   if (type === 'led') return { color: 'red' };
-  if (type === 'arduino') return { modes: {} };
   if (type === 'resistor') return { ohms: 330 };
   if (type === 'switch') return { slide: 'left' };
   if (isDip(type)) return { on: Array(DIP_LEVERS[type]).fill(false) };
@@ -601,6 +682,30 @@ function defaultProps(type) {
   if (type === 'photodiode') return { light: 50 };
   if (type === 'keypad44') return { keys: Array(16).fill(false) };
   if (type === 'rotary') return { position: 1 };
+  if (isBoard(type)) return { modes: {} };
+  if (type === 'timer555' || type === 'dff7474' || type === 'adder7483' || type === 'l293d' || type === 'l298n' || type === 'atmega328p') return {};
+  if (type === 'miniboard' || type === 'halfboard' || type === 'bbps' || type === 'barreljack' || type === 'transformer' || type === 'aabattery' || type === 'usbpower' || type === 'stepper' || type === 'bldc') return {};
+  if (type === 'hcsr04') return { distance: 50 };
+  if (type === 'dht11') return { temp: 24, humidity: 50 };
+  if (type === 'bmp280') return { pressure: 1013 };
+  if (type === 'ds18b20') return { temp: 25 };
+  if (type === 'rotaryencoder') return { turn: 0, pressed: false };
+  if (type === 'joystick') return { x: 50, y: 50, pressed: false };
+  if (type === 'rfid') return { card: false };
+  if (type === 'hcsr501') return { motion: false };
+  if (type === 'hc05') return { connected: false };
+  if (type === 'nrf24') return { link: false };
+  if (type === 'ds3231') return { time: '12:00' };
+  if (type === 'microsd') return { card: false };
+  if (type === 'lcd1602') return { text: 'Hello, CircuitForge!' };
+  if (type === 'lcd2004') return { text: 'Line one\nLine two' };
+  if (type === 'oled096' || type === 'oled130') return { text: 'CircuitForge 3D' };
+  if (type === 'tft24' || type === 'tft35') return { text: 'TFT Ready' };
+  if (type === 'nokia5110') return { text: 'Nokia 5110' };
+  if (type === 'epaper') return { text: 'E-Paper' };
+  if (type === 'seg4') return { common: 'cathode', color: 'red' };
+  if (type === 'matrix8x8') return { color: 'red' };
+  if (type === 'neopixel') return { color: 'red' };
   return {};
 }
 
@@ -631,7 +736,7 @@ function createPart(type, opts = {}) {
   model.traverse(o => {
     if (o.isMesh) {
       const name = o.material.name;
-      if (name === 'LED_Epoxy' || name === 'RGB_Epoxy') {
+      if (name === 'LED_Epoxy' || name === 'RGB_Epoxy' || name === 'NeoPixel_LED') {
         o.material = new THREE.MeshPhysicalMaterial({ roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.9 });
         part.lensMats.push(o.material);
       } else {
@@ -641,7 +746,7 @@ function createPart(type, opts = {}) {
       if (name === 'Resistor_Body') part.bodyMat = o.material;
       const seg = /^Seg_(a|b|c|d|e|f|g|dp)$/.exec(name);
       if (seg) { part.segMats[seg[1]] = o.material; part.segGlow[seg[1]] = 0; }
-      o.castShadow = type !== 'breadboard' || o.name.includes('Body');
+      o.castShadow = !isBreadboardType(type) || o.name.includes('Body');
       o.receiveShadow = true;
       o.userData.partId = id;
     }
@@ -674,6 +779,7 @@ function createPart(type, opts = {}) {
   if (isDip(type)) part.levers?.forEach((o, k) => { o.position.z = dipLeverZ(part, k); });
   if (type === 'ic14' || type === 'ic16') makeChipLabel(part);
   if (type === 'sevenseg') applySegLook(part);
+  if (DISPLAY_TYPES.has(type) || type === 'seg4' || type === 'matrix8x8') initScreen(part, model);
   if (type === 'supply' || type === 'isource') makeSupplyScreen(part);
 
   // floating readout
@@ -682,7 +788,7 @@ function createPart(type, opts = {}) {
   part.meterEl = div;
   part.meter = new CSS2DObject(div);
   part.meter.position.set(0, t.box.max.y + (SOURCES.has(type) ? 1.5 : 1.2), 0);
-  if (type !== 'breadboard') group.add(part.meter);
+  if (!isBreadboardType(type)) group.add(part.meter);
 
   // 2D sprite for flat view
   part.sprite = createPartSprite(part);
@@ -836,7 +942,7 @@ function tryMount(part, x, z) {
 function placePart(part, x, z, commit = true) {
   if (part.group.parent !== scene) scene.attach(part.group);
   part.mount = null;
-  if (part.type === 'breadboard') {
+  if (isBreadboardType(part.type)) {
     setPose(part, Math.round(x), 0, Math.round(z));
     return;
   }
@@ -852,7 +958,7 @@ function placePart(part, x, z, commit = true) {
 function worldPos(part) { return part.group.getWorldPosition(new THREE.Vector3()); }
 
 function rotatePart(part) {
-  if (part.type === 'breadboard') {
+  if (isBreadboardType(part.type)) {
     part.rot = (part.rot + 1) % 4;
     part.group.rotation.y = part.rot * Math.PI / 2;
     for (const p of parts.values()) if (p.mount === part.id) p.rot = (p.rot + 1) % 4;
@@ -866,7 +972,7 @@ function rotatePart(part) {
 }
 /** turn a part the other way round in one go: the battery's + and − post swap sides */
 function flipPart(part) {
-  if (part.type === 'breadboard') {
+  if (isBreadboardType(part.type)) {
     part.rot = (part.rot + 2) % 4;
     part.group.rotation.y = part.rot * Math.PI / 2;
     for (const p of parts.values()) if (p.mount === part.id) p.rot = (p.rot + 2) % 4;
@@ -880,7 +986,7 @@ function flipPart(part) {
 }
 
 function removePart(part) {
-  if (part.type === 'breadboard') {
+  if (isBreadboardType(part.type)) {
     for (const p of [...parts.values()]) {
       if (p.mount === part.id) { const pos = worldPos(p); placePart(p, pos.x, pos.z); }
     }
@@ -982,7 +1088,7 @@ function runInside(p0, p3, x1, x2, z1, z2) {
 function liftOver(p0, p3) {
   let top = -Infinity;
   for (const part of parts.values()) {
-    if (part.type === 'breadboard') continue;
+    if (isBreadboardType(part.type)) continue;
     const b = templates[part.type]?.box;
     if (!b) continue;
     part.model.updateWorldMatrix(true, false);
@@ -1190,8 +1296,8 @@ function connectivity(live) {
   };
   const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); };
   const epKey = ep => (ep.kind === 'hole' ? `B${ep.board}:${ep.hole}` : `P${ep.part}:${ep.pin}`);
-  for (const b of live.filter(p => p.type === 'breadboard')) {
-    for (const h of layout.holes) union(`B${b.id}:${h.key}`, `B${b.id}:G:${h.group}`);
+  for (const b of live.filter(p => isBreadboardType(p.type))) {
+    for (const h of holesForBoard(b)) union(`B${b.id}:${h.key}`, `B${b.id}:G:${h.group}`);
   }
   for (const p of live) {
     if (!p.mount) continue;
@@ -1221,6 +1327,208 @@ const sensorOut = p => {
   return 0;
 };
 
+
+// =================================================================== Phase 3 helpers
+const NEW_PART_TYPES = new Set(['m2560','nano','leonardo','esp32','esp8266','pico','atmega328p','miniboard','halfboard','solderboard','perfboard','protoboard','bbps','jumpers','transformer','timer555','dff7474','adder7483','l293d','l298n','hcsr04','dht11','bmp280','ds18b20','rotaryencoder','joystick','rfid','hcsr501','hc05','nrf24','ds3231','microsd','lcd1602','lcd2004','oled096','oled130','tft24','tft35','nokia5110','epaper','seg4','matrix8x8','stepper','bldc','neopixel','aabattery','usbpower','barreljack']);
+const isExtraType = t => NEW_PART_TYPES.has(t);
+const DISPLAY_TYPES = new Set(['lcd1602','lcd2004','oled096','oled130','tft24','tft35','nokia5110','epaper']);
+const DISPLAY_STYLE = {
+  lcd1602: { bg: '#1b6fa8', fg: '#f2f8ff', dim: '#0c2a3d', size: 30, cols: 16, rows: 2 },
+  lcd2004: { bg: '#1b6fa8', fg: '#f2f8ff', dim: '#0c2a3d', size: 24, cols: 20, rows: 4 },
+  oled096: { bg: '#000000', fg: '#5fd7ff', dim: '#05141c', size: 24, cols: 16, rows: 3 },
+  oled130: { bg: '#000000', fg: '#ffffff', dim: '#05141c', size: 24, cols: 16, rows: 3 },
+  tft24: { bg: '#12203a', fg: '#e8f4ff', dim: '#081018', size: 30, cols: 16, rows: 3 },
+  tft35: { bg: '#12203a', fg: '#e8f4ff', dim: '#081018', size: 32, cols: 16, rows: 3 },
+  nokia5110: { bg: '#c9d4c0', fg: '#1a2a1a', dim: '#8f9a8a', size: 24, cols: 14, rows: 3 },
+  epaper: { bg: '#f2f0e6', fg: '#222222', dim: '#c9c7bd', size: 24, cols: 16, rows: 3 },
+};
+const MOD_CFG = {
+  hcsr04: { pins: ['vcc', 'gnd', 'trig', 'echo'], read: (v) => ({ trig: v('trig') }), outputs: (p, s) => ({ echo: (s.trig ?? 0) > 2 ? 3.3 : 0.05 }) },
+  dht11: { pins: ['vcc', 'gnd', 'out'], read: (v, p) => ({ temp: p.props.temp ?? 24, humidity: p.props.humidity ?? 50 }), outputs: (p, s) => ({ out: 3.3 * Math.max(0, Math.min(1, (s.temp ?? 24) / 60)) }) },
+  ds18b20: { pins: ['vcc', 'gnd', 'out'], read: (v, p) => ({ temp: p.props.temp ?? 25 }), outputs: (p, s) => ({ out: 3.3 * Math.max(0, Math.min(1, ((s.temp ?? 25) + 10) / 95)) }) },
+  bmp280: { pins: ['vcc', 'gnd', 'sda', 'scl'], read: (v, p) => ({ pressure: p.props.pressure ?? 1013 }) },
+  rotaryencoder: { pins: ['vcc', 'gnd', 'clk', 'dt', 'sw'], read: (v, p) => ({ turn: Math.max(0, Math.min(3, Math.round(p.props.turn ?? 0))), pressed: !!p.props.pressed }), outputs: (p, s) => ({ clk: (s.turn === 1 || s.turn === 2) ? 3.3 : 0.05, dt: (s.turn === 2 || s.turn === 3) ? 3.3 : 0.05, sw: s.pressed ? 0.05 : 3.3 }) },
+  joystick: { pins: ['vcc', 'gnd', 'vrx', 'vry', 'sw'], read: (v, p) => ({ x: Math.max(0, Math.min(100, p.props.x ?? 50)), y: Math.max(0, Math.min(100, p.props.y ?? 50)), pressed: !!p.props.pressed }), outputs: (p, s) => ({ vrx: 3.3 * s.x / 100, vry: 3.3 * s.y / 100, sw: s.pressed ? 0.05 : 3.3 }) },
+  rfid: { pins: ['vcc', 'gnd', 'sda', 'sck', 'mosi', 'miso', 'irq', 'rst'], read: (v, p) => ({ card: !!p.props.card }), outputs: (p, s) => ({ irq: s.card ? 0.05 : 3.3 }) },
+  hcsr501: { pins: ['vcc', 'gnd', 'out'], read: (v, p) => ({ motion: !!p.props.motion }), outputs: (p, s) => ({ out: s.motion ? 3.3 : 0.05 }) },
+  hc05: { pins: ['vcc', 'gnd', 'txd', 'rxd', 'state', 'en'], read: (v, p) => ({ connected: !!p.props.connected }), outputs: (p, s) => ({ txd: 3.3, state: s.connected ? 3.3 : 0.05 }) },
+  nrf24: { pins: ['gnd', 'vcc', 'ce', 'csn', 'sck', 'mosi', 'miso', 'irq'], read: (v, p) => ({ link: !!p.props.link }), outputs: (p, s) => ({ irq: s.link ? 3.3 : 0.05 }) },
+  ds3231: { pins: ['32k', 'sqw', 'scl', 'sda', 'vcc', 'gnd'], read: (v, p) => ({ time: String(p.props.time ?? '12:00') }), outputs: (p, s) => ({ sqw: 3.3, '32k': 3.3 }) },
+  microsd: { pins: ['vcc', 'gnd', 'cs', 'mosi', 'clk', 'miso'], read: (v, p) => ({ card: !!p.props.card }) },
+};
+const SEG4_PINS = ['d1', 'd2', 'd3', 'd4', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
+const MATRIX_PINS = [...Array.from({ length: 8 }, (_, i) => `r${i + 1}`), ...Array.from({ length: 8 }, (_, i) => `c${i + 1}`)];
+const EXTRA_OUT_PINS = { l293d: ['3', '6', '11', '14'], l298n: ['out1', 'out2', 'out3', 'out4'] };
+
+function initScreen(part, model) {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 160;
+  const ctx = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  part.screen = { cv, ctx, tex };
+  model.traverse(o => {
+    if (o.isMesh && o.material?.name === 'Display_Screen') {
+      o.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+    }
+  });
+}
+function drawDisplayCanvas(p, powered, r) {
+  const sc = p.screen; if (!sc) return;
+  const ctx = sc.ctx;
+  if (DISPLAY_TYPES.has(p.type)) {
+    const st = DISPLAY_STYLE[p.type];
+    ctx.fillStyle = powered ? st.bg : st.dim;
+    ctx.fillRect(0, 0, 256, 160);
+    ctx.fillStyle = powered ? st.fg : st.dim;
+    ctx.textBaseline = 'middle';
+    const lines = String(p.props.text ?? '').split(/\n/).slice(0, st.rows);
+    const lh = 160 / st.rows;
+    lines.forEach((line, i) => {
+      let size = st.size;
+      ctx.font = `bold ${size}px ui-monospace, Menlo, Consolas, monospace`;
+      while (ctx.measureText(line).width > 244 && size > 8) { size -= 1; ctx.font = `bold ${size}px ui-monospace, Menlo, Consolas, monospace`; }
+      ctx.fillText(line.slice(0, st.cols), 8, lh * (i + 0.5));
+    });
+  } else if (p.type === 'seg4') {
+    ctx.fillStyle = '#0b0b0d'; ctx.fillRect(0, 0, 256, 160);
+    const segs = { a: [0.1, 0, 0.9, 0], b: [1, 0.08, 1, 0.5], c: [1, 0.5, 1, 0.92], d: [0.1, 1, 0.9, 1], e: [0, 0.5, 0, 0.92], f: [0, 0.08, 0, 0.5], g: [0.1, 0.5, 0.9, 0.5] };
+    const col = LED_COLORS[p.props.color]?.hex ?? '#ff3b2f';
+    for (let d = 0; d < 4; d++) {
+      const ox = 12 + d * 60, oy = 18, w = 44, h = 120;
+      const lit = r?.digits?.[d] ?? '';
+      for (const [sKey, [x1, y1, x2, y2]] of Object.entries(segs)) {
+        ctx.strokeStyle = lit.includes(sKey) ? col : '#2a2a30';
+        ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ox + x1 * w, oy + y1 * h); ctx.lineTo(ox + x2 * w, oy + y2 * h); ctx.stroke();
+      }
+    }
+  } else if (p.type === 'matrix8x8') {
+    ctx.fillStyle = '#0b0b0d'; ctx.fillRect(0, 0, 256, 160);
+    const cells = r?.cells ?? [];
+    const col = LED_COLORS[p.props.color]?.hex ?? '#ff3b2f';
+    const cell = 17, ox = 36, oy = 12;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      ctx.fillStyle = cells[r]?.[c] ? col : '#22222a';
+      ctx.beginPath(); ctx.arc(ox + c * cell + cell / 2, oy + r * cell + cell / 2, cell * 0.38, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  sc.tex.needsUpdate = true;
+}
+
+function boardNote(p) {
+  const t = p.type;
+  if (t === 'miniboard') return `<p class="note">A <b>mini breadboard</b> has 170 holes: 17 columns of 5-hole strips (a–e and f–j) with a centre channel, and <b>no power rails</b>. Parts plug into it and snap to its holes exactly like the full-size board. Column numbers shown in tips follow the full-board numbering.</p>`;
+  if (t === 'halfboard') return `<p class="note">A <b>half-size breadboard</b> has 400 holes: 30 columns of 5-hole strips plus shorter + and − power rails along the edges. Parts plug into it and snap to its holes exactly like the full-size board.</p>`;
+  if (t === 'solderboard') return `<p class="note">A <b>solderable breadboard</b> has the same layout as a breadboard but strips are joined permanently with solder. Electrically it is a blank insulating board until you solder parts and wires to its pads.</p>`;
+  if (t === 'perfboard') return `<p class="note">A <b>perfboard</b> is a grid of isolated copper pads. Each hole is independent, so you join them with solder bridges and wires. Shown here as a blank prototyping board.</p>`;
+  if (t === 'protoboard') return `<p class="note">A <b>PCB prototype board</b> is a blank copper-clad board with pre-drilled pads for building a permanent circuit. Nothing is connected yet — it is the physical base you solder parts onto.</p>`;
+  if (t === 'jumpers') return `<p class="note">A <b>jumper wire set</b> holds pre-cut insulated wires with solid ends. Use the <b>wire tool</b> to draw jumpers between any two pins or breadboard holes — each wire in the app behaves like one of these.</p>`;
+  if (t === 'bbps') return `<p class="note">The <b>breadboard power supply module</b> plugs into a breadboard's power rails and feeds them from a DC adapter. Here its <b>5v</b> pin outputs 5 V, its <b>3v3</b> pin outputs 3.3 V and <b>gnd</b> is the shared ground.</p>`;
+  if (t === 'barreljack') return `<p class="note">A <b>DC barrel jack</b> is the socket a wall adapter plugs into. Its two terminals are <b>center (+)</b> and <b>sleeve (−)</b>; wire them to your circuit's input. It does not generate power itself.</p>`;
+  if (t === 'transformer') return `<p class="note">A <b>transformer</b> has two separate windings on one iron core (primary and secondary). It only passes <b>alternating current</b>: at DC the windings are just wire resistance, so no voltage appears on the secondary. Here primary ≈ 40 Ω and secondary ≈ 2 Ω.</p>`;
+  return '';
+}
+
+function extraInspector(p, r, row) {
+  const t = p.type;
+  const slider = (prop, label, unit, min, max, val, step = 1) => `<div class="label">${label}: <span data-sliderlabel="${prop}">${val}${unit}</span></div><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-slider="${prop}" data-unit="${unit}" class="range">`;
+  const boolChip = (prop, label, onText, offText) => `<div class="chips"><button class="chip ${p.props[prop] ? 'sel' : ''}" data-boolprop="${prop}">${p.props[prop] ? onText : offText}</button></div>`;
+  const typeChanges = { m2560: 'Mega 2560', nano: 'Nano', leonardo: 'Leonardo', esp32: 'ESP32 DevKit', esp8266: 'NodeMCU', pico: 'Pico' };
+  if (typeChanges[t]) return `<p class="note">This model uses the same simplified pin header as the Uno in this app — <b>5v, 3v3, gnd, vin</b> plus <b>D0–D13</b> and <b>A0–A5</b> — so programs and circuits behave like the Arduino board. Set each pin to <b>H</b> (drive high), <b>L</b> (pull low) or <b>X</b> (input) exactly like the Uno.</p>`;
+  if (t === 'atmega328p') return row('Supply (pin 7–8)', r.powered ? fmtV(r.voltage ?? 0) : 'Off') + row('GND pins', '8, 22') + `<p class="note">The <b>ATmega328P</b> is the 28-pin microcontroller chip at the heart of the Arduino Uno. It needs about 5 V between VCC (pin 7) and GND (pin 8). Its I/O pins belong to ports B, C and D; flashing a program onto it is what the Arduino IDE does for the Uno board.</p>`;
+  if (['miniboard','halfboard','solderboard','perfboard','protoboard','jumpers','bbps','barreljack','transformer'].includes(t)) return boardNote(p);
+  if (t === 'hcsr04') return slider('distance', 'Distance to object', ' cm', 2, 400, p.props.distance ?? 50) + row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('TRIG input', fmtV(r.trig ?? 0)) + row('ECHO output', `${(r.outs?.echo ?? 0) > 1.5 ? 'HIGH' : 'LOW'} · ${fmtV(r.outs?.echo ?? 0)}`) + `<p class="note">The <b>HC-SR04</b> sends a 40 kHz ultrasonic ping from its left cylinder when <b>TRIG</b> goes HIGH, then holds <b>ECHO</b> HIGH for a time proportional to the distance. Here ECHO goes HIGH whenever TRIG is high while powered, and the distance slider shows the object's range.</p>`;
+  if (t === 'dht11') return slider('temp', 'Temperature', ' °C', 0, 50, p.props.temp ?? 24) + slider('humidity', 'Humidity', ' %', 20, 95, p.props.humidity ?? 50) + row('Supply', r.powered ? 'On' : 'Off') + row('DATA voltage', fmtV(r.outs?.out ?? 0)) + `<p class="note">A <b>DHT11</b> measures temperature and humidity. In real life it sends a digital pulse train on its DATA pin; this simulator represents the DATA pin as an analog voltage that rises with temperature so you can wire it to comparators and pins.</p>`;
+  if (t === 'ds18b20') return slider('temp', 'Temperature', ' °C', -10, 85, p.props.temp ?? 25) + row('Supply', r.powered ? 'On' : 'Off') + row('OUT voltage', fmtV(r.outs?.out ?? 0)) + `<p class="note">The <b>DS18B20</b> is a digital thermometer (1-Wire bus, −55 to +125 °C, 0.5 °C steps). Its OUT voltage here maps −10 °C to 0 V and +85 °C to 3.3 V so you can feed it into an analog input or comparator.</p>`;
+  if (t === 'bmp280') return slider('pressure', 'Pressure', ' hPa', 900, 1100, p.props.pressure ?? 1013) + row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Reading', `${p.props.pressure ?? 1013} hPa`) + `<p class="note">The <b>BMP280</b> measures barometric pressure over I²C (SDA/SCL). Sea-level pressure is about 1013 hPa; higher pressure usually means fair weather, lower pressure means storms.</p>`;
+  if (t === 'rotaryencoder') return `<div class="label">Quadrature step (turn the knob)</div><div class="chips">${[0,1,2,3].map(n => `<button class="chip ${(r.turn ?? 0) === n ? 'sel' : ''}" data-enc="${n}">${n}</button>`).join('')}</div>` + `<div class="label">Push switch</div>` + boolChip('pressed', 'pressed', 'Pressed', 'Released') + row('Supply', r.powered ? 'On' : 'Off') + row('CLK / DT', `${fmtV(r.outs?.clk ?? 0)} / ${fmtV(r.outs?.dt ?? 0)}`) + row('SW', `${(r.outs?.sw ?? 0) < 1.5 ? 'LOW · pressed' : 'HIGH'}`) + `<p class="note">A <b>rotary encoder</b> outputs two square waves (CLK and DT) 90° out of phase as you turn it. By checking which changes first, a microcontroller knows the direction. The push switch (SW) is active low.</p>`;
+  if (t === 'joystick') return slider('x', 'X axis', '%', 0, 100, p.props.x ?? 50) + slider('y', 'Y axis', '%', 0, 100, p.props.y ?? 50) + `<div class="label">Push switch</div>` + boolChip('pressed', 'pressed', 'Pressed', 'Released') + row('Supply', r.powered ? 'On' : 'Off') + row('VRX / VRY', `${fmtV(r.outs?.vrx ?? 0)} / ${fmtV(r.outs?.vry ?? 0)}`) + row('SW', `${(r.outs?.sw ?? 0) < 1.5 ? 'LOW · pressed' : 'HIGH'}`) + `<p class="note">The <b>joystick module</b> is two potentiometers (X and Y) plus a push switch. At rest each axis outputs half the supply (~1.65 V); moving the stick swings VRX or VRY toward 0 V or 3.3 V.</p>`;
+  if (t === 'rfid') return `<div class="label">RFID card</div>` + boolChip('card', 'card', 'Card present', 'No card') + row('Supply (3.3 V)', r.powered ? 'On' : 'Off (needs 3 V+)') + row('IRQ', `${(r.outs?.irq ?? 0) < 1.5 ? 'LOW · card read' : 'HIGH'}`) + `<p class="note">The <b>RC522</b> reads 13.56 MHz RFID tags and talks over SPI (SDA/SCK/MOSI/MISO). When a tag comes close it pulls <b>IRQ</b> LOW and sends its ID. It needs 3.3 V power.</p>`;
+  if (t === 'hcsr501') return `<div class="label">Sensing</div>` + boolChip('motion', 'motion', 'Motion detected', 'No motion') + row('Supply', r.powered ? 'On' : 'Off') + row('OUT', `${(r.outs?.out ?? 0) > 1.5 ? 'HIGH · motion' : 'LOW · clear'}`) + `<p class="note">The <b>HC-SR501</b> is a PIR motion module with a large white Fresnel dome, adjustable sensitivity and delay pots. Its output goes <b>HIGH (3.3 V)</b> while it sees warm motion.</p>`;
+  if (t === 'hc05') return `<div class="label">Bluetooth link</div>` + boolChip('connected', 'connected', 'Paired', 'Not paired') + row('Supply', r.powered ? 'On' : 'Off') + row('TXD / STATE', `${fmtV(r.outs?.txd ?? 0)} / ${fmtV(r.outs?.state ?? 0)}`) + `<p class="note">The <b>HC-05</b> is a serial Bluetooth module: it bridges UART (TXD/RXD) to a wireless link. STATE goes HIGH when another device is paired.</p>`;
+  if (t === 'nrf24') return `<div class="label">Radio link</div>` + boolChip('link', 'link', 'Linked', 'No link') + row('Supply', r.powered ? 'On' : 'Off') + row('IRQ', `${(r.outs?.irq ?? 0) > 1.5 ? 'HIGH · data ready' : 'LOW'}`) + `<p class="note">The <b>NRF24L01</b> is a 2.4 GHz SPI radio transceiver for short-range wireless links between boards. IRQ goes HIGH here when its link is up.</p>`;
+  if (t === 'ds3231') return `<div class="label">Time</div><div class="chips"><input data-textprop="time" maxlength="8" value="${esc(String(p.props.time ?? '12:00'))}" style="width:90px"></div>` + row('Supply', r.powered ? 'On' : 'Off') + row('SQW / 32K', `${fmtV(r.outs?.sqw ?? 0)} / ${fmtV(r.outs?.['32k'] ?? 0)}`) + `<p class="note">The <b>DS3231</b> is a temperature-compensated real-time clock with a coin-cell backup. It talks I²C (SDA/SCL) and can output a 1 Hz square wave on SQW and a 32.768 kHz clock on 32K.</p>`;
+  if (t === 'microsd') return `<div class="label">Card</div>` + boolChip('card', 'card', 'Card inserted', 'No card') + row('Supply', r.powered ? 'On' : 'Off') + `<p class="note">A <b>MicroSD card module</b> lets a microcontroller read and write files over SPI (CS, MOSI, CLK, MISO). It needs 3.3 V on its logic pins.</p>`;
+  if (DISPLAY_TYPES.has(t)) {
+    return `<div class="label">Text to show</div><div class="chips"><input data-textprop="text" maxlength="60" value="${esc(String(p.props.text ?? ''))}" style="width:100%"></div>` + row('Supply', r.powered ? 'On' : 'Off (needs 3 V+)') + row('Interface', 'I²C · SDA / SCL') + `<p class="note">This <b>${esc(INFO[t].name)}</b> turns on when powered through VCC and GND and shows the text above on its screen. Real modules receive their pixels over I²C/SPI from a microcontroller; edit the text here to preview what the display would show.</p>`;
+  }
+  if (t === 'seg4') {
+    const digits = (r.digits ?? []).map(d => d || ' ').join(' ');
+    return `<div class="label">Type</div><div class="chips">${['anode', 'cathode'].map(c => `<button class="chip ${c === p.props.common ? 'sel' : ''}" data-s4common="${c}">Common ${c}</button>`).join('')}</div>` + `<div class="label">Color</div><div class="swatches">${Object.entries(LED_COLORS).map(([k, c]) => `<div class="swatch ${k === p.props.color ? 'sel' : ''}" data-s4color="${k}" title="${c.label}" style="background:${c.hex}"></div>`).join('')}</div>` + row('Digits lit', digits.trim() || 'none') + row('Total current', fmtI(r.current ?? 0)) + `<p class="note">A <b>4-digit 7-segment display</b> shares segments a–g and dp across all four digits; pins D1–D4 choose which digit is active. Drive a segment pin HIGH and a digit pin LOW (common cathode) with resistors to light it. With 12 pins you only need 4 resistors, but a real display is scanned digit by digit very fast.</p>`;
+  }
+  if (t === 'matrix8x8') {
+    return `<div class="label">Color</div><div class="swatches">${Object.entries(LED_COLORS).map(([k, c]) => `<div class="swatch ${k === p.props.color ? 'sel' : ''}" data-mxcolor="${k}" title="${c.label}" style="background:${c.hex}"></div>`).join('')}</div>` + row('LEDs lit', r.lit ?? 0) + row('Total current', fmtI(r.current ?? 0)) + `<p class="note">An <b>8×8 LED matrix</b> has 64 LEDs at the crossings of 8 row pins and 8 column pins. Driving a row HIGH and a column LOW lights that dot. Like a keypad, multiplexing lets 16 pins control 64 LEDs.</p>`;
+  }
+  if (t === 'timer555') {
+    return row('Supply (pin 8)', r.powered ? fmtV(r.vcc ?? 0) : 'Off') + row('Output (pin 3)', r.high ? 'HIGH' : 'LOW') + row('Output voltage', fmtV(r.voltage ?? 0)) + row('Trigger / Threshold', `${fmtV(r.trig ?? 0)} / ${fmtV(r.thresh ?? 0)}`) + row('Discharge (pin 7)', r.high ? 'Open' : 'Pulling to GND') + `<p class="note">The <b>555 timer</b> compares its TRIGGER and THRESHOLD pins with 1/3 and 2/3 of its supply. A LOW on TRIG sets the output HIGH; when THRESHOLD rises above 2/3 VCC the output goes LOW and the open-collector DISCHARGE pin pulls to ground. Reset (pin 4) active LOW forces the output LOW. In this static simulator it works as a latching threshold detector — add an RC network to build real flashers and one-shots.</p>`;
+  }
+  if (t === 'dff7474') {
+    return row('Supply (pin 14)', r.powered ? fmtV(r.vcc ?? 0) : 'Off') + row('Flip-flop 1', `D = ${r.d1 ? 1 : 0} · CLK = ${r.clk1 ? 1 : 0} · Q = ${r.q1 ? 1 : 0}`) + row('Flip-flop 2', `D = ${r.d2 ? 1 : 0} · CLK = ${r.clk2 ? 1 : 0} · Q = ${r.q2 ? 1 : 0}`) + `<p class="note">The <b>7474</b> holds two D-type flip-flops. It stores the value on D: when the clock is HIGH the stored bit follows D, and when the clock goes LOW the value is frozen on Q (with Q̄ always inverted). Active-low PRESET sets Q = 1 and active-low CLEAR resets Q = 0. This simulator uses a level-sensitive model so you can watch bits being captured.</p>`;
+  }
+  if (t === 'adder7483') {
+    return row('Supply (pin 16)', r.powered ? fmtV(r.vcc ?? 0) : 'Off') + row('Inputs A / B', `${r.a ?? 0} + ${r.b ?? 0} + carry ${r.cin ?? 0}`) + row('Result', `${r.sum ?? 0} (C4 = ${r.cout ?? 0})`) + `<p class="note">The <b>7483 / 74LS283</b> adds two 4-bit binary numbers A and B plus carry-in C0 and outputs the 4-bit sum S1–S4 and carry-out C4. Pin numbers follow the 74LS283: A1–A4 = 5, 3, 14, 12; B1–B4 = 6, 2, 15, 11; C0 = 7; S1–S4 = 4, 1, 13, 10; C4 = 9.</p>`;
+  }
+  if (t === 'l293d') {
+    return row('Logic supply (pin 16)', r.powered ? fmtV(r.vcc1 ?? 0) : 'Off') + row('Motor supply (pin 8)', fmtV(r.vcc2 ?? 0)) + row('Channel 1', `${r.outs?.[0] === 1 ? 'OUT1 HIGH' : r.outs?.[0] === 0 ? 'OUT1 LOW' : 'off'}, ${r.outs?.[1] === 1 ? 'OUT2 HIGH' : r.outs?.[1] === 0 ? 'OUT2 LOW' : 'off'}`) + row('Channel 2', `${r.outs?.[2] === 1 ? 'OUT3 HIGH' : r.outs?.[2] === 0 ? 'OUT3 LOW' : 'off'}, ${r.outs?.[3] === 1 ? 'OUT4 HIGH' : r.outs?.[3] === 0 ? 'OUT4 LOW' : 'off'}`) + `<p class="note">The <b>L293D</b> contains four half-H-bridges forming two DC motor channels. With enable 1,2EN (pin 1) HIGH, OUT1 follows 1A and OUT2 follows 2A; with 3,4EN (pin 9) HIGH, OUT3 follows 3A and OUT4 follows 4A. Outputs switch the motor supply on pin 8. Set IN1 = H, IN2 = L to spin a motor forward; swap them to reverse; both same to brake.</p>`;
+  }
+  if (t === 'l298n') {
+    return row('Motor supply (VCC)', fmtV(r.vcc ?? 0)) + row('Channel A', `${r.outs?.[0] === 1 ? 'OUT1 HIGH' : r.outs?.[0] === 0 ? 'OUT1 LOW' : 'off'}, ${r.outs?.[1] === 1 ? 'OUT2 HIGH' : r.outs?.[1] === 0 ? 'OUT2 LOW' : 'off'}`) + row('Channel B', `${r.outs?.[2] === 1 ? 'OUT3 HIGH' : r.outs?.[2] === 0 ? 'OUT3 LOW' : 'off'}, ${r.outs?.[3] === 1 ? 'OUT4 HIGH' : r.outs?.[3] === 0 ? 'OUT4 LOW' : 'off'}`) + `<p class="note">The <b>L298N module</b> is a dual H-bridge for DC or stepper motors. ENA enables motor A, ENB enables motor B (pulled HIGH by default). With ENA high, OUT1/OUT2 follow IN1/IN2 and switch the motor supply (VCC, typically 9–12 V); IN1 = H and IN2 = L drives the motor one way, the reverse drives it the other way. Connect the motor between OUT1 and OUT2.</p>`;
+  }
+  if (t === 'stepper') {
+    return row('Phases energised', (r.phases ?? []).filter(Boolean).join(', ') || 'none') + row('Coil current', fmtI(r.current ?? 0)) + row('Common', 'Red wire · +') + `<p class="note">This <b>unipolar stepper motor</b> has four coils sharing a common positive lead. Energising a phase pulls its coil to ground through the driver (a ULN2003/L293D). In real life the phases switch in sequence A-B-C-D to step the rotor; here energised coils hold their phases on.</p>`;
+  }
+  if (t === 'bldc') {
+    return row('State', r.on ? 'Spinning' : 'Stopped') + row('Current', fmtI(r.current ?? 0)) + `<p class="note">A <b>brushless DC motor</b> has three phase windings (A, B, C) and no brushes: an electronic speed controller switches the phases in sequence. Here its star-connected windings show conduction when a phase is powered.</p>`;
+  }
+  if (t === 'neopixel') {
+    return `<div class="label">Color</div><div class="swatches">${Object.entries(LED_COLORS).map(([k, c]) => `<div class="swatch ${k === p.props.color ? 'sel' : ''}" data-neocolor="${k}" title="${c.label}" style="background:${c.hex}"></div>`).join('')}</div>` + row('Supply', r.powered ? fmtV(r.voltage ?? 0) : 'Off') + row('DIN signal', fmtV(r.din ?? 0)) + row('State', r.on ? 'Lit' : 'Dark') + `<p class="note">A <b>NeoPixel strip</b> has individually addressable RGB LEDs on one data line (DIN). Each pixel latches the colour it receives and passes the rest along. Give it 5 V on VCC/GND and a data signal on DIN above 1.5 V to light the strip.</p>`;
+  }
+  if (t === 'aabattery') return row('Voltage', fmtV(r.voltage ?? 0)) + row('Current', fmtI(r.current ?? 0)) + `<p class="note">Two AA cells in series give about <b>3 V</b>. The red wire is <b>+</b> and the black wire is <b>−</b>.</p>`;
+  if (t === 'usbpower') return row('Voltage', fmtV(r.voltage ?? 0)) + row('Current', fmtI(r.current ?? 0)) + `<p class="note">A USB wall adapter supplies a steady <b>5 V</b> at up to about 1 A — the same supply the Arduino Uno uses.</p>`;
+  return '';
+}
+
+function extraMeter(p, r, el, tag) {
+  const t = p.type;
+  if (isBoard(t) && t !== 'arduino') { /* handled by isBoard branch, but label uses board name there */ }
+  const hide = () => { el.style.display = 'none'; };
+  if (t === 'atmega328p') { el.textContent = `${tag}${r.powered ? 'powered' : 'no power'}`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (['miniboard','halfboard','solderboard','perfboard','protoboard','jumpers','barreljack'].includes(t)) { hide(); return; }
+  if (t === 'bbps') { el.textContent = `${tag}5 V / 3.3 V`; el.classList.add('on'); return; }
+  if (t === 'transformer') { el.textContent = `${tag}AC only · sec ${fmtV(Math.abs(r.sec ?? 0))}`; return; }
+  if (t === 'timer555') { el.textContent = r.powered ? `${tag}OUT ${r.high ? 'HIGH' : 'LOW'}` : `${tag}no power`; el.classList.add(r.powered ? 'on' : 'bad'); return; }
+  if (t === 'dff7474') { el.textContent = r.powered ? `${tag}Q1=${r.q1 ? 1 : 0} Q2=${r.q2 ? 1 : 0}` : `${tag}no power`; el.classList.add(r.powered ? 'on' : 'bad'); return; }
+  if (t === 'adder7483') { el.textContent = r.powered ? `${tag}sum ${r.sum ?? 0}` : `${tag}no power`; el.classList.add(r.powered ? 'on' : 'bad'); return; }
+  if (t === 'l293d' || t === 'l298n') {
+    const o = r.outs ?? [];
+    el.textContent = `${tag}A: ${o[0] === 1 ? 'H' : o[0] === 0 ? 'L' : '-'}${o[1] === 1 ? 'H' : o[1] === 0 ? 'L' : '-'} · B: ${o[2] === 1 ? 'H' : o[2] === 0 ? 'L' : '-'}${o[3] === 1 ? 'H' : o[3] === 0 ? 'L' : '-'}`;
+    if (o.some(x => x != null)) el.classList.add('on');
+    return;
+  }
+  if (t === 'hcsr04') { el.textContent = `${tag}${(r.outs?.echo ?? 0) > 1.5 ? 'echo HIGH' : r.powered ? 'idle' : 'no power'}`; if (!r.powered) el.classList.add('bad'); else if ((r.outs?.echo ?? 0) > 1.5) el.classList.add('on'); return; }
+  if (t === 'dht11') { el.textContent = r.powered ? `${tag}${p.props.temp}°C · ${p.props.humidity}%` : `${tag}no power`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'ds18b20') { el.textContent = r.powered ? `${tag}${p.props.temp} °C` : `${tag}no power`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'bmp280') { el.textContent = r.powered ? `${tag}${p.props.pressure} hPa` : `${tag}no power`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'rotaryencoder') { el.textContent = `${tag}${r.powered ? `step ${r.turn ?? 0}${r.pressed ? ' · pressed' : ''}` : 'no power'}`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'joystick') { el.textContent = r.powered ? `${tag}X ${fmtV(r.outs?.vrx ?? 0)} · Y ${fmtV(r.outs?.vry ?? 0)}` : `${tag}no power`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'rfid') { el.textContent = r.powered ? `${tag}${p.props.card ? 'card read' : 'no card'}` : `${tag}no power`; if (!r.powered) el.classList.add('bad'); else if (p.props.card) el.classList.add('on'); return; }
+  if (t === 'hcsr501') { el.textContent = `${tag}${(r.outs?.out ?? 0) > 1.5 ? 'MOTION' : 'clear'}`; if ((r.outs?.out ?? 0) > 1.5) el.classList.add('on'); return; }
+  if (t === 'hc05') { el.textContent = `${tag}${r.powered ? (p.props.connected ? 'paired' : 'ready') : 'no power'}`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'nrf24') { el.textContent = r.powered ? `${tag}${p.props.link ? 'linked' : 'listening'}` : `${tag}no power`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'ds3231') { el.textContent = r.powered ? `${tag}${p.props.time ?? '12:00'}` : `${tag}no power`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (t === 'microsd') { el.textContent = `${tag}${r.powered ? (p.props.card ? 'card inserted' : 'no card') : 'no power'}`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
+  if (DISPLAY_TYPES.has(t)) { el.textContent = r.powered ? `${tag}on` : `${tag}off`; if (r.powered) el.classList.add('on'); return; }
+  if (t === 'seg4') { el.textContent = r.lit ? `${tag}${(r.digits ?? []).map(d => d || ' ').join(' ')}` : `${tag}dark`; if (r.lit) el.classList.add('on'); return; }
+  if (t === 'matrix8x8') { el.textContent = `${tag}${r.lit ?? 0} LEDs`; if (r.lit) el.classList.add('on'); return; }
+  if (t === 'stepper') { el.textContent = r.on ? `${tag}holding ${(r.phases ?? []).map((v, i) => v ? 'ABCD'[i] : '').join('')}` : `${tag}free`; if (r.on) el.classList.add('on'); return; }
+  if (t === 'bldc') { el.textContent = r.on ? `${tag}spinning ${fmtI(Math.abs(r.current ?? 0))}` : `${tag}stopped`; if (r.on) el.classList.add('on'); return; }
+  if (t === 'neopixel') { el.textContent = r.on ? `${tag}lit` : `${tag}dark`; if (r.on) el.classList.add('on'); return; }
+  if (t === 'aabattery' || t === 'usbpower') { /* handled by SOURCES branch */ return; }
+  extraUnknownMeter(p, r, el, tag);
+}
+let extraUnknownMeter = () => {};
+
 function runSim() {
   const live = [...parts.values()].filter(p => p !== placing);
   const { find, union, epKey } = connectivity(live);
@@ -1240,7 +1548,7 @@ function runSim() {
     if (p.type === 'battery') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.battery.rInternal, E: SPECS.battery.voltage });
     if (p.type === 'supply') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / (p.props.ideal ? 1e-4 : SPECS.supply.rInternal), E: p.props.volts });
     if (p.type === 'isource') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.isource.rParallel, E: 0, I: p.props.amps });
-    if (p.type === 'arduino') {
+    if (isBoard(p.type)) {
       const g = pn(p, 'gnd');
       base.push({ id: `${id}_5v`, a: pn(p, '5v'), b: g, G: 1 / SPECS.arduino.r5, E: 5.0 });
       base.push({ id: `${id}_3v3`, a: pn(p, '3v3'), b: g, G: 1 / SPECS.arduino.r33, E: 3.3 });
@@ -1313,6 +1621,73 @@ function runSim() {
       for (const pin of ['vcc', 'gnd', 'in', 'com', 'no', 'nc']) pn(p, pin);
       base.push({ id: `ri${id}`, a: pn(p, 'in'), b: pn(p, 'gnd'), G: 1 / SPECS.relay.rIn, E: 0 });
     }
+    if (MOD_CFG[p.type]) {
+      for (const pin of MOD_CFG[p.type].pins) pn(p, pin);
+      const pulls = { hcsr04: ['trig'], hc05: ['rxd', 'en'], nrf24: ['ce', 'csn', 'sck', 'mosi'], microsd: ['cs', 'mosi', 'clk'], bmp280: ['sda', 'scl'], ds3231: ['scl', 'sda'], rfid: ['sda', 'sck', 'mosi', 'miso', 'rst'], nokia5110: [] }[p.type];
+      if (pulls) for (const pin of pulls) base.push({ id: `md${p.id}_${pin}`, a: pn(p, pin), b: pn(p, 'gnd'), G: 1 / 100000, E: 0 });
+    }
+    if (p.type === 'aabattery') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.aabattery.rInternal, E: 3.0 });
+    if (p.type === 'usbpower') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.supply.rInternal, E: 5.0 });
+    if (p.type === 'barreljack') { pn(p, 'center'); pn(p, 'sleeve'); }
+    if (p.type === 'bbps') {
+      pn(p, '5v'); pn(p, '3v3'); pn(p, 'gnd');
+      base.push({ id: `b5${p.id}`, a: pn(p, '5v'), b: pn(p, 'gnd'), G: 1 / 0.1, E: 5.0 });
+      base.push({ id: `b3${p.id}`, a: pn(p, '3v3'), b: pn(p, 'gnd'), G: 1 / 0.15, E: 3.3 });
+    }
+    if (p.type === 'transformer') {
+      pn(p, 'pri1'); pn(p, 'pri2'); pn(p, 'sec1'); pn(p, 'sec2');
+      base.push({ id, a: pn(p, 'pri1'), b: pn(p, 'pri2'), G: 1 / SPECS.transformer.rPri, E: 0 });
+      base.push({ id: `s${p.id}`, a: pn(p, 'sec1'), b: pn(p, 'sec2'), G: 1 / SPECS.transformer.rSec, E: 0 });
+    }
+    if (p.type === 'atmega328p') {
+      for (let k = 1; k <= 28; k++) pn(p, String(k));
+      base.push({ id: `g${p.id}`, a: pn(p, '8'), b: pn(p, '22'), G: 1 / 0.01, E: 0 });
+      base.push({ id, a: pn(p, '7'), b: pn(p, '8'), G: 1 / 1000, E: 0 });
+    }
+    if (p.type === 'timer555' || p.type === 'dff7474' || p.type === 'adder7483') for (const pin of Object.keys(p.pins)) pn(p, pin);
+    if (p.type === 'l293d') {
+      for (let k = 1; k <= 16; k++) pn(p, String(k));
+      for (const g of ['5', '12', '13']) base.push({ id: `g${p.id}_${g}`, a: pn(p, '4'), b: pn(p, g), G: 1 / 0.01, E: 0 });
+      for (const ip of ['1', '2', '7', '9', '10', '15']) base.push({ id: `pd${p.id}_${ip}`, a: pn(p, ip), b: pn(p, '4'), G: 1 / 100000, E: 0 });
+    }
+    if (p.type === 'l298n') {
+      for (const pin of ['vcc', 'gnd', 'ena', 'in1', 'in2', 'enb', 'in3', 'in4', 'out1', 'out2', 'out3', 'out4']) pn(p, pin);
+      for (const ip of ['in1', 'in2', 'in3', 'in4']) base.push({ id: `pd${p.id}_${ip}`, a: pn(p, ip), b: pn(p, 'gnd'), G: 1 / 100000, E: 0 });
+      for (const ep of ['ena', 'enb']) base.push({ id: `pu${p.id}_${ep}`, a: pn(p, 'vcc'), b: pn(p, ep), G: 1 / 10000, E: 0 });
+    }
+    if (DISPLAY_TYPES.has(p.type)) { pn(p, 'vcc'); pn(p, 'gnd'); pn(p, 'sda'); pn(p, 'scl'); }
+    if (p.type === 'seg4') {
+      for (const pin of SEG4_PINS) pn(p, pin);
+      const vf = LED_COLORS[p.props.color]?.vf ?? 1.8;
+      for (const d of ['1', '2', '3', '4']) for (const s of SEGS) {
+        const [a, b] = p.props.common === 'anode' ? [pn(p, 'd' + d), pn(p, s)] : [pn(p, s), pn(p, 'd' + d)];
+        base.push({ id: `g${p.id}_${d}_${s}`, a, b, G: 1 / SPECS.led.rs, E: vf, diode: true });
+      }
+    }
+    if (p.type === 'matrix8x8') {
+      for (const pin of MATRIX_PINS) pn(p, pin);
+      const vf = LED_COLORS[p.props.color]?.vf ?? 1.8;
+      for (let r = 1; r <= 8; r++) for (let c = 1; c <= 8; c++) {
+        base.push({ id: `x${p.id}_${r}_${c}`, a: pn(p, `r${r}`), b: pn(p, `c${c}`), G: 1 / SPECS.led.rs, E: vf, diode: true });
+      }
+    }
+    if (p.type === 'stepper') {
+      pn(p, 'common');
+      for (const ph of ['a', 'b', 'c', 'd']) {
+        pn(p, ph);
+        base.push({ id: `st${p.id}_${ph}`, a: pn(p, ph), b: pn(p, 'common'), G: 1 / SPECS.stepper.rPhase, E: 0 });
+      }
+    }
+    if (p.type === 'bldc') {
+      for (const ph of ['a', 'b', 'c']) {
+        pn(p, ph);
+        base.push({ id: `bl${p.id}_${ph}`, a: pn(p, ph), b: pn(p, '_star'), G: 1 / SPECS.bldc.rPhase, E: 0 });
+      }
+    }
+    if (p.type === 'neopixel') {
+      pn(p, 'vcc'); pn(p, 'gnd'); pn(p, 'din');
+      base.push({ id: `nd${p.id}`, a: pn(p, 'din'), b: pn(p, 'gnd'), G: 1 / 100000, E: 0 });
+    }
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
     if (p.type === 'switch' || p.type === 'toggle') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
     if (p.type === 'rotary') {
@@ -1359,6 +1734,16 @@ function runSim() {
   for (const p of sensors) p.state = { on: false };
   const relays = live.filter(p => p.type === 'relay');
   for (const p of relays) p.state = { on: false };
+  const mods = live.filter(p => MOD_CFG[p.type]);
+  for (const p of mods) p.state = {};
+  const timers = live.filter(p => p.type === 'timer555');
+  for (const p of timers) p.state = { on: false, q: false, vcc: 5 };
+  const flops = live.filter(p => p.type === 'dff7474');
+  for (const p of flops) p.state = { pwr: false, q1: false, q2: false, vcc: 5 };
+  const adders = live.filter(p => p.type === 'adder7483');
+  for (const p of adders) p.state = { pwr: false, outs: null, vcc: 5 };
+  const drivers = live.filter(p => p.type === 'l293d' || p.type === 'l298n');
+  for (const p of drivers) p.state = { outs: [null, null, null, null] };
   for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
   let res;
   for (let pass = 0; pass < 16; pass++) {
@@ -1397,6 +1782,48 @@ function runSim() {
     for (const p of relays) {
       els.push({ id: `rc${p.id}`, a: pn(p, 'com'), b: pn(p, p.state.on ? 'no' : 'nc'), G: 1 / SPECS.relay.rOn, E: 0 });
       if (p.state.on) els.push({ id: `rl${p.id}`, a: pn(p, 'vcc'), b: pn(p, 'gnd'), G: 1 / SPECS.relay.rCoil, E: 0 });
+    }
+    for (const p of mods) {
+      const cfg = MOD_CFG[p.type];
+      if (!p.state?.on || !cfg.outputs) continue;
+      const outs = cfg.outputs(p, p.state);
+      for (const [pin, volt] of Object.entries(outs)) els.push({ id: `mo${p.id}_${pin}`, a: pn(p, pin), b: pn(p, 'gnd'), G: 1 / SPECS.sensor.rOut, E: volt });
+    }
+    for (const p of timers) {
+      els.push({ id: `tq${p.id}`, a: pn(p, '8'), b: pn(p, '1'), G: 1 / 10000, E: 0 });
+      if (p.state.on) {
+        const vcc = p.state.vcc ?? 5;
+        els.push({ id: `to${p.id}`, a: pn(p, '3'), b: pn(p, '1'), G: 1 / SPECS.timer555.rOut, E: p.state.q ? Math.max(0, vcc - 0.25) : 0.1 });
+        if (!p.state.q) els.push({ id: `td${p.id}`, a: pn(p, '7'), b: pn(p, '1'), G: 1 / SPECS.timer555.rDis, E: 0.1 });
+      }
+    }
+    for (const p of flops) {
+      els.push({ id: `fq${p.id}`, a: pn(p, '14'), b: pn(p, '7'), G: 1 / 8000, E: 0 });
+      if (p.state.pwr) {
+        const vh = Math.max(0, (p.state.vcc ?? 5) - 0.25);
+        els.push({ id: `fa${p.id}_1`, a: pn(p, '5'), b: pn(p, '7'), G: 1 / SPECS.flop7474.rOut, E: p.state.q1 ? vh : 0.1 });
+        els.push({ id: `fa${p.id}_2`, a: pn(p, '6'), b: pn(p, '7'), G: 1 / SPECS.flop7474.rOut, E: p.state.q1 ? 0.1 : vh });
+        els.push({ id: `fa${p.id}_3`, a: pn(p, '9'), b: pn(p, '7'), G: 1 / SPECS.flop7474.rOut, E: p.state.q2 ? vh : 0.1 });
+        els.push({ id: `fa${p.id}_4`, a: pn(p, '8'), b: pn(p, '7'), G: 1 / SPECS.flop7474.rOut, E: p.state.q2 ? 0.1 : vh });
+      }
+    }
+    for (const p of adders) {
+      els.push({ id: `aq${p.id}`, a: pn(p, '16'), b: pn(p, '8'), G: 1 / 8000, E: 0 });
+      if (p.state.pwr && p.state.outs) {
+        const vh = Math.max(0, (p.state.vcc ?? 5) - 0.25);
+        for (const [pin, hi] of p.state.outs) els.push({ id: `ao${p.id}_${pin}`, a: pn(p, String(pin)), b: pn(p, '8'), G: 1 / SPECS.adder7483.rOut, E: hi ? vh : 0.1 });
+      }
+    }
+    for (const p of drivers) {
+      const outs = EXTRA_OUT_PINS[p.type];
+      const gnd = p.type === 'l293d' ? '4' : 'gnd';
+      const vcc = p.type === 'l293d' ? '8' : 'vcc';
+      if (p.type === 'l293d') els.push({ id: `dq${p.id}`, a: pn(p, '16'), b: gnd, G: 1 / 8000, E: 0 });
+      for (let k = 0; k < 4; k++) {
+        const stv = p.state?.outs?.[k];
+        if (stv === 1) els.push({ id: `do${p.id}_${k}`, a: pn(p, vcc), b: pn(p, outs[k]), G: 1 / SPECS.driver.rOn, E: 0 });
+        else if (stv === 0) els.push({ id: `do${p.id}_${k}`, a: pn(p, outs[k]), b: pn(p, gnd), G: 1 / SPECS.driver.rOn, E: 0 });
+      }
     }
     for (const p of opamps) {
       els.push({ id: `oq${p.id}`, a: pn(p, '8'), b: pn(p, '4'), G: 1 / 5000, E: 0 });
@@ -1463,6 +1890,85 @@ function runSim() {
       if (on !== !!p.state?.on) changed = true;
       p.state = { on };
     }
+    for (const p of mods) {
+      const cfg = MOD_CFG[p.type];
+      const vin = res.V[pn(p, 'vcc')] - res.V[pn(p, 'gnd')];
+      const on = vin > (cfg.vMin ?? SPECS.sensor.vMin);
+      const read = cfg.read ? cfg.read(pin => res.V[pn(p, pin)] - res.V[pn(p, 'gnd')], p) : {};
+      const prev = p.state || {};
+      if (on !== !!prev.on) changed = true;
+      for (const [k, v] of Object.entries(read)) if (prev[k] !== v) changed = true;
+      p.state = { on, ...read };
+    }
+    for (const p of timers) {
+      const v = pin => res.V[pn(p, pin)] - res.V[pn(p, '1')];
+      const vcc = v('8');
+      const powered = vcc > SPECS.timer555.vMin;
+      const prev = p.state || {};
+      let q = false;
+      if (powered) {
+        if (v('4') < 1.0) q = false;
+        else if (v('2') < vcc / 3) q = true;
+        else if (v('6') > vcc * 2 / 3) q = false;
+        else q = !!prev.q;
+      }
+      if (powered !== !!prev.on || q !== !!prev.q || Math.abs(vcc - (prev.vcc ?? 5)) > 0.2) changed = true;
+      p.state = { on: powered, q, vcc };
+    }
+    for (const p of flops) {
+      const V7 = res.V[pn(p, '7')];
+      const v = pin => res.V[pn(p, pin)] - V7;
+      const vcc = v('14');
+      const pwr = vcc > SPECS.flop7474.vMin;
+      const prev = p.state || {};
+      const ch = (d, clk, pre, clr, old) => {
+        if (!pwr) return false;
+        if (v(clr) < SPECS.flop7474.vth) return false;
+        if (v(pre) < SPECS.flop7474.vth) return true;
+        if (v(clk) > SPECS.flop7474.vth) return v(d) > SPECS.flop7474.vth;
+        return !!old;
+      };
+      const q1 = ch('2', '3', '4', '1', prev.q1);
+      const q2 = ch('12', '11', '10', '13', prev.q2);
+      if (pwr !== !!prev.pwr || q1 !== !!prev.q1 || q2 !== !!prev.q2) changed = true;
+      p.state = { pwr, q1, q2, vcc };
+    }
+    for (const p of adders) {
+      const V8 = res.V[pn(p, '8')];
+      const v = pin => res.V[pn(p, pin)] - V8;
+      const vcc = v('16');
+      const pwr = vcc > SPECS.adder7483.vMin;
+      const hi = pin => v(pin) > SPECS.adder7483.vth ? 1 : 0;
+      const a = hi('5') + 2 * hi('3') + 4 * hi('14') + 8 * hi('12');
+      const b = hi('6') + 2 * hi('2') + 4 * hi('15') + 8 * hi('11');
+      const cin = hi('7');
+      const total = a + b + cin;
+      const outs = [['4', total & 1], ['1', (total >> 1) & 1], ['13', (total >> 2) & 1], ['10', (total >> 3) & 1], ['9', total > 15 ? 1 : 0]].map(([pin, bit]) => [pin, !!bit]);
+      const prev = p.state || {};
+      const same = prev.outs && prev.outs.length === outs.length && prev.outs.every((o, i) => o[1] === outs[i][1]);
+      if (pwr !== !!prev.pwr || !same) changed = true;
+      p.state = { pwr, outs, vcc };
+    }
+    for (const p of drivers) {
+      const prev = p.state || {};
+      let outs = [null, null, null, null];
+      if (p.type === 'l293d') {
+        const V4 = res.V[pn(p, '4')];
+        const pwr = res.V[pn(p, '16')] - V4 > SPECS.driver.vMin;
+        if (pwr) {
+          const on = pin => res.V[pn(p, pin)] - V4 > SPECS.driver.vth;
+          const en1 = on('1'), en2 = on('9');
+          outs = [en1 ? (on('2') ? 1 : 0) : null, en1 ? (on('7') ? 1 : 0) : null, en2 ? (on('10') ? 1 : 0) : null, en2 ? (on('15') ? 1 : 0) : null];
+        }
+      } else {
+        const Vg = res.V[pn(p, 'gnd')];
+        const on = pin => res.V[pn(p, pin)] - Vg > 2.0;
+        const enA = on('ena'), enB = on('enb');
+        outs = [enA ? (on('in1') ? 1 : 0) : null, enA ? (on('in2') ? 1 : 0) : null, enB ? (on('in3') ? 1 : 0) : null, enB ? (on('in4') ? 1 : 0) : null];
+      }
+      if (!prev.outs || outs.some((v, i) => v !== prev.outs[i])) changed = true;
+      p.state = { outs };
+    }
     if (!changed) break;
   }
   const V = (p, pin) => res.V[pn(p, pin)] ?? 0;
@@ -1519,7 +2025,7 @@ function runSim() {
       r.out2 = V(p, '7') - V(p, '4');
       r.diff1 = V(p, '3') - V(p, '2');
       r.diff2 = V(p, '5') - V(p, '6');
-    } else if (p.type === 'arduino') {
+    } else if (isBoard(p.type)) {
       r.voltage = V(p, '5v') - V(p, 'gnd');
       r.current = ['5v', '3v3', ...ARDUINO_LOGIC_PINS].reduce((sum, pin) => sum + Math.abs(res.current.get(`p${p.id}_${pin}`) ?? 0), 0);
       const modes = p.props.modes ?? {};
@@ -1527,7 +2033,7 @@ function runSim() {
     } else if (SOURCES.has(p.type)) {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.current = -I;
-      r.shorted = !p.props.ideal && r.current > (p.type === 'battery' ? SPECS.battery.shortAmps : SPECS.supply.shortAmps);
+      r.shorted = !p.props.ideal && r.current > ((p.type === 'battery' || p.type === 'aabattery') ? SPECS.battery.shortAmps : SPECS.supply.shortAmps);
       if (r.shorted && !p.reading?.shorted) {
         toast(`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> <b>Short circuit!</b> ${fmtI(r.current)} is pouring straight out of the ${p.type === 'battery' ? 'battery' : 'power supply'}. Remove that wire!`, 'warn', 7000);
         blip(140, 0.35, 'sawtooth', 0.05);
@@ -1625,6 +2131,111 @@ function runSim() {
       r.on = !!p.state?.on;
       r.current = res.current.get(`rc${p.id}`) ?? 0;
       r.coil = res.current.get(`rl${p.id}`) ?? 0;
+    } else if (MOD_CFG[p.type]) {
+      const cfg = MOD_CFG[p.type];
+      const st = p.state || {};
+      r.powered = !!st.on;
+      r.outs = {};
+      if (cfg.outputs) {
+        for (const pin of Object.keys(cfg.outputs(p, st))) r.outs[pin] = V(p, pin) - V(p, 'gnd');
+      }
+      for (const [k, v] of Object.entries(st)) if (k !== 'on' && !(k in r.outs)) r[k] = v;
+      r.voltage = Object.values(r.outs)[0] ?? null;
+    } else if (p.type === 'atmega328p') {
+      r.voltage = V(p, '7') - V(p, '8');
+      r.powered = r.voltage > 4;
+    } else if (p.type === 'transformer') {
+      r.voltage = V(p, 'pri1') - V(p, 'pri2');
+      r.sec = V(p, 'sec1') - V(p, 'sec2');
+    } else if (p.type === 'bbps') {
+      r.v5 = V(p, '5v') - V(p, 'gnd');
+      r.v33 = V(p, '3v3') - V(p, 'gnd');
+    } else if (p.type === 'barreljack') {
+      r.voltage = V(p, 'center') - V(p, 'sleeve');
+    } else if (p.type === 'timer555') {
+      const st = p.state || {};
+      r.powered = !!st.on;
+      r.high = !!st.q;
+      r.vcc = st.vcc ?? 0;
+      r.voltage = V(p, '3') - V(p, '1');
+      r.trig = V(p, '2') - V(p, '1');
+      r.thresh = V(p, '6') - V(p, '1');
+    } else if (p.type === 'dff7474') {
+      const st = p.state || {};
+      const V7 = V(p, '7');
+      r.powered = !!st.pwr;
+      r.vcc = st.vcc ?? 0;
+      r.q1 = !!st.q1; r.q2 = !!st.q2;
+      r.d1 = V(p, '2') - V7 > 1.4; r.clk1 = V(p, '3') - V7 > 1.4;
+      r.d2 = V(p, '12') - V7 > 1.4; r.clk2 = V(p, '11') - V7 > 1.4;
+    } else if (p.type === 'adder7483') {
+      const st = p.state || {};
+      const V8 = V(p, '8');
+      const hi = pin => V(p, pin) - V8 > 1.4 ? 1 : 0;
+      r.powered = !!st.pwr;
+      r.vcc = st.vcc ?? 0;
+      r.a = hi('5') + 2 * hi('3') + 4 * hi('14') + 8 * hi('12');
+      r.b = hi('6') + 2 * hi('2') + 4 * hi('15') + 8 * hi('11');
+      r.cin = hi('7');
+      r.sum = r.a + r.b + r.cin;
+      r.cout = r.sum > 15 ? 1 : 0;
+    } else if (p.type === 'l293d' || p.type === 'l298n') {
+      r.outs = p.state?.outs ?? [null, null, null, null];
+      const gnd = p.type === 'l293d' ? '4' : 'gnd';
+      r.vcc1 = p.type === 'l293d' ? V(p, '16') - V(p, gnd) : null;
+      r.vcc2 = p.type === 'l293d' ? V(p, '8') - V(p, gnd) : null;
+      r.vcc = p.type === 'l298n' ? V(p, 'vcc') - V(p, gnd) : null;
+      r.on = r.outs.some(x => x != null);
+      r.powered = p.type === 'l293d' ? (r.vcc1 ?? 0) > SPECS.driver.vMin : (r.vcc ?? 0) > 1;
+    } else if (DISPLAY_TYPES.has(p.type)) {
+      r.voltage = V(p, 'vcc') - V(p, 'gnd');
+      r.powered = r.voltage > SPECS.display.vMin;
+      drawDisplayCanvas(p, r.powered, r);
+    } else if (p.type === 'seg4') {
+      r.digits = [];
+      let anyLit = 0;
+      const vf = LED_COLORS[p.props.color]?.vf ?? 1.8;
+      for (const d of ['1', '2', '3', '4']) {
+        let on = '';
+        for (const s of SEGS) if ((res.on.get(`g${p.id}_${d}_${s}`) ?? false) && (res.current.get(`g${p.id}_${d}_${s}`) ?? 0) > 1e-4) on += s;
+        r.digits.push(on);
+        anyLit += on.length;
+      }
+      r.current = 0;
+      drawDisplayCanvas(p, true, r);
+    } else if (p.type === 'matrix8x8') {
+      r.cells = [];
+      let litCells = 0;
+      for (let rr = 0; rr < 8; rr++) {
+        const row = [];
+        for (let cc = 0; cc < 8; cc++) {
+          const on = (res.on.get(`x${p.id}_${rr + 1}_${cc + 1}`) ?? false) && (res.current.get(`x${p.id}_${rr + 1}_${cc + 1}`) ?? 0) > 1e-4;
+          row.push(on);
+          if (on) litCells++;
+        }
+        r.cells.push(row);
+      }
+      r.lit = litCells;
+      drawDisplayCanvas(p, true, r);
+    } else if (p.type === 'stepper') {
+      r.phases = ['a', 'b', 'c', 'd'].map(ph => Math.abs(res.current.get(`st${p.id}_${ph}`) ?? 0) > SPECS.stepper.iOn);
+      r.current = ['a', 'b', 'c', 'd'].reduce((s, ph) => s + Math.abs(res.current.get(`st${p.id}_${ph}`) ?? 0), 0);
+      r.on = r.phases.some(Boolean);
+    } else if (p.type === 'bldc') {
+      r.current = ['a', 'b', 'c'].reduce((s, ph) => s + Math.abs(res.current.get(`bl${p.id}_${ph}`) ?? 0), 0);
+      r.on = ['a', 'b', 'c'].some(ph => Math.abs(res.current.get(`bl${p.id}_${ph}`) ?? 0) > SPECS.bldc.iOn);
+    } else if (p.type === 'neopixel') {
+      r.voltage = V(p, 'vcc') - V(p, 'gnd');
+      r.din = V(p, 'din') - V(p, 'gnd');
+      r.powered = r.voltage > SPECS.neopixel.vMin;
+      r.on = r.powered && r.din > SPECS.neopixel.vData;
+      const c = LED_COLORS[p.props.color] ?? LED_COLORS.red;
+      for (const m of p.lensMats) {
+        m.color.set(c.hex);
+        m.emissive.set(r.on ? c.glow : '#000000');
+        m.emissiveIntensity = r.on ? 1.1 : 0;
+        m.opacity = 1;
+      }
     } else if (p.type === 'capacitor') {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.charge = p.props.uf * 1e-6 * r.voltage;
@@ -1676,7 +2287,7 @@ function runSim() {
   if (simMode) { statusEl.className = 'status idle'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-2px"><path d="M4 2l10 6-10 6V2z"/></svg> Simulation mode · click the switches'; }
   else if (shorted) { statusEl.className = 'status short'; statusEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> Short circuit'; }
   else if (!live.length) { statusEl.className = 'status idle'; statusEl.textContent = 'Drag in some parts to start'; }
-  else if (live.some(p => (SOURCES.has(p.type) || p.type === 'arduino') && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
+  else if (live.some(p => (SOURCES.has(p.type) || isBoard(p.type)) && Math.abs(p.reading?.current ?? 0) > 1e-4 && !p.reading?.open)) {
     // a circuit that is simply working stays quiet; the glowing wires say it already
     statusEl.textContent = '';
     statusEl.hidden = true;
@@ -1776,9 +2387,9 @@ function updateMeter(p) {
   } else if (p.type === 'capacitor') {
     el.textContent = `${tag}${fmtUF(p.props.uf)} · ${fmtV(r.voltage ?? 0)}`;
     if (r.reversed) el.classList.add('bad');
-  } else if (p.type === 'arduino') {
+  } else if (isBoard(p.type)) {
     const high = (r.highPins ?? []).map(x => x.toUpperCase());
-    el.textContent = `${tag}UNO · ${high.length ? `${high.slice(0, 3).join(' ')}${high.length > 3 ? '…' : ''} high` : '5 V ready'}`;
+    el.textContent = `${tag}${p.type === 'arduino' ? 'UNO' : INFO[p.type]?.name ?? 'board'} · ${high.length ? `${high.slice(0, 3).join(' ')}${high.length > 3 ? '…' : ''} high` : '5 V ready'}`;
     if (high.length) el.classList.add('on');
   } else if (p.type === 'buzzer') {
     el.textContent = r.on ? `${tag}beeping` : `${tag}quiet`;
@@ -1830,6 +2441,8 @@ function updateMeter(p) {
     if (p.burnt) { el.textContent = 'burnt out'; el.classList.add('bad'); }
     else if (r.lit) { el.textContent = `${tag}shows ${r.char === '?' ? 'a symbol' : r.char || '.'}`; el.classList.add('on'); }
     else el.textContent = `${tag}dark`;
+  } else if (isExtraType(p.type)) {
+    extraMeter(p, r, el, tag);
   }
 }
 
@@ -1865,7 +2478,7 @@ function setPartRot(part, rot) {
   part.rot = ((rot % 4) + 4) % 4;
   const boardY = part.group.parent === scene ? 0 : (part.group.parent?.rotation.y ?? 0);   // rot is the turn in the world
   part.group.rotation.y = part.rot * Math.PI / 2 - boardY;
-  if (part.type === 'breadboard') {
+  if (isBreadboardType(part.type)) {
     for (const p of parts.values()) if (p.mount === part.id) p.rot = (((p.rot + delta) % 4) + 4) % 4;
   }
   part.group.updateMatrixWorld(true);
@@ -2145,7 +2758,7 @@ function renderInspector() {
     } else if (p.type === 'relay') {
       html += row('Input signal', r.on ? 'Energised' : 'Off') + row('Contact', r.on ? 'COM joined to NO' : 'COM joined to NC') + row('Contact current', fmtI(Math.abs(r.current ?? 0))) + row('Coil current', fmtI(Math.abs(r.coil ?? 0)));
       html += `<p class="note">A <b>relay module</b> lets a small signal switch a separate circuit. Drive <b>IN</b> above 2 V while powered from 5 V and the coil energises: the common contact (<b>COM</b>) snaps from <b>NC</b> (normally closed) to <b>NO</b> (normally open). The two sides are electrically isolated, so the relay can switch a different voltage.</p>`;
-    } else if (p.type === 'arduino') {
+    } else if (isBoard(p.type)) {
       const modes = p.props.modes ?? {};
       const pinChip = pin => {
         const m = modes[pin] ?? 'X';
@@ -2183,8 +2796,8 @@ function renderInspector() {
       html += row('Segments lit', SEGS.filter(s => r.segs?.[s] > 0).join(' ') || 'none');
       html += `<p class="note">Seven LEDs (a–g) in the shape of an 8. On a <b>common ${p.props.common}</b> display the common pin goes to ${p.props.common === 'anode' ? '+5 V and a segment lights when its pin is pulled LOW' : 'GND and a segment lights when its pin is driven HIGH'}. Every segment needs its own resistor.</p>`;
       if (p.burnt) html += `<div class="btns"><button data-act="repair" class="primary">Replace display</button></div>`;
-    } else if (p.type === 'breadboard') {
-      html += `<p class="note">Each numbered column of 5 holes (a–e, and f–j) is connected inside. The long + and − rows along the edges are power rails. Hover a hole to see what it connects to.</p>`;
+    } else if (isExtraType(p.type) || isBreadboardType(p.type)) {
+      html += isExtraType(p.type) ? extraInspector(p, r, row) : boardNote(p);
     }
     html += `<div class="btns"><button data-act="rotate"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg> Rotate</button><button data-act="flip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M7 4v16M17 4v16"/><path d="M3 8l4-4 4 4M21 16l-4 4-4-4"/></svg> Flip</button><button data-act="delete" class="danger">Delete</button></div>`;
   } else {
@@ -2199,7 +2812,7 @@ function renderInspector() {
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop],[data-key],[data-rot]');
+  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop],[data-key],[data-rot],[data-enc],[data-s4common],[data-s4color],[data-mxcolor],[data-neocolor],[data-apin-dummy]');
   if (!t || !selected) return;
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
@@ -2229,12 +2842,23 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.boolprop) { pushUndo(); p.props[t.dataset.boolprop] = !p.props[t.dataset.boolprop]; renderInspector(); runSim(); }
   if (t.dataset.key !== undefined) { pushUndo(); const k = +t.dataset.key; if (p.type === 'keypad44' && k >= 0 && k < 16) p.props.keys[k] = !p.props.keys[k]; renderInspector(); runSim(); }
   if (t.dataset.rot) { pushUndo(); p.props.position = +t.dataset.rot; renderInspector(); runSim(); }
+  if (t.dataset.enc !== undefined) { pushUndo(); p.props.turn = +t.dataset.enc; renderInspector(); runSim(); }
+  if (t.dataset.s4common) { pushUndo(); p.props.common = t.dataset.s4common; renderInspector(); runSim(); }
+  if (t.dataset.s4color) { pushUndo(); p.props.color = t.dataset.s4color; renderInspector(); runSim(); }
+  if (t.dataset.mxcolor) { pushUndo(); p.props.color = t.dataset.mxcolor; renderInspector(); runSim(); }
+  if (t.dataset.neocolor) { pushUndo(); p.props.color = t.dataset.neocolor; renderInspector(); runSim(); }
   if (t.dataset.common) { pushUndo(); p.props.common = t.dataset.common; runSim(); }
   if (t.dataset.segcolor) { pushUndo(); p.props.color = t.dataset.segcolor; applySegLook(p); runSim(); }
   if (t.dataset.act === 'repair') { pushUndo(); p.burnt = false; p.blown = false; if (p.type === 'led') applyLedLook(p); else if (p.type === 'sevenseg') applySegLook(p); blip(520); runSim(); }
 });
 inspectorEl.addEventListener('input', e => {
   if (readOnly) return;
+  if (e.target.matches('[data-textprop]') && selected?.kind === 'part') {
+    const p = parts.get(selected.id);
+    p.props[e.target.dataset.textprop] = e.target.value.slice(0, 80);
+    runSim();
+    return;
+  }
   if (e.target.matches('[data-slider]') && selected?.kind === 'part') {
     const p = parts.get(selected.id);
     p.props[e.target.dataset.slider] = +e.target.value;
@@ -2256,6 +2880,7 @@ inspectorEl.addEventListener('input', e => {
 });
 inspectorEl.addEventListener('change', e => {
   if (readOnly) return;
+  if (e.target.matches('[data-textprop]')) { pushUndo(); runSim(); return; }
   if (e.target.matches('[data-turn],[data-slider]')) { renderInspector(); return; }
   if (!e.target.matches('[data-ohmsnum],[data-ohmsunit]') || selected?.kind !== 'part') return;
   const p = parts.get(selected.id);
@@ -2456,7 +3081,7 @@ window.addEventListener('pointermove', e => {
     if (g) placePart(placing, g.x, g.z, false);
     return;
   }
-  if (simMode) { document.body.classList.toggle('hovering', (() => { const h = e.target === el && pick(); const p = h?.kind === 'part' ? parts.get(h.id) : h?.kind === 'pin' ? parts.get(h.ref.part) : null; return !!p && (SIM_CLICKABLE.has(p.type) || (p.type === 'arduino' && h.kind === 'pin')); })()); return; }
+  if (simMode) { document.body.classList.toggle('hovering', (() => { const h = e.target === el && pick(); const p = h?.kind === 'part' ? parts.get(h.id) : h?.kind === 'pin' ? parts.get(h.ref.part) : null; return !!p && (SIM_CLICKABLE.has(p.type) || (isBoard(p.type) && h.kind === 'pin')); })()); return; }
   if (readOnly) { hover(e); return; }
   if (press && !drag && !wiringFrom && press.hit && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) {
     const h = press.hit;
@@ -2474,7 +3099,7 @@ window.addEventListener('pointermove', e => {
     }
   }
   if (drag) {
-    const p = drag.part.type === 'breadboard'
+    const p = isBreadboardType(drag.part.type)
       ? ray.ray.intersectPlane(new THREE.Plane(UP, -layout.topY), new THREE.Vector3())
       : cursorPoint(drag.part.id);
     if (p) {
@@ -2700,7 +3325,7 @@ document.getElementById('btn-example').onclick = editOnly(() => { pushUndo(); lo
 document.getElementById('btn-undo').onclick = editOnly(undo);
 document.getElementById('btn-redo').onclick = editOnly(redo);
 document.getElementById('btn-clear').onclick = editOnly(() => { if (!parts.size) return; pushUndo(); clearAll(); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); });
-const SIM_CLICKABLE = new Set(['switch', 'dipswitch', 'dipswitch8', 'pushbutton']);
+const SIM_CLICKABLE = new Set(['switch', 'toggle', 'rotary', 'dipswitch', 'dipswitch8', 'pushbutton']);
 let flowBeforeSim = true;
 function setSimMode(on) {
   if (on === simMode) return;

@@ -584,6 +584,83 @@ const rotarySym = {
   ],
 };
 
+
+function modSym(pins, title, w = 3.4) {
+  const left = pins.slice(0, Math.ceil(pins.length / 2));
+  const right = pins.slice(Math.ceil(pins.length / 2));
+  const rows = Math.max(left.length, right.length);
+  const half = Math.max(1.4, (rows - 1) * 0.55 + 0.7);
+  const map = {};
+  left.forEach((np, i) => { map[np] = P(-(w + 1), (i - (left.length - 1) / 2) * 1.1); });
+  right.forEach((np, i) => { map[np] = P(w + 1, (i - (right.length - 1) / 2) * 1.1); });
+  return {
+    prefix: 'U', box: [-w, -half, w, half], pins: map, hideValue: true, value: () => title,
+    body: c => {
+      const k = ctxOf(c);
+      let out = rc(-w, -half, w, half, k.ink);
+      for (const pt of Object.values(map)) out += ln(pt, P(Math.sign(pt.x) * w, pt.y), k.ink);
+      return out;
+    },
+    labels: () => [
+      ...Object.entries(map).map(([np, pt]) => ({ x: pt.x > 0 ? w - 0.5 : -(w - 0.5), y: pt.y, text: String(np).toUpperCase(), size: 0.4 })),
+      { x: 0, y: half + 0.75, text: title, size: 0.62 },
+    ],
+  };
+}
+const mod = (type, pins, title, w) => ({ [type]: modSym(pins, title, w) });
+const MOD_SYMBOLS = Object.assign({},
+  mod('hcsr04', ['vcc', 'trig', 'echo', 'gnd'], 'HC-SR04'),
+  mod('dht11', ['vcc', 'gnd', 'out'], 'DHT11'),
+  mod('bmp280', ['vcc', 'gnd', 'sda', 'scl'], 'BMP280'),
+  mod('ds18b20', ['vcc', 'gnd', 'out'], 'DS18B20'),
+  mod('rotaryencoder', ['vcc', 'gnd', 'clk', 'dt', 'sw'], 'ENCODER'),
+  mod('joystick', ['vcc', 'gnd', 'vrx', 'vry', 'sw'], 'JOYSTICK'),
+  mod('rfid', ['vcc', 'gnd', 'sda', 'sck', 'mosi', 'miso', 'irq', 'rst'], 'RC522'),
+  mod('hcsr501', ['vcc', 'gnd', 'out'], 'HC-SR501'),
+  mod('hc05', ['vcc', 'gnd', 'txd', 'rxd', 'state', 'en'], 'HC-05'),
+  mod('nrf24', ['gnd', 'vcc', 'ce', 'csn', 'sck', 'mosi', 'miso', 'irq'], 'NRF24L01'),
+  mod('ds3231', ['32k', 'sqw', 'scl', 'sda', 'vcc', 'gnd'], 'DS3231'),
+  mod('microsd', ['vcc', 'gnd', 'cs', 'mosi', 'clk', 'miso'], 'MICROSD'),
+  mod('lcd1602', ['vcc', 'gnd', 'sda', 'scl'], 'LCD 16x2'),
+  mod('lcd2004', ['vcc', 'gnd', 'sda', 'scl'], 'LCD 20x4'),
+  mod('oled096', ['vcc', 'gnd', 'sda', 'scl'], 'OLED 0.96'),
+  mod('oled130', ['vcc', 'gnd', 'sda', 'scl'], 'OLED 1.3'),
+  mod('tft24', ['vcc', 'gnd', 'sda', 'scl'], 'TFT 2.4'),
+  mod('tft35', ['vcc', 'gnd', 'sda', 'scl'], 'TFT 3.5'),
+  mod('nokia5110', ['vcc', 'gnd', 'sda', 'scl'], 'NOKIA 5110'),
+  mod('epaper', ['vcc', 'gnd', 'sda', 'scl'], 'E-PAPER'),
+  mod('stepper', ['common', 'a', 'b', 'c', 'd'], 'STEPPER'),
+  mod('bldc', ['a', 'b', 'c'], 'BLDC'),
+  mod('neopixel', ['vcc', 'gnd', 'din'], 'NEOPIXEL'),
+  mod('l298n', ['vcc', 'gnd', 'ena', 'in1', 'in2', 'enb', 'in3', 'in4', 'out1', 'out2', 'out3', 'out4'], 'L298N', 4.2),
+  mod('bbps', ['gnd', '3v3', '5v'], 'PWR MODULE'),
+);
+const seg4Sym = modSym(['d1', 'd2', 'd3', 'd4', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'], '4-DIGIT 7-SEG', 4.2);
+const matrixSym = modSym([...Array.from({ length: 8 }, (_, i) => `r${i + 1}`), ...Array.from({ length: 8 }, (_, i) => `c${i + 1}`)], '8x8 MATRIX', 4.2);
+const transformerSym = {
+  prefix: 'T', box: [-3, -2.2, 3, 2.2],
+  pins: { pri1: P(-4, -1.1), pri2: P(-4, 1.1), sec1: P(4, -1.1), sec2: P(4, 1.1) },
+  hideValue: true, value: () => 'TRANSFORMER',
+  body: c => {
+    const k = ctxOf(c);
+    let out = rc(-2.8, -1.6, 2.8, 1.6, k.ink);
+    out += ln(P(-4, -1.1), P(-2.8, -1.1), k.ink) + ln(P(-4, 1.1), P(-2.8, 1.1), k.ink);
+    out += ln(P(4, -1.1), P(2.8, -1.1), k.ink) + ln(P(4, 1.1), P(2.8, 1.1), k.ink);
+    out += pl(zigzag(P(-2.2, -1.5), P(-2.2, 1.5), 0.4, 6), k.ink);
+    out += pl(zigzag(P(2.2, -1.5), P(2.2, 1.5), 0.4, 6), k.ink);
+    out += ln(P(-1.6, -2.0), P(-1.6, 2.0), k.ink) + ln(P(1.6, -2.0), P(1.6, 2.0), k.ink);
+    return out;
+  },
+  labels: () => [{ x: 0, y: -1.95, text: 'XFMR', size: 0.55 }],
+};
+const barrelSym = modSym(['center', 'sleeve'], 'DC JACK', 2.0);
+const aabatterySym = twoPin({ pos: P(-3, 0), neg: P(3, 0) }, [-3, -1.6, 3, 1.6], 'BT', () => '2xAA 3V',
+  c => ln(P(-3, 0), P(-0.9, 0), c.ink) + ln(P(-0.9, -1.1), P(-0.9, 1.1), c.ink) + ln(P(-0.3, -0.65), P(-0.3, 0.65), c.ink)
+    + ln(P(0.3, -1.1), P(0.3, 1.1), c.ink) + ln(P(0.9, -0.65), P(0.9, 0.65), c.ink) + ln(P(0.9, 0), P(3, 0), c.ink));
+const usbSym = twoPin({ pos: P(0, -3), neg: P(0, 3) }, [-1.6, -3, 1.6, 3], 'PS', () => 'USB 5V',
+  c => ln(P(0, -3), P(0, -1.5), c.ink) + ci(P(0, 0), 1.5, c.ink) + ln(P(0, 1.5), P(0, 3), c.ink),
+  () => [{ x: 0, y: -0.7, text: '+', size: 1.1 }, { x: 0, y: 0.8, text: '−', size: 1.1 }]);
+
 export const SYMBOLS = {
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
@@ -591,6 +668,10 @@ export const SYMBOLS = {
   crystal, regulator, lm317, lm358, rgbled, pir, ir, sound, soil,
   toggle: slideSwitch, relay: relaySym, hall, captouch, mq2,
   irled, photodiode, abuzzer, vibmotor, solenoid, keypad44: keypadSym, rotary: rotarySym,
+  m2560: arduino, nano: arduino, leonardo: arduino, esp32: arduino, esp8266: arduino, pico: arduino,
+  atmega328p: chip(28), timer555: chip(8), dff7474: chip(14), adder7483: chip(16), l293d: chip(16),
+  seg4: seg4Sym, matrix8x8: matrixSym, transformer: transformerSym, barreljack: barrelSym, aabattery: aabatterySym, usbpower: usbSym,
+  ...MOD_SYMBOLS,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
 };

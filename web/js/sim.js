@@ -50,6 +50,18 @@ export const SPECS = {
   abuzzer: { r: 150, iOn: 0.015 },                            // active buzzer: built-in oscillator
   vibmotor: { r: 45, iOn: 0.015 },                            // coin vibration motor
   solenoid: { r: 30, iOn: 0.04 },                             // electromagnet coil pulls when enough current flows
+  aabattery: { rInternal: 0.8, shortAmps: 2.0 },              // 2 x AA alkaline cells in series
+  transformer: { rPri: 40, rSec: 2 },                         // windings at DC: resistance only, no coupling
+  driver: { vMin: 4.0, vth: 1.4, rOn: 1.2 },                  // L293D / L298N H-bridge outputs
+  timer555: { vMin: 3.0, rOut: 50, rDis: 25 },
+  flop7474: { vMin: 4.0, vth: 1.4, rOut: 50 },
+  adder7483: { vMin: 4.0, vth: 1.4, rOut: 50 },
+  stepper: { rPhase: 50, iOn: 0.02 },
+  bldc: { rPhase: 1.2, iOn: 0.05 },
+  neopixel: { vMin: 3.5, vData: 1.5 },
+  display: { vMin: 3.0 },
+  seg4: { rPull: 100000 },
+  matrix8x8: { rLeak: 1e9 },
   chip: {
     vMin: 4.0,          // a TTL chip needs at least ~4 V between VCC and GND to work
     vThreshold: 1.4,    // input voltage above this reads as logic HIGH
