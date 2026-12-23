@@ -273,7 +273,7 @@ const arduino = (() => {
     value: () => null,
     body: c => {
       const k = ctxOf(c);
-      let s = rc(-7.5, -5.5, 7.5, 5.5, k.ink) + rc(-6.9, -4.9, 6.9, 4.9, `${line(k.th.dim, 1)} stroke-dasharray="0.6 0.5"`);
+      let s = rc(-7.5, -5.5, 7.5, 5.5, k.ink) + rc(-6.9, -4.9, 6.9, 4.9, `${line(k.th.dim, 1)} fill="none" stroke-dasharray="0.6 0.5"`);
       for (const p of Object.values(pins)) s += ln(p, P(p.x, Math.sign(p.y) * 5.5), k.ink);
       return s;
     },

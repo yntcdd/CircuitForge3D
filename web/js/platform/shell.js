@@ -143,6 +143,7 @@ export function createShell(app, session) {
       const board = ex.state.parts.find(p => BOARD_TYPES.has(p.type));
       if (board) {
         app.openCode?.(board.id);
+        app.frameAll?.();      // again, now that the code editor has taken its space
         setTimeout(() => { if (!app.isReadOnly?.()) app.runCode?.(); }, 140);
       }
       app.toast(`Opened “${ex.title}” — the Arduino sketch is running. Edit it and press Run sketch.`, 'good', 6500);

@@ -3,10 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffc928">
   <title>CircuitForge 3D</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="editor.css">
+  <script>
+    // dark mode has to be known before the loading screen paints
+    try { if (localStorage.getItem('circuitforge3d.dark') === '1') document.documentElement.classList.add('dark-start'); } catch (e) { /* storage blocked */ }
+  </script>
   <script type="importmap">
   {
     "imports": {
@@ -21,7 +29,7 @@
 
   <header id="topbar">
     <div class="corner">
-      <a class="brand" href="index.html" title="Go to the home page"><span class="logo">CF</span> <span class="brand-name">CircuitForge <b>3D</b></span></a>
+      <a class="brand" href="index.html" title="Go to the home page"><span class="logo"><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></svg></span> <span class="brand-name">CircuitForge 3D</span></a>
     </div>
     <div class="doc">
       <input id="doc-title" class="doc-title" value="Untitled circuit" maxlength="80" spellcheck="false" aria-label="Circuit name">
@@ -30,13 +38,13 @@
     <div id="status" class="status idle">Loading…</div>
     <div class="tools">
       <div id="presence" class="presence"></div>
-      <button id="btn-code" class="icon-btn code-btn" aria-label="Arduino code" title="Write Arduino code"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4M9 3l-2 10"/></svg></button>
-      <button id="btn-share" class="icon-btn sim-hide" aria-label="Share this circuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/></svg></button>
+      <button id="btn-code" class="icon-btn code-btn lab" aria-label="Arduino code" title="Write Arduino code"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4M9 3l-2 10"/></svg><span>Arduino code</span></button>
+      <button id="btn-share" class="icon-btn sim-hide lab" aria-label="Share this circuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
       <button id="btn-publish" class="sim-hide" title="Put this circuit in the public gallery" hidden>Publish</button>
       <span class="sep"></span>
-      <button id="btn-sim" class="sim-btn icon-btn" aria-label="Simulate"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg></button>
+      <button id="btn-sim" class="sim-btn icon-btn lab" aria-label="Simulate"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg><span class="t-run">Simulate</span><span class="t-stop">Stop</span></button>
       <span class="sep"></span>
-      <button id="btn-diagram" class="icon-btn primary sim-hide" aria-label="Build from diagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="btn-diagram" class="icon-btn primary sim-hide lab" aria-label="Build from diagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Build from diagram</span></button>
       <button id="btn-undo" class="icon-btn sim-hide" aria-label="Undo (Ctrl+Z)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h11a5 5 0 0 1 0 10h-3"/><path d="M3 10l4-4M3 10l4 4"/></svg></button>
       <button id="btn-redo" class="icon-btn sim-hide" aria-label="Redo (Ctrl+Y)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10H10a5 5 0 0 0 0 10h3"/><path d="M21 10l-4-4M21 10l-4 4"/></svg></button>
       <span class="sep"></span>
@@ -100,10 +108,7 @@
 
   <aside id="code-panel" class="hidden" aria-label="Arduino code editor">
     <header class="code-head">
-      <div>
-        <span class="code-kicker">Arduino sketch</span>
-        <h2 id="code-title">Sketch editor</h2>
-      </div>
+      <h2 id="code-title">Sketch editor</h2>
       <button id="code-close" class="code-icon-btn" type="button" aria-label="Close code editor" title="Close">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
@@ -169,17 +174,22 @@
   <button id="btn-info" class="info-btn" type="button" title="Show or hide the hints" aria-label="Show or hide the hints" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
   <div id="tip" class="hidden"></div>
   <div id="toasts"></div>
-  <div id="loading">
+  <section id="empty" aria-labelledby="empty-title">
+    <h2 id="empty-title">Start with a breadboard</h2>
+    <p>Drag one in from the parts list, then push parts into its holes. Or open something that already works.</p>
+    <div><button id="empty-example" class="primary" type="button">Open the example</button><a href="index.html#builds">Guided builds</a></div>
+  </section>
+  <div id="loading" role="status">
     <div class="load-card">
-      <div class="load-mark" aria-hidden="true">CF</div>
-      <div class="load-brand">CircuitForge <b>3D</b></div>
-      <svg class="load-trace" viewBox="0 0 260 52" aria-hidden="true">
-        <path d="M8 36 H64 V16 H124 V36 H184 V16 H252"/>
-        <circle class="pad" cx="8" cy="36" r="3.5"/>
-        <circle class="pad" cx="252" cy="16" r="3.5"/>
-        <circle class="dot" cx="8" cy="36" r="4.5"/>
+      <div class="load-brand"><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></svg> CircuitForge 3D</div>
+      <svg class="load-wire" viewBox="-6 0 532 92" aria-hidden="true">
+        <path class="slot" d="M4 62C60 62 60 20 130 20S210 72 280 72 350 30 400 30 430 86 460 86H489V70"/>
+        <path class="run" pathLength="100" d="M4 62C60 62 60 20 130 20S210 72 280 72 350 30 400 30 430 86 460 86H489V70"/>
+        <circle class="glow" cx="496" cy="36" r="30"/>
+        <path class="leg" d="M505 70V88"/>
+        <path class="bulb" d="M480 62V32a17 17 0 0 1 34 0v30h4v7h-42v-7z"/>
       </svg>
-      <div class="load-msg">Setting up the workbench…</div>
+      <div class="load-row"><div class="load-msg">Setting up the workbench…</div><span id="load-pct" aria-hidden="true">0%</span></div>
     </div>
   </div>
 

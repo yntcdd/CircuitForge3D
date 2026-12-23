@@ -243,7 +243,7 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 labelRenderer.domElement.className = 'labels';
 host.appendChild(labelRenderer.domElement);
 
-const BG_DAY = new THREE.Color(0x9eafb7);
+const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xb7bcbb);
 const BG_NIGHT = new THREE.Color(0x0c1018);
 // the flat view sits on a neutral slate so the pale part drawings read clearly
 const FLAT_BG_DAY = new THREE.Color(0x5d6a76);
@@ -304,13 +304,13 @@ function workplaneTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = '#8a9ca4';
+  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#a9afae';
   g.fillRect(0, 0, 1024, 1024);
   const cells = 10, step = 1024 / cells;
   for (let i = 0; i <= cells; i++) {
     const major = i % 5 === 0;
-    g.strokeStyle = major ? '#63777f' : '#7c9098';
-    g.lineWidth = major ? 4 : 2;
+    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#949b9a' : '#a0a6a5');
+    g.lineWidth = major ? 3 : 2;
     g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 1024); g.stroke();
     g.beginPath(); g.moveTo(0, i * step); g.lineTo(1024, i * step); g.stroke();
   }
@@ -342,7 +342,22 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setSize(window.innerWidth, window.innerHeight);
   labelRenderer.setSize(window.innerWidth, window.innerHeight);
+  fitView(true);
 });
+
+// the parts list and the code editor are docked over the sides, so slide the picture into the space between them
+let viewShift = 0;
+const codeInset = () => (document.body.classList.contains('code-open') && window.innerWidth > 760
+  ? document.getElementById('code-panel').offsetWidth : 0);
+const partsInset = () => (EMBED_ANY || document.body.classList.contains('palette-closed') || window.innerWidth <= 760
+  ? 0 : document.getElementById('palette').offsetWidth);
+function fitView(force = false, dt = 1) {
+  const want = (codeInset() - partsInset()) / 2;
+  if (!force && viewShift === want) return;
+  viewShift = Math.abs(want - viewShift) < 0.5 ? want : viewShift + (want - viewShift) * Math.min(1, dt * 10);
+  if (viewShift) camera.setViewOffset(window.innerWidth, window.innerHeight, viewShift, 0, window.innerWidth, window.innerHeight);
+  else if (camera.view) camera.clearViewOffset();
+}
 
 // 2D images for the flat, bird's-eye view: straight-down renders of every
 // part (made in Blender), so the view reads like a Tinkercad top view
@@ -3845,7 +3860,7 @@ function setSimMode(on) {
   simMode = on;
   document.body.classList.toggle('sim', on);
   const simBtn = document.getElementById('btn-sim');
-  simBtn.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>';
+  simBtn.querySelector('svg').outerHTML = on ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>';
   simBtn.setAttribute('aria-label', on ? 'Stop simulation' : 'Simulate');
   toggleBtn('btn-flow', showFlow);
   runSim();                                        // redraws the status line and the supply screens
@@ -3921,8 +3936,9 @@ function frameAll() {
   for (const p of parts.values()) box.expandByObject(p.group);
   if (box.isEmpty()) return;
   const c = box.getCenter(new THREE.Vector3());
-  const k = Math.max(1, (box.max.x - box.min.x) / 52, (box.max.z - box.min.z) / 30);
-  const tx = c.x - 5 * k;    // nudge right of the parts list
+  const room = window.innerWidth / Math.max(320, window.innerWidth - codeInset() - partsInset());   // step back when the panels take space
+  const k = Math.max(1, (box.max.x - box.min.x) / 52, (box.max.z - box.min.z) / 30) * Math.min(room, 2.2);
+  const tx = c.x;            // fitView keeps this clear of the panels
   const to = { target: new THREE.Vector3(tx, 3, c.z), pos: new THREE.Vector3(tx + 3 * k, 47 * k, c.z + 60 * k) };
   camTween = { t: 0, from: camera.position.clone(), fromT: controls.target.clone(), to };
 }
@@ -4098,6 +4114,8 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const time = clock.elapsedTime;
 
+  fitView(false, dt);
+  document.body.classList.toggle('bench-empty', !parts.size);
   const L = night ? LIGHT_NIGHT : LIGHT_DAY;
   for (const k in lightNow) lightNow[k] += (L[k] - lightNow[k]) * Math.min(1, dt * 4);
   hemi.intensity = lightNow.hemi;
@@ -4792,6 +4810,22 @@ function geometry() {
   return { pins, boxes, holes: new Map(layout.holes.map(h => [h.key, { x: h.x, z: h.z, group: h.group }])) };
 }
 
+const loadingEl = document.getElementById('loading');
+const loadProgress = share => {
+  loadingEl.style.setProperty('--p', (share * 100).toFixed(1));
+  document.getElementById('load-pct').textContent = `${Math.round(share * 100)}%`;
+};
+/** a part that fails to arrive gets one more try before the editor gives up */
+const loadPart = (loader, url) => loader.loadAsync(url).catch(() => new Promise(r => setTimeout(r, 600)).then(() => loader.loadAsync(url)));
+/** uncover the bench only once a frame of it has really been drawn */
+async function revealBench() {
+  await Promise.race([
+    new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+    new Promise(r => setTimeout(r, 1500)),
+  ]);
+  loadingEl.classList.add('lit', 'done');
+}
+
 async function boot() {
   const meta = await (await fetch('assets/models/parts.json')).json();
   layout = meta.breadboard;
@@ -4803,8 +4837,10 @@ async function boot() {
     holesByGroup.get(h.group).push(h);
   }
   const loader = new GLTFLoader();
+  let arrived = 0;
   await Promise.all(TYPES.map(async type => {
-    const gltf = await loader.loadAsync(`assets/models/${type}.glb`);
+    const gltf = await loadPart(loader, `assets/models/${type}.glb`);
+    loadProgress(++arrived / TYPES.length);
     if (type === 'battery') gltf.scene.scale.setScalar(2 / 3);
     gltf.scene.updateMatrixWorld(true);
     templates[type] = { scene: gltf.scene, box: new THREE.Box3().setFromObject(gltf.scene) };
@@ -4832,22 +4868,39 @@ async function boot() {
     history.replaceState(null, '', location.pathname);
   }
   booted = true;
-  document.getElementById('loading').classList.add('done');
   // a plain draft reopened from this browser keeps the name it was given
   if (!openedTutorial && !freshStart && !EMBED_ANY && !params.has('c') && state?.parts?.length) session.adoptDraftTitle?.();
   animate();
   syncTopbar();
   if (EMBED_MODE) enterHeroEmbed();
   else if (SNAPSHOT_MODE) enterSnapshotMode();
-  else shell.startAuth().then(async () => {
+  else {
+    // a linked circuit replaces the last one, so keep the cover on until it is there (5 s at most)
+    const linked = !openedTutorial && !freshStart && (params.has('c') || params.has('example'));
+    const opened = shell.startAuth().then(async () => {
     // a tutorial link or an empty start must win over the circuit that was open last time
     if (openedTutorial || freshStart) return;
     if (await shell.openExampleLink?.()) return;
     if (!(await shell.openShareLink())) await session.restore();
-  });
+    });
+    if (linked) await Promise.race([opened.catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+  }
+  revealBench();
 }
 boot().catch(err => {
   console.error(err);
-  document.querySelector('#loading .load-msg').innerHTML =
-    `Couldn't load the 3D parts.<br><small>Run <b>start.bat</b> (it starts a local web server) instead of opening index.html directly.</small>`;
+  loadingEl.classList.add('failed');
+  const msg = document.querySelector('#loading .load-msg');
+  if (location.protocol === 'file:') {
+    msg.innerHTML = `Couldn't load the 3D parts.<br><small>Run <b>start.bat</b> (it starts a local web server) instead of opening index.html directly.</small>`;
+    return;
+  }
+  msg.innerHTML = `Couldn't load the 3D parts.<small>Check your internet connection, then try again. Your saved circuits are safe.</small><button type="button">Try again</button>`;
+  msg.querySelector('button').onclick = () => location.reload();
 });
+document.getElementById('empty-example').onclick = () => { document.getElementById('btn-example').click(); frameAll(); };
+// on a phone the parts list would cover the bench, so it starts folded
+if (window.innerWidth <= 760) {
+  document.body.classList.add('palette-closed');
+  document.getElementById('palette-tab').setAttribute('aria-expanded', 'false');
+}
