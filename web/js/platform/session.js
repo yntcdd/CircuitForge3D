@@ -150,6 +150,21 @@ export function createSession(app) {
     notify();
   }
 
+  /** open a built-in gallery example as an editable draft in this browser */
+  async function openExample(example) {
+    await leave();
+    adopt(checked(example.state));
+    kind = 'none'; id = null; meta = null; role = 'owner';
+    title = example.title || 'Untitled circuit';
+    error = null;
+    app.setReadOnly(false);
+    remember();
+    muted = true;
+    try { app.saveNow?.(); } finally { muted = false; }
+    dirty = false;
+    notify();
+  }
+
   async function saveAsLocal(name) {
     if (kind === 'local' && id) { title = name || title; await flush(); return id; }
     const state = app.serialize();
@@ -266,7 +281,7 @@ export function createSession(app) {
   }
 
   return {
-    info, touch, flush, leave, openLocal, saveAsLocal, openCloud, saveToCloud, rename, copyLocalToCloud, removeLocal,
+    info, touch, flush, leave, openLocal, openExample, saveAsLocal, openCloud, saveToCloud, rename, copyLocalToCloud, removeLocal,
     adopt, restore, adoptDraftTitle,
     on(fn) { listeners.add(fn); fn(info()); return () => listeners.delete(fn); },
     setUser(u, p) { user = u; profile = p ?? profile; notify(); },

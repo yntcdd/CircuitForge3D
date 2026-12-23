@@ -6,6 +6,7 @@ import { authDialog, libraryDialog, shareDialog, publishDialog, profileDialog } 
 import { watchAuth, ensureProfile, signOutNow } from './account.js';
 import { listLocal } from './local.js';
 import { cloudEnabled } from './firebase.js';
+import { galleryExampleById } from '../gallery_examples.js';
 import { t } from '../i18n.js';
 
 const DEFAULT_TITLE = 'Untitled circuit';
@@ -128,6 +129,27 @@ export function createShell(app, session) {
     }
   }
 
+  const BOARD_TYPES = new Set(['arduino', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico']);
+  /** ?example=<id> opens one of the built-in Arduino gallery examples, sketch editor and all */
+  async function openExampleLink() {
+    const eid = new URLSearchParams(location.search).get('example');
+    if (!eid) return false;
+    const ex = galleryExampleById(eid);
+    history.replaceState(null, '', location.pathname);
+    if (!ex) { app.toast('That example circuit could not be found.', 'warn'); return true; }
+    try {
+      await session.openExample(ex);
+      app.frameAll?.();
+      const board = ex.state.parts.find(p => BOARD_TYPES.has(p.type));
+      if (board) {
+        app.openCode?.(board.id);
+        setTimeout(() => { if (!app.isReadOnly?.()) app.runCode?.(); }, 140);
+      }
+      app.toast(`Opened “${ex.title}” — the Arduino sketch is running. Edit it and press Run sketch.`, 'good', 6500);
+    } catch (e) { app.toast(e.message ?? String(e), 'warn'); }
+    return true;
+  }
+
   /** ?c=<circuit>&k=<key>&r=<role> opens a circuit somebody shared or published */
   async function openShareLink() {
     const q = new URLSearchParams(location.search);
@@ -151,7 +173,7 @@ export function createShell(app, session) {
   }
 
   return {
-    startAuth, openShareLink,
+    startAuth, openShareLink, openExampleLink,
     async signOut() {
       if (session.info().kind === 'cloud') await session.leave();
       await signOutNow().catch(e => app.toast(e.message ?? String(e), 'warn'));

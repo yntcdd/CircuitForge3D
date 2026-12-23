@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#17252b">
   <title>Circuit gallery · CircuitForge 3D</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
 </head>
 <body class="gallery-page">
 
@@ -21,10 +23,10 @@
   <main class="gal-wrap">
     <div class="gal-head">
       <h1>Circuit gallery</h1>
-      <p>Circuits other people published. Open one to look at it and simulate it, or copy it to build your own version.</p>
+      <p>Circuits other people published. Hover a card to switch from its 3D breadboard to the circuit diagram. On touch, use the Diagram button.</p>
     </div>
     <div class="gal-controls">
-      <input id="gal-search" type="search" enterkeyhint="search" placeholder="Search by name, description or creator" aria-label="Search the gallery">
+      <input id="gal-search" type="search" enterkeyhint="search" placeholder="Search circuits or creators" aria-label="Search the gallery">
       <div id="gal-cats" class="tabs"></div>
       <select id="gal-sort" class="field" style="width:auto" aria-label="Sort">
         <option value="recent">Recently added</option>

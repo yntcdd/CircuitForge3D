@@ -23,7 +23,18 @@ export function createSchematicView(app, host) {
     return { x: (e.clientX - r.left - tx) / scale, y: (e.clientY - r.top - ty) / scale };
   };
   const sameEp = (a, b) => !!a && !!b && a.part === b.part && a.pin === b.pin;
-  const fresh = () => buildLayout(app.serialize(), { mounts: app.mounts?.() });
+  // routing is the expensive part, so panning, zooming and selecting reuse the last layout
+  let cacheKey = '', cacheLayout = null;
+  const fresh = () => {
+    const state = app.serialize();
+    const mounts = app.mounts?.();
+    const key = JSON.stringify(state) + '|' + JSON.stringify(mounts ?? null);
+    if (key !== cacheKey || !cacheLayout) {
+      cacheLayout = buildLayout(state, { mounts });
+      cacheKey = key;
+    }
+    return cacheLayout;
+  };
   const pinAt = ep => layout?.symbols.find(s => s.id === ep.part)?.pins[ep.pin] ?? null;
   /** the part of the canvas the top bar, the palette and the hint bar do not cover */
   const sheet = () => {

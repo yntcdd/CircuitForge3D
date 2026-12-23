@@ -10,6 +10,10 @@ const EPS = 1e-6;
 const GAP = 3.5;                      // space kept between neighbouring symbols, enough for a wire to pass
 const ROW_WIDTH = 56;                 // how wide a row of automatically placed symbols may get
 const FIXED_UPRIGHT = new Set(['battery', 'supply', 'isource']);   // sources always stand with + on top
+const SOURCE_TYPES = new Set(['battery', 'supply', 'aabattery', 'usbpower', 'isource']);   // parts that feed the power and ground rails
+const RAIL_GAP = 4;                   // distance from the nearest symbol to the power or ground rail
+const RAIL_STEP = 2.5;                // spacing when several rails stack up
+const TAP_LEAD = 2.5;                 // how far a sideways pin runs out before turning to its rail
 
 const boxOf = (box, x, y, r) => {
   const cs = [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]].map(([px, py]) => rotate({ x: px, y: py }, r));
@@ -237,14 +241,27 @@ function netsOf(state, symbols, boards, mounts) {
     term.net = root;
   }
 
+  // the + pin of a source feeds a power rail; its - pin feeds a ground rail
+  const posRoots = new Set(), negRoots = new Set();
+  for (const s of symbols) {
+    if (!SOURCE_TYPES.has(s.type)) continue;
+    if (s.pins.pos) posRoots.add(find(`P${s.id}:pos`));
+    if (s.pins.neg) negRoots.add(find(`P${s.id}:neg`));
+  }
+
   const links = [];
   const grounds = [];
+  const railNets = [];
   for (const [root, terms] of nets) {
     const list = [...terms.values()];
     for (const t of list) t.net = root;
-    const isGround = symbols.some(s => (s.type === 'battery' || s.type === 'supply')
-      && Object.entries(s.pins).some(([pin, p]) => pin === 'neg' && find(`P${s.id}:${pin}`) === root));
-    if (isGround) { for (const t of list) grounds.push({ x: t.x, y: t.y, dir: t.dir }); continue; }
+    const power = posRoots.has(root), ground = negRoots.has(root) && !power;
+    if (power || ground) {
+      // a lone ground terminal keeps its own ground symbol; everything else shares a rail
+      if (ground && list.length === 1) { grounds.push({ x: list[0].x, y: list[0].y, dir: list[0].dir }); continue; }
+      if (list.length >= 2) railNets.push({ root, list, ground });
+      continue;
+    }
     if (list.length < 2) continue;
 
     // a spanning tree over the terminals, so every drawn line is a real connection
@@ -275,330 +292,518 @@ function netsOf(state, symbols, boards, mounts) {
       }
     }
   }
-  return { links, grounds };
+
+  // one bus above the circuit for each power net and one below it for each ground net,
+  // with a tap from every terminal on that net
+  const rails = [];
+  if (railNets.length && symbols.length) {
+    let top = Infinity, bottom = -Infinity;
+    for (const s of symbols) {
+      top = Math.min(top, s.box.y1); bottom = Math.max(bottom, s.box.y2);
+      for (const t of s.terms) { top = Math.min(top, t.y); bottom = Math.max(bottom, t.y); }
+    }
+    const attach = t => f(t.dir.x !== 0 ? t.x + t.dir.x * TAP_LEAD : t.x);
+    const sized = railNets.map(r => {
+      // taps that would land on the same rail point are spread out, so each one gets its own junction
+      const placed = r.list.map(t => ({ t, x: attach(t) })).sort((p, q) => p.x - q.x);
+      for (let i = 1; i < placed.length; i++) {
+        if (placed[i].x - placed[i - 1].x < 1.2) placed[i].x = f(placed[i - 1].x + 1.5);
+      }
+      const xs = placed.map(p => p.x);
+      return { ...r, taps: placed, x1: f(Math.min(...xs) - 1.5), x2: f(Math.max(...xs) + 1.5) };
+    });
+    // narrower rails sit nearest the circuit, so an outer supply's rail can span above them
+    // without any of its taps having to cross another supply's rail
+    const bySpan = (p, q) => {
+      const d = (p.x2 - p.x1) - (q.x2 - q.x1);
+      if (Math.abs(d) > 0.05) return d;
+      return p.x1 - q.x1 || (p.root < q.root ? -1 : 1);
+    };
+    const groups = [
+      { kind: 'power', dir: -1, from: top, list: sized.filter(r => !r.ground).sort(bySpan) },
+      { kind: 'ground', dir: 1, from: bottom, list: sized.filter(r => r.ground).sort(bySpan) },
+    ];
+    for (const g of groups) {
+      g.list.forEach((r, i) => {
+        const y = f(g.from + g.dir * (RAIL_GAP + i * RAIL_STEP));
+        const { x1, x2 } = r;
+        rails.push({ x1, y1: y, x2, y2: y, net: r.root, kind: g.kind });
+        // the single ground symbol hangs off the far end of the ground rail
+        if (g.kind === 'ground') grounds.push({ x: x1, y, dir: { x: 0, y: 1 } });
+        for (const { t, x } of r.taps) {
+          links.push({
+            a: { x: t.x, y: t.y, dir: t.dir, part: t.part },
+            b: { x, y, dir: { x: 0, y: -g.dir }, part: null },
+            wireId: null, net: r.root, rail: true,
+          });
+        }
+      });
+    }
+  }
+  return { links, grounds, rails };
 }
 
 // ---------------------------------------------------------------- routing
-const segOf = (a, b) => ({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
-const flat = s => Math.abs(s.y1 - s.y2) < EPS;
-const straight = s => Math.abs(s.x1 - s.x2) < EPS;
 const spanX = s => [Math.min(s.x1, s.x2), Math.max(s.x1, s.x2)];
 const spanY = s => [Math.min(s.y1, s.y2), Math.max(s.y1, s.y2)];
-
-function throughBox(s, b) {
-  const [x1, x2] = spanX(s), [y1, y2] = spanY(s);
-  const ox = Math.min(x2, b.x2 - 0.15) - Math.max(x1, b.x1 + 0.15);
-  const oy = Math.min(y2, b.y2 - 0.15) - Math.max(y1, b.y1 + 0.15);
-  // an orthogonal segment has no extent in one axis, so that axis is tested against the box instead
-  if (flat(s)) return ox > EPS && s.y1 > b.y1 + 0.15 && s.y1 < b.y2 - 0.15;
-  if (straight(s)) return oy > EPS && s.x1 > b.x1 + 0.15 && s.x1 < b.x2 - 0.15;
-  return ox > EPS && oy > EPS;
-}
-
-function overlap(a, b) {
-  if (flat(a) !== flat(b)) return 0;
-  if (flat(a)) {
-    if (Math.abs(a.y1 - b.y1) > EPS) return 0;
-    return Math.min(spanX(a)[1], spanX(b)[1]) - Math.max(spanX(a)[0], spanX(b)[0]);
-  }
-  if (Math.abs(a.x1 - b.x1) > EPS) return 0;
-  return Math.min(spanY(a)[1], spanY(b)[1]) - Math.max(spanY(a)[0], spanY(b)[0]);
-}
-
-function crossing(a, b) {
-  if (flat(a) === flat(b)) return false;
-  const h = flat(a) ? a : b, v = flat(a) ? b : a;
-  return v.x1 > spanX(h)[0] + EPS && v.x1 < spanX(h)[1] - EPS && h.y1 > spanY(v)[0] + EPS && h.y1 < spanY(v)[1] - EPS;
-}
 
 function onSegment(s, p) {
   const [x1, x2] = spanX(s), [y1, y2] = spanY(s);
   return p.x >= x1 - EPS && p.x <= x2 + EPS && p.y >= y1 - EPS && p.y <= y2 + EPS;
 }
 
-function candidates(a, b) {
-  const out = [];
-  const push = pts => {
-    const q = pts.filter((p, i) => i === 0 || Math.abs(p.x - pts[i - 1].x) > EPS || Math.abs(p.y - pts[i - 1].y) > EPS);
-    if (q.length >= 2) out.push(q);
-  };
-  if (Math.abs(a.x - b.x) < EPS || Math.abs(a.y - b.y) < EPS) push([a, b]);
-  push([a, { x: b.x, y: a.y }, b]);
-  push([a, { x: a.x, y: b.y }, b]);
-  const mx = Math.round((a.x + b.x) / 2), my = Math.round((a.y + b.y) / 2);
-  for (const k of [0, 1, -1, 2, -2, 3, -3]) {
-    push([a, { x: mx + k, y: a.y }, { x: mx + k, y: b.y }, b]);
-    push([a, { x: a.x, y: my + k }, { x: b.x, y: my + k }, b]);
-  }
-  for (const k of [2, -2, 4, -4]) {
-    push([a, { x: a.x, y: a.y + k }, { x: b.x, y: a.y + k }, b]);
-    push([a, { x: a.x + k, y: a.y }, { x: a.x + k, y: b.y }, b]);
-  }
-  return out;
-}
-
-/** how much of a wire lies inside a box */
-function insideLen(s, b) {
-  const [x1, x2] = spanX(s), [y1, y2] = spanY(s);
-  const ox = Math.max(0, Math.min(x2, b.x2) - Math.max(x1, b.x1));
-  const oy = Math.max(0, Math.min(y2, b.y2) - Math.max(y1, b.y1));
-  return flat(s) || straight(s) ? Math.min(ox, oy) : 0;
-}
-
-function score(points, boxes, segs, terms, net, ownA, ownB) {
-  let total = 0;
-  const last = points.length - 2;
-  for (let i = 0; i < points.length - 1; i++) {
-    const s = segOf(points[i], points[i + 1]);
-    total += Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
-    if (crosses(s, i, last, boxes, ownA, ownB)) total += 1000;
-    for (const o of segs) {
-      if (o.net === net) continue;
-      if (overlap(s, o) > 0.01) total += 800;
-      else if (crossing(s, o)) total += 40;
-      else if (onSegment(o, points[i]) || onSegment(o, points[i + 1])) total += 600;   // ending on someone else's line reads as a joint
-    }
-    for (const t of terms) if (t.net !== net && onSegment(s, t)) total += 500;
-  }
-  return total;
-}
-
-/** a pin drawn inside its own outline is reached by a short stub; anything longer is a wire through the body */
-function crosses(s, i, last, boxes, ownA, ownB) {
-  for (const b of boxes) {
-    if (i === 0 && b.id === ownA && insideLen(s, b) <= 2) continue;
-    if (i === last && b.id === ownB && insideLen(s, b) <= 2) continue;
-    if (throughBox(s, b)) return true;
-  }
-  return false;
-}
-
-function bodyCount(points, boxes, ownA, ownB) {
-  const last = points.length - 2;
-  let n = 0;
-  for (let i = 0; i < points.length - 1; i++) if (crosses(segOf(points[i], points[i + 1]), i, last, boxes, ownA, ownB)) n++;
-  return n;
-}
-
 // ---------------------------------------------- routing around the symbols
-const CLEAR = 0.5;                 // how far a wire stays from a symbol body
+const CLEAR = 0.5;                 // preferred gap between a wire and a symbol body
 const BEND = 3;                    // a turn costs this much, so routes stay simple
-const STEP = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }, null];
+const HUG = 12;                    // slipping inside that gap is allowed when space is tight, at a cost
+const CROSS_WIRE = 40;             // crossing another net's wire (no junction dot)
+const CROSS_RAIL = 160;            // crossing another net's rail
+const BODY = 0.15;                 // a wire through a symbol body this deep is inside it
+const STEP = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];   // E, S, W, N
+const dirIndex = d => (d?.x > 0 ? 0 : d?.y > 0 ? 1 : d?.x < 0 ? 2 : d?.y < 0 ? 3 : -1);
 
-const hits = (s, b, pad) => {
-  const [x1, x2] = spanX(s), [y1, y2] = spanY(s);
-  const ox = Math.min(x2, b.x2 + pad) - Math.max(x1, b.x1 - pad);
-  const oy = Math.min(y2, b.y2 + pad) - Math.max(y1, b.y1 - pad);
-  if (flat(s)) return ox > EPS && s.y1 > b.y1 - pad + EPS && s.y1 < b.y2 + pad - EPS;
-  if (straight(s)) return oy > EPS && s.x1 > b.x1 - pad + EPS && s.x1 < b.x2 + pad - EPS;
-  return ox > EPS && oy > EPS;
-};
-const inside = (p, b, pad) => p.x > b.x1 - pad + EPS && p.x < b.x2 + pad - EPS && p.y > b.y1 - pad + EPS && p.y < b.y2 + pad - EPS;
-
-/** everything a wire must not be drawn through: symbol bodies and ground symbols */
-function obstaclesOf(symbols, grounds) {
-  const out = symbols.map(s => ({ x1: s.box.x1, y1: s.box.y1, x2: s.box.x2, y2: s.box.y2, own: s.id, pad: CLEAR }));
-  for (const g of grounds) {
-    const n = { x: -g.dir.y, y: g.dir.x }, end = { x: g.x + g.dir.x * 2, y: g.y + g.dir.y * 2 }, half = 0.85;
-    out.push({
-      x1: Math.min(g.x, end.x) - Math.abs(n.x) * half, x2: Math.max(g.x, end.x) + Math.abs(n.x) * half,
-      y1: Math.min(g.y, end.y) - Math.abs(n.y) * half, y2: Math.max(g.y, end.y) + Math.abs(n.y) * half,
-      own: null, pad: 0.15,          // a ground is thin ink, so a wire may pass close to it
-    });
+/** drop repeated and collinear points so the drawing and the junction dots stay simple */
+function simplify(pts) {
+  const out = [];
+  for (const raw of pts) {
+    const q = { x: f(raw.x), y: f(raw.y) };
+    let dup = false;
+    while (out.length) {
+      const b = out[out.length - 1];
+      if (Math.abs(b.x - q.x) < EPS && Math.abs(b.y - q.y) < EPS) { dup = true; break; }
+      if (out.length < 2) break;
+      const a = out[out.length - 2];
+      const sameX = Math.abs(a.x - b.x) < EPS && Math.abs(b.x - q.x) < EPS;
+      const sameY = Math.abs(a.y - b.y) < EPS && Math.abs(b.y - q.y) < EPS;
+      if (!sameX && !sameY) break;
+      const between = sameX ? (b.y - a.y) * (q.y - b.y) >= -EPS : (b.x - a.x) * (q.x - b.x) >= -EPS;
+      if (!between) break;            // a reversal is not collinear: keep the point
+      out.pop();
+    }
+    if (!dup) out.push(q);
   }
   return out;
 }
 
 /** the lines a wire may run along near a link: whole units plus every terminal row and column */
-function lattice(a, b, terms, pad = 8) {
+function lattice(a, b, terms, pad) {
   const x1 = Math.floor(Math.min(a.x, b.x) - pad), x2 = Math.ceil(Math.max(a.x, b.x) + pad);
   const y1 = Math.floor(Math.min(a.y, b.y) - pad), y2 = Math.ceil(Math.max(a.y, b.y) + pad);
   const xs = new Set(), ys = new Set();
   for (let x = x1; x <= x2; x++) xs.add(x);
   for (let y = y1; y <= y2; y++) ys.add(y);
   for (const t of terms) {
-    if (t.x >= x1 && t.x <= x2) xs.add(f(t.x));
-    if (t.y >= y1 && t.y <= y2) ys.add(f(t.y));
+    if (t.x >= x1 - EPS && t.x <= x2 + EPS) xs.add(f(t.x));
+    if (t.y >= y1 - EPS && t.y <= y2 + EPS) ys.add(f(t.y));
   }
+  // the endpoints are always valid lines, even when they fall between whole units
+  xs.add(f(a.x)); xs.add(f(b.x));
+  ys.add(f(a.y)); ys.add(f(b.y));
   return { xs: [...xs].sort((p, q) => p - q), ys: [...ys].sort((p, q) => p - q) };
 }
 
-/** the first lines a wire can leave a terminal by, going the way the pin points */
-function escape(term, own, lines, obstacles) {
-  const horiz = term.dir.x !== 0;
-  const along = horiz ? term.x : term.y, sign = horiz ? term.dir.x : term.dir.y;
-  const next = lines.filter(c => (sign > 0 ? c > along + EPS : c < along - EPS));
-  if (sign < 0) next.reverse();
-  const arm = [];
-  let prev = { x: term.x, y: term.y };
-  for (const c of next) {
-    const p = horiz ? { x: c, y: term.y } : { x: term.x, y: c };
-    if (obstacles.some(o => o.own !== own && hits(segOf(prev, p), o, o.pad ?? CLEAR))) return null;
-    arm.push(p);
-    prev = p;
-    if (!obstacles.some(o => inside(p, o, o.pad ?? CLEAR))) return arm;
-    if (!obstacles.some(o => o.own === own && inside(p, o, o.pad ?? CLEAR))) return null;
+/**
+ * Cost of one orthogonal step (px,py) -> (qx,qy), or -1 when the step is not allowed.
+ * `prev` is the direction index the path arrived with (-1 at the start), `final` marks the step into b.
+ * The obstacle lists in `c` are flat number arrays so the inner search loop allocates nothing:
+ *   bars   x1,y1,x2,y2,own     symbol bodies and ground glyphs (own = part id or -1)
+ *   pads   x1,y1,x2,y2,own     the same boxes grown by CLEAR (hugging them costs HUG)
+ *   other  x1,y1,x2,y2,rail    ink of other nets (normalised: x1<=x2, y1<=y2)
+ *   mine   x1,y1,x2,y2         ink of the same net already routed
+ *   foreign tx,ty              pins of other nets
+ *
+ * Hard rules: no wire through a symbol body (beyond a short pin stub), no wire through another net's
+ * pin, along another net's ink or across another net's rail, corners never rest on other ink, and a
+ * rail tap reaches its rail straight from the circuit side without riding on it.
+ */
+function moveCost(px, py, qx, qy, prev, final, c) {
+  const first = prev < 0;
+  const dx = qx - px, dy = qy - py;
+  const horiz = Math.abs(dy) < EPS;
+  let cost = Math.abs(dx) + Math.abs(dy);
+  if (cost < EPS) return -1;
+  const k = horiz ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+  const bend = !first && prev !== k;
+  if (first) {
+    if (c.startDir >= 0 && k !== c.startDir) {
+      if (!c.firstFree && !c.relax) return -1;
+      cost += 60;
+    }
+  } else if (bend) cost += BEND;
+  const lo = horiz ? Math.min(px, qx) : Math.min(py, qy);
+  const hi = horiz ? Math.max(px, qx) : Math.max(py, qy);
+  const fix = horiz ? py : px;
+  const relax = c.relax;
+  let i, own, x1, y1, x2, y2;
+
+  // symbol bodies and ground glyphs: only a short stub inside a link's own part is allowed
+  const bars = c.bars;
+  for (i = 0; i < bars.length; i += 5) {
+    x1 = bars[i]; y1 = bars[i + 1]; x2 = bars[i + 2]; y2 = bars[i + 3];
+    let hit = false, stub = 0;
+    if (horiz) {
+      if (fix > y1 + BODY && fix < y2 - BODY && Math.min(hi, x2 - BODY) - Math.max(lo, x1 + BODY) > EPS) {
+        hit = true; stub = Math.max(lo, x1); stub = Math.min(hi, x2) - stub;
+      }
+    } else if (fix > x1 + BODY && fix < x2 - BODY && Math.min(hi, y2 - BODY) - Math.max(lo, y1 + BODY) > EPS) {
+      hit = true; stub = Math.min(hi, y2) - Math.max(lo, y1);
+    }
+    if (!hit) continue;
+    own = bars[i + 4];
+    if (own >= 0 && stub <= 2 && ((first && own === c.aPart) || (final && own === c.bPart))) continue;
+    if (!relax) return -1;
+    cost += 5000;
   }
-  return null;
+  // preferred clearance: costly but not forbidden, so tight layouts still route
+  const pads = c.pads;
+  for (i = 0; i < pads.length; i += 5) {
+    own = pads[i + 4];
+    if (own >= 0 && ((first && own === c.aPart) || (final && own === c.bPart))) continue;
+    x1 = pads[i]; y1 = pads[i + 1]; x2 = pads[i + 2]; y2 = pads[i + 3];
+    if (horiz
+      ? fix > y1 + EPS && fix < y2 - EPS && Math.min(hi, x2) - Math.max(lo, x1) > EPS
+      : fix > x1 + EPS && fix < x2 - EPS && Math.min(hi, y2) - Math.max(lo, y1) > EPS) { cost += HUG; break; }
+  }
+  // pins of other nets (with a small clearance so no wire grazes a fractional pin)
+  const foreign = c.foreign;
+  for (i = 0; i < foreign.length; i += 2) {
+    const on = horiz
+      ? Math.abs(foreign[i + 1] - fix) <= 0.05 && foreign[i] >= lo - 0.05 && foreign[i] <= hi + 0.05
+      : Math.abs(foreign[i] - fix) <= 0.05 && foreign[i + 1] >= lo - 0.05 && foreign[i + 1] <= hi + 0.05;
+    if (on) { if (!relax) return -1; cost += 5000; }
+  }
+  const isTap = c.railY === c.railY;
+  // ink of other nets
+  const other = c.other;
+  for (i = 0; i < other.length; i += 5) {
+    x1 = other[i]; y1 = other[i + 1]; x2 = other[i + 2]; y2 = other[i + 3];
+    const oHoriz = Math.abs(y1 - y2) < EPS;
+    if (oHoriz === horiz) {
+      // parallel wires stay visibly apart: a fractional wire 0.01 from a lattice line must not hug it
+      const ov = horiz
+        ? (Math.abs(fix - y1) < 0.05 ? Math.min(hi, x2) - Math.max(lo, x1) : 0)
+        : (Math.abs(fix - x1) < 0.05 ? Math.min(hi, y2) - Math.max(lo, y1) : 0);
+      if (ov > 0.01) return -1;      // never share ink with another net, not even when relaxing
+    }
+    // an end of theirs on our segment?
+    const ends = horiz
+      ? (Math.abs(y1 - fix) <= EPS && x1 >= lo - EPS && x1 <= hi + EPS) || (Math.abs(y2 - fix) <= EPS && x2 >= lo - EPS && x2 <= hi + EPS)
+      : (Math.abs(x1 - fix) <= EPS && y1 >= lo - EPS && y1 <= hi + EPS) || (Math.abs(x2 - fix) <= EPS && y2 >= lo - EPS && y2 <= hi + EPS);
+    if (ends) return -1;
+    // P (start) resting on their line: a corner there reads as a joint
+    const pOn = oHoriz
+      ? Math.abs(py - y1) <= EPS && px >= x1 - EPS && px <= x2 + EPS
+      : Math.abs(px - x1) <= EPS && py >= y1 - EPS && py <= y2 + EPS;
+    if ((first || bend) && pOn) return -1;
+    if (final && (oHoriz
+      ? Math.abs(qy - y1) <= EPS && qx >= x1 - EPS && qx <= x2 + EPS
+      : Math.abs(qx - x1) <= EPS && qy >= y1 - EPS && qy <= y2 + EPS)) return -1;
+    // passing straight through their line at a lattice point is an ordinary crossing
+    const cross = (!first && !bend && pOn) || (oHoriz !== horiz && (horiz
+      ? x1 > lo + EPS && x1 < hi - EPS && fix > y1 + EPS && fix < y2 - EPS
+      : fix > x1 + EPS && fix < x2 - EPS && y1 > lo + EPS && y1 < hi - EPS));
+    if (cross) {
+      if (isTap && other[i + 4] === 1) return -1;    // a tap never crosses another net's rail
+      cost += other[i + 4] === 1 ? CROSS_RAIL : CROSS_WIRE;
+    }
+  }
+  // ink of the same net: sharing a track would double the ink and fake junction dots, so avoid it
+  const mine = c.mine;
+  for (i = 0; i < mine.length; i += 4) {
+    x1 = mine[i]; y1 = mine[i + 1]; x2 = mine[i + 2]; y2 = mine[i + 3];
+    const oHoriz = Math.abs(y1 - y2) < EPS;
+    if (oHoriz === horiz) {
+      const ov = horiz
+        ? (Math.abs(fix - y1) < EPS ? Math.min(hi, x2) - Math.max(lo, x1) : 0)
+        : (Math.abs(fix - x1) < EPS ? Math.min(hi, y2) - Math.max(lo, y1) : 0);
+      if (ov > 0.01) return -1;      // same-net tracks never share ink either
+    }
+    const pOn = oHoriz
+      ? Math.abs(py - y1) <= EPS && px >= x1 - EPS && px <= x2 + EPS
+      : Math.abs(px - x1) <= EPS && py >= y1 - EPS && py <= y2 + EPS;
+    if (!first && bend && pOn) { if (!relax) return -1; cost += 5000; }
+    // joining the same net is allowed; the cost just keeps routes tidy
+    if ((!first && !bend && pOn)
+      || (horiz
+        ? (Math.abs(y1 - fix) <= EPS && x1 >= lo - EPS && x1 <= hi + EPS) || (Math.abs(y2 - fix) <= EPS && x2 >= lo - EPS && x2 <= hi + EPS)
+        : (Math.abs(x1 - fix) <= EPS && y1 >= lo - EPS && y1 <= hi + EPS) || (Math.abs(x2 - fix) <= EPS && y2 >= lo - EPS && y2 <= hi + EPS))
+      || (oHoriz !== horiz && (horiz
+        ? x1 > lo + EPS && x1 < hi - EPS && fix > y1 + EPS && fix < y2 - EPS
+        : fix > x1 + EPS && fix < x2 - EPS && y1 > lo + EPS && y1 < hi - EPS))) {
+      cost += CROSS_WIRE;
+    }
+  }
+  // reserved approach lanes of rail taps: nobody else may enter the little column just in front
+  // of an unrouted tap's rail point, so every tap keeps a clear perpendicular approach.
+  // Each lane runs from the rail line (open end, so stacked rails never collide) to LANE units
+  // into the circuit (closed end, so no corner may park on the edge of the approach).
+  const lanes = c.lanes;
+  for (i = 0; i < lanes.length; i += 3) {
+    const lx = lanes[i], far = lanes[i + 1], rail = lanes[i + 2];
+    let blocked;
+    if (far < rail) {       // ground rail: band [far, rail), closed at far
+      blocked = horiz
+        ? fix >= far - EPS && fix < rail - EPS && lx >= lo - EPS && lx <= hi + EPS
+        : Math.abs(fix - lx) <= EPS && hi >= far - EPS && lo < rail - EPS;
+    } else {                // power rail: band (rail, far], closed at far
+      blocked = horiz
+        ? fix <= far + EPS && fix > rail + EPS && lx >= lo - EPS && lx <= hi + EPS
+        : Math.abs(fix - lx) <= EPS && lo <= far + EPS && hi > rail + EPS;
+    }
+    if (blocked) { if (!relax) return -1; cost += 5000; }
+  }
+  // a rail tap arrives at its rail perpendicularly, from the circuit side, and never rides on it
+  if (isTap) {
+    const ry = c.railY;
+    let off;
+    if (horiz) off = Math.abs(fix - ry) < EPS;
+    else off = Math.abs(py - ry) < EPS || (Math.abs(qy - ry) < EPS && !final) || (ry > lo + EPS && ry < hi - EPS);
+    if (off) return -1;
+  }
+  return cost;
 }
 
-/** the cheapest orthogonal route between two terminals that stays off every symbol */
-function search(link, obstacles, segs, terms, opts = {}) {
-  const a = { x: f(link.a.x), y: f(link.a.y), dir: link.a.dir ?? { x: 0, y: 0 }, part: link.a.part };
-  const b = { x: f(link.b.x), y: f(link.b.y), dir: link.b.dir ?? { x: 0, y: 0 }, part: link.b.part };
-  if (!a.dir.x && !a.dir.y || !b.dir.x && !b.dir.y) return null;
-  const { xs, ys } = lattice(a, b, terms, opts.pad ?? 8);
-  if (xs.length * ys.length > 40000) return null;
-  const armA = escape(a, a.part, a.dir.x ? xs : ys, obstacles), armB = escape(b, b.part, b.dir.x ? xs : ys, obstacles);
-  if (!armA?.length || !armB?.length) return null;
-  const from = armA[armA.length - 1], to = armB[armB.length - 1];
-  if (from.x === to.x && from.y === to.y) return [a, ...armA, ...armB.slice(0, -1).reverse(), b];
+/** cost of a whole candidate polyline; null if any step breaks a rule */
+function pathCost(pts, ctx) {
+  let total = 0, prev = -1;
+  const n = pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const P = pts[i], Q = pts[i + 1];
+    const dx = Q.x - P.x, dy = Q.y - P.y;
+    const k = dx > EPS ? 0 : dy > EPS ? 1 : dx < -EPS ? 2 : dy < -EPS ? 3 : -1;
+    if (k < 0) return null;
+    const final = i === n - 1;
+    if (final && ctx.goalDir >= 0 && k !== ctx.goalDir) return null;
+    const step = moveCost(P.x, P.y, Q.x, Q.y, prev, final, ctx);
+    if (step < 0) return null;
+    total += step;
+    prev = k;
+  }
+  return total;
+}
 
+/** the plain shapes a link can take without a search: straight, or a single L */
+function directRoute(l, ctx) {
+  const a = { x: l.a.x, y: l.a.y }, b = { x: l.b.x, y: l.b.y };
+  const shapes = [];
+  if (Math.abs(a.x - b.x) < EPS || Math.abs(a.y - b.y) < EPS) shapes.push([a, b]);
+  shapes.push([a, { x: b.x, y: a.y }, b]);
+  if (!l.rail) shapes.push([a, { x: a.x, y: b.y }, b]);
+  let best = null, cost = Infinity;
+  for (const shape of shapes) {
+    const pts = simplify(shape);
+    if (pts.length < 2) continue;
+    const c = pathCost(pts, ctx);
+    if (c == null || c >= cost) continue;
+    best = pts; cost = c;
+  }
+  return best;
+}
+
+/** keep only the entries of a flat obstacle list that lie inside the search window */
+function clipFlat(src, stride, bx1, by1, bx2, by2, points) {
+  const out = [];
+  for (let i = 0; i < src.length; i += stride) {
+    const inside = points
+      ? src[i] >= bx1 && src[i] <= bx2 && src[i + 1] >= by1 && src[i + 1] <= by2
+      : src[i] <= bx2 && src[i + 2] >= bx1 && src[i + 1] <= by2 && src[i + 3] >= by1;
+    if (inside) for (let k = 0; k < stride; k++) out.push(src[i + k]);
+  }
+  return out;
+}
+
+/** the cheapest orthogonal route from a to b: leaves a the way its pin points, arrives at b head-on */
+function search(l, ctx, opts = {}) {
+  const ax = l.a.x, ay = l.a.y, bx = l.b.x, by = l.b.y;
+  const { xs, ys } = lattice({ x: ax, y: ay }, { x: bx, y: by }, ctx.terms, opts.pad ?? 10);
   const nx = xs.length, ny = ys.length;
-  const ix = new Map(xs.map((v, i) => [v, i])), iy = new Map(ys.map((v, i) => [v, i]));
-  const si = ix.get(from.x), sj = iy.get(from.y), ti = ix.get(to.x), tj = iy.get(to.y);
+  if (nx * ny > 32000) return null;
+  const ix = new Map(), iy = new Map();
+  for (let i = 0; i < nx; i++) ix.set(xs[i], i);
+  for (let j = 0; j < ny; j++) iy.set(ys[j], j);
+  const si = ix.get(f(ax)), sj = iy.get(f(ay)), ti = ix.get(f(bx)), tj = iy.get(f(by));
   if (si == null || sj == null || ti == null || tj == null) return null;
 
-  // only what lies near this link matters, and nothing of its own net
-  const box = { x1: Math.min(a.x, b.x) - 12, y1: Math.min(a.y, b.y) - 12, x2: Math.max(a.x, b.x) + 12, y2: Math.max(a.y, b.y) + 12 };
-  const near = s => s.x1 <= box.x2 && s.x2 >= box.x1 && s.y1 <= box.y2 && s.y2 >= box.y1;
-  const mine = segs.filter(s => s.net !== link.net && near(s));
-  const theirs = terms.filter(t => t.net !== link.net && t.x >= box.x1 && t.x <= box.x2 && t.y >= box.y1 && t.y <= box.y2);
+  // only what lies near this link matters
+  const wx1 = xs[0] - 1, wx2 = xs[nx - 1] + 1, wy1 = ys[0] - 1, wy2 = ys[ny - 1] + 1;
+  const lanes = [];
+  for (let i = 0; i < ctx.lanes.length; i += 3) {
+    const lx = ctx.lanes[i], far = ctx.lanes[i + 1], rail = ctx.lanes[i + 2];
+    if (lx >= wx1 && lx <= wx2 && Math.max(far, rail) >= wy1 && Math.min(far, rail) <= wy2) lanes.push(lx, far, rail);
+  }
+  const c = {
+    startDir: ctx.startDir, aPart: ctx.aPart, bPart: ctx.bPart, railY: ctx.railY,
+    firstFree: !!opts.firstFree, relax: !!opts.relax, lanes,
+    bars: clipFlat(ctx.bars, 5, wx1, wy1, wx2, wy2),
+    pads: clipFlat(ctx.pads, 5, wx1, wy1, wx2, wy2),
+    other: clipFlat(ctx.other, 5, wx1, wy1, wx2, wy2),
+    mine: clipFlat(ctx.mine, 4, wx1, wy1, wx2, wy2),
+    foreign: clipFlat(ctx.foreign, 2, wx1, wy1, wx2, wy2, true),
+  };
 
   const size = nx * ny * 5;
   const cost = new Float64Array(size).fill(Infinity);
   const parent = new Int32Array(size).fill(-1);
   const done = new Uint8Array(size);
   const heapF = [], heapS = [];
-  const push = (f, s) => {
+  const push = (fv, s) => {
     let i = heapF.length;
-    heapF.push(f); heapS.push(s);
+    heapF.push(fv); heapS.push(s);
     while (i > 0) {
       const p = (i - 1) >> 1;
-      if (heapF[p] <= f) break;
+      if (heapF[p] <= fv) break;
       heapF[i] = heapF[p]; heapS[i] = heapS[p];
       i = p;
     }
-    heapF[i] = f; heapS[i] = s;
+    heapF[i] = fv; heapS[i] = s;
   };
   const pop = () => {
-    const top = heapS[0], f = heapF.pop(), s = heapS.pop(), n = heapF.length;
+    const top = heapS[0], fv = heapF.pop(), s = heapS.pop(), n = heapF.length;
     if (n) {
       let i = 0;
       for (;;) {
-        let c = i * 2 + 1;
-        if (c >= n) break;
-        if (c + 1 < n && heapF[c + 1] < heapF[c]) c++;
-        if (heapF[c] >= f) break;
-        heapF[i] = heapF[c]; heapS[i] = heapS[c];
-        i = c;
+        let ch = i * 2 + 1;
+        if (ch >= n) break;
+        if (ch + 1 < n && heapF[ch + 1] < heapF[ch]) ch++;
+        if (heapF[ch] >= fv) break;
+        heapF[i] = heapF[ch]; heapS[i] = heapS[ch];
+        i = ch;
       }
-      heapF[i] = f; heapS[i] = s;
+      heapF[i] = fv; heapS[i] = s;
     }
     return top;
   };
 
+  const goalDir = ctx.goalDir;
+  const guess = (x, y) => (Math.abs(x - bx) + Math.abs(y - by)) * 2.2;
   const start = (si * ny + sj) * 5 + 4;
-  const guess = (x, y) => (Math.abs(x - to.x) + Math.abs(y - to.y)) * 1.6;   // a greedy weight keeps the search short
   cost[start] = 0;
-  push(guess(from.x, from.y), start);
+  push(guess(ax, ay), start);
   let visits = 0, goal = -1;
-  while (heapF.length && visits++ < (opts.visits ?? 20000)) {
+  const limit = opts.visits ?? 20000;
+  while (heapF.length && visits++ < limit) {
     const s = pop();
     if (done[s]) continue;
     done[s] = 1;
     const d = s % 5, node = (s - d) / 5, i = Math.floor(node / ny), j = node % ny;
     if (i === ti && j === tj) { goal = s; break; }
-    const P = { x: xs[i], y: ys[j] };
+    const Px = xs[i], Py = ys[j];
+    const prev = d === 4 ? -1 : d;
     for (let k = 0; k < 4; k++) {
+      if (d === 4 && c.startDir >= 0 && k !== c.startDir && !c.firstFree && !c.relax) continue;
+      if (prev >= 0 && k === (prev + 2) % 4) continue;            // no immediate U-turn
       const ni = i + STEP[k].x, nj = j + STEP[k].y;
       if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
-      const Q = { x: xs[ni], y: ys[nj] }, seg = segOf(P, Q);
-      if (obstacles.some(o => hits(seg, o, o.pad ?? CLEAR))) continue;
-      let step = Math.abs(Q.x - P.x) + Math.abs(Q.y - P.y);
-      for (const o of mine) {
-        if (overlap(seg, o) > 0.01) step += 800;
-        else if (crossing(seg, o)) step += 40;
-      }
-      for (const t of theirs) if (onSegment(seg, t)) step += 500;
-      if (d !== 4 && d !== k) {
-        step += BEND;
-        if (mine.some(o => onSegment(o, P))) step += 600;   // a corner on someone else's line reads as a joint
-      }
+      const isGoal = ni === ti && nj === tj;
+      if (isGoal && goalDir >= 0 && k !== goalDir) continue;      // must arrive head-on
+      const Qx = xs[ni], Qy = ys[nj];
+      const step = moveCost(Px, Py, Qx, Qy, prev, isGoal, c);
+      if (step < 0) continue;
       const next = (ni * ny + nj) * 5 + k;
-      if (cost[s] + step < cost[next]) {
-        cost[next] = cost[s] + step;
-        parent[next] = s;
-        push(cost[next] + guess(Q.x, Q.y), next);
+      const nc = cost[s] + step;
+      if (nc < cost[next]) {
+        cost[next] = nc; parent[next] = s;
+        push(nc + guess(Qx, Qy), next);
       }
     }
   }
   if (goal < 0) return null;
-
-  const middle = [];
+  const pts = [];
   for (let s = goal; s >= 0; s = parent[s]) {
     const d = s % 5, node = (s - d) / 5;
-    middle.push({ x: xs[Math.floor(node / ny)], y: ys[node % ny] });
+    pts.push({ x: xs[Math.floor(node / ny)], y: ys[node % ny] });
     if (s === start) break;
   }
-  middle.reverse();
-  const pts = [a, ...armA, ...middle, ...armB.slice(0, -1).reverse(), b];
-  // drop repeated and collinear points so the drawing and the junction dots stay simple
-  const out = [];
-  for (const p of pts) {
-    const last = out[out.length - 1];
-    if (last && Math.abs(last.x - p.x) < EPS && Math.abs(last.y - p.y) < EPS) continue;
-    const mid = out[out.length - 2], prev = out[out.length - 1];
-    if (mid && prev && (Math.abs(mid.x - prev.x) < EPS) === (Math.abs(prev.x - p.x) < EPS)
-      && (Math.abs(mid.y - prev.y) < EPS) === (Math.abs(prev.y - p.y) < EPS)) { out[out.length - 1] = p; continue; }
-    out.push(p);
-  }
-  return out.length >= 2 ? out : null;
+  pts.reverse();
+  return simplify(pts);
 }
 
-function routeLinks(links, symbols, grounds = []) {
-  const boxes = symbols.map(s => ({ ...s.box, id: s.id }));
+/** last resort when no route can be found: a plain L so the connection is still drawn */
+function fallbackRoute(l) {
+  const a = { x: l.a.x, y: l.a.y }, b = { x: l.b.x, y: l.b.y };
+  if (Math.abs(a.x - b.x) < EPS || Math.abs(a.y - b.y) < EPS) return simplify([a, b]);
+  return simplify([a, { x: b.x, y: a.y }, b]);
+}
+
+function routeLinks(links, symbols, grounds = [], rails = []) {
+  const bars = symbols.map(s => ({ x1: s.box.x1, y1: s.box.y1, x2: s.box.x2, y2: s.box.y2, own: s.id }));
+  for (const g of grounds) {
+    const n = { x: -g.dir.y, y: g.dir.x }, end = { x: g.x + g.dir.x * 2, y: g.y + g.dir.y * 2 }, half = 0.85;
+    bars.push({
+      x1: Math.min(g.x, end.x) - Math.abs(n.x) * half, x2: Math.max(g.x, end.x) + Math.abs(n.x) * half,
+      y1: Math.min(g.y, end.y) - Math.abs(n.y) * half, y2: Math.max(g.y, end.y) + Math.abs(n.y) * half, own: -1,
+    });
+  }
+  const barsF = [], padsF = [];
+  for (const b of bars) {
+    barsF.push(b.x1, b.y1, b.x2, b.y2, b.own);
+    padsF.push(b.x1 - CLEAR, b.y1 - CLEAR, b.x2 + CLEAR, b.y2 + CLEAR, b.own);
+  }
   const terms = symbols.flatMap(s => s.terms);
-  const obstacles = obstaclesOf(symbols, grounds);
-  const segs = [];
+  // the rails are already there before any wire is routed, so other nets steer clear of them
+  const segs = rails.map(r => ({ x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, net: r.net, rail: true }));
+  // each rail tap reserves a short approach column in front of its rail point; it is shorter
+  // than the gap between stacked rails (RAIL_STEP), so it never reaches the neighbouring rail
+  const LANE = 1;
+  const tapLanes = links.filter(k => k.rail).map(k => ({
+    link: k,
+    x: k.b.x,
+    far: k.b.dir.y < 0 ? k.b.y - LANE : k.b.y + LANE,   // circuit-side end of the lane
+    rail: k.b.y,
+  }));
   // short links first: they get the direct route and the long ones go around
   const order = [...links].sort((p, q) => (Math.abs(p.a.x - p.b.x) + Math.abs(p.a.y - p.b.y)) - (Math.abs(q.a.x - q.b.x) + Math.abs(q.a.y - q.b.y)));
+  const routed = new Set();
   for (const l of order) {
-    // a route that keeps out of the symbol bodies always wins; among those, the tidiest one
-    const rate = pts => ({ bodies: bodyCount(pts, boxes, l.a.part, l.b.part), s: score(pts, boxes, segs, terms, l.net, l.a.part, l.b.part) });
-    const better = (r, cur) => r.bodies < cur.bodies || (r.bodies === cur.bodies && r.s < cur.s);
-    let best = null, bestRate = { bodies: Infinity, s: Infinity };
-    for (const pts of candidates(l.a, l.b)) {
-      const r = rate(pts);
-      if (better(r, bestRate)) { best = pts; bestRate = r; }
+    const other = [], mine = [], foreign = [], lanes = [];
+    for (const s of segs) {
+      if (s.net !== l.net) other.push(s.x1, s.y1, s.x2, s.y2, s.rail ? 1 : 0);
+      else if (!s.rail) mine.push(s.x1, s.y1, s.x2, s.y2);
     }
-    // the simple shapes are tried first; only a link that would run through a symbol needs the search
-    if (bestRate.bodies > 0 || bestRate.s >= 1000) {
-      for (const opts of [{}, { pad: 14, visits: 30000 }]) {
-        const found = search(l, obstacles, segs, terms, opts);
-        if (!found) continue;
-        const r = rate(found);
-        if (better(r, bestRate)) { best = found; bestRate = r; }
-        if (bestRate.bodies === 0 && bestRate.s < 1000) break;
+    for (const t of terms) if (t.net !== l.net) foreign.push(t.x, t.y);
+    // only taps that are still waiting need their approach kept clear; routed ones have real ink
+    for (const lane of tapLanes) if (lane.link !== l && !routed.has(lane.link)) lanes.push(lane.x, lane.far, lane.rail);
+    const rail = l.rail ? rails.find(r => r.net === l.net) : null;
+    const ctx = {
+      terms, bars: barsF, pads: padsF, other, mine, foreign, lanes,
+      aPart: l.a.part ?? -1, bPart: l.b.part ?? -1,
+      startDir: dirIndex(l.a.dir),
+      goalDir: l.b.dir && (l.b.dir.x || l.b.dir.y) ? dirIndex({ x: -l.b.dir.x, y: -l.b.dir.y }) : -1,
+      railY: rail ? rail.y1 : NaN,
+      firstFree: false, relax: false,
+    };
+    let pts = directRoute(l, ctx);
+    if (!pts) {
+      for (const opts of [{ pad: 10 }, { pad: 10, firstFree: true }, { pad: 18, firstFree: true }, { pad: 30, firstFree: true }, { pad: 30, firstFree: true, relax: true }]) {
+        pts = search(l, ctx, opts);
+        if (pts) break;
       }
+      pts = pts ?? fallbackRoute(l);
     }
-    l.points = best ?? [l.a, l.b];
+    routed.add(l);
+    l.points = pts;
     for (let i = 0; i < l.points.length - 1; i++) {
-      const s = segOf(l.points[i], l.points[i + 1]);
-      if (Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > EPS) segs.push({ ...s, net: l.net });
+      const p = l.points[i], q = l.points[i + 1];
+      if (Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < EPS) continue;
+      segs.push({ x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), net: l.net });
     }
   }
 
-  // a dot wherever three or more lines meet, which is what tells a joint from a crossing
-  const all = segs;
+  // a dot wherever three or more wire arms meet, which is what tells a joint from a crossing
   const points = new Map();
-  const note = p => { const k = `${f(p.x)},${f(p.y)}`; if (!points.has(k)) points.set(k, { x: p.x, y: p.y, n: 0 }); };
+  const note = p => { const k = `${f(p.x)},${f(p.y)}`; if (!points.has(k)) points.set(k, { x: p.x, y: p.y }); };
   for (const l of links) for (const p of l.points) note(p);
+  for (const r of rails) { note({ x: r.x1, y: r.y1 }); note({ x: r.x2, y: r.y2 }); }
   const dots = [];
   for (const p of points.values()) {
-    let n = 0;
-    for (const s of all) if (onSegment(s, p)) n++;
-    if (n >= 3) dots.push({ x: p.x, y: p.y });
+    let arms = 0;
+    for (const s of segs) {
+      if (!onSegment(s, p)) continue;
+      const atEnd = (Math.abs(p.x - s.x1) < EPS && Math.abs(p.y - s.y1) < EPS)
+        || (Math.abs(p.x - s.x2) < EPS && Math.abs(p.y - s.y2) < EPS);
+      arms += atEnd ? 1 : 2;      // a line passing through a point contributes both its halves
+    }
+    if (arms >= 3) dots.push({ x: p.x, y: p.y });
   }
   return dots;
 }
@@ -611,11 +816,12 @@ function groundBox(g) {
   return segBox(g, { x: g.x + g.dir.x * 1.8, y: g.y + g.dir.y * 1.8 });
 }
 
-/** put each designator and value where no wire, ground symbol or neighbour runs through it */
-function placeLabels(symbols, links, grounds) {
+/** put each designator and value where no wire, rail, ground symbol or neighbour runs through it */
+function placeLabels(symbols, links, grounds, rails = []) {
   const solid = symbols.map(s => s.box);
   for (const l of links) for (let i = 1; i < l.points.length; i++) solid.push(segBox(l.points[i - 1], l.points[i]));
   for (const g of grounds) solid.push(groundBox(g));
+  for (const r of rails) solid.push(segBox({ x: r.x1, y: r.y1 }, { x: r.x2, y: r.y2 }));
   const taken = [];
   const free = c => !solid.some(o => overlaps(c.rect, o)) && !taken.some(o => overlaps(c.rect, o));
   const pick = (s, str, size, prefer) => {
@@ -649,9 +855,9 @@ export function buildLayout(state, opts = {}) {
   const parts = state.parts ?? [];
   const boards = parts.filter(p => p.type === 'breadboard');
   const symbols = placeSymbols(parts);
-  const { links, grounds } = netsOf(state, symbols, boards, opts.mounts);
-  const dots = routeLinks(links, symbols, grounds);
-  placeLabels(symbols, links, grounds);
+  const { links, grounds, rails } = netsOf(state, symbols, boards, opts.mounts);
+  const dots = routeLinks(links, symbols, grounds, rails);
+  placeLabels(symbols, links, grounds, rails);
 
   const netOfPin = new Map();
   for (const s of symbols) for (const [pin, p] of Object.entries(s.pins)) {
@@ -663,12 +869,13 @@ export function buildLayout(state, opts = {}) {
   const add = (x, y) => { x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x); y2 = Math.max(y2, y); };
   for (const s of symbols) { add(s.box.x1 - 1.5, s.box.y1 - 1.7); add(s.box.x2 + 1.5, s.box.y2 + 1.9); }
   for (const l of links) for (const p of l.points) add(p.x, p.y);
+  for (const r of rails) { add(r.x1 - 0.5, r.y1); add(r.x2 + 0.5, r.y2); }
   for (const g of grounds) { add(g.x - 1.2, g.y - 1.2); add(g.x + 1.2, g.y + 1.2); add(g.x + g.dir.x * 2.2, g.y + g.dir.y * 2.2); }
   for (const s of symbols) for (const l of [s.designatorAt, s.valueAt]) if (l) { add(l.rect.x1, l.rect.y1); add(l.rect.x2, l.rect.y2); }
   const bounds = Number.isFinite(x1) ? { x: x1, y: y1, w: x2 - x1, h: y2 - y1 } : null;
 
   return {
-    symbols, links, dots, grounds, bounds, netOfPin,
+    symbols, links, dots, grounds, rails, bounds, netOfPin,
     /** are these two symbol pins already joined by the circuit? */
     joined(a, b) {
       const na = netOfPin.get(`${a.part}:${a.pin}`), nb = netOfPin.get(`${b.part}:${b.pin}`);
@@ -716,13 +923,16 @@ export function layoutMarkup(layout, opts = {}) {
   const sel = opts.selected;
   let out = '';
   for (const g of layout.grounds) out += groundMarkup(g, th);
+  for (const r of layout.rails ?? []) {
+    out += `<polyline points="${f(r.x1)},${f(r.y1)} ${f(r.x2)},${f(r.y2)}" ${LINE} ${pen(th.ink)} data-rail="${r.kind}"/>`;
+  }
   for (const l of layout.links) {
     const pts = l.points.map(p => `${f(p.x)},${f(p.y)}`).join(' ');
     const selected = sel?.kind === 'wire' && sel.id === l.wireId;
     out += `<g${l.wireId != null ? ` data-kind="wire" data-id="${l.wireId}"` : ''}>`
       + (l.wireId != null ? `<polyline points="${pts}" ${LINE} stroke="transparent" stroke-width="1.1"/>` : '')
       + `<polyline points="${pts}" ${LINE} ${pen(selected ? th.accent : th.ink, selected ? 2.6 : LINE_PX)}/>`
-      + (l.wireId == null ? '<title>Joined by the breadboard</title>' : '')
+      + (l.wireId == null && !l.rail ? '<title>Joined by the breadboard</title>' : '')
       + '</g>';
   }
   for (const d of layout.dots) {

@@ -3,44 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#17252b">
   <title>Beginner's Course — CircuitForge 3D</title>
   <meta name="description" content="A beginner's electronics course built into CircuitForge 3D: twelve short lessons on the main parts, each with a hands-on project in the 3D circuit simulator.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="landing.css">
   <link rel="stylesheet" href="course.css">
 </head>
 <body class="landing course">
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a class="wordmark" href="index.html" aria-label="CircuitForge 3D home">
-        <span class="mark">CF</span>
-        <span class="wordmark-text">CircuitForge <b>3D</b></span>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-head" id="nav">
+    <div class="head-inner">
+      <a class="brand" href="index.html" aria-label="CircuitForge 3D home">
+        <span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h5l3 5 3-5h5"/><circle cx="4" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="20" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M12 13.7V20"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+        <span class="brand-text">CircuitForge <b>3D</b></span>
       </a>
-      <nav class="nav-links" aria-label="Main">
-        <a href="index.html">Home</a>
-        <a href="index.html#projects">Projects</a>
-        <a href="course.html" aria-current="page">Course</a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="index.html#builds">Builds</a>
+        <a href="course.html" aria-current="page">Learn</a>
         <a href="gallery.html">Gallery</a>
-        <a class="nav-signin" href="app.html?signin=1">Sign in</a>
-        <a class="pill pill-small" href="app.html?new=1">Open editor</a>
       </nav>
+      <div class="head-actions">
+        <a class="head-signin" href="app.html?signin=1">Sign in</a>
+        <a class="btn btn-accent btn-small" href="app.html?new=1">Launch editor <span class="arr" aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="course-hero">
-      <span class="course-eyebrow">Beginner's Course</span>
-      <h1>Learn electronics<br><span class="grad">by building it.</span></h1>
+      <h1>Learn electronics<br>by building it.</h1>
       <p class="hero-sub">Twelve short lessons on the parts that matter most — LEDs, resistors, switches, breadboards, diodes, transistors, sensors, logic chips, timers, motors and Arduino. Every lesson ends with a working project you build and simulate right in the 3D editor.</p>
       <div class="course-progress-card" aria-live="polite">
         <div class="cp-top"><span id="cp-label">0 of 12 lessons complete</span><span id="cp-pct">0%</span></div>
         <div class="cp-bar"><i id="cp-fill"></i></div>
         <div class="cp-meta">12 lessons · 12 hands-on projects · about 2 hours · no parts kit or experience needed</div>
-        <div class="cp-done" id="cp-done">Course complete! You have built and checked every lesson — try the gallery projects or the 100-part library next.</div>
+        <div class="cp-done" id="cp-done">Course complete. You have built and checked every lesson — try the gallery projects or the 99-part library next.</div>
       </div>
       <div class="cta">
-        <a class="pill pill-primary" href="#lesson" id="cp-start">Start lesson 1</a>
-        <a class="pill pill-ghost" href="app.html?new=1">Open the editor</a>
+        <a class="btn btn-dark" href="#lesson" id="cp-start">Start lesson 1</a>
+        <a class="btn btn-ghost" href="app.html?new=1">Open the editor</a>
       </div>
     </section>
 
@@ -57,15 +59,16 @@
   </main>
 
   <footer class="foot">
-    <span>CircuitForge 3D — built by Michael Zhang</span>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="index.html">Home</a>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="gallery.html">Gallery</a>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="https://github.com/yntcdd/CircuitForge3D/blob/main/LICENSE" rel="noopener">MIT license</a>
+    <div class="wrap foot-inner">
+      <a class="foot-brand" href="index.html" aria-label="CircuitForge 3D home"><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h5l3 5 3-5h5"/><circle cx="4" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="20" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M12 13.7V20"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/></svg></span>CircuitForge 3D</a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="index.html#builds">Builds</a>
+        <a href="course.html">Course</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a>
+      </nav>
+      <p class="foot-meta">Open source · MIT · built by Michael Zhang</p>
+    </div>
   </footer>
 
   <script src="js/course-page.js"></script>

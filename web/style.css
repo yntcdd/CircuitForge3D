@@ -606,3 +606,258 @@ body.dark .dreader.bad { background: #3a2226; }
   .toast { animation: none; }
   #palette-tab .chev, button, .part-card { transition: none; }
 }
+
+/* =================================================================== Arduino code editor */
+#btn-code.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+body.code-open #inspector { display: none !important; }
+#code-panel.hidden { display: none !important; }
+#code-panel {
+  position: fixed; top: calc(var(--topbar-h) + 12px); right: 12px; bottom: 12px; width: min(470px, calc(100vw - 24px));
+  z-index: 9; display: flex; flex-direction: column; overflow: hidden;
+  background: #0d151e; color: #e8eff6; border: 1px solid rgba(255, 255, 255, .13); border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(4, 10, 18, .42), 0 0 0 1px rgba(0, 0, 0, .2);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif; user-select: none;
+}
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px;
+  background: linear-gradient(135deg, #111e2b 0%, #172a3a 100%); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.code-kicker { display: block; font: 700 10px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: #f2b65a; }
+.code-head h2 { margin: 5px 0 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; color: #f5f8fb; }
+.code-icon-btn { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .04); color: #b8c8d8; cursor: pointer; box-shadow: none; }
+.code-icon-btn:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .24); color: #fff; }
+.code-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 11px 14px 8px; }
+.code-field { display: grid; gap: 4px; font: 600 10px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #8094a8; min-width: 0; }
+.code-field select { width: 100%; height: 31px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: #142230;
+  color: #e8eff6; font: 500 12.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.code-field select:disabled { opacity: .65; cursor: default; }
+.code-actions { display: flex; align-items: center; gap: 8px; padding: 2px 14px 10px; }
+.code-run, .code-stop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 9px;
+  font: 650 12.5px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; box-shadow: none; white-space: nowrap; }
+.code-run { background: #f2b65a; border: 1px solid #f2b65a; color: #1c1305; }
+.code-run:hover { background: #ffc770; border-color: #ffc770; box-shadow: 0 5px 16px rgba(242, 182, 90, .24); }
+.code-run:active { transform: translateY(1px); }
+.code-run:disabled { opacity: .72; cursor: default; transform: none; box-shadow: none; }
+.code-stop { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); color: #d6e1ec; }
+.code-stop:hover:not(:disabled) { background: rgba(255, 255, 255, .13); border-color: rgba(255, 255, 255, .26); }
+.code-stop:disabled { opacity: .38; cursor: default; }
+.code-status { margin-left: auto; font: 600 11px/1.25 ui-monospace, Consolas, monospace; color: #8fa4b8; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+.code-status.live { color: #7be3b6; }
+.code-status.live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #54dc9f; box-shadow: 0 0 0 3px rgba(84, 220, 159, .16); vertical-align: 1px; }
+.code-status.error { color: #ff9a8b; white-space: normal; overflow: visible; }
+.code-status.warn { color: #f2c078; }
+.code-editor-wrap { flex: 1 1 200px; min-height: 150px; display: flex; background: #091017; border-top: 1px solid rgba(255, 255, 255, .07); border-bottom: 1px solid rgba(255, 255, 255, .07); overflow: hidden; }
+.code-gutter { flex: none; margin: 0; width: 40px; padding: 12px 7px 12px 0; text-align: right; overflow: hidden; white-space: pre;
+  font: 13px/1.56 ui-monospace, Consolas, "Cascadia Code", monospace; color: #516579; user-select: none; background: #070d13; border-right: 1px solid rgba(255, 255, 255, .055); }
+.code-editor { flex: 1; min-width: 0; margin: 0; padding: 12px 14px 12px 10px; border: 0; outline: 0; resize: none; background: transparent; color: #e9f0f7;
+  caret-color: #f2b65a; font: 13px/1.56 ui-monospace, Consolas, "Cascadia Code", monospace; tab-size: 2; white-space: pre; overflow: auto; user-select: text; }
+.code-editor::placeholder { color: #516579; }
+.code-editor::selection { background: rgba(242, 182, 90, .27); }
+.code-editor:focus-visible { outline: none; }
+.code-pins-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, .07); min-height: 36px; }
+.code-pins-label { flex: none; font: 600 9.5px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: #71869a; }
+.code-pins { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.code-pins em { color: #667b8f; font: 500 11.5px/1.3 "Segoe UI", system-ui, sans-serif; }
+.code-pin { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px; font: 700 10px/1 ui-monospace, Consolas, monospace; letter-spacing: .02em; border: 1px solid transparent; }
+.code-pin.hi { color: #251805; background: #f2b65a; }
+.code-pin.lo { color: #a9bacb; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .1); }
+.code-pin.pull { color: #8ae8db; background: rgba(90, 209, 200, .12); border-color: rgba(90, 209, 200, .26); }
+.code-pin.pwm { background: #cdd7e3; color: #182431; }
+.serial-box { flex: none; background: #070d13; }
+.serial-box header { display: flex; align-items: center; gap: 8px; padding: 8px 14px 5px; color: #9eb1c4; font: 600 11px/1.2 "Segoe UI", system-ui, sans-serif; }
+.serial-dot { width: 6px; height: 6px; border-radius: 50%; background: #54dc9f; }
+.serial-box header button { margin-left: auto; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); color: #a9bacb;
+  font: 600 10px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+.serial-box header button:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.serial-out { margin: 0; padding: 2px 14px 10px; height: 82px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: #8ef0c0;
+  font: 12px/1.5 ui-monospace, Consolas, "Cascadia Code", monospace; user-select: text; }
+.serial-out:empty::before { content: "Serial output appears here…"; color: #516579; }
+.code-foot { margin: 0; padding: 9px 14px 11px; border-top: 1px solid rgba(255, 255, 255, .07); background: #0b131c; color: #708498; font-size: 11px; line-height: 1.5; }
+.code-foot kbd { display: inline-block; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); color: #b8c8d8; font: 600 10px/1.3 ui-monospace, Consolas, monospace; }
+@media (max-width: 700px) {
+  #code-panel { top: calc(var(--topbar-h) + 8px); right: 8px; bottom: 8px; width: calc(100vw - 16px); border-radius: 15px; }
+  .code-bar { grid-template-columns: 1fr; }
+  .code-status { max-width: 120px; }
+}
+
+/* =================================================================== workbench chrome refresh (editor + gallery) */
+:root {
+  --panel: #fbf8f1;
+  --border: #dad2c3;
+  --text: #17252b;
+  --muted: #5e6d72;
+  --blue: #0e5f66;
+  --blue-soft: #e2eeec;
+  --danger: #c44a32;
+  --ok: #1e9d6a;
+  --field: #fffdf8;
+  --shadow: 0 14px 38px rgba(13, 27, 33, .11);
+  --copper: #d26228;
+  --copper-deep: #a84918;
+}
+body { background: #ece7dc; }
+#topbar { min-height: 56px; padding: 9px 16px; background: rgba(251, 248, 241, .94); backdrop-filter: saturate(1.25) blur(16px); -webkit-backdrop-filter: saturate(1.25) blur(16px); border-bottom: 1px solid var(--border); box-shadow: none; }
+.brand { font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
+.brand b { color: var(--copper-deep); }
+.logo { width: 31px; height: 31px; border-radius: 9px; background: #132026; color: #f2b65a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+#topbar .doc-title { font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; font-weight: 700; letter-spacing: -.01em; }
+#topbar .save-state { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .02em; color: #6b7a7e; }
+button { border-radius: 9px; background: var(--panel); border-color: var(--border); transition: background .14s, border-color .14s, transform .14s, box-shadow .14s, color .14s; }
+button:hover { background: var(--blue-soft); border-color: var(--blue); }
+button.icon-btn { width: 36px; height: 36px; border-radius: 9px; }
+button.icon-btn::after { background: #132026; border-radius: 7px; }
+button.primary, button.toggle.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+button.primary:hover { background: #0a4d53; border-color: #0a4d53; filter: none; }
+#btn-sim.sim-btn { background: #1e8a5c; border-color: #1e8a5c; border-radius: 10px; box-shadow: 0 6px 16px rgba(30, 138, 92, .22); }
+#btn-sim.sim-btn:hover { background: #187a50; border-color: #187a50; }
+.sim #btn-sim.sim-btn { background: #c44a32; border-color: #c44a32; }
+#btn-code.on { background: #132026; border-color: #132026; color: #f2b65a; }
+#palette { left: 14px; top: calc(var(--topbar-h) + 14px); width: 242px; border-radius: 16px; background: rgba(251, 248, 241, .95); border-color: var(--border); box-shadow: 0 20px 44px rgba(13, 27, 33, .13); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+#palette-tab { border-radius: 16px 16px 0 0; padding: 11px 13px; font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; font-size: 15px; letter-spacing: -.01em; }
+#pal-filter.pal-filter { background: transparent; border-bottom-color: rgba(19, 32, 38, .09); }
+#palette .pal-seg { border-radius: 9px; background: rgba(19, 32, 38, .07); }
+#palette .pal-seg-btn { border-radius: 7px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; padding: 6px 4px; }
+#palette .pal-seg-btn.active, #palette .pal-seg-btn.active:hover { background: #132026; color: #f2b65a; box-shadow: none; }
+#palette .pal-search input { height: 32px; border-radius: 8px; background: #fffdf8; border-color: var(--border); }
+#palette .pal-search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14, 95, 102, .14); }
+.part-group { font-family: "Cascadia Mono", Consolas, monospace; font-size: 9.5px; letter-spacing: .12em; color: #7a8789; margin: 15px 3px 6px; }
+.part-card { border-radius: 10px; padding: 6px 7px; margin-bottom: 4px; }
+.part-card:hover { background: rgba(14, 95, 102, .075); border-color: rgba(14, 95, 102, .3); }
+.part-card.active { background: rgba(210, 98, 40, .11); border-color: rgba(210, 98, 40, .5); box-shadow: 0 0 0 2px rgba(210, 98, 40, .12); }
+.part-card img { width: 68px; height: 51px; }
+.part-card .name { font-weight: 650; font-size: 13px; letter-spacing: -.005em; }
+.part-card .spec { font-size: 11.5px; line-height: 1.3; color: #6d7b7e; }
+#inspector { right: 14px; top: calc(var(--topbar-h) + 14px); border-radius: 16px; background: rgba(251, 248, 241, .97); box-shadow: 0 20px 44px rgba(13, 27, 33, .13); border-color: var(--border); padding: 16px; }
+#inspector h3 { font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+#inspector .row { border-bottom-color: rgba(19, 32, 38, .08); font-size: 12.5px; }
+#inspector .label { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #788587; }
+#inspector .note { font-size: 12.5px; line-height: 1.55; color: #5b6a6f; }
+#inspector .btns button { border-radius: 9px; font-size: 12.5px; font-weight: 600; }
+#inspector .btn-primary, #inspector .code-open-btn { width: 100%; background: #132026; color: #fff; border-color: #132026; padding: 9px 12px; }
+#inspector .code-open-btn:hover { background: var(--copper-deep); border-color: var(--copper-deep); color: #fff; }
+.chip { border-radius: 7px; font-size: 11.5px; }
+.chip.sel { background: var(--blue); border-color: var(--blue); }
+.chips button[data-ohmsnum] { border-radius: 8px; }
+.info-btn { left: 14px; bottom: 14px; width: 38px; height: 38px; background: var(--panel); border-color: var(--border); box-shadow: 0 8px 20px rgba(13, 27, 33, .12); }
+.meter { border-radius: 8px; background: rgba(251, 248, 241, .96); font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; padding: 4px 8px; box-shadow: 0 5px 14px rgba(13, 27, 33, .15); }
+.toast { border-radius: 12px; background: #fbf8f1; border-color: var(--border); box-shadow: 0 16px 40px rgba(13, 27, 33, .17); font-size: 13px; }
+.toast.good, .toast.warn { box-shadow: 0 16px 40px rgba(13, 27, 33, .17); }
+.rotate-btn { border-color: var(--copper); color: var(--copper-deep); background: #fbf8f1; }
+#loading { background-color: #f1ede3; background-image: radial-gradient(900px 520px at 50% 16%, #fbf8f1 0%, rgba(251, 248, 241, 0) 64%), linear-gradient(rgba(19, 32, 38, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(19, 32, 38, .05) 1px, transparent 1px); background-size: auto, 26px 26px, 26px 26px; }
+.load-mark { background: #132026; color: #f2b65a; box-shadow: 0 16px 36px rgba(13, 27, 33, .22); border-radius: 16px; }
+.load-brand b { color: var(--copper-deep); }
+.load-trace path { stroke: #cdbfa9; }
+.load-trace .pad { fill: #cdbfa9; }
+.load-trace .dot { fill: var(--copper); filter: drop-shadow(0 0 6px rgba(210, 98, 40, .5)); }
+.menu { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 48px rgba(13, 27, 33, .18); }
+.menu button:hover { background: var(--blue-soft); }
+.view-switch { background: #fffdf8; border-color: var(--border); border-radius: 8px; }
+.view-switch button.on { background: #132026; color: #f2b65a; }
+select.lang { background: #fffdf8; border-color: var(--border); border-radius: 8px; }
+
+/* gallery page: the same warm workbench look as the landing page */
+.gallery-page { background-color: #f1ede3; background-image: radial-gradient(900px 520px at 88% -8%, rgba(210, 98, 40, .12), transparent 64%), radial-gradient(rgba(19, 32, 38, .08) .8px, transparent .8px); background-size: auto, 24px 24px; color: #132026; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.gallery-page #topbar { background: rgba(246, 242, 233, .9); border-bottom: 1px solid rgba(19, 32, 38, .12); box-shadow: none; min-height: 64px; padding: 10px 26px; }
+.gallery-page .btnlink { border-radius: 9px; border-color: rgba(19, 32, 38, .22); color: #132026; background: transparent; font-weight: 600; }
+.gallery-page .btnlink:hover { background: rgba(255, 255, 255, .6); border-color: #132026; }
+.gal-wrap { max-width: 1240px; padding: 112px 36px 80px; }
+.gal-head { display: block; margin-bottom: 28px; }
+.gal-head::before { content: "GALLERY / PUBLISHED CIRCUITS"; display: block; margin-bottom: 14px; font: 600 11px/1.3 "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; color: #a84918; }
+.gal-head h1 { font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; font-size: clamp(42px, 5.4vw, 68px); font-weight: 700; letter-spacing: -.04em; line-height: .95; color: #132026; }
+.gal-head p { margin-top: 14px; max-width: 58ch; color: #46575d; font-size: 16px; line-height: 1.6; }
+.gal-controls { gap: 10px; margin-bottom: 26px; padding: 12px; border: 1px solid rgba(19, 32, 38, .13); border-radius: 16px; background: rgba(251, 248, 241, .75); backdrop-filter: blur(10px); }
+.gal-controls input[type="search"] { height: 38px; border-radius: 9px; border: 1px solid rgba(19, 32, 38, .16); background: #fffdf8; color: #132026; font-size: 14px; padding: 0 12px; }
+.gal-controls input[type="search"]:focus { border-color: #0e5f66; box-shadow: 0 0 0 3px rgba(14, 95, 102, .13); outline: none; }
+.gallery-page .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.gallery-page .tab { border-radius: 8px; background: transparent; border: 1px solid transparent; color: #4c5e64; font: 600 12px/1.2 "Segoe UI Variable Text", "Segoe UI", sans-serif; padding: 9px 12px; }
+.gallery-page .tab:hover { background: rgba(19, 32, 38, .06); border-color: transparent; }
+.gallery-page .tab.sel { background: #132026; border-color: #132026; color: #f2b65a; }
+.gallery-page select.field { height: 38px; border-radius: 9px; border: 1px solid rgba(19, 32, 38, .16); background: #fffdf8; color: #132026; padding: 0 10px; }
+.gal-grid { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); }
+.gal-card { background: #fbf8f1; border: 1px solid rgba(19, 32, 38, .13); border-radius: 17px; box-shadow: 0 8px 26px rgba(19, 32, 38, .06); transition: transform .2s cubic-bezier(.2, .7, .2, 1), box-shadow .2s ease, border-color .2s ease; }
+.gal-card:hover { transform: translateY(-3px); border-color: rgba(168, 73, 24, .36); box-shadow: 0 22px 44px rgba(19, 32, 38, .12); }
+.gal-card .thumb { height: 172px; background: linear-gradient(150deg, #e9e2d4, #f7f3ea); border-bottom: 1px solid rgba(19, 32, 38, .09); }
+.gal-card.gal-builtin { border-color: rgba(168, 73, 24, .24); }
+.gal-card.gal-builtin .gal-by { color: #a84918; }
+.gal-card.gal-builtin .thumb { background: linear-gradient(150deg, #e6ddcc, #f8f4ea); }
+.gal-body { padding: 16px 17px 15px; gap: 7px; }
+.gal-body h3 { font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; color: #132026; }
+.gal-by { font: 600 10px/1.4 "Cascadia Mono", Consolas, monospace; letter-spacing: .02em; color: #a84918; }
+.gal-desc { font-size: 13px; line-height: 1.55; color: #53646a; }
+.gal-foot { margin-top: 8px; padding-top: 11px; border-top: 1px solid rgba(19, 32, 38, .09); }
+.gal-foot button, .gal-foot .btnlink { border-radius: 8px; font-size: 12px; font-weight: 600; padding: 6px 10px; }
+.gal-foot .btnlink { background: #132026; color: #fff; border-color: #132026; }
+.gal-foot .btnlink:hover { background: #a84918; border-color: #a84918; color: #fff; }
+.gallery-page .like { border-radius: 8px; }
+.gallery-page .like.on { background: rgba(210, 98, 40, .12); border-color: rgba(210, 98, 40, .45); color: #a84918; }
+.gallery-page .modal { border-radius: 18px; border: 1px solid rgba(19, 32, 38, .14); box-shadow: 0 30px 80px rgba(13, 27, 33, .24); background: #fbf8f1; }
+.gallery-page .modal .sub { color: #53646a; }
+.gallery-page .modal .dfoot { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; color: #768487; }
+@media (max-width: 760px) {
+  .gallery-page #topbar { padding: 10px 14px; flex-wrap: wrap; }
+  .gallery-page .btnlink { font-size: 12px; padding: 7px 10px; }
+  .gal-wrap { padding: 98px 18px 60px; }
+  .gal-head h1 { font-size: 44px; }
+  .gal-head p { font-size: 15px; }
+  .gal-controls { padding: 10px; }
+  .gal-controls input[type="search"] { min-width: 100%; }
+  .gal-grid { grid-template-columns: 1fr; gap: 16px; }
+  #palette { left: 10px; width: 200px; top: calc(var(--topbar-h) + 10px); }
+  #inspector { right: 10px; width: 238px; }
+}
+
+/* keep transient messages above the palette and inspector */
+#toasts { z-index: 30; bottom: 26px; }
+.toast { background: #fbf8f1; color: #17252b; }
+body.dark .toast { background: #1c2a33; color: #eef3f1; }
+
+/* subtle dark scrollbars inside the sketch editor */
+.code-editor { scrollbar-width: thin; scrollbar-color: #2c4350 transparent; padding-bottom: 18px; }
+.code-editor::-webkit-scrollbar { width: 10px; height: 10px; }
+.code-editor::-webkit-scrollbar-thumb { background: #2b404c; border-radius: 8px; border: 2px solid #091017; }
+.code-editor::-webkit-scrollbar-corner { background: #091017; }
+
+/* jumper wire inspector: roomy color swatches and bendable route controls */
+#inspector .wire-swatches { gap: 8px; margin: 2px 0 10px; }
+.swatches button.swatch { padding: 0; margin: 0; appearance: none; font: inherit; }
+#inspector .wire-swatches .swatch { width: 28px; height: 28px; transition: transform .12s ease, box-shadow .12s ease; }
+#inspector .wire-swatches .swatch:hover { transform: translateY(-2px) scale(1.06); }
+#inspector .btns button:disabled { opacity: .42; cursor: not-allowed; }
+body.joint-dragging #viewport { cursor: grabbing !important; }
+body.joint-dragging .labels { pointer-events: none; }
+
+/* ---------------------------------------------------------------- homepage hero embed */
+html.embed-hero, html.embed-hero body { background: #162a31 !important; overflow: hidden; }
+html.embed-hero #topbar,
+html.embed-hero #palette,
+html.embed-hero #inspector,
+html.embed-hero #sim-hints,
+html.embed-hero #hints,
+html.embed-hero #btn-info,
+html.embed-hero #diagram-dialog,
+html.embed-hero #guide,
+html.embed-hero #toasts,
+html.embed-hero #tip,
+html.embed-hero #code-panel,
+html.embed-hero #loading { display: none !important; }
+html.embed-hero #viewport { position: absolute; inset: 0; background: #162a31; }
+html.embed-hero canvas { cursor: grab; }
+html.embed-hero canvas:active { cursor: grabbing; }
+html.embed-hero .hero-switch-tag { display: none; padding: 3px 7px; border: 1px solid rgba(239, 244, 243, .25); border-radius: 2px; background: rgba(17, 33, 40, .9); box-shadow: 0 4px 12px rgba(0, 0, 0, .25); color: #fff; font: 600 10px/1.25 "Segoe UI", sans-serif; white-space: nowrap; pointer-events: none; }
+html.embed-hero body.sim .hero-switch-tag { display: block; }
+
+/* ---------------------------------------------------------------- gallery 3D snapshot renderer */
+html.embed-snapshot, html.embed-snapshot body { margin: 0; background: #17252b !important; overflow: hidden; }
+html.embed-snapshot #topbar,
+html.embed-snapshot #palette,
+html.embed-snapshot #inspector,
+html.embed-snapshot #sim-hints,
+html.embed-snapshot #hints,
+html.embed-snapshot #btn-info,
+html.embed-snapshot #diagram-dialog,
+html.embed-snapshot #guide,
+html.embed-snapshot #toasts,
+html.embed-snapshot #tip,
+html.embed-snapshot #code-panel,
+html.embed-snapshot #loading,
+html.embed-snapshot .labels { display: none !important; }
+html.embed-snapshot #viewport { position: absolute; inset: 0; background: #17252b; }

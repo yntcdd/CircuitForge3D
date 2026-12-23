@@ -87,7 +87,21 @@ export function normalizeState(raw, ctx) {
     const ok = ep => ep && (ep.kind === 'hole' ? true : byId.has(ep.part) && (!ctx.pinNames || ctx.pinNames(byId.get(ep.part).type, ep.pin)));
     if (wireIds.has(id) || !ok(a) || !ok(b)) { dropped.push('a wire'); continue; }
     wireIds.add(id);
-    wires.push({ id, a, b, color: typeof w.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(w.color) ? w.color : '#2e9e44' });
+    const joints = [];
+    if (Array.isArray(w.joints)) {
+      for (const j of w.joints.slice(0, 48)) {
+        if (!isObj(j) || !isNum(j.x) || !isNum(j.y) || !isNum(j.z)) continue;
+        joints.push({
+          x: +Math.max(-240, Math.min(240, j.x)).toFixed(3),
+          y: +Math.max(0.12, Math.min(60, j.y)).toFixed(3),
+          z: +Math.max(-240, Math.min(240, j.z)).toFixed(3),
+        });
+      }
+    }
+    wires.push({
+      id, a, b, color: typeof w.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(w.color) ? w.color : '#2e9e44',
+      ...(joints.length ? { joints } : {}),
+    });
   }
   return { ok: true, state: { version: 3, parts, wires }, dropped };
 }

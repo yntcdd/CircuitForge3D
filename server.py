@@ -386,11 +386,19 @@ def read_diagram(image_b64: str, media_type: str) -> dict:
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # Keep the connection open between the editor's many small requests (models,
+    # thumbnails, scripts). Over a remote connection this removes a full round
+    # trip from almost every file the first screen needs.
+    protocol_version = "HTTP/1.1"
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript",
                       ".glb": "model/gltf-binary", ".json": "application/json", ".wasm": "application/wasm"}
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-cache")
+        path = self.path.split("?", 1)[0]
+        if path.startswith(("/assets/", "/vendor/")):
+            self.send_header("Cache-Control", "public, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def send_json(self, status, payload):
@@ -398,6 +406,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        if status >= 400:
+            self.close_connection = True
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
 

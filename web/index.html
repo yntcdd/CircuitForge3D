@@ -1,176 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
-  <title>CircuitForge 3D — build breadboard circuits in your browser</title>
-  <meta name="description" content="Snap 3D parts onto a breadboard, wire them up and watch the current flow. Beginner tutorials, a schematic view and a gallery of circuits.">
-  <link rel="stylesheet" href="landing.css">
-  <script>
-    // shared and gallery links (?c=..., ?k=...) go straight to the editor
-    (function () {
-      var q = new URLSearchParams(location.search);
-      if (q.has('c') || q.has('k')) location.replace('app.html' + location.search);
-    })();
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CircuitForge 3D — build and simulate circuits on a 3D breadboard</title>
+<meta name="description" content="Build and simulate electronics on an interactive 3D breadboard. Get live readings, learn with short lessons, or turn a circuit diagram into a wired breadboard.">
+<meta name="theme-color" content="#ffc928">
+<meta property="og:title" content="CircuitForge 3D — build circuits in 3D. Switch them on.">
+<meta property="og:description" content="An interactive 3D breadboard with live readings, guided builds, a beginner course and diagram import.">
+<meta property="og:image" content="https://circuitforge-3d.web.app/landing/images/og.png">
+<link rel="icon" href="landing/images/logo.svg" type="image/svg+xml">
+<script>
+  // Shared and gallery links (?c=..., ?k=...) go straight to the editor.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.has('c') || q.has('k')) location.replace('app.html' + location.search);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="landing/css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
 </head>
-<body class="landing">
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a class="wordmark" href="index.html" aria-label="CircuitForge 3D home">
-        <span class="mark">CF</span>
-        <span class="wordmark-text">CircuitForge <b>3D</b></span>
-      </a>
-      <nav class="nav-links" aria-label="Main">
-        <a href="#projects">Projects</a>
-        <a href="course.html">Course</a>
-        <a href="gallery.html">Gallery</a>
-        <a class="nav-signin" href="app.html?signin=1">Sign in</a>
-        <a class="pill pill-small" href="app.html?new=1">Open editor</a>
-      </nav>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 36 30"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 8.8A4.7 4.7 0 0 1 12 6.200a4.700 4.700 0 0 1 8.500 2.600C20.500 15 12 20 12 20z"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M6 3.500h12V20.500l-6-4.500-6 4.500z"/></symbol>
+<symbol id="talk" viewBox="0 0 24 24"><path d="M4 4.500h16v11.500h-9L6.500 20v-4H4z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3.500 7h17M3.500 12h17M3.500 17h17"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>CircuitForge 3D</a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#home" aria-current="true">Home</a><a href="#explore">Explore</a><a href="#learn">Learn</a><a class="only" href="app.html?signin=1">Sign in</a>
+    </nav>
+    <div class="acts">
+      <a class="text" href="app.html?signin=1">Sign in</a>
+      <a class="btn main small" href="app.html?new=1">Launch Editor</a>
+      <button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg class="ico open"><use href="#bars"/></svg><svg class="ico shut"><use href="#close"/></svg></button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <section class="hero">
-      <h1 class="reveal d1">Build the circuit.<br><span class="grad">Watch it come alive.</span></h1>
-      <p class="hero-sub reveal d2">Real 3D parts snap onto a breadboard, wires bend where you click,
-        and current flows the moment the loop is closed. Learn by building — no download, no kit, no soldering.</p>
-      <div class="cta reveal d3">
-        <a class="pill pill-primary" href="app.html?new=1">Start building</a>
-        <a class="pill pill-ghost" href="course.html">Beginner's course</a>
-        <a class="pill pill-ghost" href="gallery.html">See the gallery</a>
-      </div>
-      <div class="stage reveal d4">
-        <video width="1280" height="720" src="assets/landing/drop.mp4" poster="assets/landing/poster.jpg" autoplay muted loop playsinline aria-label="Parts dropping onto a breadboard"></video>
-        <div class="stage-edge" aria-hidden="true"></div>
-      </div>
-      <p class="hero-foot reveal d5">Every part is modelled true to size. Every connection obeys Ohm's law.</p>
-    </section>
+<main id="main">
+<section class="hero" id="home" data-nav>
+  <div class="stage" id="stage">
+    <div class="wrap">
+      <h1>Build circuits in 3D. Switch them on.</h1>
+      <p class="lead">Place real parts on a breadboard, wire them up, and see what the current does before you touch a battery.</p>
+      <div class="cta"><a class="btn main" href="app.html?new=1">Launch Editor</a><a class="btn line" href="#explore">Explore Gallery</a></div>
+    </div>
+    <canvas id="heroCanvas" role="img" aria-label="A working 3D breadboard: a 555 timer flashing a red and a blue LED in turn, powered by a 9 volt battery."></canvas>
+    <img src="landing/images/circuit-wigwag.webp" alt="" loading="lazy">
+  </div>
+  <div class="panel"><div class="wrap">
+    <div class="pw"><button class="tog" role="switch" aria-checked="true" id="power"><i></i>Battery</button></div>
+    <div class="slide"><label class="lab" for="tempo"><span>Timing resistor</span><span class="num" id="tempoOut">68 kΩ</span></label><input type="range" id="tempo" min="33000" max="220000" step="1000" value="68000"></div>
+    <div class="read"><b class="num" id="rate">1.1</b><span>flashes a second</span></div>
+    <div class="read"><b class="num" id="draw">0 mA</b><span>from the battery</span></div>
+    <div class="edit"><a class="btn line small" href="app.html?tutorial=course-555">Build with a 555</a></div>
+  </div></div>
+</section>
 
-    <section class="stats reveal">
-      <div class="stat"><b>100</b><span>working parts</span></div>
-      <div class="stat"><b>15</b><span>guided projects</span></div>
-      <div class="stat"><b>37</b><span>languages</span></div>
-      <div class="stat"><b>0</b><span>installs</span></div>
-    </section>
+<section class="band" id="builds">
+  <div class="wrap">
+    <div class="head"><div><h2>Parts go where your hands would put them</h2><p>Every hole, rail and leg matches a real breadboard, so a layout that works here can be copied straight to your desk.</p></div>
+      <div class="seg" role="group" aria-label="Camera"><button aria-pressed="true" data-cam="desk">Desk</button><button aria-pressed="false" data-cam="top">Top</button><button aria-pressed="false" data-cam="low">Board level</button></div></div>
+    <div class="view3"><canvas id="buildCanvas" role="img" aria-label="3D breadboard being assembled in three stages"></canvas><p class="fail">The 3D view could not load. It needs WebGL and a connection to load the 3D library.</p></div>
+    <ol class="steps">
+      <li><button aria-pressed="false" data-stage="1"><h3>Place</h3><p>Drop a potentiometer, a resistor and an LED into the board. Legs snap to the nearest hole.</p></button></li>
+      <li><button aria-pressed="false" data-stage="2"><h3>Wire</h3><p>Run jumpers to the power rails. They arch over parts, so you can follow each one by eye.</p></button></li>
+      <li><button aria-pressed="true" data-stage="3"><h3>Power</h3><p>Connect the battery. Yellow beads show where current flows, and faster beads mean more of it.</p></button></li>
+    </ol>
+    <nav class="guides" aria-label="Guided builds">
+      <a href="app.html?tutorial=breadboard-basics"><b>Your first breadboard circuit</b><span>Guided build · start here · 8 min</span></a>
+      <a href="app.html?tutorial=breadboard-and"><b>An AND gate on the breadboard</b><span>Guided build · intermediate · 12 min</span></a>
+      <a href="app.html?tutorial=breadboard-display"><b>Wire a 7-segment decoder</b><span>Guided build · advanced · 18 min</span></a>
+    </nav>
+  </div>
+</section>
 
-    <section class="block" id="projects">
-      <div class="block-head reveal">
-        <h2>Start from something<br>that already works.</h2>
-        <p class="block-sub">Three breadboard builds, each harder than the last: your first light, a logic gate,
-          and a full 7-segment decoder from the gallery. Every one drops a wired circuit on the bench and walks you through it.</p>
-      </div>
-      <div class="cards">
-        <a class="card reveal" href="app.html?tutorial=breadboard-basics">
-          <div class="card-media"><img src="assets/landing/breadboard-basics.jpg" alt="Battery, switch, resistor and LED on a breadboard"></div>
-          <div class="card-body">
-            <span class="tag">Start here</span>
-            <b>Your first breadboard circuit</b>
-            <span>Battery to rails, switch, resistor, LED — the whole board in one loop.</span>
-          </div>
-        </a>
-        <a class="card reveal d1" href="app.html?tutorial=breadboard-and">
-          <div class="card-media"><img src="assets/landing/breadboard-and.jpg" alt="A 7408 logic chip on a breadboard with switches and an LED"></div>
-          <div class="card-body">
-            <span class="tag">Intermediate</span>
-            <b>An AND gate on the breadboard</b>
-            <span>A 7408 chip, two input levers, one LED that obeys the truth table.</span>
-          </div>
-        </a>
-        <a class="card reveal d2" href="app.html?tutorial=breadboard-display">
-          <div class="card-media"><img src="assets/landing/breadboard-display.jpg" alt="A 74LS47 decoder driving a glowing 7-segment display"></div>
-          <div class="card-body">
-            <span class="tag">Advanced</span>
-            <b>Wire a 7-segment decoder</b>
-            <span>The gallery’s decoder project: 22 parts, seven segments, every digit.</span>
-          </div>
-        </a>
-      </div>
-      <div class="more reveal"><a class="link" href="app.html">All tutorials in the editor <span aria-hidden="true">→</span></a></div>
-    </section>
+<section class="band" id="diagram">
+  <div class="wrap dia">
+    <div><h2>Start from a picture of a schematic</h2><p>Drop in a circuit diagram or a Tinkercad <b>.brd</b> file. The reader finds the parts and wires, then places them on a breadboard. In the editor, choose the camera button, then Build from diagram.</p><a class="btn line" href="app.html">Open the editor</a></div>
+    <img src="assets/landing/diagram-output.webp" width="1150" height="810" loading="lazy" alt="A 74LS47 decoder circuit laid out on a breadboard, with its seven-segment display showing 5.">
+  </div>
+</section>
 
-    <section class="course-promo reveal" id="course">
-      <div class="cp-card">
-        <div>
-          <span class="cp-eyebrow">Beginner's Course</span>
-          <h2>Start from zero.<br>Learn the parts that matter.</h2>
-          <p>Twelve short lessons walk you through the essential components — LED and resistor, switches, breadboard, diode, transistor, sensors, logic chips, 555 timer, motor and Arduino — and every lesson ends with a hands-on project you build and simulate yourself.</p>
-          <div class="cp-cta">
-            <a class="pill pill-primary" href="course.html">Start the course</a>
-            <a class="pill pill-ghost" href="course.html#logic-and">See the lessons</a>
-          </div>
-        </div>
-        <div class="cp-rows" aria-hidden="true">
-          <div class="cp-row"><span class="cp-step">1</span><span><b>Module 1 · The electricity toolkit</b> — LED, resistor, switch, buzzer, potentiometer</span></div>
-          <div class="cp-row"><span class="cp-step">2</span><span><b>Module 2 · Components that shape current</b> — breadboard, diode, transistor, light sensor</span></div>
-          <div class="cp-row"><span class="cp-step">3</span><span><b>Module 3 · Chips, motion and code</b> — logic gate, 555 timer, motor, Arduino</span></div>
-          <div class="cp-row"><span class="cp-step">✓</span><span><b>12 guided projects</b> with quick checks and saved progress</span></div>
-        </div>
-      </div>
-    </section>
+<section class="band" id="explore" data-nav>
+  <div class="wrap">
+    <div class="head"><div><h2>Circuits to open up and change</h2><p>Browse published circuits and built-in Arduino examples. Open one in the simulator, switch it on, and see what happens when you move a wire.</p></div></div>
+    <div class="tools" role="search">
+      <div class="find"><label class="vh" for="q">Search circuits or creators</label><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input type="search" id="q" placeholder="Search circuits or creators" autocomplete="off"></div>
+      <div class="chips" id="cats" role="group" aria-label="Category"></div>
+      <button class="saved" id="onlySaved" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#mark"/></svg>Saved <span class="num" id="savedN">0</span></button>
+      <label class="vh" for="sort">Sort by</label><select id="sort"><option value="feat">Featured</option><option value="recent">Newest</option><option value="likes">Most liked</option><option value="name">A to Z</option></select>
+    </div>
+    <div class="meta"><span id="count" role="status">Loading circuits…</span><span id="galNote"></span></div>
+    <div class="grid" id="grid"></div>
+    <a class="btn line more" href="gallery.html">Open the full gallery</a>
+  </div>
+</section>
 
-    <section class="feature">
-      <div class="feature-inner">
-        <div class="fcol reveal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
-          <b>Real physics</b>
-          <p>Every wire is a graph edge. LEDs need direction and current, chips evaluate truth tables, shorts actually short.</p>
-        </div>
-        <div class="fcol reveal d1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18-3-3.6-3-14.4 0-18z"/></svg>
-          <b>Speaks your language</b>
-          <p>Thirty-seven languages, from English to 繁體中文, switchable from inside the editor.</p>
-        </div>
-        <div class="fcol reveal d2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
-          <b>Three views, one circuit</b>
-          <p>Fly the 3D bench, look straight down in 2D, or switch to a proper schematic sheet.</p>
-        </div>
-      </div>
-    </section>
+<section class="band" id="learn" data-nav>
+  <div class="wrap">
+    <div class="head"><div><h2>Learn it by changing it</h2><p>Eight quick demos, each a live circuit with one idea in it. When you want to build along, the full course has twelve lessons beside the editor.</p></div><a class="btn main" href="course.html">Start the course</a></div>
+    <div class="lesson" id="lesson">
+      <div class="view3"><canvas id="lessonCanvas" role="img" aria-label="Live circuit for the current lesson"></canvas><p class="fail">The 3D view could not load, so the live circuit is missing. The lesson text still works.</p></div>
+      <div class="side"><p class="where" id="lWhere"></p><h3 id="lTitle" tabindex="-1"></h3><p id="lText"></p><div class="ctl" id="lCtl"></div><div class="reads" id="lReads"></div>
+        <div class="prog"><p class="num" id="lProg"></p><button class="btn line small" id="lBack">Back</button><button class="btn main small" id="lNext">Next</button></div></div>
+    </div>
+    <div class="list" id="lessons"></div>
+  </div>
+</section>
 
-    <section class="closing">
-      <h2 class="reveal">Start with nothing.<br>End with a working circuit.</h2>
-      <div class="cta reveal d1">
-        <a class="pill pill-primary" href="app.html?new=1">Open the editor</a>
-        <a class="pill pill-ghost" href="gallery.html">Explore the gallery</a>
-      </div>
-    </section>
-  </main>
+<section class="band" id="share">
+  <div class="wrap sharegrid">
+    <div><h2>Send someone the circuit, not a photo of it</h2>
+      <p class="lead">Share a link and choose whether people can edit or only look. Everyone with edit access works on the same board, live. Publish it when you want the whole gallery to see it.</p>
+      <p class="hint">Building needs no account. Sharing and publishing do.</p>
+      <div class="cta"><a class="btn main" href="app.html?new=1">Start an empty board</a><a class="btn line" href="app.html?signin=1">Sign in</a></div></div>
+    <ol class="remix">
+      <li><div class="pic"><img src="landing/images/circuit-first.webp" alt="A resistor and a red LED" loading="lazy"></div><div class="t"><h3>Light an LED</h3><p>A battery, a resistor and an LED.</p><a href="app.html?tutorial=first-led">Build it</a></div></li>
+      <li><div class="pic"><img src="landing/images/circuit-dimmer.webp" alt="One-knob dimmer: a potentiometer, resistor and yellow LED" loading="lazy"></div><div class="t"><h3>Add a knob</h3><p>Now it dims.</p><a href="app.html?tutorial=dimmer">Build it</a></div></li>
+      <li><div class="pic"><img src="landing/images/lesson-timer.webp" alt="A 555 timer chip driving LEDs on a breadboard" loading="lazy"></div><div class="t"><h3>Meet a chip</h3><p>Let a 555 timer do the switching.</p><a href="app.html?tutorial=course-555">Build it</a></div></li>
+    </ol>
+  </div>
+</section>
+</main>
 
-  <footer class="foot">
-    <span>CircuitForge 3D — built by Michael Zhang</span>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="gallery.html">Gallery</a>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="course.html">Beginner's Course</a>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a>
-    <span class="dot" aria-hidden="true"></span>
-    <a href="https://github.com/yntcdd/CircuitForge3D/blob/main/LICENSE" rel="noopener">MIT license</a>
-  </footer>
+<footer class="foot"><div class="wrap">
+  <div><a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>CircuitForge 3D</a><p>A 3D breadboard for people who learn by building.</p><p>Open source · MIT · built by Michael Zhang</p></div>
+  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="#builds">Guided builds</a><a href="#diagram">Build from a diagram</a></nav>
+  <nav aria-label="Discover"><a href="gallery.html">Gallery</a><a href="course.html">Course</a></nav>
+  <nav aria-label="Project"><a href="app.html?signin=1">Sign in</a><a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a></nav>
+</div></footer>
 
-  <script>
-    // frost the nav once the page scrolls, and reveal sections as they arrive
-    (function () {
-      var nav = document.getElementById('nav');
-      var onScroll = function () { nav.classList.toggle('scrolled', scrollY > 8); };
-      addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-      var items = document.querySelectorAll('.reveal');
-      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        items.forEach(function (el) { el.classList.add('in'); });
-        return;
-      }
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-        });
-      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-      items.forEach(function (el) { io.observe(el); });
-    })();
-  </script>
-</body>
-</html>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="landing/js/circuit.js"></script><script src="landing/js/data.js"></script><script src="landing/js/bench.js"></script><script src="landing/js/main.js"></script>
+</body></html>

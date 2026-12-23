@@ -16,6 +16,7 @@ import { createSchematicView } from './schematic/view.js';
 import { initGeom } from './schematic/geom.js';
 import { startI18n } from './i18n.js';
 import { TUTORIALS } from './tutorials.js';
+import { createCodePanel } from './code-panel.js';
 
 startI18n();
 
@@ -87,7 +88,8 @@ const INFO = {
   perfboard: { name: 'Perfboard', spec: 'Isolated pad prototyping board' },
   protoboard: { name: 'PCB Prototype Board', spec: 'Blue prototype PCB · blank pads' },
   bbps: { name: 'Breadboard Power Supply', spec: 'Plugs into rails · 5 V and 3.3 V outputs' },
-  jumpers: { name: 'Jumper Wire Set', spec: 'Pre-cut jumper wires · use the wire tool' },
+  wire: { name: 'Jumper Wire', spec: 'One flexible wire · pick a color, bend with joints' },
+  jumpers: { name: 'Jumper Wire Set', spec: 'Legacy 4-wire pack · still opens in old saves' },
   transformer: { name: 'Transformer', spec: 'Two isolated windings · AC only' },
   timer555: { name: '555 Timer IC', spec: '8-pin timer · threshold and trigger' },
   dff7474: { name: '7474 D Flip-Flop', spec: 'Dual D-type flip-flop · 14 pins' },
@@ -123,11 +125,11 @@ const INFO = {
   usbpower: { name: 'USB Power Supply', spec: '5 V USB wall adapter' },
   barreljack: { name: 'DC Barrel Jack', spec: '2-terminal DC power input' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'bbps', 'transformer', 'timer555', 'dff7474', 'adder7483', 'l293d', 'l298n', 'hcsr04', 'dht11', 'bmp280', 'ds18b20', 'rotaryencoder', 'joystick', 'rfid', 'hcsr501', 'hc05', 'nrf24', 'ds3231', 'microsd', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper', 'seg4', 'matrix8x8', 'stepper', 'bldc', 'neopixel', 'aabattery', 'usbpower', 'barreljack']);
+const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'jumpers', 'bbps', 'transformer', 'timer555', 'dff7474', 'adder7483', 'l293d', 'l298n', 'hcsr04', 'dht11', 'bmp280', 'ds18b20', 'rotaryencoder', 'joystick', 'rfid', 'hcsr501', 'hc05', 'nrf24', 'ds3231', 'microsd', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper', 'seg4', 'matrix8x8', 'stepper', 'bldc', 'neopixel', 'aabattery', 'usbpower', 'barreljack']);
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico', 'atmega328p']],
-  ['Breadboards', ['breadboard', 'halfboard', 'miniboard', 'solderboard', 'perfboard', 'protoboard', 'bbps', 'jumpers']],
+  ['Breadboards', ['breadboard', 'halfboard', 'miniboard', 'solderboard', 'perfboard', 'protoboard', 'bbps', 'wire']],
   ['Passives', ['resistor', 'pot', 'capacitor', 'ceramic', 'inductor', 'transformer', 'crystal']],
   ['Diodes, LEDs & fuses', ['led', 'rgbled', 'irled', 'photodiode', 'diode', 'zener', 'schottky', 'fuse']],
   ['Sensors', ['ldr', 'thermistor', 'pir', 'hcsr501', 'ir', 'sound', 'soil', 'hall', 'mq2', 'hcsr04', 'dht11', 'ds18b20', 'bmp280', 'rotaryencoder', 'joystick', 'rfid']],
@@ -155,7 +157,12 @@ const SEG_CHARS = { abcdef: '0', bc: '1', abdeg: '2', abcdg: '3', bcfg: '4', acd
 const RES_VALUES = [10, 100, 220, 330, 470, 1000, 2200, 4700, 10000];
 const OHM_UNITS = [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6], ['GΩ', 1e9]];
 const OHMS_MIN = 0.1, OHMS_MAX = 1e10;
-const WIRE_COLORS = ['#2e9e44', '#e53935', '#222222', '#1e6fd9', '#f0b400', '#ff7f00', '#8e44ad', '#f5f5f5'];
+const WIRE_COLORS = ['#2e9e44', '#e53935', '#222222', '#1e6fd9', '#f0b400', '#ff7f00', '#8e44ad', '#f5f5f5', '#8d6e63', '#00acc1', '#e91e63', '#7cb342'];
+const WIRE_COLOR_NAMES = {
+  '#2e9e44': 'Green', '#e53935': 'Red', '#222222': 'Black', '#1e6fd9': 'Blue', '#f0b400': 'Yellow',
+  '#ff7f00': 'Orange', '#8e44ad': 'Purple', '#f5f5f5': 'White', '#8d6e63': 'Brown', '#00acc1': 'Teal',
+  '#e91e63': 'Pink', '#7cb342': 'Lime',
+};
 const PIN_LABEL = {
   anode: 'Anode (+) · the bent, longer leg', cathode: 'Cathode (−) · flat side of the rim',
   g: 'Gate', d: 'Drain', s: 'Source', in: 'Input', out: 'Output', adj: 'Adjust (reference)',
@@ -186,6 +193,7 @@ function pinLabel(part, pin) {
     return { '5v': '5 V output', '3v3': '3.3 V output', gnd: 'Ground', vin: 'VIN · power in' }[pin] ?? pin;
   }
   if (part.type === 'ic14' || part.type === 'ic16') return `Pin ${pin} · ${CHIPS[part.props.chip]?.pinNames[pin] ?? ''}`;
+  if (part.type === 'jumpers') return `Jumper ${pin.slice(1)} · ${pin[0] === 'l' ? 'left' : 'right'} end (joined to the other end)`;
   if (part.type === 'motor') return pin === 'pos' ? 'Terminal A (current in here spins it anticlockwise, seen from above)' : 'Terminal B';
   if (part.type === 'rgbled') return { r: 'Red anode (+)', g: 'Green anode (+)', b: 'Blue anode (+)', k: 'Common cathode (−) · longest leg' }[pin] ?? pin;
   if (part.type === 'keypad44') return /^r[1-4]$/.test(pin) ? `Row ${pin[1]}` : `Column ${pin[1]}`;
@@ -213,12 +221,17 @@ function pinLabel(part, pin) {
 }
 const partTitle = p => `${INFO[p.type].name}${p.props.label ? ` ${p.props.label.split(' ')[0]}` : ''}`;
 const STORAGE_KEY = 'circuitforge3d.v2';
+const EMBED_KIND = new URLSearchParams(location.search).get('embed') || '';
+const EMBED_MODE = EMBED_KIND === 'hero';
+const SNAPSHOT_MODE = EMBED_KIND === 'snapshot';
+const EMBED_ANY = EMBED_MODE || SNAPSHOT_MODE;
+if (EMBED_KIND) document.documentElement.classList.add(`embed-${EMBED_KIND}`);
 const UP = new THREE.Vector3(0, 1, 0);
 
 // =================================================================== renderer / scene
 const host = document.getElementById('viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: SNAPSHOT_MODE });
+renderer.setPixelRatio(SNAPSHOT_MODE ? 1 : Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
@@ -230,7 +243,7 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 labelRenderer.domElement.className = 'labels';
 host.appendChild(labelRenderer.domElement);
 
-const BG_DAY = new THREE.Color(0xe9eff6);
+const BG_DAY = new THREE.Color(0x9eafb7);
 const BG_NIGHT = new THREE.Color(0x0c1018);
 // the flat view sits on a neutral slate so the pale part drawings read clearly
 const FLAT_BG_DAY = new THREE.Color(0x5d6a76);
@@ -261,9 +274,9 @@ controls._rotateLeft = angle => {
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const hemi = new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 0.75);
+const hemi = new THREE.HemisphereLight(0xe7f1f5, 0x667a82, 0.65);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+const sun = new THREE.DirectionalLight(0xfff3df, 2.0);
 sun.position.set(30, 60, 35);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -272,7 +285,7 @@ sun.shadow.bias = -0.0003;
 sun.shadow.normalBias = 0.03;
 scene.add(sun);
 
-const LIGHT_DAY = { hemi: 0.75, sun: 1.5, env: 0.45, bg: 0, lamp: 0, rim: 0 };
+const LIGHT_DAY = { hemi: 0.65, sun: 2.0, env: 0.38, bg: 0, lamp: 0, rim: 0 };
 const LIGHT_NIGHT = { hemi: 0.25, sun: 0.32, env: 0.15, bg: 1, lamp: 0, rim: 0 };
 const lightNow = { ...LIGHT_DAY };
 let night = false;
@@ -286,17 +299,17 @@ const rimLamp = new THREE.PointLight(0xbcd4ff, 0, 0, 1.8);
 rimLamp.position.set(30, 36, 26);
 scene.add(rimLamp);
 
-// Tinkercad-style blue workplane grid
+// Desaturated blue-grey workplane: easy on the eyes, and it lets the parts lead.
 function workplaneTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = '#d9e6f3';
+  g.fillStyle = '#8a9ca4';
   g.fillRect(0, 0, 1024, 1024);
   const cells = 10, step = 1024 / cells;
   for (let i = 0; i <= cells; i++) {
     const major = i % 5 === 0;
-    g.strokeStyle = major ? '#9ab6d6' : '#bcd0e6';
+    g.strokeStyle = major ? '#63777f' : '#7c9098';
     g.lineWidth = major ? 4 : 2;
     g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 1024); g.stroke();
     g.beginPath(); g.moveTo(0, i * step); g.lineTo(1024, i * step); g.stroke();
@@ -335,8 +348,12 @@ window.addEventListener('resize', () => {
 // part (made in Blender), so the view reads like a Tinkercad top view
 const flatTextures = {};
 const flatLoader = new THREE.TextureLoader();
-async function loadFlatTextures() {
-  for (const type of TYPES) {
+let flatTexturesPromise = null;
+function loadFlatTextures() {
+  // Only fetch the straight-down images when the flat view is opened. Loading
+  // all of them at startup competes with the 3D models the first screen needs.
+  if (flatTexturesPromise) return flatTexturesPromise;
+  flatTexturesPromise = Promise.all(TYPES.map(async type => {
     let tex;
     try {
       tex = await flatLoader.loadAsync(`assets/thumbs2d/${type}.png`);
@@ -345,16 +362,16 @@ async function loadFlatTextures() {
     }
     tex.colorSpace = THREE.SRGBColorSpace;
     flatTextures[type] = tex;
-  }
+  })).then(() => {
+    // Textures can arrive after parts were placed; give each one its sprite now.
+    for (const p of parts.values()) {
+      if (p.sprite) continue;
+      p.sprite = createPartSprite(p);
+      if (p.sprite) { p.sprite.visible = view === 'flat'; p.group.add(p.sprite); }
+    }
+  });
+  return flatTexturesPromise;
 }
-loadFlatTextures().then(() => {
-  // textures can arrive after a part was placed; give it its sprite now
-  for (const p of parts.values()) {
-    if (p.sprite) continue;
-    p.sprite = createPartSprite(p);
-    if (p.sprite) { p.sprite.visible = view === 'flat'; p.group.add(p.sprite); }
-  }
-});
 
 function createPartSprite(part) {
   const tex = flatTextures[part.type];
@@ -569,6 +586,10 @@ const metersVisible = p => selected?.kind === 'part' && selected.id === p.id;
 let selHelper = null;
 let placing = null;
 let wiringFrom = null;      // endpoint
+let wiringJoints = [];      // route joints placed while drawing with the Jumper Wire tool
+let wireTool = false;       // Jumper Wire tool armed from the palette
+let wireToolColor = '#2e9e44';
+let jointDrag = null;       // dragging a route joint on the selected wire
 let press = null;
 let drag = null;
 let showFlow = true;
@@ -1027,10 +1048,31 @@ function defaultWireColor(a, b) {
 }
 
 const endGeo = new THREE.SphereGeometry(0.24, 12, 8);
+/** keep route joints finite, inside the workspace and above the table */
+function cleanJoint(j) {
+  if (!j || typeof j !== 'object') return null;
+  const x = Number(j.x), y = Number(j.y), z = Number(j.z);
+  if (![x, y, z].every(Number.isFinite)) return null;
+  return {
+    x: +THREE.MathUtils.clamp(x, -240, 240).toFixed(3),
+    y: +THREE.MathUtils.clamp(y, 0.12, 60).toFixed(3),
+    z: +THREE.MathUtils.clamp(z, -240, 240).toFixed(3),
+  };
+}
+function cleanJoints(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const j of list.slice(0, 48)) {
+    const c = cleanJoint(j);
+    if (c) out.push(c);
+  }
+  return out;
+}
 function createWire(a, b, opts = {}) {
   const id = opts.id ?? nextId++;
   nextId = Math.max(nextId, id + 1);
-  const color = opts.color ?? defaultWireColor(a, b);
+  const rawColor = typeof opts.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(opts.color) ? opts.color : null;
+  const color = rawColor ?? defaultWireColor(a, b);
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, emissive: new THREE.Color(color), emissiveIntensity: 0 });
   mat.emissiveMap = flowTexture();          // pulses that run along the wire when current flows
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
@@ -1043,7 +1085,7 @@ function createWire(a, b, opts = {}) {
     return e;
   });
   scene.add(mesh);
-  const w = { id, a, b, color, mesh, ends, curve: null, length: 0, flowTex: mat.emissiveMap, flowOffset: 0, flowOn: false };
+  const w = { id, a, b, color, joints: cleanJoints(opts.joints), mesh, ends, curve: null, length: 0, flowTex: mat.emissiveMap, flowOffset: 0, flowOn: false };
   wires.set(id, w);
   buildWire(w);
   refreshPickLists();
@@ -1109,36 +1151,128 @@ function liftOver(p0, p3) {
   return top > -Infinity ? top - Math.max(p0.y, p3.y) + 0.45 : JUMPER_LIFT;
 }
 function wireCurve(p0, p3, flat) { return flat ? jumperCurve(p0, p3, liftOver(p0, p3)) : cableCurve(p0, p3); }
+/** a custom-routed wire: a smooth, bendable polyline through the endpoints and route joints */
+function routedCurve(points) {
+  const pts = [];
+  for (const p of points) {
+    if (!pts.length || p.distanceTo(pts[pts.length - 1]) > 1e-4) pts.push(p.clone());
+  }
+  if (pts.length < 2) pts.push(points[points.length - 1].clone());
+  const path = new THREE.CurvePath();
+  if (pts.length === 2) { path.add(new THREE.LineCurve3(pts[0], pts[1])); return path; }
+  let cur = pts[0].clone();
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = pts[i - 1], p = pts[i], next = pts[i + 1];
+    const vin = p.clone().sub(prev), vout = next.clone().sub(p);
+    const lin = vin.length(), lout = vout.length();
+    const r = Math.min(0.5, lin * 0.45, lout * 0.45);
+    const a = p.clone().addScaledVector(vin.divideScalar(lin), -r);
+    const b = p.clone().addScaledVector(vout.divideScalar(lout), r);
+    if (cur.distanceTo(a) > 1e-5) path.add(new THREE.LineCurve3(cur, a));
+    path.add(new THREE.QuadraticBezierCurve3(a, p.clone(), b));
+    cur = b;
+  }
+  const last = pts[pts.length - 1];
+  if (cur.distanceTo(last) > 1e-5) path.add(new THREE.LineCurve3(cur, last));
+  return path;
+}
+/** the world points a wire passes through: start, each route joint, end */
+function wireRoutePoints(w) {
+  return [epWorld(w.a), ...w.joints.map(j => new THREE.Vector3(j.x, j.y, j.z)), epWorld(w.b)];
+}
+/** where the faint "add joint" handles sit: one at the middle of every stretch between route points */
+function wireRouteMidpoints(w) {
+  if (!w.curve) return [];
+  const count = w.joints.length + 1;
+  const out = [];
+  for (let k = 0; k < count; k++) out.push({ index: k, pos: w.curve.getPointAt((k + 0.5) / count) });
+  return out;
+}
 function buildWire(w) {
   const p0 = epWorld(w.a), p3 = epWorld(w.b);
   const flat = w.a.kind === 'hole' && w.b.kind === 'hole';
-  w.curve = wireCurve(p0, p3, flat);
+  const routed = w.joints.length > 0;
+  if (routed) w.curve = routedCurve([p0, ...w.joints.map(j => new THREE.Vector3(j.x, j.y, j.z)), p3]);
+  else w.curve = wireCurve(p0, p3, flat);
   w.length = w.curve.getLength();
   if (w.flowTex) w.flowTex.repeat.set(Math.max(1, Math.round(w.length / FLOW_DASH)), 1);
   w.mesh.geometry.dispose();
-  w.mesh.geometry = new THREE.TubeGeometry(w.curve, flat ? Math.max(32, Math.min(200, Math.round(w.length * 6) + 24)) : Math.max(24, Math.min(96, Math.round(w.length * 2))),
-    flat ? 0.15 : 0.2, 8, false);
+  const segs = routed ? Math.max(48, Math.min(360, Math.round(w.length * 4) + 32))
+    : flat ? Math.max(32, Math.min(200, Math.round(w.length * 6) + 24)) : Math.max(24, Math.min(96, Math.round(w.length * 2)));
+  w.mesh.geometry = new THREE.TubeGeometry(w.curve, segs, flat ? 0.15 : 0.2, 8, false);
   w.ends[0].position.copy(p0);
   w.ends[1].position.copy(p3);
 }
-function updateAllWires() { for (const w of wires.values()) buildWire(w); }
+function updateAllWires() {
+  for (const w of wires.values()) buildWire(w);
+  refreshWireHandles();
+}
 function removeWire(w) {
   scene.remove(w.mesh, ...w.ends);
   w.mesh.geometry.dispose();
   w.mesh.material.dispose();
   wires.delete(w.id);
   if (selected?.kind === 'wire' && selected.id === w.id) select(null);
+  else refreshWireHandles();
   refreshPickLists();
+}
+
+// ---- route joints: handles for bending selected wires around parts and tight spaces
+const jointGeo = new THREE.SphereGeometry(0.38, 16, 12);
+const midHandleGeo = new THREE.OctahedronGeometry(0.34, 0);
+const jointMat = new THREE.MeshBasicMaterial({ color: 0xff9f1c, depthTest: false, transparent: true, opacity: 0.96 });
+const midHandleMat = new THREE.MeshBasicMaterial({ color: 0x18d2c4, depthTest: false, transparent: true, opacity: 0.95 });
+const wireHandleGroup = new THREE.Group();
+wireHandleGroup.renderOrder = 12;
+scene.add(wireHandleGroup);
+let handleMeshes = [];
+function refreshWireHandles() {
+  for (const m of handleMeshes) wireHandleGroup.remove(m);
+  handleMeshes = [];
+  if (simMode || readOnly || view === '2d' || selected?.kind !== 'wire') return;
+  const w = wires.get(selected.id);
+  if (!w) return;
+  w.joints.forEach((j, index) => {
+    const m = new THREE.Mesh(jointGeo, jointMat);
+    m.position.set(j.x, j.y, j.z);
+    m.renderOrder = 13;
+    m.userData = { handle: 'joint', wireId: w.id, index };
+    wireHandleGroup.add(m);
+    handleMeshes.push(m);
+  });
+  for (const mid of wireRouteMidpoints(w)) {
+    const m = new THREE.Mesh(midHandleGeo, midHandleMat);
+    m.position.copy(mid.pos);
+    m.renderOrder = 12;
+    m.userData = { handle: 'mid', wireId: w.id, index: mid.index };
+    wireHandleGroup.add(m);
+    handleMeshes.push(m);
+  }
+}
+function handleHit() {
+  if (!handleMeshes.length) return null;
+  const hits = ray.intersectObjects(handleMeshes, false);
+  return hits[0] ? { ...hits[0].object.userData, point: hits[0].point } : null;
+}
+function wireJointTip(handle, w, index) {
+  if (handle === 'mid') return 'Add a route joint here — click or drag';
+  const j = w?.joints?.[index];
+  return `Joint ${index + 1}${j ? ` · height ${j.y.toFixed(2)}` : ''} · drag to move · Shift-drag to lift · right-click to remove`;
 }
 
 const previewMat = new THREE.MeshStandardMaterial({ color: 0x1e88e5, emissive: 0x1e88e5, emissiveIntensity: 0.4, transparent: true, opacity: 0.7 });
 const preview = new THREE.Mesh(new THREE.BufferGeometry(), previewMat);
 preview.visible = false;
 scene.add(preview);
+function wiringCurve(fromEp, target, joints = []) {
+  const p0 = epWorld(fromEp);
+  if (joints.length) return routedCurve([p0, ...joints.map(j => new THREE.Vector3(j.x, j.y, j.z)), target]);
+  return wireCurve(p0, target, fromEp.kind === 'hole');
+}
 function updatePreview(target) {
   if (!wiringFrom || !target) { preview.visible = false; return; }
   preview.geometry.dispose();
-  preview.geometry = new THREE.TubeGeometry(wireCurve(epWorld(wiringFrom), target, wiringFrom.kind === 'hole'), 64, 0.15, 8, false);
+  preview.geometry = new THREE.TubeGeometry(wiringCurve(wiringFrom, target, wiringJoints), wiringJoints.length ? 160 : 64, 0.15, 8, false);
   preview.visible = true;
 }
 
@@ -1427,7 +1561,7 @@ function boardNote(p) {
   if (t === 'solderboard') return `<p class="note">A <b>solderable breadboard</b> has the same layout as a breadboard but strips are joined permanently with solder. Electrically it is a blank insulating board until you solder parts and wires to its pads.</p>`;
   if (t === 'perfboard') return `<p class="note">A <b>perfboard</b> is a grid of isolated copper pads. Each hole is independent, so you join them with solder bridges and wires. Shown here as a blank prototyping board.</p>`;
   if (t === 'protoboard') return `<p class="note">A <b>PCB prototype board</b> is a blank copper-clad board with pre-drilled pads for building a permanent circuit. Nothing is connected yet — it is the physical base you solder parts onto.</p>`;
-  if (t === 'jumpers') return `<p class="note">A <b>jumper wire set</b> holds pre-cut insulated wires with solid ends. Use the <b>wire tool</b> to draw jumpers between any two pins or breadboard holes — each wire in the app behaves like one of these.</p>`;
+  if (t === 'jumpers') return `<p class="note">A <b>jumper wire set</b> with four insulated jumpers that really conduct. Jumper 1 joins <b>L1</b> to <b>R1</b>, jumper 2 joins <b>L2</b> to <b>R2</b>, and so on. Drop the pack on the breadboard so its eight ends land in holes, or click any end and run a wire to a pin. It works anywhere a plain wire does — and current flows through it in Simulate mode.</p>`;
   if (t === 'bbps') return `<p class="note">The <b>breadboard power supply module</b> plugs into a breadboard's power rails and feeds them from a DC adapter. Here its <b>5v</b> pin outputs 5 V, its <b>3v3</b> pin outputs 3.3 V and <b>gnd</b> is the shared ground.</p>`;
   if (t === 'barreljack') return `<p class="note">A <b>DC barrel jack</b> is the socket a wall adapter plugs into. Its two terminals are <b>center (+)</b> and <b>sleeve (−)</b>; wire them to your circuit's input. It does not generate power itself.</p>`;
   if (t === 'transformer') return `<p class="note">A <b>transformer</b> has two separate windings on one iron core (primary and secondary). It only passes <b>alternating current</b>: at DC the windings are just wire resistance, so no voltage appears on the secondary. Here primary ≈ 40 Ω and secondary ≈ 2 Ω.</p>`;
@@ -1497,6 +1631,7 @@ function extraMeter(p, r, el, tag) {
   const t = p.type;
   if (isBoard(t) && t !== 'arduino') { /* handled by isBoard branch, but label uses board name there */ }
   const hide = () => { el.style.display = 'none'; };
+  if (t === 'jumpers') { hide(); return; }
   if (t === 'atmega328p') { el.textContent = `${tag}${r.powered ? 'powered' : 'no power'}`; if (r.powered) el.classList.add('on'); else el.classList.add('bad'); return; }
   if (['miniboard','halfboard','solderboard','perfboard','protoboard','jumpers','barreljack'].includes(t)) { hide(); return; }
   if (t === 'bbps') { el.textContent = `${tag}5 V / 3.3 V`; el.classList.add('on'); return; }
@@ -1558,9 +1693,14 @@ function runSim() {
       base.push({ id: `${id}_3v3`, a: pn(p, '3v3'), b: g, G: 1 / SPECS.arduino.r33, E: 3.3 });
       base.push({ id: `${id}_vin`, a: pn(p, 'vin'), b: g, G: 1 / SPECS.arduino.rFloat, E: 0 });
       const modes = p.props.modes && typeof p.props.modes === 'object' ? p.props.modes : {};
+      const pwmMap = p.props.pwm && typeof p.props.pwm === 'object' ? p.props.pwm : {};
       for (const pin of ARDUINO_LOGIC_PINS) {
         const mode = modes[pin] ?? 'X';
-        const spec = mode === 'H' ? { G: 1 / SPECS.arduino.rOut, E: 5.0 }
+        const duty = pwmMap[pin];
+        const spec = mode === 'H' && Number.isFinite(duty)
+          ? { G: 1 / SPECS.arduino.rOut, E: 5.0 * Math.max(0, Math.min(255, duty)) / 255 }
+          : mode === 'H' ? { G: 1 / SPECS.arduino.rOut, E: 5.0 }
+          : mode === 'P' ? { G: 1 / 20000, E: 5.0 }          // INPUT_PULLUP
           : mode === 'L' ? { G: 1 / SPECS.arduino.rLow, E: SPECS.arduino.vLow }
             : { G: 1 / SPECS.arduino.rFloat, E: 0 };
         base.push({ id: `p${p.id}_${pin}`, a: pn(p, pin), b: g, ...spec });
@@ -1691,6 +1831,13 @@ function runSim() {
     if (p.type === 'neopixel') {
       pn(p, 'vcc'); pn(p, 'gnd'); pn(p, 'din');
       base.push({ id: `nd${p.id}`, a: pn(p, 'din'), b: pn(p, 'gnd'), G: 1 / 100000, E: 0 });
+    }
+    if (p.type === 'jumpers') {
+      // four independent pre-wired jumpers: L1-R1 ... L4-R4 (same copper as a drawn wire)
+      for (let k = 1; k <= 4; k++) {
+        pn(p, `l${k}`); pn(p, `r${k}`);
+        base.push({ id: `p${p.id}_j${k}`, a: pn(p, `l${k}`), b: pn(p, `r${k}`), G: 1 / SPECS.wire.r, E: 0 });
+      }
     }
     if (p.type === 'resistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / p.props.ohms, E: 0 });
     if (p.type === 'switch' || p.type === 'toggle') base.push({ id, a: pn(p, 'common'), b: pn(p, p.props.slide), G: 1 / SPECS.switch.rOn, E: 0 });
@@ -2030,10 +2177,14 @@ function runSim() {
       r.diff1 = V(p, '3') - V(p, '2');
       r.diff2 = V(p, '5') - V(p, '6');
     } else if (isBoard(p.type)) {
-      r.voltage = V(p, '5v') - V(p, 'gnd');
+      const gndV = V(p, 'gnd');
+      r.voltage = V(p, '5v') - gndV;
       r.current = ['5v', '3v3', ...ARDUINO_LOGIC_PINS].reduce((sum, pin) => sum + Math.abs(res.current.get(`p${p.id}_${pin}`) ?? 0), 0);
       const modes = p.props.modes ?? {};
       r.highPins = ARDUINO_LOGIC_PINS.filter(x => (modes[x] ?? 'X') === 'H');
+      r.pins = {};
+      for (const pin of ARDUINO_LOGIC_PINS) r.pins[pin] = V(p, pin) - gndV;
+      p.pinVoltages = r.pins;
     } else if (SOURCES.has(p.type)) {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.current = -I;
@@ -2304,6 +2455,7 @@ function runSim() {
 function updateMeter(p) {
   const r = p.reading ?? {};
   const el = p.meterEl;
+  if (p.type === 'jumpers') { el.className = 'meter'; el.textContent = ''; return; }
   el.className = metersVisible(p) ? 'meter show' : 'meter';
   el.style.display = '';
   const tag = p.props.label ? `${p.props.label.split(' ')[0]} · ` : '';
@@ -2456,6 +2608,7 @@ function select(sel) {
   for (const p of parts.values()) p.meterEl?.classList.toggle('show', metersVisible(p));
   if (selHelper) { scene.remove(selHelper); selHelper.dispose(); selHelper = null; }
   for (const w of wires.values()) w.mesh.material.emissiveIntensity = sel?.kind === 'wire' && sel.id === w.id ? 0.5 : 0;
+  refreshWireHandles();
   if (sel?.kind === 'part') {
     selHelper = new THREE.BoxHelper(parts.get(sel.id).model, 0x1e88e5);
     selHelper.material.depthTest = false;
@@ -2554,9 +2707,22 @@ function ohmsField(ohms) {
     <select data-ohmsunit aria-label="Unit">${OHM_UNITS.map(([name, m]) =>
       `<option value="${m}" ${m === mult ? 'selected' : ''}>${name}</option>`).join('')}</select></div>`;
 }
+const wireSwatches = (color, attr = 'color') => `<div class="swatches wire-swatches">${WIRE_COLORS.map(c =>
+  `<button type="button" class="swatch ${String(color).toLowerCase() === c ? 'sel' : ''}" data-${attr}="${c}" title="${WIRE_COLOR_NAMES[c] ?? c}" aria-label="${WIRE_COLOR_NAMES[c] ?? c} colour" style="background:${c}"></button>`).join('')}</div>`;
+function renderWireToolInspector() {
+  inspectorEl.classList.remove('hidden');
+  inspectorEl.innerHTML = `<h3>Jumper Wire</h3>`
+    + `<p class="note" style="margin-top:0">One flexible wire. Click a <b>pin or breadboard hole</b> to start. While drawing, click empty space to add route joints, then click the far end to connect it. Press <kbd>Esc</kbd> to cancel.</p>`
+    + `<div class="label">Wire color</div>${wireSwatches(wireToolColor, 'newcolor')}`
+    + `<div class="btns"><button type="button" data-act="cancelwire">Cancel</button></div>`
+    + `<p class="note">After placing, drag the orange joints to bend the wire around parts, or drag a teal midpoint to add another joint.</p>`;
+}
 function renderInspector() {
   if (holdInspector) return;
-  if (!selected) { inspectorEl.classList.add('hidden'); return; }
+  if (!selected) {
+    if (wireTool) renderWireToolInspector(); else inspectorEl.classList.add('hidden');
+    return;
+  }
   inspectorEl.classList.remove('hidden');
   const row = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
   let html = '';
@@ -2764,17 +2930,18 @@ function renderInspector() {
       html += `<p class="note">A <b>relay module</b> lets a small signal switch a separate circuit. Drive <b>IN</b> above 2 V while powered from 5 V and the coil energises: the common contact (<b>COM</b>) snaps from <b>NC</b> (normally closed) to <b>NO</b> (normally open). The two sides are electrically isolated, so the relay can switch a different voltage.</p>`;
     } else if (isBoard(p.type)) {
       const modes = p.props.modes ?? {};
+      const pwmMap = p.props.pwm ?? {};
       const pinChip = pin => {
         const m = modes[pin] ?? 'X';
-        const hint = m === 'H' ? 'drives 5 V out' : m === 'L' ? 'pulls to ground' : 'input, floating';
-        return `<button class="chip ${m === 'H' ? 'sel' : ''}" data-apin="${pin}" title="${pin.toUpperCase()}: ${hint}">${pin.toUpperCase()}${m === 'X' ? '' : ` ${m}`}</button>`;
+        const duty = Number.isFinite(pwmMap[pin]) ? ` ${Math.round(pwmMap[pin] / 255 * 100)}%` : '';
+        const hint = m === 'P' ? 'input with pull-up' : m === 'H' && duty ? `PWM output${duty}` : m === 'H' ? 'drives 5 V out' : m === 'L' ? 'pulls to ground' : 'input, floating';
+        return `<button class="chip ${m === 'H' || m === 'P' ? 'sel' : ''}" data-apin="${pin}" title="${pin.toUpperCase()}: ${hint}">${pin.toUpperCase()}${m === 'X' ? '' : ` ${m}${duty}`}</button>`;
       };
       html += `<div class="label">Digital pins</div><div class="chips">${ARDUINO_LOGIC_PINS.slice(0, 14).map(pinChip).join('')}</div>`;
       html += `<div class="label">Analog pins</div><div class="chips">${ARDUINO_LOGIC_PINS.slice(14).map(pinChip).join('')}</div>`;
       html += row('5 V output', fmtV(r.voltage ?? 5)) + row('Board current', fmtI(r.current ?? 0));
-      html += `<p class="note">The Uno powers itself over USB here, so it drives its own <b>5 V</b>, <b>3.3 V</b> and <b>GND</b> pins —
-        wire those to a load and a digital pin to complete the loop. A pin set to <b>H</b> pushes 5 V out (through about 40 Ω, so use a
-        resistor for LEDs), <b>L</b> pulls to ground, and <b>X</b> floats. Click the pin here, or click the header pin in simulation mode.</p>`;
+      html += `<div class="btns"><button data-act="code" class="primary code-open-btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4M9 3l-2 10"/></svg> ${p.props.sketch ? 'Edit Arduino code' : 'Write Arduino code'}</button></div>`;
+      html += `<p class="note">The board is USB-powered here: wire its <b>5 V</b>, <b>3.3 V</b> and <b>GND</b> pins to a load, then write a sketch. A pin set to <b>H</b> pushes 5 V out (through about 40 Ω), <b>L</b> pulls to ground, and <b>X</b> floats. Click a pin here to cycle it, or open the code editor to run a real setup() and loop().</p>`;
     } else if (isChip(p)) {
       const def = CHIPS[p.props.chip];
       if (p.type === 'ic14') {
@@ -2807,20 +2974,44 @@ function renderInspector() {
   } else {
     const w = wires.get(selected.id);
     if (!w) { select(null); return; }
-    html += `<h3>Wire</h3>` + row('From', epLabel(w.a)) + row('To', epLabel(w.b)) + row('Current', fmtI(Math.abs(netResult?.current.get('w' + w.id) ?? 0)));
-    html += `<div class="label">Color</div><div class="swatches">${WIRE_COLORS.map(c => `<div class="swatch ${c === w.color ? 'sel' : ''}" data-color="${c}" style="background:${c}"></div>`).join('')}</div>`;
-    html += `<div class="btns"><button data-act="delete" class="danger">Delete</button></div>`;
+    html += `<h3>Jumper Wire</h3>` + row('From', epLabel(w.a)) + row('To', epLabel(w.b)) + row('Current', fmtI(Math.abs(netResult?.current.get('w' + w.id) ?? 0))) + row('Joints', w.joints.length);
+    html += `<div class="label">Wire color</div>${wireSwatches(w.color)}`;
+    html += `<div class="btns"><button type="button" data-act="addjoint">+ Add joint</button><button type="button" data-act="clearjoints" ${w.joints.length ? '' : 'disabled'}>Clear joints</button><button type="button" data-act="delete" class="danger">Delete</button></div>`;
+    html += `<p class="note">Bend it around parts: drag the <b>orange joints</b> (hold <b>Shift</b> to lift them up or down). Drag a <b>teal midpoint</b> to add a joint, or press <b>Add joint</b>. Right-click a joint to remove it. The wire stays connected wherever you route it.</p>`;
   }
   inspectorEl.innerHTML = html;
 }
 
 inspectorEl.addEventListener('click', e => {
   if (readOnly) return;
-  const t = e.target.closest('[data-act],[data-color],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop],[data-key],[data-rot],[data-enc],[data-s4common],[data-s4color],[data-mxcolor],[data-neocolor],[data-apin-dummy]');
-  if (!t || !selected) return;
+  const t = e.target.closest('[data-act],[data-color],[data-newcolor],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop],[data-key],[data-rot],[data-enc],[data-s4common],[data-s4color],[data-mxcolor],[data-neocolor],[data-apin-dummy]');
+  if (!t) return;
+  if (!selected) {
+    if (t.dataset.newcolor) {
+      wireToolColor = t.dataset.newcolor;
+      previewMat.color.set(wireToolColor);
+      previewMat.emissive.set(wireToolColor);
+      renderInspector();
+    }
+    if (t.dataset.act === 'cancelwire') { cancelModes(); renderInspector(); }
+    return;
+  }
   if (selected.kind === 'wire') {
     const w = wires.get(selected.id);
+    if (!w) return;
     if (t.dataset.color) { pushUndo(); w.color = t.dataset.color; w.mesh.material.color.set(w.color); w.mesh.material.emissive.set(w.color); renderInspector(); save(); }
+    if (t.dataset.act === 'addjoint') {
+      if (w.joints.length >= 48) { toast('That wire has as many joints as it can take.'); return; }
+      pushUndo();
+      const pts = wireRoutePoints(w);
+      let best = 0, bestD = -1;
+      for (let k = 0; k < pts.length - 1; k++) { const d = pts[k].distanceTo(pts[k + 1]); if (d > bestD) { bestD = d; best = k; } }
+      const pos = w.curve.getPointAt((best + 0.5) / (pts.length - 1));
+      const j = cleanJoint({ x: pos.x, y: Math.max(0.35, pos.y), z: pos.z });
+      if (j) w.joints.splice(best, 0, j);
+      buildWire(w); refreshWireHandles(); renderInspector(); save();
+    }
+    if (t.dataset.act === 'clearjoints') { if (w.joints.length) { pushUndo(); w.joints = []; buildWire(w); refreshWireHandles(); renderInspector(); save(); } }
     if (t.dataset.act === 'delete') { pushUndo(); removeWire(w); runSim(); }
     return;
   }
@@ -2832,6 +3023,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.act === 'rotate') { pushUndo(); rotatePart(p); runSim(); }
   if (t.dataset.act === 'flip') { pushUndo(); flipPart(p); runSim(); }
   if (t.dataset.act === 'delete') { pushUndo(); removePart(p); runSim(); }
+  if (t.dataset.act === 'code') { codePanel?.open(p.id); return; }
   if (t.dataset.volts) { pushUndo(); p.props.volts = +t.dataset.volts; runSim(); }
   if (t.dataset.amps) { pushUndo(); p.props.amps = +t.dataset.amps; runSim(); }
   if (t.dataset.uf) { pushUndo(); p.props.uf = +t.dataset.uf; runSim(); }
@@ -2926,6 +3118,7 @@ function cycleArduinoPin(p, pin) {
   const cur = arduinoPinMode(p, pin);
   const next = cur === 'X' ? 'H' : cur === 'H' ? 'L' : 'X';
   p.props.modes = { ...(p.props.modes ?? {}), [pin]: next };
+  if (p.props.pwm && pin in p.props.pwm) { p.props.pwm = { ...p.props.pwm }; delete p.props.pwm[pin]; }
   blip(next === 'H' ? 760 : next === 'L' ? 420 : 300, 0.05, 'sine', 0.04);
   if (selected?.kind === 'part' && selected.id === p.id) renderInspector();
   save();
@@ -2936,7 +3129,7 @@ function cycleArduinoPin(p, pin) {
 const listEl = palListEl;
 // the "Important" view: the parts beginners reach for most; "All" shows the full catalogue
 const IMPORTANT_TYPES = new Set([
-  'arduino', 'breadboard',
+  'arduino', 'breadboard', 'wire',
   'resistor', 'pot', 'capacitor', 'inductor',
   'led', 'rgbled', 'diode', 'zener', 'schottky',
   'ldr', 'thermistor', 'pir', 'hcsr04', 'sound', 'soil',
@@ -2975,7 +3168,7 @@ const SEARCH_HINTS = {
   leonardo: 'board microcontroller', esp32: 'wifi bluetooth board microcontroller', esp8266: 'nodemcu wifi board',
   pico: 'raspberry pi pico board rp2040', atmega328p: 'chip microcontroller', breadboard: 'prototyping board',
   miniboard: 'mini breadboard', halfboard: 'half breadboard', solderboard: 'solderable breadboard', perfboard: 'prototyping',
-  protoboard: 'pcb prototype', bbps: 'power supply module', jumpers: 'jumper wire wires', battery: '9v power',
+  protoboard: 'pcb prototype', bbps: 'power supply module', wire: 'jumper wire wire lead flexible colored colour bend bendable route joints', jumpers: 'jumper wire wires', battery: '9v power',
   aabattery: 'aa battery holder 3v power', usbpower: 'usb power supply 5v adapter', supply: 'power supply bench',
   barreljack: 'dc jack power socket', isource: 'current source',
 };
@@ -2995,10 +3188,14 @@ for (const [groupName, groupTypes] of PART_GROUPS) {
     card.className = 'part-card';
     card.dataset.type = type;
     card.innerHTML = `<img src="assets/thumbs/${type}.png" alt="" loading="lazy"><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div>`;
-    card.addEventListener('pointerdown', e => {
-      e.preventDefault();
+    const activate = () => {
+      if (type === 'wire') { startWireTool(); return; }
       if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
       startPlacing(type);
+    };
+    card.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      activate();
     });
     // reachable from the keyboard too: Tab to a part, Enter or Space picks it up
     card.tabIndex = 0;
@@ -3006,8 +3203,7 @@ for (const [groupName, groupTypes] of PART_GROUPS) {
     card.addEventListener('keydown', e => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
-      if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
-      startPlacing(type);
+      activate();
     });
     section.appendChild(card);
     const entry = { el: card, section: secEntry, type, hay: `${INFO[type].name} ${INFO[type].spec} ${type} ${groupName} ${SEARCH_HINTS[type] ?? ''}`.toLowerCase() };
@@ -3081,6 +3277,7 @@ palSearchEl.addEventListener('keydown', e => {
     const visible = PAL_CARDS.filter(c => c.el.style.display !== 'none');
     if (visible.length === 1) {
       e.preventDefault();
+      if (visible[0].type === 'wire') { startWireTool(); return; }
       if (view === '2d') { const c = schematic.center(); app.placeNew2d(visible[0].type, c.x, c.y); return; }
       startPlacing(visible[0].type);
     }
@@ -3106,6 +3303,20 @@ function startPlacing(type) {
   document.querySelector(`.part-card[data-type="${type}"]`).classList.add('active');
   refreshPickLists();
 }
+function startWireTool() {
+  if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return; }
+  if (view === '2d') { toast('Switch to the 3D or 2D breadboard view to draw a jumper wire.'); return; }
+  cancelModes();
+  wireTool = true;
+  wiringJoints = [];
+  previewMat.color.set(wireToolColor);
+  previewMat.emissive.set(wireToolColor);
+  select(null);
+  document.body.classList.add('wiring');
+  document.querySelector('.part-card[data-type="wire"]')?.classList.add('active');
+  renderInspector();
+  toast('Jumper Wire: pick a color, click a pin or hole to start, click empty space to add route joints, then click the far end.', 'good', 6500);
+}
 function finishPlacing() {
   const p = placing;
   placing = null;
@@ -3130,7 +3341,17 @@ function cancelModes() {
     document.body.classList.remove('placing');
     document.querySelectorAll('.part-card.active').forEach(c => c.classList.remove('active'));
   }
-  if (wiringFrom) { wiringFrom = null; preview.visible = false; document.body.classList.remove('wiring'); }
+  if (wiringFrom) { wiringFrom = null; wiringJoints = []; preview.visible = false; document.body.classList.remove('wiring'); }
+  if (wireTool) {
+    wireTool = false;
+    wiringJoints = [];
+    preview.visible = false;
+    document.body.classList.remove('wiring');
+    document.querySelector('.part-card[data-type="wire"]')?.classList.remove('active');
+    previewMat.color.set(0x1e88e5);
+    previewMat.emissive.set(0x1e88e5);
+    renderInspector();
+  }
 }
 
 // =================================================================== pointer interaction
@@ -3181,17 +3402,130 @@ function endpointOf(hit) {
 }
 
 function completeWire(a, b) {
+  const joints = wiringJoints.slice();
+  const usedTool = wireTool;
   wiringFrom = null;
+  wiringJoints = [];
   preview.visible = false;
-  document.body.classList.remove('wiring');
-  if (addWire(a, b)) blip(760, 0.06, 'sine', 0.05);
+  if (wireTool) {
+    wireTool = false;
+    document.body.classList.remove('wiring');
+    document.querySelector('.part-card[data-type="wire"]')?.classList.remove('active');
+    previewMat.color.set(0x1e88e5);
+    previewMat.emissive.set(0x1e88e5);
+  }
+  const w = addWire(a, b, { color: usedTool ? wireToolColor : undefined, joints });
+  if (w) { blip(760, 0.06, 'sine', 0.05); }
+  renderInspector();
+}
+
+function setJointTip(text, e) {
+  tipEl.textContent = text;
+  tipEl.style.left = `${e.clientX + 14}px`;
+  tipEl.style.top = `${e.clientY + 14}px`;
+  tipEl.classList.remove('hidden');
+}
+function removeJointAt(w, index) {
+  if (!w || index < 0 || index >= w.joints.length) return;
+  pushUndo();
+  w.joints.splice(index, 1);
+  buildWire(w);
+  refreshWireHandles();
+  renderInspector();
+  save();
+  blip(380, 0.05, 'sine', 0.035);
+}
+function startJointPointer(hh, e) {
+  const w = wires.get(hh.wireId);
+  if (!w || !canEdit() || jointDrag) return;
+  let index = hh.index;
+  let inserted = false;
+  if (hh.handle === 'mid') {
+    if (w.joints.length >= 48) { toast('That wire has as many joints as it can take.'); return; }
+    const mid = wireRouteMidpoints(w).find(m => m.index === hh.index);
+    if (!mid) return;
+    pushUndo();
+    const j = cleanJoint({ x: mid.pos.x, y: Math.max(0.35, mid.pos.y), z: mid.pos.z });
+    if (!j) { undoStack.pop(); return; }
+    w.joints.splice(index, 0, j);
+    inserted = true;
+    buildWire(w);
+    refreshWireHandles();
+    renderInspector();
+  }
+  const j = w.joints[index];
+  if (!j) return;
+  const plane = new THREE.Plane(UP, -j.y);
+  const hit = ray.ray.intersectPlane(plane, new THREE.Vector3());
+  jointDrag = {
+    wire: w, index, inserted, moved: false,
+    startX: e.clientX, startY: e.clientY, vertical: !!e.shiftKey,
+    baseY: j.y, yStart: e.clientY, offset: hit ? new THREE.Vector3(j.x - hit.x, 0, j.z - hit.z) : new THREE.Vector3(),
+  };
+  controls.enabled = false;
+  document.body.classList.add('joint-dragging');
+  setJointTip(wireJointTip('joint', w, index), e);
+  blip(680, 0.04, 'sine', 0.035);
+}
+function moveJointPointer(e) {
+  const jd = jointDrag;
+  const w = jd?.wire, j = w?.joints?.[jd.index];
+  if (!j) return;
+  if (!jd.moved && Math.hypot(e.clientX - jd.startX, e.clientY - jd.startY) < 3) return;
+  if (!jd.moved) {
+    jd.moved = true;
+    if (!jd.inserted) pushUndo();
+  }
+  if (e.shiftKey !== jd.vertical) {
+    jd.vertical = e.shiftKey;
+    if (jd.vertical) { jd.baseY = j.y; jd.yStart = e.clientY; }
+    else {
+      const h = ray.ray.intersectPlane(new THREE.Plane(UP, -j.y), new THREE.Vector3());
+      jd.offset.set(j.x - (h?.x ?? j.x), 0, j.z - (h?.z ?? j.z));
+    }
+  }
+  if (jd.vertical) {
+    const dist = camera.position.distanceTo(new THREE.Vector3(j.x, j.y, j.z));
+    const upp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, renderer.domElement.clientHeight);
+    const c = cleanJoint({ x: j.x, y: jd.baseY - (e.clientY - jd.yStart) * upp, z: j.z });
+    if (c) j.y = c.y;
+  } else {
+    const hit = ray.ray.intersectPlane(new THREE.Plane(UP, -j.y), new THREE.Vector3());
+    if (hit) {
+      const c = cleanJoint({ x: Math.round((hit.x + jd.offset.x) * 4) / 4, y: j.y, z: Math.round((hit.z + jd.offset.z) * 4) / 4 });
+      if (c) { j.x = c.x; j.z = c.z; }
+    }
+  }
+  buildWire(w);
+  refreshWireHandles();
+  setJointTip(`${wireJointTip('joint', w, jd.index)}${jd.vertical ? ' · lifting' : ''}`, e);
+}
+function finishJointPointer() {
+  const jd = jointDrag;
+  jointDrag = null;
+  document.body.classList.remove('joint-dragging');
+  controls.enabled = true;
+  tipEl.classList.add('hidden');
+  if (!jd) return;
+  renderInspector();
+  if (jd.moved || jd.inserted) save();
 }
 
 const el = renderer.domElement;
 el.addEventListener('contextmenu', e => e.preventDefault());
 el.addEventListener('pointerdown', e => {
   aim(e);
-  if (e.button !== 0) { if (wiringFrom || placing) cancelModes(); return; }
+  if (!simMode && !readOnly && view !== '2d') {
+    const hh = handleHit();
+    if (hh) {
+      if (e.button === 2) {
+        if (hh.handle === 'joint') { const w = wires.get(hh.wireId); if (w) removeJointAt(w, hh.index); }
+        return;
+      }
+      if (e.button === 0) { e.preventDefault(); startJointPointer(hh, e); return; }
+    }
+  }
+  if (e.button !== 0) { if (wiringFrom || placing || wireTool) cancelModes(); return; }
   if (placing) { finishPlacing(); controls.enabled = false; return; }
   const hit = pick();
   if (readOnly && !simMode) {                        // may look at anything, change nothing
@@ -3213,6 +3547,7 @@ el.addEventListener('pointerdown', e => {
 
 window.addEventListener('pointermove', e => {
   aim(e);
+  if (jointDrag) { moveJointPointer(e); return; }
   if (placing) {
     const g = cursorPoint();
     if (g) placePart(placing, g.x, g.z, false);
@@ -3251,6 +3586,16 @@ window.addEventListener('pointermove', e => {
 
 function hover(e) {
   if (e.target !== el) { tipEl.classList.add('hidden'); hl.count = 0; return; }
+  if (!simMode && !readOnly && view !== '2d') {
+    const hh = handleHit();
+    if (hh) {
+      hl.count = 0;
+      const w = wires.get(hh.wireId);
+      setJointTip(wireJointTip(hh.handle, w, hh.index), e);
+      document.body.classList.add('hovering');
+      return;
+    }
+  }
   const hit = pick();
   const ep = endpointOf(hit);
   // highlight the hole and every hole wired to it inside the breadboard
@@ -3279,6 +3624,7 @@ function hover(e) {
 
 window.addEventListener('pointerup', e => {
   aim(e);
+  if (jointDrag) { finishJointPointer(); press = null; return; }
   if (drag) {
     const p = drag.part;
     drag = null;
@@ -3295,7 +3641,7 @@ window.addEventListener('pointerup', e => {
     if (isDip(p?.type) && press.hit.point) toggleDip(p, Math.round(p.group.worldToLocal(press.hit.point.clone()).x + (p.props.on.length - 1) / 2));
     if (!moved && press.hit.kind === 'pin') {
       const ap = parts.get(press.hit.ref?.part);
-      if (ap?.type === 'arduino') { pushUndo(); cycleArduinoPin(ap, press.hit.ref.pin); }
+      if (isBoard(ap?.type)) { pushUndo(); cycleArduinoPin(ap, press.hit.ref.pin); }
     }
   } else if (press) {
     click(press.hit);
@@ -3312,17 +3658,36 @@ function click(hit) {
   }
   const ep = endpointOf(hit);
   if (wiringFrom) {
-    if (ep) completeWire(wiringFrom, ep);
-    else { wiringFrom = null; preview.visible = false; document.body.classList.remove('wiring'); }
+    if (ep) {
+      if (sameEp(ep, wiringFrom)) { toast('That is the same point. Pick a different endpoint, or press Esc to cancel.'); return; }
+      completeWire(wiringFrom, ep);
+    } else if (wireTool) {
+      if (wiringJoints.length >= 48) { toast('That wire has as many joints as it can take.'); return; }
+      let j = null;
+      if (hit?.point && hit.kind !== 'hole') {       // clicking over a part or wire lifts the joint above it
+        const h = hit.point;
+        j = cleanJoint({ x: h.x, y: Math.max(h.y + 0.65, 0.85), z: h.z });
+      } else {
+        const g = cursorPoint();
+        if (g) j = cleanJoint({ x: g.x, y: Math.max(g.y + 0.85, 0.85), z: g.z });
+      }
+      if (j) { wiringJoints.push(j); blip(520, 0.03, 'sine', 0.03); }
+    } else { wiringFrom = null; wiringJoints = []; preview.visible = false; document.body.classList.remove('wiring'); }
     return;
   }
   if (ep) {
     wiringFrom = ep;
+    wiringJoints = [];
     document.body.classList.add('wiring');
     blip(600, 0.04, 'sine', 0.04);
     return;
   }
-  if (!hit) { select(null); return; }
+  if (wireTool && hit) cancelModes();
+  if (!hit) {
+    if (wireTool) return;                 // keep the tool armed while choosing a color
+    select(null);
+    return;
+  }
   if (hit.kind === 'part') {
     select({ kind: 'part', id: hit.id });       // switches only flip once Simulate is on
   } else if (hit.kind === 'wire') select({ kind: 'wire', id: hit.id });
@@ -3369,7 +3734,10 @@ function serialize() {
         ...(p.sch ? { sch: { x: p.sch.x, y: p.sch.y, r: p.sch.r } } : {}),
       };
     }),
-    wires: [...wires.values()].map(w => ({ id: w.id, a: w.a, b: w.b, color: w.color })),
+    wires: [...wires.values()].map(w => ({
+      id: w.id, a: w.a, b: w.b, color: w.color,
+      ...(w.joints?.length ? { joints: w.joints.map(j => ({ x: +j.x.toFixed(3), y: +j.y.toFixed(3), z: +j.z.toFixed(3) })) } : {}),
+    })),
   };
 }
 function clearAll() {
@@ -3413,6 +3781,12 @@ function loadState(state) {
 let saveTimer = 0;
 function save() {
   clearTimeout(saveTimer);
+  if (EMBED_ANY) {
+    // The homepage preview is a disposable copy of the example circuit: never
+    // overwrite the visitor's editor draft, but still notify the parent page.
+    for (const fn of changeHooks) fn();
+    return;
+  }
   saveTimer = setTimeout(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(serialize())), 300);
   for (const fn of changeHooks) fn();
 }
@@ -3810,7 +4184,7 @@ let view = '3d';                      // '3d' breadboard, 'flat' top-down 2D, '2
 let booted = false;                   // false until the saved circuit has been loaded
 let geom = null;                      // pin and hole positions, shared with the 2D schematic
 const changeHooks = new Set(), selectionHooks = new Set(), viewHooks = new Set();
-let session = null, shell = null, schematic = null;
+let session = null, shell = null, schematic = null, codePanel = null;
 let savedView3d = null, flatPose = false;
 
 /** where the camera stands for the flat, top-down 2D breadboard view */
@@ -3830,7 +4204,7 @@ function topPose() {
 const VIEW_ONLY = 'You have view-only access to this circuit.';
 const canEdit = () => !readOnly;
 
-function addWire(a, b) {
+function addWire(a, b, opts = {}) {
   if (!canEdit()) { toast(VIEW_ONLY, 'warn'); return null; }
   if (sameEp(a, b)) return null;
   if ([...wires.values()].some(w => (sameEp(w.a, a) && sameEp(w.b, b)) || (sameEp(w.a, b) && sameEp(w.b, a)))) {
@@ -3838,7 +4212,7 @@ function addWire(a, b) {
     return null;
   }
   pushUndo();
-  const w = createWire(a, b);
+  const w = createWire(a, b, opts);
   select({ kind: 'wire', id: w.id });
   runSim();
   return w;
@@ -3859,6 +4233,7 @@ function endpointFor(ep) {
 
 const app = {
   parts, wires, serialize, loadState, runSim, select, toast,
+  frameAll() { frameAll(); },
   getSelection: () => selected,
   getView: () => view,
   isReadOnly: () => readOnly,
@@ -3939,9 +4314,30 @@ const app = {
     for (const p of parts.values()) if (p.reading) out[p.id] = p.reading;
     return out;
   },
+  /** last solved voltage on a board header pin, relative to the board GND */
+  pinVoltage(id, pin) { return parts.get(id)?.pinVoltages?.[pin] ?? 0; },
+  saveNow() { save(); },
+  /** add a fresh Arduino board on the worktable and return its id (used by the code panel) */
+  addBoardForCode(type = 'arduino') {
+    if (!canEdit() || !isBoard(type)) return null;
+    cancelModes();
+    pushUndo();
+    const p = createPart(type);
+    const t = controls.target, n = parts.size;
+    placePart(p, t.x - 10 + ((n % 4) - 1.5) * 6, t.z + 12 + (n % 3) * 3, true);
+    p.props.sketch = '';
+    refreshPickLists();
+    select({ kind: 'part', id: p.id });
+    runSim();
+    frameAll();
+    return p.id;
+  },
+  openCode(id) { codePanel?.open(id); },
+  runCode() { return codePanel?.runSketch(); },
   cursorMoved(pos) { session?.setCursor(pos); },
   setView(v) {
     if (v === view) return;
+    if (v === 'flat') loadFlatTextures();
     view = v;
     cancelModes();
     document.body.classList.toggle('view2d', v === '2d');
@@ -3970,6 +4366,7 @@ const app = {
       controls.target.copy(to.target);
       controls.update();
     }
+    refreshWireHandles();
     for (const fn of viewHooks) fn(v);
     session?.setView(v);
   },
@@ -3991,6 +4388,8 @@ syncTopbar();
 session = createSession(app);
 shell = createShell(app, session);
 schematic = createSchematicView(app, host);
+codePanel = createCodePanel(app, { isBoard, onToast: toast });
+document.getElementById('btn-code').addEventListener('click', () => codePanel.toggle());
 app.onChange(() => { session.touch(); schematic.render(); });
 app.onSelection(sel => { session.setSelection(sel ? { kind: sel.kind, id: sel.id } : null); schematic.render(); });
 app.onView(v => schematic.setOthers(session.others));
@@ -4003,7 +4402,192 @@ window.addEventListener('pagehide', () => session.flush());
 window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
 
 // handy for testing from the browser console
-window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session };
+window.circuitforge = { parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode,
+  hero: { summary: heroSummary, toggle: heroToggleSwitch, setSim: heroSetSim, resetView: frameHeroView, reset: resetHeroCircuit },
+  gallery: { snapshot: snapshotGalleryState } };
+
+/* ---------------------------------------------------------------- homepage hero embed */
+// app.html?embed=hero is a chrome-free view of the example circuit used inside the
+// landing page. It never reads or writes the visitor's regular editor draft.
+function heroSummary() {
+  const list = [...parts.values()];
+  const sw = list.find(p => p.type === 'switch');
+  const led = list.find(p => p.type === 'led');
+  const res = list.find(p => p.type === 'resistor');
+  const bat = list.find(p => p.type === 'battery');
+  const current = Math.abs(led?.reading?.current ?? 0);
+  return {
+    mode: simMode ? 'sim' : 'edit',
+    closed: sw ? sw.props.slide === 'left' : false,
+    ledOn: !!led?.reading?.on && current > 1e-6,
+    current,
+    ledVoltage: led?.reading?.on ? Math.abs(led.reading.voltage ?? 0) : 0,
+    resistorPower: Math.abs(res?.reading?.power ?? 0),
+    resistorVoltage: Math.abs(res?.reading?.voltage ?? 0),
+    batteryVoltage: Math.abs(bat?.reading?.voltage ?? 0),
+  };
+}
+
+function heroToggleSwitch() {
+  const sw = [...parts.values()].find(p => p.type === 'switch');
+  if (sw) toggleSwitch(sw);
+  return heroSummary();
+}
+
+function heroSetSim(on) {
+  setSimMode(!!on);
+  if (EMBED_MODE) {
+    showFlow = true;
+    runSim();
+  }
+  return heroSummary();
+}
+
+function frameHeroView() {
+  if (!EMBED_MODE) return;
+  const aspect = Math.max(.5, window.innerWidth / Math.max(1, window.innerHeight));
+  // The hero frame is 16:9 on wide screens and 4:3 on phones. Pull the camera
+  // back proportionally when the frame is narrower so the whole loop fits.
+  const pull = Math.max(1, (16 / 9) / aspect);
+  const tx = -17.5, ty = 3, tz = 0;
+  camera.position.set(tx + 7.5 * pull, ty + 51 * pull, tz + 82.5 * pull);
+  controls.target.set(tx, ty, tz);
+  // OrbitControls keeps residual damping after an orbit or pan. Clear it so a
+  // "Reset view" click lands on exactly this pose instead of drifting on.
+  controls._sphericalDelta?.set(0, 0, 0);
+  controls._panOffset?.set(0, 0, 0);
+  controls._scale = 1;
+  controls.update();
+}
+
+function resetHeroCircuit() {
+  loadState(EXAMPLE);
+  if (simMode) heroSetSim(true);
+  ensureHeroSwitchTag();
+  frameHeroView();
+  return heroSummary();
+}
+
+function ensureHeroSwitchTag() {
+  if (!EMBED_MODE) return;
+  document.querySelectorAll('.hero-switch-tag').forEach(el => el.remove());
+  const sw = [...parts.values()].find(p => p.type === 'switch');
+  if (!sw) return;
+  const tag = document.createElement('div');
+  tag.className = 'hero-switch-tag';
+  tag.setAttribute('aria-hidden', 'true');
+  tag.textContent = window.matchMedia('(pointer: coarse)').matches ? 'S1 · tap to toggle' : 'S1 · click to toggle';
+  const obj = new CSS2DObject(tag);
+  obj.position.copy(sw.meter.position);
+  obj.position.y += 1.3;
+  sw.group.add(obj);
+}
+
+function enterHeroEmbed() {
+  document.body.classList.add('embed-hero');
+  heroSetSim(true);
+  ensureHeroSwitchTag();
+  frameHeroView();
+  window.parent.postMessage({ source: 'circuitforge-embed', type: 'ready', summary: heroSummary() }, location.origin);
+  document.documentElement.dataset.heroReady = '1';
+}
+
+/* ---------------------------------------------------------------- gallery 3D snapshots */
+// app.html?embed=snapshot is a blank, chrome-free renderer used by gallery.html.
+// The gallery feeds it one published circuit at a time and receives a small WebP
+// data URL; nothing here ever touches the visitor's saved editor draft.
+let snapshotQueue = Promise.resolve('');
+function enterSnapshotMode() {
+  document.body.classList.add('embed-snapshot');
+  document.documentElement.dataset.snapshotReady = '1';
+}
+
+function snapshotGalleryState(state) {
+  if (!SNAPSHOT_MODE) return Promise.resolve('');
+  snapshotQueue = snapshotQueue.then(async () => {
+    if (simMode) setSimMode(false);
+    cancelModes();
+    camTween = null;
+    select(null);
+    loadState(state);
+    select(null);
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    for (const p of parts.values()) box.expandByObject(p.group);
+    for (const w of wires.values()) if (w.mesh) box.expandByObject(w.mesh);
+    if (box.isEmpty()) return '';
+    const center = box.getCenter(new THREE.Vector3());
+    const dir = new THREE.Vector3(0.09, 0.65, 0.76).normalize();
+    const corners = [];
+    for (let i = 0; i < 8; i++) corners.push(new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+    const probe = new THREE.Vector3();
+    const fits = dist => {
+      camera.position.copy(center).addScaledVector(dir, dist);
+      camera.lookAt(center);
+      camera.updateMatrixWorld(true);
+      for (const corner of corners) {
+        probe.copy(corner).project(camera);
+        if (Math.abs(probe.x) > .92 || Math.abs(probe.y) > .92) return false;
+      }
+      return true;
+    };
+    let lo = 1, hi = Math.max(40, box.getSize(new THREE.Vector3()).length() * 2);
+    while (!fits(hi) && hi < 900) hi *= 1.6;
+    for (let i = 0; i < 20; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) hi = mid; else lo = mid;
+    }
+    camera.position.copy(center).addScaledVector(dir, hi);
+    controls.target.copy(center);
+    controls._sphericalDelta?.set(0, 0, 0);
+    controls._panOffset?.set(0, 0, 0);
+    controls._scale = 1;
+    controls.update();
+    // Snap the animated parts to their settled look synchronously. This iframe is
+    // hidden, so we must not depend on requestAnimationFrame being scheduled.
+    const time = clock.elapsedTime;
+    hemi.intensity = LIGHT_DAY.hemi;
+    sun.intensity = LIGHT_DAY.sun;
+    scene.environmentIntensity = LIGHT_DAY.env;
+    scene.background.copy(BG_DAY);
+    ground.material.color.setScalar(1);
+    bloom.strength = .15;
+    bloom.threshold = 1.6;
+    for (const p of parts.values()) {
+      const r = p.reading;
+      if (p.type === 'led') {
+        const target = !p.burnt && r?.on ? Math.min(1.5, r.current / SPECS.led.iFull) : 0;
+        p.brightness = target;
+        for (const m of p.lensMats) m.emissiveIntensity = target * 2.2;
+        if (p.light) p.light.intensity = target * 14;
+      } else if (p.type === 'sevenseg') {
+        for (const s of SEGS) {
+          const target = !p.burnt && r?.segs ? Math.min(1.4, (r.segs[s] ?? 0) / SPECS.led.iFull * 1.6) : 0;
+          p.segGlow[s] = target;
+          if (p.segMats[s]) p.segMats[s].emissiveIntensity = target * 2.4;
+        }
+      } else if (p.type === 'switch') {
+        p.slider.position.x = p.sliderBaseX + (p.props.slide === 'left' ? -0.42 : 0.42);
+      } else if (isDip(p.type) && p.levers) {
+        p.levers.forEach((o, k) => { o.position.z = dipLeverZ(p, k); });
+      } else if (p.type === 'pushbutton' && p.plunger) {
+        p.plunger.position.y = p.plungerBaseY - (p.props.pressed ? 0.35 : 0);
+      } else if (p.type === 'pot' && p.knob) {
+        p.knob.rotation.y = (0.5 - p.props.turn) * Math.PI * 1.5;
+      } else if (p.type === 'resistor') {
+        p.heat = r?.hot ? 1 : 0;
+        p.bodyMat.emissiveIntensity = p.heat * (0.6 + 0.3 * Math.sin(time * 6));
+      }
+    }
+    updateFlow(time);
+    composer.render();
+    return renderer.domElement.toDataURL('image/webp', 0.82);
+  }).catch(err => {
+    console.error('Gallery 3D snapshot failed', err);
+    return '';
+  });
+  return snapshotQueue;
+}
 
 
 // =================================================================== guided tutorials
@@ -4226,18 +4810,18 @@ async function boot() {
     templates[type] = { scene: gltf.scene, box: new THREE.Box3().setFromObject(gltf.scene) };
   }));
   let state = null;
-  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { /* ignore */ }
+  if (!EMBED_ANY) try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { /* ignore */ }
   geom = geometry();
   initGeom(geom);
-  loadState(state?.parts?.length ? state : EXAMPLE);
+  loadState(EMBED_ANY ? EXAMPLE : (state?.parts?.length ? state : EXAMPLE));
   undoStack = [];
   redoStack = [];
   // ?tutorial=<id> from the landing page opens that guided project,
   // ?new=1 ("Start building") opens an empty bench instead of the last circuit
   const params = new URLSearchParams(location.search);
   let openedTutorial = false;
-  const freshStart = params.has('new');
-  const tut = TUTORIALS.find(t => t.id === params.get('tutorial'));
+  const freshStart = !EMBED_ANY && params.has('new');
+  const tut = EMBED_ANY ? null : TUTORIALS.find(t => t.id === params.get('tutorial'));
   if (tut) {
     openedTutorial = true;
     startTutorialGuide(tut);
@@ -4250,12 +4834,15 @@ async function boot() {
   booted = true;
   document.getElementById('loading').classList.add('done');
   // a plain draft reopened from this browser keeps the name it was given
-  if (!openedTutorial && !freshStart && !params.has('c') && state?.parts?.length) session.adoptDraftTitle?.();
+  if (!openedTutorial && !freshStart && !EMBED_ANY && !params.has('c') && state?.parts?.length) session.adoptDraftTitle?.();
   animate();
   syncTopbar();
-  shell.startAuth().then(async () => {
+  if (EMBED_MODE) enterHeroEmbed();
+  else if (SNAPSHOT_MODE) enterSnapshotMode();
+  else shell.startAuth().then(async () => {
     // a tutorial link or an empty start must win over the circuit that was open last time
     if (openedTutorial || freshStart) return;
+    if (await shell.openExampleLink?.()) return;
     if (!(await shell.openShareLink())) await session.restore();
   });
 }

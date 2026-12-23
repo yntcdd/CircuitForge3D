@@ -109,6 +109,40 @@ Click **▶ Simulate** to try the circuit the way you would a real one:
 
 Click **■ Stop simulation** or press `Esc` to go back to building.
 
+## Arduino code
+
+Select an Arduino, ESP32, ESP8266, Pico, Mega, Nano or Leonardo board and click **Write Arduino code** in the side panel (or the `</>` button in the top bar). A sketch editor opens with six ready-made examples and a board picker.
+
+```cpp
+const int LED = 13;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}
+```
+
+Press **Run sketch** and the code runs on the board in real time while the circuit keeps simulating. The editor understands the usual beginner Arduino subset: `setup()`/`loop()`, variables and arrays, `if`/`else`, `for`/`while`, your own functions, `pinMode` (`OUTPUT`, `INPUT`, `INPUT_PULLUP`), `digitalWrite`/`digitalRead`, `analogRead`, `analogWrite` (PWM brightness on LEDs), `tone`/`noTone`, `delay`, `millis`, `map`, `constrain`, `Serial.print`/`println` and a Serial monitor. Pin changes are saved with the board (`props.sketch`), so a sketch survives saving, sharing and reopening the circuit. Inputs read the solved voltage on the pin — wire a pushbutton from a pin to GND with `INPUT_PULLUP`, or a potentiometer from 5 V/GND to A0. Stop responds immediately, even in the middle of a `delay()`.
+
+The runner lives in [`web/js/arduino.js`](web/js/arduino.js) and the panel in [`web/js/code-panel.js`](web/js/code-panel.js).
+
+### Jumper wires
+
+Pick **Jumper Wire** in the Components palette to draw one flexible wire:
+
+- choose any of 12 colors before or after drawing — select a wire and click a swatch in the side panel to recolor it at any time;
+- click a pin or breadboard hole to start, click empty workspace to drop route **joints** as you go, and click the far end to finish — the wire stays electrically connected wherever it is routed;
+- select a wire to show its route handles: drag the **orange joints** to bend it around parts and through tight spaces (hold **Shift** to lift them up or down), drag a **teal midpoint** to add another joint, or use **Add joint** / **Clear joints** in the inspector. Right-click a joint to remove it;
+- joints are stored with the wire (`joints` in the circuit file), so shared, saved, copied and exported circuits keep their shapes. Every wire, including ones drawn the usual two-click way, can be given joints and recolored.
+
+Older saves that contain the previous four-wire **Jumper Wire Set** part still load and simulate; the new palette entry replaces it with the single-wire tool.
+
 ## Saved circuits
 
 ![The saved circuits dialog](docs/screenshots/saved-circuits.png)
@@ -150,11 +184,11 @@ Everyone editing sees each other's changes as they happen, and the avatars in th
 
 ### Circuit gallery
 
-**Gallery** opens [`web/gallery.html`](web/gallery.html): published circuits with a thumbnail, title, creator and description. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.
+**Gallery** opens [`web/gallery.html`](web/gallery.html): published circuits with a thumbnail, title, creator and description, plus six built-in **Arduino board examples** (Blink, pushbutton-controlled LED, potentiometer PWM dimmer, traffic light, two-tone buzzer and Nano breathing LED). The built-in examples live in [`web/js/gallery_examples.js`](web/js/gallery_examples.js), appear even when the cloud is offline, and open in the simulator with their sketch editor running so the board is already blinking, dimming or beeping. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.
 
 ### 2D schematic view
 
-**2D schematic** switches the same circuit to a circuit diagram: standard symbols with designators and values (R1 330 Ω, LED1, U1 7408 …), orthogonal wires with junction dots, and ground symbols wherever a net returns to the negative side of a battery or supply. Both views read and write the same circuit data, so a part or a wire added in one view shows up in the other.
+**2D schematic** switches the same circuit to a circuit diagram: standard symbols with designators and values (R1 330 Ω, LED1, U1 7408 …), orthogonal wires with junction dots, and two shared rails. A power rail above the circuit is fed from the + side of the battery or supply and every power pin taps into it; a ground rail below the circuit is fed from its − side, carries a single ground symbol, and every ground pin taps into it. Both views read and write the same circuit data, so a part or a wire added in one view shows up in the other.
 
 In the 2D view you can:
 
@@ -195,9 +229,8 @@ Differences from running it on Windows:
 
 ### Short address (Firebase)
 
-`firebase.json` sends everyone who visits **https://circuitforge-3d.web.app** to the Cloud Run app, so the page and diagram reading work the same.
-After a new Cloud Run deploy nothing else is needed. To set it up again: `firebase.cmd login`, `firebase.cmd projects:addfirebase circuitforge-3d-517302`,
-`firebase.cmd hosting:sites:create circuitforge-3d`, then `firebase.cmd deploy --only hosting`.
+`firebase.json` serves the static site in `web/` from Firebase Hosting's CDN at **https://circuitforge-3d.web.app**, and rewrites `/api/**` (the diagram reader) to Cloud Run. Deploy the web files with `firebase deploy --only hosting`; deploy the Python server with `gcloud run deploy` when its code changes.
+To set it up again: `firebase login`, `firebase projects:addfirebase circuitforge-3d-517302`, `firebase hosting:sites:create circuitforge-3d`, then `firebase deploy --only hosting`.
 
 ## Build a circuit from a diagram
 
@@ -305,6 +338,14 @@ Double-click **`build_models.bat`**, or run:
 "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender\build_parts.py
 ```
 
+The upgraded catalogue models (sensor modules, displays, development boards, transformer, inductor, motors, displays, jumpers, etc.) are built by [`blender/build_catalog_upgrade.py`](blender/build_catalog_upgrade.py):
+
+```
+"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender\build_catalog_upgrade.py
+```
+
+Add `-- --only=inductor,transformer --no-thumbs` after `--python blender\build_catalog_upgrade.py` to rebuild only chosen parts without re-rendering thumbnails.
+
 This regenerates:
 
 - `web/assets/models/*.glb` (the 3D models)
@@ -338,6 +379,7 @@ circuitsimulation/
 │  ├─ js/autobuild.js         lays a netlist out on breadboards
 │  ├─ js/saved_circuits.js    the ready-made circuits
 │  ├─ js/gallery-page.js      gallery page: search, filters, sorting, likes, copying
+│  ├─ js/gallery_examples.js  built-in Arduino gallery examples with sketches
 │  ├─ js/schematic/           the 2D schematic view (symbols, drawing, editing, thumbnails)
 │  ├─ js/platform/            accounts, cloud and local saving, collaboration, gallery, dialogs
 │  ├─ assets/models/          *.glb models and parts.json
