@@ -108,7 +108,8 @@
           update = () => { if (shown === p.volts) return; shown = p.volts; lab.material.map?.dispose(); lab.material.map = labelTexture(T, 430, 430, c => { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 170px "Familjen Grotesk",sans-serif'; c.fillText(+p.volts.toFixed(1) + ' V', 215, 270); c.font = '600 110px sans-serif'; c.fillText('−', 75, 100); c.fillText('+', 355, 100); }); lab.material.needsUpdate = true; };
           const lead = (x, hx, hz, colr) => { const c = new T.CubicBezierCurve3(v3(x, 2.4, -8.3), v3(x, 5, -14.5), v3(hx + 1, 6.5, hz - 2.5), v3(hx, -.1, hz)); g.add(tube(c, .26, std(CF.WIRE[colr], .45), 48)); return c; };
           const plus = lead(24.6, ax, az, 'red'), minus = lead(20.4, bx, bz, 'black');
-          path = { battery: true, getLength: () => plus.getLength() + minus.getLength(), getPointAt(t, v) { return t < .5 ? plus.getPointAt(t * 2, v) : minus.getPointAt(2 - t * 2, v); } };
+          // out of the + terminal to the board, then from the board back into the - terminal
+          path = { getLength: () => plus.getLength() + minus.getLength(), getPointAt(t, v) { return t < .5 ? plus.getPointAt(t * 2, v) : minus.getPointAt(2 - t * 2, v); } };
         } else if (p.type === 'resistor') {
           const y = .75, L = Math.min(2.6, len - .5), c = new T.CurvePath();
           const P = [v3(-len / 2, -.1, 0), v3(-len / 2, y, 0), v3(len / 2, y, 0), v3(len / 2, -.1, 0)];
@@ -186,8 +187,7 @@
       if (flow) built.forEach((b, id) => {
         const i = sim.state[id]?.i || 0; if (!b.path || Math.abs(i) < 5e-5) return;
         const k = Math.max(1, Math.round(b.len / 2.8));
-        const dir = b.path.battery ? -1 : 1; // inside the battery current runs from - to +
-        b.phase = (b.phase + dir * Math.sign(i) * dt * (1.2 + Math.min(1, Math.abs(i) / .03) * 4) / b.len * 1 + 10) % 1;
+        b.phase = (b.phase + Math.sign(i) * dt * (1.2 + Math.min(1, Math.abs(i) / .03) * 4) / b.len * 1 + 10) % 1;
         for (let j = 0; j < k && n < 420; j++) { const t = (b.phase + j / k) % 1; b.path.getPointAt(t, tmp); beads.setMatrixAt(n++, mat4.makeTranslation(tmp.x, tmp.y, tmp.z)); }
       });
       beads.count = n; beads.instanceMatrix.needsUpdate = true; return n;
