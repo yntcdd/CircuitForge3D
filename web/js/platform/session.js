@@ -3,10 +3,12 @@
 import { newLocalId, getLocal, putLocal, listLocal, deleteLocal } from './local.js';
 import * as cloud from './cloud.js';
 import * as collab from './collab.js';
+import { ensureGuest } from './account.js';
 import { normalizeState, stableStringify } from './circuit.js';
 import { thumbSvg } from '../schematic/layout.js';
 
 const AUTOSAVE_MS = 700;
+const AUTOSAVE_MAX_MS = 2000;                // never wait longer than this, however busy the circuit is
 const PRESENCE_MS = 1200;
 const STALE_MS = 60000;
 const OPEN_KEY = 'circuitforge3d.open';
@@ -14,22 +16,45 @@ const OPEN_KEY = 'circuitforge3d.open';
 export function createSession(app) {
   const listeners = new Set();
   let user = null, profile = null;
+  let guest = null, openedAs = null;          // guest: the invisible identity of someone without an account
   let kind = 'none', id = null, title = 'Untitled circuit', role = 'owner', meta = null;
   let synced = null, dirty = false, saving = false, error = null;
   let stopCircuit = null, stopPresence = null, token = 0;
   let saveTimer = 0, retryTimer = 0, presenceTimer = 0, muted = false, applying = false;
-  let pendingRemote = null;
+  let pendingRemote = null, dirtySince = 0;
   let others = [];
   let cursor = null, selection = null, view = '3d';
 
-  const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer', others, user, profile });
+  const who = () => user ?? guest;
+  const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer', others, user, profile, me: who() });
   const notify = () => { for (const fn of listeners) fn(info()); };
   const same = (a, b) => stableStringify(a) === stableStringify(b);
-  const myName = () => profile?.displayName || user?.displayName || 'Someone';
+  const guestName = uid => `Guest ${1000 + [...String(uid)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 9000}`;
+  const myName = () => (user ? profile?.displayName || user.displayName || 'Someone' : guest ? guestName(guest.uid) : 'Someone');
+  /** sharing and joining need an identity, not an account; throws SIGN_IN_REQUIRED if guests are switched off */
+  async function identify() {
+    if (!who()) guest = await ensureGuest();
+    return who();
+  }
 
   /** remember which circuit was open, so a refresh or a reopened tab continues where it left off */
   function remember() {
     try { localStorage.setItem(OPEN_KEY, JSON.stringify({ kind, id, title })); } catch { /* storage unavailable */ }
+  }
+
+  /**
+   * The circuit as it should be saved: a copy that later edits cannot change behind our back,
+   * without the pin levels a running sketch is driving at this moment.
+   */
+  function snapshot() {
+    const state = JSON.parse(JSON.stringify(app.serialize()));
+    const running = app.runningBoard?.();
+    const board = running != null && state.parts.find(p => p.id === running);
+    if (board) {
+      const before = synced?.parts.find(p => p.id === running)?.props ?? {};
+      for (const k of ['modes', 'pwm']) { if (before[k] === undefined) delete board.props[k]; else board.props[k] = before[k]; }
+    }
+    return state;
   }
 
   /** every state that comes from outside the app is checked before it is loaded */
@@ -42,16 +67,20 @@ export function createSession(app) {
   function adopt(state) {                      // load a circuit without it counting as an edit
     muted = true;
     try { app.loadState(state); } finally { muted = false; }
-    synced = app.serialize();
+    synced = snapshot();
     dirty = false;
   }
 
   // ---------------------------------------------------------------- saving
   function touch() {
     if (muted) return;
+    // a running sketch reports a change on every blink: that alone is nothing to save,
+    // and it must not keep pushing back the save of a real edit
+    if (!dirty && kind !== 'none' && synced && same(snapshot(), synced)) return;
+    if (!dirty) dirtySince = Date.now();
     dirty = true;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(flush, AUTOSAVE_MS);
+    saveTimer = setTimeout(flush, Math.max(0, Math.min(AUTOSAVE_MS, dirtySince + AUTOSAVE_MAX_MS - Date.now())));
     notify();
   }
 
@@ -60,7 +89,7 @@ export function createSession(app) {
     clearTimeout(retryTimer);
     if (!dirty || saving) return;
     if (kind === 'none' || role === 'viewer') { dirty = false; notify(); return; }   // the draft stays in this browser
-    const state = app.serialize();
+    const state = snapshot();
     if (synced && same(state, synced)) { dirty = false; notify(); return; }
     saving = true; error = null; notify();
     try {
@@ -72,7 +101,8 @@ export function createSession(app) {
         await cloud.saveCircuitDiff(id, synced, state, { thumb });
       }
       synced = state;
-      dirty = false;
+      dirty = !same(snapshot(), state);       // something was changed while this was being sent
+      if (dirty) { dirtySince = Date.now(); saveTimer = setTimeout(flush, AUTOSAVE_MS); }
     } catch (err) {
       error = err?.message ?? String(err);
       retryTimer = setTimeout(flush, 8000);     // offline or a dropped connection: try again shortly
@@ -99,7 +129,7 @@ export function createSession(app) {
       if (app.isBusy()) { pendingRemote = remote; return; }
       let state;
       try { state = checked(remote); } catch { return; }  // a collaborator sent something impossible: ignore it
-      if (!same(app.serialize(), state)) adopt(state);
+      if (!same(snapshot(), state)) adopt(state);
       else synced = state;
     } finally {
       applying = false;
@@ -110,11 +140,13 @@ export function createSession(app) {
 
   // ---------------------------------------------------------------- presence
   function schedulePresence() {
-    if (kind !== 'cloud' || !user) return;
+    if (kind !== 'cloud' || !who()) return;
     clearTimeout(presenceTimer);
     presenceTimer = setTimeout(() => {
-      collab.writePresence(id, user.uid, {
-        name: myName(), color: collab.presenceColor(user.uid), photoURL: profile?.photoURL || user.photoURL || '',
+      const me = who();
+      if (!me || kind !== 'cloud') return;
+      collab.writePresence(id, me.uid, {
+        name: myName(), color: collab.presenceColor(me.uid), photoURL: (user && (profile?.photoURL || user.photoURL)) || '',
         cursor, selection, view,
       }).catch(() => {});
     }, PRESENCE_MS);
@@ -122,7 +154,7 @@ export function createSession(app) {
 
   function setPresence(list) {
     const now = Date.now();
-    others = list.filter(p => p.uid !== user?.uid && now - (p.lastSeen || 0) < STALE_MS);
+    others = list.filter(p => p.uid !== who()?.uid && now - (p.lastSeen || 0) < STALE_MS);
     notify();
   }
 
@@ -130,7 +162,8 @@ export function createSession(app) {
   async function leave() {
     token++;
     clearTimeout(saveTimer); clearTimeout(retryTimer); clearTimeout(presenceTimer);
-    if (kind === 'cloud' && user && id) collab.clearPresence(id, user.uid).catch(() => {});
+    if (kind === 'cloud' && id && who()?.uid === openedAs && openedAs) collab.clearPresence(id, openedAs).catch(() => {});
+    openedAs = null;
     stopCircuit?.(); stopPresence?.();
     stopCircuit = stopPresence = null;
     kind = 'none'; id = null; meta = null; role = 'owner'; synced = null; dirty = false; error = null;
@@ -167,7 +200,7 @@ export function createSession(app) {
 
   async function saveAsLocal(name) {
     if (kind === 'local' && id) { title = name || title; await flush(); return id; }
-    const state = app.serialize();
+    const state = snapshot();
     const rec = { id: newLocalId(), title: name || title, state, thumb: thumbSvg(state), createdAt: Date.now(), updatedAt: Date.now() };
     await putLocal(rec);
     kind = 'local'; id = rec.id; title = rec.title; synced = state; dirty = false; error = null;
@@ -177,29 +210,35 @@ export function createSession(app) {
   }
 
   async function openCloud(cid, { key, role: linkRole } = {}) {
-    let circuit;
+    const wanted = linkRole === 'viewer' ? 'viewer' : 'editor';
+    if (key) await identify().catch(e => { if (e.message !== 'SIGN_IN_REQUIRED') throw e; });
+    const me = who();
+    const join = async () => {
+      try { return await collab.joinCircuit(cid, { key, role: wanted, uid: me.uid, name: myName() }); }
+      catch (err) { throw err?.code === 'permission-denied' ? new Error('This share link no longer works. Ask for a new one.') : err; }
+    };
+    let circuit, myRole = null;
     try {
       circuit = await cloud.getCircuit(cid);
     } catch (err) {
-      if (!user) throw new Error('SIGN_IN_REQUIRED');
+      if (!me || (!key && !user)) throw new Error('SIGN_IN_REQUIRED');
       if (!key) throw new Error('You do not have access to that circuit.');
-      await collab.joinCircuit(cid, { key, role: linkRole === 'viewer' ? 'viewer' : 'editor', uid: user.uid, name: myName() });
+      myRole = await join();
       circuit = await cloud.getCircuit(cid);
     }
-    const isOwner = !!user && circuit.meta.ownerId === user.uid;
-    let myRole = isOwner ? 'owner' : null;
-    if (!isOwner && user) {
-      const members = await collab.listMembers(cid);
-      myRole = members.find(m => m.uid === user.uid)?.role ?? null;
-    }
+    if (me && circuit.meta.ownerId === me.uid) myRole = 'owner';
+    else if (me && !myRole) myRole = await collab.myRole(cid, me.uid);
+    if (!myRole && me && key) myRole = await join().catch(() => null);
     if (!myRole) {
-      // a published circuit can be looked at by anyone, signed in or not
       if (!circuit.meta.published) throw new Error(user ? 'You no longer have access to that circuit.' : 'SIGN_IN_REQUIRED');
-      myRole = 'viewer';
+      // published circuits are public: everyone gets a copy of their own to change, the original stays as it is
+      await openExample({ title: circuit.meta.title, state: circuit.state });
+      return 'copy';
     }
     await leave();
     const start = token;
     adopt(checked(circuit.state));
+    openedAs = me.uid;
     kind = 'cloud'; id = cid; meta = circuit.meta; title = circuit.meta.title; role = myRole;
     app.setReadOnly(myRole === 'viewer');
     stopCircuit = await cloud.subscribeCircuit(cid, {
@@ -213,13 +252,37 @@ export function createSession(app) {
     schedulePresence();
     remember();
     notify();
+    return myRole;
+  }
+
+  /** put the open circuit online and switch its link on; works with or without an account */
+  async function share() {
+    await saveToCloud();
+    if (role === 'owner' && !meta?.share?.enabled) {
+      const link = await collab.enableSharing(id, 'editor');
+      meta = { ...meta, share: { enabled: true, ...link } };
+      notify();
+    }
+  }
+
+  /** leave a circuit that belongs to someone else and carry on with a copy of it in this browser */
+  const editCopy = () => openExample({ title: `${title} (copy)`, state: snapshot() });
+
+  /** a guest who signs in to an account they already had is a different person to the rules: join again through the link */
+  async function identityChanged() {
+    if (kind !== 'cloud' || !openedAs || !who() || who().uid === openedAs) return;
+    const cid = id, link = meta?.share;
+    try {
+      if (!link?.enabled) throw new Error('not shared');
+      await openCloud(cid, { key: link.key, role: link.role });
+    } catch { await leave(); }                 // the circuit stays on the bench as a draft
   }
 
   async function saveToCloud(name) {
-    if (!user) throw new Error('SIGN_IN_REQUIRED');
+    await identify();
     if (kind === 'cloud' && id) { title = name || title; await flush(); return id; }
-    const state = app.serialize();
-    const cid = await cloud.createCircuit({ uid: user.uid, name: myName(), title: name || title, state, thumb: thumbSvg(state) });
+    const state = snapshot();
+    const cid = await cloud.createCircuit({ uid: who().uid, name: myName(), title: name || title, state, thumb: thumbSvg(state) });
     await openCloud(cid);
     return cid;
   }
@@ -281,10 +344,11 @@ export function createSession(app) {
   }
 
   return {
-    info, touch, flush, leave, openLocal, openExample, saveAsLocal, openCloud, saveToCloud, rename, copyLocalToCloud, removeLocal,
+    info, touch, flush, leave, openLocal, openExample, saveAsLocal, openCloud, saveToCloud, share, editCopy, rename, copyLocalToCloud, removeLocal,
     adopt, restore, adoptDraftTitle,
     on(fn) { listeners.add(fn); fn(info()); return () => listeners.delete(fn); },
-    setUser(u, p) { user = u; profile = p ?? profile; notify(); },
+    setGuest(g) { guest = g; },
+    setUser(u, p) { user = u; profile = u ? p ?? profile : null; notify(); return identityChanged(); },
     setCursor(c) { cursor = c; schedulePresence(); },
     setSelection(s) { selection = s; schedulePresence(); },
     setView(v) { view = v; schedulePresence(); },

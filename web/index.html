@@ -89,8 +89,18 @@
 
 <section class="band" id="diagram">
   <div class="wrap dia">
-    <div><h2>Start from a picture of a schematic</h2><p>Drop in a circuit diagram or a Tinkercad <b>.brd</b> file. The reader finds the parts and wires, then places them on a breadboard. In the editor, choose the camera button, then Build from diagram.</p><a class="btn line" href="app.html">Open the editor</a></div>
+    <div><h2>Start from a picture of a schematic</h2><p>Photograph a printed circuit diagram with your phone, or drop in a screenshot or a Tinkercad <b>.brd</b> file. The reader finds the parts and wires, then adds them to your board. In the editor, press the camera button.</p><a class="btn line" href="app.html">Open the editor</a></div>
     <img src="assets/landing/diagram-output.webp" width="1150" height="810" loading="lazy" alt="A 74LS47 decoder circuit laid out on a breadboard, with its seven-segment display showing 5.">
+  </div>
+</section>
+
+<section class="band" id="together">
+  <div class="wrap">
+    <div class="head"><div><h2>Build on the same board, together</h2><p>Press Share and send the link. Everyone who opens it can place parts and run wires at the same time, and each change shows up on every screen. Nobody needs an account, and you can switch the link to view only.</p></div><a class="btn main" href="app.html?new=1">Start a board to share</a></div>
+    <div class="duo">
+      <figure><img src="landing/images/together-1.webp" width="1400" height="900" loading="lazy" alt="The editor in one person’s browser, showing an Arduino traffic light circuit and the other person’s badge in the top bar."><figcaption>Your screen</figcaption></figure>
+      <figure><img src="landing/images/together-2.webp" width="1400" height="900" loading="lazy" alt="The same circuit open in a second person’s browser, seen from another angle."><figcaption>Your friend’s screen</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -124,8 +134,8 @@
 <section class="band" id="share">
   <div class="wrap sharegrid">
     <div><h2>Send someone the circuit, not a photo of it</h2>
-      <p class="lead">Share a link and choose whether people can edit or only look. Everyone with edit access works on the same board, live. Publish it when you want the whole gallery to see it.</p>
-      <p class="hint">Building needs no account. Sharing and publishing do.</p>
+      <p class="lead">Start from one of these and make it yours. Then share the link, or publish it when you want the whole gallery to see it.</p>
+      <p class="hint">Building and sharing need no account. Publishing to the gallery does.</p>
       <div class="cta"><a class="btn main" href="app.html?new=1">Start an empty board</a><a class="btn line" href="app.html?signin=1">Sign in</a></div></div>
     <ol class="remix">
       <li><div class="pic"><img src="landing/images/circuit-first.webp" alt="A resistor and a red LED" loading="lazy"></div><div class="t"><h3>Light an LED</h3><p>A battery, a resistor and an LED.</p><a href="app.html?tutorial=first-led">Build it</a></div></li>
@@ -138,7 +148,7 @@
 
 <footer class="foot"><div class="wrap">
   <div><a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>CircuitForge 3D</a><p>A 3D breadboard for people who learn by building.</p><p>Open source · MIT · built by Michael Zhang</p></div>
-  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="#builds">Guided builds</a><a href="#diagram">Build from a diagram</a></nav>
+  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="#builds">Guided builds</a><a href="#together">Build together</a><a href="#diagram">Build from a diagram</a></nav>
   <nav aria-label="Discover"><a href="gallery.html">Gallery</a><a href="course.html">Course</a></nav>
   <nav aria-label="Project"><a href="app.html?signin=1">Sign in</a><a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a></nav>
 </div></footer>

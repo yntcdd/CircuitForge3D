@@ -182,6 +182,11 @@ function details(c) {
   actions.push(
     h('span', { style: { flex: '1' } }),
     like,
+    h('button', { type: 'button', onclick: async () => {
+      const link = new URL(openHref(c), location.href).href;
+      try { await navigator.clipboard.writeText(link); toast('Link copied.', 'good'); }
+      catch { window.prompt('Copy this link', link); }
+    } }, 'Copy link'),
     h('button', { type: 'button', onclick: () => copyToBrowser(c) }, 'Copy to this browser'),
     h('button', { type: 'button', onclick: () => copyToAccount(c) }, 'Copy to my account'),
     h('a', { class: 'btnlink', href: openHref(c) }, 'Open in the simulator'),

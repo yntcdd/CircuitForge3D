@@ -141,12 +141,50 @@ body.code-open { --r: var(--code-w); }
 #guide, #toasts, #hints, #sim-hints, #empty { left: calc(var(--l) + (100vw - var(--l) - var(--r)) / 2); }
 #hints, #sim-hints { max-width: calc(100vw - var(--l) - var(--r) - 140px); width: max-content; border: 0; border-radius: 5px; padding: 9px 14px; background: var(--panel); color: var(--text); font-size: 13px; box-shadow: var(--shadow); }
 body.dark #sim-hints { background: var(--panel); }
-#guide { width: min(620px, calc(100vw - var(--l) - var(--r) - 140px)); padding: 16px 18px; border-radius: 6px; gap: 10px; }
-.guide-title { font: 700 18px/1.2 var(--display); letter-spacing: -.015em; }
-.guide-text { font-size: 14.5px; }
-.guide-count, .guide-hint, .guide-list { font-size: 13px; }
-.guide-btns button, .guide-do { min-height: 38px; font-size: 14px !important; padding: 6px 15px !important; }
-.guide-x { width: 32px; height: 32px; }
+#guide { width: min(560px, calc(100vw - var(--l) - var(--r) - 120px)); padding: 12px 18px 16px; border-radius: 6px; gap: 10px; }
+.guide-head { justify-content: space-between; }
+.guide-count { margin: 0; font-size: 13.5px; color: var(--muted); }
+.guide-x { width: 32px; height: 32px; margin-right: -8px; border: 0; }
+.guide-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.guide-bar i { display: block; height: 100%; background: #ffc928; transition: width .25s ease-out; }
+.guide-text { max-height: 38vh; font-size: 15px; line-height: 1.5; }
+.guide-text h2 { margin: 2px 0 6px; font: 700 21px/1.2 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.guide-text p { margin: 0 0 6px; }
+.guide-act { font-size: 16px; }
+.guide-of { display: inline-block; margin-left: 4px; color: var(--muted); font-size: 14px; }
+.guide-why { color: var(--muted); }
+.guide-why b { color: var(--text); font-weight: 600; }
+.guide-ends { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: end; }
+.guide-ends li { display: flex; align-items: center; gap: 9px; margin-top: 5px; font-weight: 600; counter-increment: end; }
+.guide-ends li::before { content: counter(end); }
+.guide-ends li::before, .guide-mark b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #ffc928; color: #17191b; font: 700 14px/1 var(--body); }
+.guide-parts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.guide-parts li { display: flex; align-items: center; gap: 6px; }
+.guide-parts img { width: 34px; height: 34px; object-fit: contain; }
+.guide-status { margin: 0; font-size: 14.5px; font-weight: 600; }
+.guide-status:empty { display: none; }
+.guide-status.ok { color: #1b7a34; }
+.guide-status.bad { color: #a92617; }
+body.dark .guide-status.ok { color: #7ee2a0; }
+body.dark .guide-status.bad { color: #ff9d8f; }
+.guide-btns button, .guide-do { min-height: 40px; font-size: 14.5px !important; padding: 6px 15px !important; }
+.guide-btns button[hidden] { display: none; }
+.part-card.guide-pick { background: #ffc928; color: #17191b; }
+.part-card.guide-pick .spec { color: #17191b; }
+/* marks on the bench; the ring is centred on the exact point */
+.guide-mark { width: 0; height: 0; pointer-events: none; }
+.guide-mark i { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border: 3px solid #ffc928; border-radius: 50%; box-shadow: 0 0 0 1.5px #17191b, inset 0 0 0 1.5px #17191b; animation: guide-ring 1.3s ease-in-out infinite alternate; }
+.guide-mark b { position: absolute; left: -14px; bottom: 19px; width: 28px; height: 28px; border: 1.5px solid #17191b; font-size: 16px; }
+.guide-mark.hit i { animation: none; border-color: #3fbf62; }
+.guide-mark.hit b { background: #3fbf62; }
+.guide-mark.spot i { display: none; }
+.guide-mark.spot b { left: 0; bottom: 8px; width: max-content; height: auto; padding: 5px 10px; border-radius: 5px; font-size: 14px; transform: translateX(-50%); }
+.guide-mark.wrong i { border-color: #d9331f; }
+.guide-mark.wrong b { display: none; }
+@keyframes guide-ring { from { transform: scale(.82); } to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .guide-mark i { animation: none; } .guide-bar i { transition: none; } }
+body:has(#guide:not(.hidden)) #wire-bar { bottom: auto; top: calc(var(--topbar-h) + 16px); }
+body:has(#guide:not(.hidden)) :is(#hints, #sim-hints) { display: none; }
 body:has(#guide:not(.hidden)) #toasts { bottom: auto; top: calc(var(--topbar-h) + 16px); }
 
 #empty { position: fixed; top: 50%; z-index: 4; display: none; width: min(400px, calc(100vw - var(--l) - var(--r) - 32px)); transform: translate(-50%, -50%); padding: 24px; border-radius: 6px; background: var(--panel); box-shadow: var(--shadow); }
@@ -249,7 +287,12 @@ html.dark-start .load-msg button { background: #ffc928; color: #17191b; }
   #inspector { left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); width: auto; max-height: 42%; }
   #code-panel { top: var(--topbar-h); right: 0; bottom: 0; width: 100%; border-radius: 0; }
   .code-bar { grid-template-columns: 1fr 1fr; }
-  #guide { width: calc(100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom, 0px)); padding: 14px; }
+  #guide { width: calc(100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom, 0px)); padding: 8px 14px 12px; gap: 8px; }
+  .guide-text { max-height: 30vh; font-size: 14.5px; }
+  .guide-text h2 { font-size: 19px; }
+  .guide-btns { gap: 6px; }
+  .guide-btns button { padding: 6px 11px !important; }
+  body:has(#guide:not(.hidden)) #inspector { bottom: auto; top: calc(var(--topbar-h) + 8px); max-height: 30%; }
   body:has(#guide:not(.hidden)) .info-btn { display: none; }
   #hints, #sim-hints { width: auto; max-width: calc(100vw - 76px); left: auto; right: 10px; transform: none; justify-content: flex-start; }
 }
@@ -269,3 +312,76 @@ button.icon-btn svg { flex: none; }
   .tools button.icon-btn, .tools button.gear { min-width: 0; width: 40px; }
   .tools #btn-sim.sim-btn { width: auto; padding: 0 12px; }
 }
+
+/* shown while a jumper wire is in hand, so there is always a visible way to put it down */
+#wire-bar { display: none; position: fixed; z-index: 30; left: calc(var(--l) + (100vw - var(--l) - var(--r)) / 2); bottom: 20px; transform: translateX(-50%); align-items: center; gap: 14px; width: max-content; max-width: min(560px, calc(100vw - var(--l) - var(--r) - 32px)); padding: 8px 8px 8px 16px; border-radius: 5px; background: #17191b; color: #fff; font-size: 14px; }
+body.wiring:not(.sim):not(.readonly) #wire-bar { display: flex; }
+#wire-done { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 5px; background: #ffc928; color: #17191b; font: inherit; font-weight: 600; cursor: pointer; }
+#wire-done:hover { background: #f2b90f; }
+#wire-done:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#wire-done kbd { background: none; border: 0; box-shadow: none; padding: 0 0 0 4px; color: inherit; font: inherit; font-weight: 400; }
+body.wiring:not(.sim):not(.readonly) #toasts { bottom: 96px; }
+@media (max-width: 700px) { #wire-bar { left: 16px; right: 16px; width: auto; max-width: none; transform: none; } }
+
+/* photographing a diagram: frame it, then it is squared up before it is read */
+#diagram-scan { display: none; justify-content: center; padding: 14px; background: #17191b; border-radius: 5px; }
+#diagram-dialog.scanning #diagram-scan { display: flex; }
+#diagram-dialog.scanning #diagram-drop, .dhint.finger, #diagram-shoot { display: none; }
+#diagram-dialog.busy #diagram-scan { opacity: .6; pointer-events: none; }
+.scan-pic { position: relative; touch-action: none; user-select: none; }
+.scan-pic img { display: block; max-width: 100%; max-height: min(46vh, 440px); }
+.scan-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scan-pic .shade { fill: rgb(23 25 27 / .55); }
+.scan-pic .edge { fill: none; stroke: #ffc928; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.scan-dot, body.dark .scan-dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
+.scan-dot:hover, body.dark .scan-dot:hover { background: none; }
+.scan-dot::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #ffc928; border: 3px solid #17191b; }
+.scan-dot:focus-visible { outline: 3px solid #fff; outline-offset: -4px; border-radius: 50%; }
+@media (pointer: coarse) {
+  .dhint.fine { display: none; }
+  .dhint.finger { display: block; }
+  #diagram-shoot { display: block; }
+}
+@media (max-width: 760px) {
+  #diagram-dialog .dbox { width: 100%; height: 100%; border-radius: 0; padding: 18px 16px max(16px, env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+  #diagram-dialog .dbtns { flex-wrap: wrap; }
+  #diagram-dialog .dbtns > span { display: none; }
+  #diagram-dialog .dbtns button { flex: 1 1 40%; min-height: 48px; }
+  #diagram-build { order: -1; flex-basis: 100% !important; }
+  #diagram-sample { order: 3; flex-basis: 100% !important; }
+  .part-card { min-height: 60px; }
+}
+@media (max-width: 760px) {
+  #toasts { left: 12px; right: 12px; transform: none; width: auto; max-width: none; }
+}
+@media (max-width: 760px) {
+  /* one thing at a time at the bottom of a phone: the wire's colours sit just above its bar */
+  body:has(#inspector:not(.hidden)) .info-btn { display: none; }
+  body.wiring #inspector { bottom: 104px; padding: 12px 14px; }
+  body.wiring #inspector > :not(.wire-swatches) { display: none; }
+  .lib-tools { width: 100%; margin: 0; }
+  .lib-tools .field { flex: 1; min-width: 0; }
+}
+
+/* the drawing standard the diagram reader expects */
+#diagram-dialog .dbox { max-height: calc(100% - 32px); overflow-y: auto; }
+#diagram-drop { height: min(260px, 30vh); }
+.dstd { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+.dstd h3 { margin: 0 0 4px; font-size: 16px; }
+.dstd p { margin: 0; }
+.dsyms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 10px; margin: 14px 0; padding: 0; list-style: none; }
+.dsyms li { text-align: center; font-size: 12.5px; line-height: 1.3; }
+.dsyms svg { display: block; width: 60px; height: 40px; margin: 0 auto 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.drules { margin: 0 0 10px; padding-left: 18px; }
+.drules li + li { margin-top: 3px; }
+@media (max-width: 760px) {
+  #diagram-dialog .dbox { max-height: none; }
+  .dsyms { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* pointer shapes: buttons press, sliders slide, the parts list hands you a part */
+button:not(:disabled), select, summary, label:has(input), .part-card, .swatch { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.rotate-btn, #inspector input[type=range] { cursor: grab; }
+.rotate-btn:active, #inspector input[type=range]:active { cursor: grabbing; }
+body:has(#guide:not(.hidden)):not(.guide-lost) #wire-bar { display: none; }

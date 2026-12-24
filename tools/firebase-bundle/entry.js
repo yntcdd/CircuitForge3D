@@ -8,6 +8,7 @@ export {
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, sendEmailVerification, updateProfile, updatePassword,
   EmailAuthProvider, reauthenticateWithCredential, deleteUser,
+  signInAnonymously, linkWithCredential, linkWithPopup, signInWithCredential,
 } from 'firebase/auth';
 export {
   getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,

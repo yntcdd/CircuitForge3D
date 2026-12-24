@@ -186,7 +186,7 @@
       let n = 0;
       if (flow) built.forEach((b, id) => {
         const i = sim.state[id]?.i || 0; if (!b.path || Math.abs(i) < 5e-5) return;
-        const k = Math.max(1, Math.round(b.len / 2.8));
+        const k = Math.max(1, Math.round(b.len / 6));
         b.phase = (b.phase + Math.sign(i) * dt * (1.2 + Math.min(1, Math.abs(i) / .03) * 4) / b.len * 1 + 10) % 1;
         for (let j = 0; j < k && n < 420; j++) { const t = (b.phase + j / k) % 1; b.path.getPointAt(t, tmp); beads.setMatrixAt(n++, mat4.makeTranslation(tmp.x, tmp.y, tmp.z)); }
       });

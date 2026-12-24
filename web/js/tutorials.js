@@ -1,11 +1,11 @@
-// Beginner projects: tiny working circuits with step-by-step instructions.
+// Beginner projects: tiny working circuits. Their instructions are in tutorial-text.js.
 // Each tutorial loads ordinary parts and wires, so everything the user sees
 // in the 3D view, the 2D view and the simulator is the same data.
 import { SAVED_CIRCUITS } from './saved_circuits.js';
 import { SAMPLE_7SEG } from './autobuild.js';
 
 const pin = (part, name) => ({ kind: 'pin', part, pin: name });
-const RED = '#e53935', DARK = '#222222', GREEN = '#2e9e44';
+const RED = '#e53935', DARK = '#222222', GREEN = '#2e9e44', BLUE = '#1e6fd9';
 
 const battery = (id, x, z = 0) => ({ id, type: 'battery', x, z, rot: 0 });
 const resistor = (id, x, z = 0, ohms = 330) => ({ id, type: 'resistor', x, z, rot: 0, props: { ohms } });
@@ -19,14 +19,6 @@ export const TUTORIALS = [
     minutes: 5,
     about: 'A battery, one resistor and an LED. The classic first circuit: a complete loop that makes light.',
     parts: ['9 V battery', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'Look at the battery: the small round stud is + and the big socket is −.',
-      'Trace the loop: current leaves +, goes through the resistor, through the LED, and returns to −.',
-      'The resistor is in series, so it limits the current and keeps the LED from burning out.',
-      'Press the Simulate button (top bar), then hover the wire to watch current flow.',
-      'Select the LED to see its current and brightness in the side panel.',
-    ],
-    tip: 'Try the F key to flip the LED. A diode only passes current one way, so the other way round it stays dark.',
     state: () => ({
       version: 3,
       parts: [battery(1, -30), resistor(2, -12), led(3, 6)],
@@ -44,13 +36,6 @@ export const TUTORIALS = [
     minutes: 8,
     about: 'Add a slide switch to the loop. The middle pin connects to one side at a time, so the switch makes or breaks the circuit.',
     parts: ['9 V battery', 'Slide switch', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The switch has three pins: left, common (middle) and right.',
-      'When the knob slides left, common joins the left pin and the loop is closed.',
-      'Press Simulate, then click the switch to slide it and watch the LED turn on and off.',
-      'Notice the current reading in the side panel drops to zero when the switch opens.',
-    ],
-    tip: 'A switch is just a controllable gap. Every light switch in your house works the same way.',
     state: () => ({
       version: 3,
       parts: [
@@ -73,13 +58,6 @@ export const TUTORIALS = [
     minutes: 8,
     about: 'Swap the LED for a buzzer and the slide switch for a pushbutton. Hold the button down to hear the beep.',
     parts: ['9 V battery', 'Pushbutton', 'Piezo buzzer'],
-    steps: [
-      'The pushbutton joins side 1 to side 2 only while you hold it down.',
-      'The buzzer has + and − legs, just like the LED.',
-      'Press Simulate, then hold the mouse down on the button.',
-      'Let go and the sound stops — that is a momentary switch.',
-    ],
-    tip: 'Doorbells, keyboards and game controllers all use momentary switches like this one.',
     state: () => ({
       version: 3,
       parts: [
@@ -101,13 +79,6 @@ export const TUTORIALS = [
     minutes: 10,
     about: 'A potentiometer is a resistor with a sliding contact. Turn it to change the resistance and dim the LED.',
     parts: ['9 V battery', '10 kΩ potentiometer', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The potentiometer has end 1, a middle wiper and end 2.',
-      'Wired as end 1 → wiper, it acts as a variable resistor in series with the LED.',
-      'Click the potentiometer, then drag the Knob slider in the side panel.',
-      'Press Simulate and drag the knob: the current drops and the LED dims.',
-    ],
-    tip: 'Turn the knob fully down first. At the other end the resistance is highest and the LED is dimmest.',
     state: () => ({
       version: 3,
       parts: [
@@ -130,14 +101,6 @@ export const TUTORIALS = [
     minutes: 10,
     about: 'The Uno is a tiny computer with pins you can switch on and off. Light an LED straight from digital pin D13.',
     parts: ['Arduino Uno', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The Uno is USB-powered in this app, so it already supplies 5 V and GND — no battery needed.',
-      'Wire D13 (top header) to a 330 Ω resistor, then the resistor to the LED anode, and the LED cathode to any GND pin.',
-      'Click the Uno, then click the D13 chip in the side panel: H pushes 5 V out, L pulls to ground, X floats.',
-      'Or press Simulate and click the D13 header pin on the board to cycle it — H lights the LED, L turns it off.',
-      'On a real Uno you would write pinMode(13, OUTPUT); digitalWrite(13, HIGH); in your sketch.',
-    ],
-    tip: 'That is the whole idea behind every Arduino sketch: read an input, decide, then drive an output.',
     state: () => ({
       version: 3,
       parts: [
@@ -158,14 +121,6 @@ export const TUTORIALS = [
     minutes: 8,
     about: 'Drive a piezo buzzer straight from a digital pin. A pin set HIGH is a tiny 5 V power socket.',
     parts: ['Arduino Uno', 'Piezo buzzer'],
-    steps: [
-      'Wire D8 (top header) to the buzzer\'s + leg, and the buzzer\'s − leg to any GND pin.',
-      'Click the Uno and set D8 to H in the side panel: the buzzer beeps.',
-      'Set D8 back to L and the sound stops. X (floating) also leaves it quiet.',
-      'In simulation mode you can click the D8 header pin directly to cycle H → L → X.',
-      'A real sketch does the same with tone(8, 440) or digitalWrite(8, HIGH) on an active buzzer.',
-    ],
-    tip: 'A digital pin can happily drive a buzzer or an LED, but a motor needs a transistor — the pin cannot supply enough current.',
     state: () => ({
       version: 3,
       parts: [
@@ -185,14 +140,6 @@ export const TUTORIALS = [
     minutes: 12,
     about: 'Two LEDs on two pins: switch them from the side panel like a tiny traffic light, then think about the code you would write.',
     parts: ['Arduino Uno', 'two 330 Ω resistors', 'Red LED', 'Green LED'],
-    steps: [
-      'Wire D12 through a 330 Ω resistor to the red LED, and D13 through another to the green LED. Both LED cathodes go to GND.',
-      'Click the Uno and set D12 to H (red on) while D13 stays L.',
-      'Then swap: D12 to L and D13 to H — the green light takes over.',
-      'Set both to H for a warning flash, or both to L for lights out.',
-      'The real sketch would flip them on a timer: digitalWrite(red, LOW); digitalWrite(green, HIGH); delay(3000);',
-    ],
-    tip: 'Each pin can drive one LED directly. A whole set of traffic lights on a bigger board is just more pins and more delays.',
     state: () => ({
       version: 3,
       parts: [
@@ -220,14 +167,6 @@ export const TUTORIALS = [
     minutes: 8,
     about: 'Battery, switch, resistor and LED built on a real breadboard — learn how the rows and rails are joined inside the plastic.',
     parts: ['Breadboard', '9 V battery', 'Slide switch', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The wide board is a breadboard. Each numbered column of five holes is joined inside; the long + and − rows along the edges are power rails.',
-      'The battery feeds the + and − rails with two jumpers, and the switch, resistor and LED sit in the columns between them.',
-      'Press Simulate and click the switch: the loop closes, current flows and the LED lights.',
-      'Hover any hole to see every hole it is connected to — that is the whole secret of a breadboard.',
-      'Drag a leg into a different column and watch the circuit change.',
-    ],
-    tip: 'A breadboard is just a lot of hidden wires. Once you know the rows and rails, everything clicks.',
     state: () => ({
       version: 3,
       parts: [
@@ -252,14 +191,6 @@ export const TUTORIALS = [
     minutes: 12,
     about: 'A 7408 logic chip takes its power from the rails, two switches feed its inputs, and its output lights an LED through a resistor.',
     parts: ['Breadboard', '7408 logic chip', 'input switches', '330 Ω resistor', 'Red LED', 'Power supply'],
-    steps: [
-      'The 7408 is a quad AND chip: pin 14 needs +5 V and pin 7 needs ground, or nothing inside it works.',
-      'Inputs A and B sit on the switch box: ON = 1, off = 0. The LED lights only when both are 1.',
-      'Press Simulate and flip the levers through all four combinations.',
-      'Select the chip to watch which pins read H (1) and L (0) live.',
-      'A chip output can only supply a few milliamps — that is why the LED needs its 330 Ω resistor.',
-    ],
-    tip: 'AND truth table: 0·0=0, 0·1=0, 1·0=0, 1·1=1. Only the last row lights the LED.',
     netlist: SAVED_CIRCUITS.find(c => c.name === 'AND').netlist,
   },
   {
@@ -268,15 +199,7 @@ export const TUTORIALS = [
     level: 'Advanced',
     minutes: 18,
     about: 'The gallery’s decoder project: a 74LS47 turns four lever bits into a digit, driving seven segments through seven resistors.',
-    parts: ['Breadboard', '74LS47 decoder', '4-lever switch box', 'seven 330 Ω resistors', '7-segment display', 'Power supply'],
-    steps: [
-      'Each lever is one bit of a binary number: four levers make 0–15, and 0–9 show as digits.',
-      'The 74LS47 decodes A, B, C, D into the seven segment lines a–g, each through its own resistor.',
-      'Press Simulate and flip the levers — the display changes digit as the number changes.',
-      'Select the display to see which segments are lit and how much current each draws.',
-      'This is the same circuit as “Display with decoder” in the gallery, on one breadboard.',
-    ],
-    tip: 'Common-anode displays share one + pin: the decoder pulls each segment LOW to light it.',
+    parts: ['Two breadboards', '74LS47 decoder', '4-lever switch box', 'seven 330 Ω resistors', '7-segment display', 'Power supply'],
     netlist: SAMPLE_7SEG,
   },
 
@@ -288,13 +211,6 @@ export const TUTORIALS = [
     minutes: 7,
     about: 'A diode only lets current flow from anode to cathode. Put one in series with the LED and watch it use up some of the voltage on the way through.',
     parts: ['9 V battery', '330 Ω resistor', '1N4001 diode', 'Red LED'],
-    steps: [
-      'The diode has a silver band at its cathode (the flat bar in the symbol). Current can only leave that end.',
-      'Wire the battery + through the resistor into the anode, then out of the cathode into the LED.',
-      'Press Simulate: the diode drops about 0.7 V, so the LED gets slightly less current than without it.',
-      'Flip the diode (F key or the Flip button) so the band faces the resistor and the LED goes dark — the diode blocks the loop.',
-    ],
-    tip: 'Diodes protect circuits from reversed batteries and turn AC into DC. LEDs are simply diodes that also give off light.',
     state: () => ({
       version: 3,
       parts: [battery(1, -34), resistor(2, -14), { id: 3, type: 'diode', x: -4, z: 0, rot: 0 }, led(4, 8)],
@@ -313,13 +229,6 @@ export const TUTORIALS = [
     minutes: 10,
     about: 'A tiny current into the base of an NPN transistor lets a much bigger current flow through the LED. That is how electronics switch loads with a weak signal.',
     parts: ['9 V battery', 'Pushbutton', '1 kΩ resistor', 'NPN transistor', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The NPN transistor has three legs: emitter (E) to battery −, collector (C) toward the LED, base (B) toward the pushbutton.',
-      'The 1 kΩ resistor feeds the base; the 330 Ω resistor limits the LED current from +9 V.',
-      'Wire it as listed, press Simulate and hold the pushbutton: a small base current turns the transistor on and the LED lights.',
-      'Release the button and the LED goes off — the transistor is acting as an electronic switch.',
-    ],
-    tip: 'A transistor has no moving parts and can switch thousands of times a second. Chips like the 7408 contain dozens of tiny transistors.',
     state: () => ({
       version: 3,
       parts: [
@@ -348,13 +257,6 @@ export const TUTORIALS = [
     minutes: 10,
     about: 'A photoresistor (LDR) lowers its resistance when light falls on it. Together with a fixed resistor it forms a voltage divider that drives the base of an NPN transistor — a real light-activated switch.',
     parts: ['9 V battery', 'Photoresistor (LDR)', '10 kΩ resistor', 'NPN transistor', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The LDR sits on top of a voltage divider: battery + goes to the LDR, then a 10 kΩ resistor carries the divided voltage to the transistor base.',
-      'In bright light the LDR drops to about 6.6 kΩ, so plenty of current reaches the base and turns the NPN transistor on. The 330 Ω resistor and LED on the collector then light up.',
-      'In dim light the LDR rises to hundreds of kilohms, the base current dries up and the transistor turns off — the LED goes dark.',
-      'Wire the six parts as listed, press Simulate, select the LDR and drag the Light slider. Watch the LED switch on and off.',
-    ],
-    tip: 'Light-dependent resistors are used in night lights, street lamps and camera light meters. Pairing a sensor with a transistor lets a tiny sensing current switch a much bigger load.',
     state: () => ({
       version: 3,
       parts: [
@@ -379,34 +281,29 @@ export const TUTORIALS = [
   {
     id: 'course-555',
     title: 'Meet the 555 timer',
-    level: 'Intermediate',
+    level: 'Beginner',
     minutes: 10,
-    about: 'The 555 is one of the most famous chips ever made. Power it, tie RESET high and pull TRIGGER low: the output goes HIGH and lights an LED.',
-    parts: ['5 V power supply', '555 timer IC', '330 Ω resistor', 'Red LED'],
-    steps: [
-      'The 555 is an 8-pin chip. Pin 8 is VCC (+5 V), pin 1 is GND, pin 4 is RESET and pin 2 is TRIGGER.',
-      'RESET is active low, so it must be tied to +5 V for the chip to run.',
-      'Wire TRIGGER (pin 2) to ground: a LOW trigger sets the output (pin 3) HIGH.',
-      'The output drives the 330 Ω resistor and LED to ground, so the LED lights. Try tying pin 2 to +5 V instead and press Simulate again.',
-      'In real circuits a resistor-capacitor network on pins 2, 6 and 7 makes the 555 flip itself between HIGH and LOW, giving flashes, beeps and clock pulses.',
-    ],
-    tip: '555 timers run from 4.5 V to 15 V and can drive a small buzzer or LED directly. Millions are still made every year.',
+    about: 'The 555 switches its output on when its trigger pin goes low. Flip a switch to control the trigger and watch the LED follow.',
+    parts: ['5 V power supply', 'Slide switch', '555 timer IC', '330 Ω resistor', 'Red LED'],
     state: () => ({
       version: 3,
       parts: [
-        { id: 1, type: 'supply', x: -32, z: 0, rot: 0, props: { volts: 5 } },
-        { id: 2, type: 'timer555', x: -10, z: 0, rot: 0 },
-        resistor(3, 4),
-        led(4, 16),
+        { id: 1, type: 'supply', x: -34, z: 0, rot: 0, props: { volts: 5 } },
+        { id: 5, type: 'switch', x: -18, z: 6, rot: 0, props: { slide: 'left' } },
+        { id: 2, type: 'timer555', x: -6, z: 0, rot: 0 },
+        resistor(3, 8),
+        led(4, 20),
       ],
       wires: [
-        { id: 10, a: pin(1, 'pos'), b: pin(2, '8'), color: RED },
+        { id: 10, a: pin(2, '8'), b: pin(1, 'pos'), color: RED },
         { id: 11, a: pin(2, '1'), b: pin(1, 'neg'), color: DARK },
         { id: 12, a: pin(2, '4'), b: pin(1, 'pos'), color: RED },
-        { id: 13, a: pin(2, '2'), b: pin(1, 'neg'), color: DARK },
-        { id: 14, a: pin(2, '3'), b: pin(3, 'p1'), color: GREEN },
-        { id: 15, a: pin(3, 'p2'), b: pin(4, 'anode'), color: GREEN },
-        { id: 16, a: pin(4, 'cathode'), b: pin(1, 'neg'), color: DARK },
+        { id: 13, a: pin(5, 'left'), b: pin(1, 'neg'), color: DARK },
+        { id: 14, a: pin(5, 'right'), b: pin(1, 'pos'), color: RED },
+        { id: 15, a: pin(5, 'common'), b: pin(2, '2'), color: BLUE },
+        { id: 16, a: pin(2, '3'), b: pin(3, 'p1'), color: GREEN },
+        { id: 17, a: pin(3, 'p2'), b: pin(4, 'anode'), color: GREEN },
+        { id: 18, a: pin(4, 'cathode'), b: pin(1, 'neg'), color: DARK },
       ],
     }),
   },
@@ -417,13 +314,6 @@ export const TUTORIALS = [
     minutes: 8,
     about: 'A motor turns electrical energy into motion. Connect a battery to the motor through a switch and watch it spin in the simulator.',
     parts: ['9 V battery', 'Slide switch', 'DC motor'],
-    steps: [
-      'The motor has two terminals. Connect battery + to the switch left (or right) pin, the switch common pin to the motor + terminal, and the motor − terminal back to battery −.',
-      'Press Simulate and click the switch: closed, current flows and the motor spins; open, it stops.',
-      'Select the motor to read its current. Motors draw much more current than LEDs.',
-      'Flip the motor or swap its leads: it spins the other way.',
-    ],
-    tip: 'In real projects a motor is switched with a transistor or a motor driver chip such as the L293D, never straight from a microcontroller pin.',
     state: () => ({
       version: 3,
       parts: [battery(1, -34), { id: 2, type: 'switch', x: -18, z: 0, rot: 0, props: { slide: 'left' } }, { id: 3, type: 'motor', x: 4, z: 0, rot: 0 }],

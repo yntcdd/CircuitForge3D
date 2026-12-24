@@ -68,6 +68,7 @@
         <a id="btn-gallery" class="menu-link sim-hide" href="gallery.html" title="Browse circuits other people published">Gallery</a>
         <button id="btn-example" class="sim-hide" title="Load the example circuit">Example</button>
         <button id="btn-export" class="sim-hide" title="Download this circuit as a file">Save file</button>
+        <button id="btn-add-circuit" class="sim-hide" title="Bring another circuit in beside this one">Import a circuit</button>
         <button id="btn-import" class="sim-hide" title="Open a saved circuit file">Open</button>
         <button id="btn-clear" class="sim-hide danger" title="Remove everything">Clear</button>
         <span class="menu-sep"></span>
@@ -139,6 +140,7 @@
     <span><kbd>Click</kbd> a switch, lever or button to flip it</span>
     <span><kbd>Left-drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Scroll</kbd> zoom</span>
   </footer>
+  <div id="wire-bar" role="status"><span>Jumper wire: click a hole or pin to start, empty space to bend, another hole to finish.</span><button id="wire-done" type="button">Stop wiring <kbd>Esc</kbd></button></div>
   <footer id="hints">
     <span><kbd>Drag</kbd> parts onto the breadboard</span>
     <span><kbd>Click</kbd> a hole or leg, then another <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M2 8h11M10 5l3 3-3 3"/></svg> wire</span>
@@ -153,21 +155,36 @@
     <div class="dbox">
       <button id="diagram-close" class="dclose" title="Close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       <h2>Build a circuit from a diagram</h2>
-      <p class="sub">Upload a screenshot of a circuit diagram (schematic), or a Tinkercad circuit exported as <b>.brd</b>. The app reads which parts it has and how they connect, then the circuit is laid out on breadboards for you, wires and all.</p>
+      <p class="sub">Take a photo of a printed circuit diagram, choose a picture, or open a Tinkercad <b>.brd</b> file. It is built on a breadboard beside what you already have.</p>
       <div id="diagram-reader" class="dreader">Checking the diagram reader…</div>
       <div id="diagram-drop">
         <img id="diagram-preview" alt="">
-        <div class="dhint"><b>Drop an image here</b><br>or click to choose one · or paste it with Ctrl+V</div>
+        <div class="dhint fine"><b>Drop an image here</b><br>or click to choose one · or paste it with Ctrl+V</div>
+        <div class="dhint finger"><b>Take a photo of the diagram</b><br>Hold the phone flat above it, with nothing covering the lines</div>
       </div>
+      <div id="diagram-scan"></div>
+      <input id="diagram-camera" type="file" accept="image/*" capture="environment" hidden>
       <input id="diagram-file" type="file" accept="image/*,.brd,.xml" hidden>
       <div id="diagram-status" class="dstatus"></div>
       <div class="dbtns">
         <button id="diagram-sample" title="Build the 74LS47 decoder diagram without needing the internet">Try the sample: 74LS47 → 7-segment</button>
         <span style="flex:1"></span>
-        <button id="diagram-pick">Choose image or .brd…</button>
-        <button id="diagram-build" class="primary" disabled>Build it</button>
+        <button id="diagram-shoot">Take a photo</button>
+        <button id="diagram-pick">Choose a file…</button>
+        <button id="diagram-build" class="primary" disabled>Add to my circuit</button>
       </div>
-      <p class="dfoot"><b>Pictures:</b> resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams. <b>Tinkercad:</b> click <i>Schematic view</i> and screenshot it, or use Export → <i>Download for Eagle (.brd)</i> for an exact copy. Everything is read on this PC by plain Python code — no AI, no internet, no tokens.</p>
+      <section class="dstd" aria-labelledby="dstd-title">
+        <h3 id="dstd-title">How the diagram should be drawn</h3>
+        <p>Use standard schematic symbols: US style (IEEE 315) or international (IEC 60617).</p>
+        <ul class="dsyms"><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 20h12l4-9 7 18 7-18 7 18 7-18 4 9h12"/></svg><span>Resistor, US style</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 20h12M48 20h12M12 12h36v16H12z"/></svg><span>Resistor, IEC style</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 20h26M26 6v28M34 13v14M34 20h26"/></svg><span>Battery, + on the long side</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 20h26M26 7v26M34 7v26M34 20h26"/></svg><span>Capacitor</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 20h20M20 9v22l18-11zM38 9v22M38 20h22"/></svg><span>Diode</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 24h20M20 13v22l18-11zM38 13v22M38 24h22M34 9l6-6M40 3h-4M40 3v4M42 12l6-6M48 6h-4M48 6v4"/></svg><span>LED</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 24h14M46 24h14M18 22l24-12M18 24a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM46 24a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg><span>Switch</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M0 20h16M44 20h16M44 20a14 14 0 1 1-28 0 14 14 0 0 1 28 0zM23 20h6M26 17v6M33 20h5"/></svg><span>Voltage or current source</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M30 4v14M16 18h28M21 25h18M26 32h8"/></svg><span>Ground</span></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M16 4h28v32H16zM8 10h8M8 20h8M8 30h8M44 10h8M44 20h8M44 30h8"/></svg><span>Chip, 14 or 16 pins</span></li></ul>
+        <ul class="drules">
+          <li>Straight wires, running across or up and down.</li>
+          <li>A dot where wires join. Wires that cross without a dot are not connected.</li>
+          <li>A value beside each part, like 330 Ω, 4.7k, 9V or 100uF. Check the values once it is built: small print can be misread.</li>
+          <li>Printed, with dark lines on a light background. Hand-drawn diagrams often can’t be read.</li>
+        </ul>
+        <p>From Tinkercad, use a screenshot of its <b>Schematic view</b>, or Export, then <b>Download for Eagle (.brd)</b> for an exact copy.</p>
+      </section>
     </div>
   </div>
 

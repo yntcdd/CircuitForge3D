@@ -15,17 +15,17 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'first-led', label: 'Light your first LED',
-      brief: 'Place the battery, resistor and LED on the bench, wire them into one loop, then simulate and watch the current arrows flow.',
+      brief: 'Build one loop with a battery, a resistor and an LED, then switch it on.',
       steps: [
-        'Place the 9 V battery, the 330 Ω resistor and the red LED on the table.',
-        'Wire battery + → resistor p1, resistor p2 → LED anode, LED cathode → battery −.',
-        'Press Simulate. The LED glows and the meters show about 20 mA.',
-        'Select the LED to read its current and brightness. Try flipping it with F — it stays dark backwards.',
+        'Place the battery, the 330 Ω resistor and the LED.',
+        'Wire battery + to the resistor, the resistor to the LED’s + leg, and the LED’s − leg to battery −.',
+        'Press Simulate. The LED lights up at about 21 mA.',
+        'Change the resistor to 1 kΩ and see the LED get dimmer.',
       ],
     },
     tryIt: [
       'Click the resistor and choose a larger value, like 1 kΩ. Watch the LED dim.',
-      'Flip the LED with the Flip button. Why does it stop lighting?',
+      'Delete the LED’s two wires and connect them the other way round. Why does it stop lighting?',
     ],
     quiz: {
       q: 'What happens if you remove the 330 Ω resistor from this 9 V LED circuit?',
@@ -46,11 +46,12 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'switch-led', label: 'Control a light with a switch',
-      brief: 'Slide a switch between the battery and the resistor, then toggle it in simulation to turn the LED on and off.',
+      brief: 'Add a slide switch to the LED loop so you can turn the light on and off.',
       steps: [
-        'Place the battery, slide switch, 330 Ω resistor and LED.',
-        'Wire battery + → switch left, switch common → resistor, resistor → LED anode, LED cathode → battery −.',
-        'Press Simulate and click the switch to slide it. Watch the current reading drop to zero.',
+        'Place the battery, the slide switch, the resistor and the LED.',
+        'Wire battery + to the switch’s left leg, and the middle leg to the resistor.',
+        'Wire the resistor to the LED’s + leg, and the LED’s − leg to battery −.',
+        'Press Simulate, then click the switch to turn the LED off and on.',
       ],
     },
     tryIt: [
@@ -76,11 +77,12 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'doorbell', label: 'Build a pushbutton doorbell',
-      brief: 'A battery, a pushbutton and a buzzer. Hold the button in simulation to make the beep.',
+      brief: 'Make a buzzer that sounds only while you hold a button.',
       steps: [
-        'Place the battery, pushbutton and buzzer.',
-        'Wire battery + → pushbutton 1a, pushbutton 2a → buzzer +, buzzer − → battery −.',
-        'Press Simulate, then hold the mouse down on the button. Release it to stop the sound.',
+        'Place the battery, the button and the buzzer.',
+        'Wire battery + to one side of the button, and the other side to the buzzer’s + leg.',
+        'Wire the buzzer’s − leg to battery −.',
+        'Press Simulate, then hold the button down to ring the bell.',
       ],
     },
     tryIt: [
@@ -106,11 +108,12 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'dimmer', label: 'Make a dimmer knob',
-      brief: 'Place a potentiometer in series with the resistor and LED, then drag its knob to change the current.',
+      brief: 'Use a knob to change how bright an LED is.',
       steps: [
-        'Place the battery, potentiometer, 330 Ω resistor and LED.',
-        'Wire battery + → pot end1, pot wiper → resistor, resistor → LED anode, LED cathode → battery −.',
-        'Press Simulate, select the potentiometer and drag the Knob slider. The LED dims as resistance grows.',
+        'Place the battery, the potentiometer, the resistor and the LED.',
+        'Wire battery + to end 1 of the potentiometer, and its middle leg to the resistor.',
+        'Wire the resistor to the LED’s + leg, and the LED’s − leg to battery −.',
+        'Click the potentiometer and drag the Knob slider: 0% is bright, 100% is dim.',
       ],
     },
     tryIt: [
@@ -137,12 +140,13 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'breadboard-basics', label: 'Your first breadboard circuit',
-      brief: 'Build the battery-switch-resistor-LED circuit properly on the breadboard, using the rails for power.',
+      brief: 'Build the switch and LED circuit on a breadboard.',
       steps: [
-        'Place the breadboard on the table, then the battery, switch, resistor and LED.',
-        'Feed the + rail from the battery + and the − rail from battery −.',
-        'Plug the switch, resistor and LED into the columns and bridge them with short jumpers.',
-        'Simulate and click the switch. Hover holes to see the hidden strips.',
+        'Place the breadboard, then put the battery beside it.',
+        'Plug in the switch, the resistor and the LED where the outlines show.',
+        'Wire the battery to the + and − rails, then the rails to the circuit.',
+        'Press Simulate and click the switch.',
+        'Stop, then point at any hole to see which holes are joined to it.',
       ],
     },
     tryIt: [
@@ -168,17 +172,17 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'course-diode', label: 'One-way street: the diode',
-      brief: 'Put a diode in series with the LED, measure the extra voltage drop, then reverse it.',
+      brief: 'Put a diode in the LED loop, then turn it around to see it block the current.',
       steps: [
-        'Place the battery, 330 Ω resistor, diode and LED.',
-        'Wire battery + → resistor → diode anode, diode cathode → LED anode, LED cathode → battery −.',
-        'Simulate: the LED lights and the diode shows about 0.7 V across it.',
-        'Select the diode and press Flip so it blocks — the LED goes dark.',
+        'Place the battery, the resistor, the diode and the LED.',
+        'Wire them in one loop. The end of the diode with the silver band goes towards the LED.',
+        'Press Simulate. The LED lights up.',
+        'Stop, swap the two wires on the diode, and the LED goes dark.',
       ],
     },
     tryIt: [
       'Replace the 1N4001 with the Zener diode; forward it still drops ~0.7 V.',
-      'Flip the LED as well as the diode. Two reversals still block — why?',
+      'Now turn the LED around as well as the diode. Why does it stay dark?',
     ],
     quiz: {
       q: 'Which way does a diode normally let current flow?',
@@ -199,12 +203,13 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'course-transistor', label: 'Switch with a transistor',
-      brief: 'Drive an LED from the collector of an NPN transistor, with the pushbutton feeding its base.',
+      brief: 'Use a button and a transistor to switch an LED.',
       steps: [
-        'Place the battery, pushbutton, 1 kΩ base resistor, NPN transistor, 330 Ω resistor and LED.',
-        'Wire battery + → pushbutton → 1 kΩ → transistor base; emitter → battery −.',
-        'Wire battery + → 330 Ω → LED anode; LED cathode → transistor collector.',
-        'Simulate and hold the pushbutton: the LED lights while the base current is present.',
+        'Place the six parts.',
+        'Signal side: battery + to the button, the button to the 1 kΩ resistor, and the resistor to the transistor’s base.',
+        'LED side: battery + to the 330 Ω resistor, then the LED, then the transistor’s collector.',
+        'Wire the emitter to battery −.',
+        'Press Simulate and hold the button. The LED lights up.',
       ],
     },
     tryIt: [
@@ -230,12 +235,13 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'course-ldr', label: 'A light-activated LED switch',
-      brief: 'Build an LDR voltage divider driving an NPN transistor, then slide the light level to switch the LED on and off.',
+      brief: 'Make an LED that comes on in bright light and goes off in the dark.',
       steps: [
-        'Place the battery, LDR, 10 kΩ resistor, NPN transistor, 330 Ω resistor and LED.',
-        'Wire battery + → LDR p1, LDR p2 → 10 kΩ p1, 10 kΩ p2 → transistor base, emitter → battery −.',
-        'Wire battery + → 330 Ω → LED anode, LED cathode → transistor collector.',
-        'Simulate, select the LDR and drag the Light slider: bright light turns the LED on, darkness turns it off.',
+        'Place the six parts.',
+        'Sensor side: battery + to the LDR, the LDR to the 10 kΩ resistor, and the resistor to the transistor’s base.',
+        'LED side: battery + to the 330 Ω resistor, then the LED, then the transistor’s collector.',
+        'Wire the emitter to battery −.',
+        'Click the LDR and drag the Light slider: below 20% the LED is off, above 50% it is on.',
       ],
     },
     tryIt: [
@@ -261,12 +267,12 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'breadboard-and', label: 'An AND gate on the breadboard',
-      brief: 'Wire a real 7408 chip on a breadboard with two lever inputs and an LED output, then test all four input combinations.',
+      brief: 'Wire a 7408 chip on a breadboard so an LED lights only when two switches are both on.',
       steps: [
-        'Place the breadboard and follow the guided placement of the power supply, 7408 chip, switch box, resistor and LED.',
-        'Wire the chip power pins to the rails, the switches to inputs, and the output through the resistor to the LED.',
-        'Simulate and flip the levers through 00, 01, 10 and 11. Only 11 lights the LED.',
-        'Select the chip to watch every pin read H or L live.',
+        'Place the breadboard, the chip, the switch box, the resistors, the LED and the power supply where the outlines show.',
+        'Wire + and − to the rails, and from the rails to the chip and switches.',
+        'Wire the switches to the chip, and the chip to the LED’s resistor.',
+        'Press Simulate and try levers 1 and 2. The LED lights only when both are on.',
       ],
     },
     tryIt: [
@@ -283,26 +289,28 @@ const LESSONS = [
   {
     id: 'timer555', module: 'Module 3 · Chips, motion and code', minutes: 10,
     title: 'The 555 timer IC',
-    subtitle: 'An 8-pin classic that turns signals into time delays and pulses.',
-    parts: [{ name: '5 V power supply', img: 'supply' }, { name: '555 timer IC', img: 'timer555' }, { name: '330 Ω resistor', img: 'resistor' }, { name: 'Red LED', img: 'led' }],
-    intro: 'Introduced in 1972, the 555 timer is still one of the most popular chips in the world. Inside are comparators, a flip-flop and a discharge transistor arranged so the chip can delay, pulse or oscillate.',
+    subtitle: 'A small chip that turns its output on and off at the right moment.',
+    parts: [{ name: '5 V power supply', img: 'supply' }, { name: 'Slide switch', img: 'switch' }, { name: '555 timer IC', img: 'timer555' }, { name: '330 Ω resistor', img: 'resistor' }, { name: 'Red LED', img: 'led' }],
+    intro: 'The 555 timer has been around since 1972 and is still used in blinking lights, alarms and toys. It has one output that is either on or off. Other pins decide when it changes.',
     sections: [
-      { h: 'The pins that matter', p: 'Pin 8 is VCC (+5 V), pin 1 is GND, pin 4 is RESET (active low — tie it to +5 V to let the chip run), pin 2 is TRIGGER, pin 6 is THRESHOLD, pin 7 is DISCHARGE and pin 3 is the output. Two internal reference voltages sit at 1/3 and 2/3 of the supply.' },
-      { h: 'Trigger and threshold', p: 'Pull TRIGGER below 1/3 VCC and the output jumps HIGH. Push THRESHOLD above 2/3 VCC and the output goes LOW while DISCHARGE pulls to ground. Connecting a resistor and capacitor to these pins makes the chip flip itself repeatedly — an oscillator that blinks LEDs, clicks relays or drives a buzzer.' },
+      { h: 'The five pins you will use', p: 'Pin 8 (VCC) is power and pin 1 (GND) is ground. Pin 4 (RESET) must stay at + or the chip switches off. Pin 2 (TRIGGER) is the pin the chip watches. Pin 3 (OUTPUT) is the result: on or off.' },
+      { h: 'What the trigger does', p: 'When the trigger drops below one third of the supply voltage, the output turns on. With a 5 V supply that is about 1.7 V. In this project a switch connects the trigger to − (low) or + (high), so you decide when it happens.' },
+      { h: 'How it becomes a timer', p: 'In a real timer, a capacitor takes the place of the switch. It fills slowly through a resistor. When it reaches two thirds of the supply, pin 6 (THRESHOLD) turns the output off and pin 7 (DISCHARGE) empties the capacitor. Then it starts again, and the light blinks. A bigger capacitor or resistor makes it blink more slowly.' },
     ],
     project: {
       tutorial: 'course-555', label: 'Meet the 555 timer',
-      brief: 'Power a 555 from 5 V, tie RESET high and TRIGGER low, and light an LED from the output.',
+      brief: 'Control a 555 chip with a switch and see its output on an LED.',
       steps: [
-        'Place the 5 V supply, 555 timer, 330 Ω resistor and LED.',
-        'Wire pin 8 to +, pin 1 to −, pin 4 (RESET) to + and pin 2 (TRIGGER) to −.',
-        'Wire output pin 3 → resistor → LED anode; LED cathode → −.',
-        'Simulate: the trigger is low, so output pin 3 goes HIGH and the LED lights.',
+        'Place the power supply, the slide switch, the 555 chip, the resistor and the LED.',
+        'Give the chip power: pin 8 to +, pin 1 to −, and pin 4 (RESET) to + so it stays awake.',
+        'Wire the switch: left leg to −, right leg to +, and the middle leg to pin 2 (TRIGGER).',
+        'Wire pin 3 (OUTPUT) to the resistor, the resistor to the LED’s + leg, and the LED’s − leg to −.',
+        'Press Simulate and click the switch. Trigger low: LED on. Trigger high: LED off.',
       ],
     },
     tryIt: [
-      'Select the 555 and check the trigger, threshold and output voltages in the inspector.',
-      'Move the TRIGGER wire (pin 2) from − to + and simulate: the output goes LOW and the LED turns off.',
+      'Click the 555 and read its trigger and output voltages in the panel while the switch is on each side.',
+      'Move the pin 4 (RESET) wire from + to −. The LED stays off, whatever the switch does.',
     ],
     quiz: {
       q: 'In the 555 project, what does pulling the TRIGGER pin (pin 2) below 1/3 of the supply do?',
@@ -323,16 +331,16 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'course-motor', label: 'Spin a DC motor',
-      brief: 'Connect a motor to a battery through a switch and watch it spin in the simulator.',
+      brief: 'Switch a motor on and off, then make it spin the other way.',
       steps: [
-        'Place the battery, slide switch and DC motor.',
-        'Wire battery + → switch left, switch common → motor + (pos), motor − (neg) → battery −.',
-        'Simulate and click the switch. The motor spins while the switch is closed.',
-        'Select the motor to read its current and speed direction.',
+        'Place the battery, the slide switch and the motor.',
+        'Wire battery + to the switch’s left leg, the middle leg to motor terminal A, and terminal B to battery −.',
+        'Press Simulate and click the switch to start and stop the motor.',
+        'Stop, swap the two motor wires, and it spins the other way.',
       ],
     },
     tryIt: [
-      'Flip the motor or swap its two leads — does it spin in the other direction?',
+      'What happens to the speed if you add a 10 Ω resistor in the loop?',
       'Find the motor driver L298N in the components list and imagine inserting it to control two motors from tiny signals.',
     ],
     quiz: {
@@ -354,12 +362,12 @@ const LESSONS = [
     ],
     project: {
       tutorial: 'arduino-led', label: 'Drive an LED from the Arduino',
-      brief: 'Wire an LED to D13 through a 330 Ω resistor and switch the pin from the editor\'s pin controls.',
+      brief: 'Turn an LED on and off from an Arduino pin.',
       steps: [
-        'Place the Arduino Uno, a 330 Ω resistor and a red LED.',
-        'Wire D13 → resistor p1, resistor p2 → LED anode, LED cathode → GND.',
-        'Select the Uno and click D13 to cycle it from X (input) to H (drive high) to L (low).',
-        'Press Simulate: H lights the LED, L turns it off. In real code that is digitalWrite(13, HIGH).',
+        'Place the Arduino Uno, the resistor and the LED.',
+        'Wire pin D13 to the resistor, the resistor to the LED’s + leg, and the LED’s − leg to GND.',
+        'Press Simulate and click pin D13 on the board. HIGH lights the LED and LOW turns it off.',
+        'To do the same in code: pinMode(13, OUTPUT); then digitalWrite(13, HIGH);',
       ],
     },
     tryIt: [
@@ -464,7 +472,7 @@ function renderLesson(scrollToTop = false) {
       <ol>${l.project.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <div class="pj-actions">
         <a class="btn main" href="app.html?tutorial=${encodeURIComponent(l.project.tutorial)}">Start the project in the 3D editor</a>
-        <span class="pj-note">It opens with a step-by-step guide — use “Do it for me” if you get stuck.</span>
+        <span class="pj-note">A guide shows you where every part and wire goes.</span>
       </div>
     </div>
     <div class="try-box">

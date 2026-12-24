@@ -2,7 +2,7 @@
 // 2D view: the account menu, the circuit name, the save state, the people who
 // are here, and opening a shared link.
 import { h, avatar } from './ui.js';
-import { authDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
+import { authDialog, importDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
 import { watchAuth, ensureProfile, signOutNow } from './account.js';
 import { listLocal } from './local.js';
 import { cloudEnabled } from './firebase.js';
@@ -43,7 +43,7 @@ export function createShell(app, session) {
       items.push(h('button', { type: 'button', onclick: () => { closeMenu(); libraryDialog(app, session, { tab: 'cloud' }); } }, 'My circuits'));
       items.push(h('button', { type: 'button', onclick: () => { closeMenu(); app.signOut(); } }, 'Sign out'));
     } else {
-      items.push(h('p', { class: 'menu-note' }, 'Circuits you build stay in this browser. Sign in to save them to your account, share them and publish to the gallery.'));
+      items.push(h('p', { class: 'menu-note' }, 'Building, sharing and editing need no account. Sign in to keep your circuits on every device and publish to the gallery.'));
       items.push(h('button', { type: 'button', class: 'primary', onclick: () => { closeMenu(); authDialog(app, { onDone: () => {} }); } }, 'Sign in'));
     }
     menu = h('div', { class: 'menu' }, items);
@@ -59,7 +59,7 @@ export function createShell(app, session) {
     if (i.role === 'viewer') return 'View only';
     if (i.kind === 'none') return 'Draft in this browser';
     if (i.dirty) return 'Unsaved changes';
-    return i.kind === 'local' ? 'Saved in this browser' : 'Saved to your account';
+    return i.kind === 'local' ? 'Saved in this browser' : i.user ? 'Saved to your account' : 'Saved online';
   }
 
   session.on(info => {
@@ -86,6 +86,7 @@ export function createShell(app, session) {
   }));
   titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') titleEl.blur(); });
   $('btn-share').addEventListener('click', () => shareDialog(app, session));
+  $('btn-add-circuit').addEventListener('click', () => importDialog(app, session));
   $('btn-publish').addEventListener('click', () => publishDialog(app, session));
   for (const b of viewButtons) b.addEventListener('click', () => app.setView(b.dataset.view));
   app.onView(view => {
@@ -105,7 +106,7 @@ export function createShell(app, session) {
       watchAuth(async user => {
         if (!user) { session.setUser(null, null); if (first) resolve(); first = false; return; }
         const profile = await ensureProfile(user).catch(() => null);
-        session.setUser(user, profile);
+        await session.setUser(user, profile);
         if (!offeredCopy) {
           offeredCopy = true;
           listLocal().then(list => {
@@ -115,7 +116,7 @@ export function createShell(app, session) {
         if (first) resolve();
         first = false;
         onSignedIn?.(user);
-      }).catch(err => {
+      }, guest => session.setGuest(guest)).catch(err => {
         console.warn('[accounts]', err);
         if (first) resolve();
         first = false;
@@ -159,8 +160,9 @@ export function createShell(app, session) {
     const role = q.get('r') === 'viewer' ? 'viewer' : 'editor';
     const open = async () => {
       try {
-        await session.openCloud(cid, { key, role });
-        app.toast(key ? 'You joined the shared circuit.' : 'Opened from the gallery.', 'good');
+        const got = await session.openCloud(cid, { key, role });
+        app.toast(got === 'copy' ? 'This is your own copy. Change anything you like: the original stays as it is.'
+          : got === 'owner' ? 'Opened your circuit.' : 'You joined the shared circuit.', 'good');
         history.replaceState(null, '', location.pathname);
       } catch (e) {
         if (e.message === 'SIGN_IN_REQUIRED') {

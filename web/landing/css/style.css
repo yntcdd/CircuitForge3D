@@ -126,6 +126,10 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 .dia p{color:var(--ink-2);margin-top:18px;max-width:32rem}.dia .btn{margin-top:26px}.dia img{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line)}
 @media(max-width:860px){.dia,.guides{grid-template-columns:1fr}}
 
+/* together */
+#together{padding-top:0;scroll-margin-top:28px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,32px)}.duo figure{margin:0}.duo img{width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r)}.duo figcaption{margin-top:10px;color:var(--ink-2)}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+
 /* learn */
 .lesson{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden}
 .lesson .view3{min-height:clamp(330px,42vw,580px)}.lesson .view3 canvas{position:absolute;inset:0}
@@ -178,6 +182,6 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 .find{max-width:none;flex-basis:100%}.chips{flex-basis:100%}.tools select{flex:1}
 .list{grid-template-columns:1fr}.les:nth-child(2){border-top:0}.les{grid-template-columns:104px 1fr auto;gap:15px}
 .remix li{margin-left:0!important}.remix .pic{height:140px}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.brand{font-size:1.1rem;gap:8px}.brand svg{width:30px}.acts .text{display:none}.top .btn{padding:0 13px}.cta .btn{flex:1}.foot .wrap{grid-template-columns:1fr 1fr}.head .seg{width:100%}.seg button{flex:1;padding:0 6px}.remix li{gap:14px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.brand{font-size:1.1rem;gap:8px}.brand svg{width:30px}.acts .text{display:none}.top .btn{padding:0 13px}.cta .btn{flex:1 0 auto}.foot .wrap{grid-template-columns:1fr 1fr}.head .seg{width:100%}.seg button{flex:1;padding:0 6px}.remix li{gap:14px}}
 @media(min-width:521px){.links .only{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

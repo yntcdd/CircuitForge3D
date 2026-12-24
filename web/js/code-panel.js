@@ -413,5 +413,7 @@ export function createCodePanel(app, { isBoard, onToast } = {}) {
   $('code-close')?.addEventListener('click', close);
   $('serial-clear')?.addEventListener('click', clearSerial);
 
-  return { open, close, toggle, runSketch, stopRunning, isOpen: () => !panel.classList.contains('hidden'), get targetId() { return targetId; }, get running() { return running; } };
+  return { open, close, toggle, runSketch, stopRunning, isOpen: () => !panel.classList.contains('hidden'), get targetId() { return targetId; }, get running() { return running; },
+    /** the board whose pins a sketch is driving right now, or null */
+    get runningId() { return running ? runtime?.boardId ?? null : null; } };
 }

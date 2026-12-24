@@ -28,20 +28,53 @@ export function authMessage(err) {
   return err?.message ?? 'Something went wrong.';
 }
 
-/** calls onUser(user | null) now and whenever the sign-in state changes; resolves to an unsubscribe */
-export async function watchAuth(onUser) {
+/**
+ * calls onUser(user | null) now and whenever the sign-in state changes; resolves to an unsubscribe.
+ * Guests are not signed in as far as the pages are concerned: they arrive through onGuest instead.
+ */
+export async function watchAuth(onUser, onGuest) {
   const m = await need();
   m.getRedirectResult(m.auth).catch(() => {});       // finishes a sign-in that had to leave the page
-  return m.onAuthStateChanged(m.auth, onUser);
+  let last = null;
+  // the token event also fires when a guest turns into an account; hourly refreshes are skipped
+  return m.onIdTokenChanged(m.auth, u => {
+    const key = u ? `${u.uid}:${u.isAnonymous}` : '';
+    if (key === last) return;
+    last = key;
+    onGuest?.(u?.isAnonymous ? u : null);
+    return onUser(u && !u.isAnonymous ? u : null);
+  });
+}
+
+/**
+ * An invisible identity for people without an account, made the first time they share a circuit
+ * or open a share link. The security rules treat it like any other user.
+ */
+export async function ensureGuest() {
+  const m = await need();
+  await m.auth.authStateReady();
+  if (m.auth.currentUser) return m.auth.currentUser;
+  try { return (await m.signInAnonymously(m.auth)).user; }
+  catch (err) {
+    // guests are switched off for the project: fall back to asking for an account
+    if (/operation-not-allowed|admin-restricted-operation/.test(err?.code ?? '')) throw new Error('SIGN_IN_REQUIRED');
+    throw new Error(authMessage(err));
+  }
 }
 
 export async function signInWithGoogle() {
   const m = await need();
   const provider = new m.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  const guest = m.auth.currentUser?.isAnonymous ? m.auth.currentUser : null;
   try {
-    return await m.signInWithPopup(m.auth, provider);
+    // a guest keeps the circuits they shared: the guest becomes the account
+    return guest ? await m.linkWithPopup(guest, provider) : await m.signInWithPopup(m.auth, provider);
   } catch (err) {
+    if (guest && err?.code?.includes('credential-already-in-use')) {
+      const cred = m.GoogleAuthProvider.credentialFromError(err);
+      if (cred) return m.signInWithCredential(m.auth, cred);
+    }
     if (err?.code?.includes('popup-blocked') || err?.code?.includes('operation-not-supported')) {
       await m.signInWithRedirect(m.auth, provider);
       return null;
@@ -57,6 +90,11 @@ export async function signInWithEmail(email, password) {
 
 export async function createAccount(name, email, password) {
   const m = await need();
+  const guest = m.auth.currentUser?.isAnonymous ? m.auth.currentUser : null;
+  if (guest) {                                        // keep the circuits they shared as a guest
+    if (name) await m.updateProfile(guest, { displayName: name });
+    return m.linkWithCredential(guest, m.EmailAuthProvider.credential(email, password));
+  }
   const cred = await m.createUserWithEmailAndPassword(m.auth, email, password);
   if (name) await m.updateProfile(cred.user, { displayName: name });
   return cred;
@@ -94,9 +132,11 @@ export async function ensureProfile(user) {
   const m = await need();
   const existing = await getProfile(user.uid);
   if (existing) return existing;
-  const base = cleanUsername(user.displayName || user.email?.split('@')[0] || 'maker') || 'maker';
+  const from = user.providerData?.[0];                // a guest that became an account has its name only here
+  const shown = user.displayName || from?.displayName || '';
+  const base = cleanUsername(shown || user.email?.split('@')[0] || 'maker') || 'maker';
   const username = `${base.slice(0, 14)}${Math.floor(1000 + Math.random() * 9000)}`;
-  const profile = { uid: user.uid, displayName: user.displayName || base, username, photoURL: user.photoURL ?? '' };
+  const profile = { uid: user.uid, displayName: shown || base, username, photoURL: user.photoURL ?? from?.photoURL ?? '' };
   await m.setDoc(userRef(m, user.uid), { ...profile, createdAt: m.serverTimestamp() });
   try { await m.setDoc(m.doc(m.db, 'usernames', username), { uid: user.uid }); } catch { /* someone else took it in the meantime */ }
   return profile;

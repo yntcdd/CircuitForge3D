@@ -55,6 +55,13 @@ export async function joinCircuit(cid, { key, role, uid, name }) {
   return role;
 }
 
+/** this person's own role in a circuit, or null; unlike the full list, anyone may ask this */
+export async function myRole(cid, uid) {
+  const m = await need();
+  const snap = await m.getDoc(memberRef(m, cid, uid));
+  return snap.exists() ? snap.data().role : null;
+}
+
 export async function listMembers(cid) {
   const m = await need();
   const snap = await m.getDocs(m.collection(m.db, 'circuits', cid, 'members'));

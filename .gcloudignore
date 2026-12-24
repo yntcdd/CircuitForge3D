@@ -22,3 +22,8 @@ firebase-public/
 
 # Qoder agent setup (not part of the app)
 .qoder/
+
+# local tooling, not part of the app
+.agents/
+backups/
+skills-lock.json

@@ -7,6 +7,9 @@ import * as collab from './collab.js';
 import * as gallery from './gallery.js';
 import { listLocal, getLocal, renameLocal, duplicateLocal, deleteLocal } from './local.js';
 import { GALLERY_CATEGORIES } from './config.js';
+import { normalizeState, readCircuitFile } from './circuit.js';
+import { GALLERY_EXAMPLES } from '../gallery_examples.js';
+import { thumbSvg } from '../schematic/layout.js';
 
 const download = (name, data) => {
   const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), download: name });
@@ -26,7 +29,7 @@ export function authDialog(app, { message, onDone } = {}) {
   const submit = h('button', { type: 'submit', class: 'primary' });
   const form = h('form', { class: 'form', onsubmit: e => { e.preventDefault(); run(); } });
 
-  const m = modal({ title: 'Sign in to CircuitForge', sub: message ?? 'You can build and save circuits without an account. Signing in adds cloud saving, sharing and the gallery.' });
+  const m = modal({ title: 'Sign in to CircuitForge', sub: message ?? 'You can build, share and edit circuits without an account. Signing in keeps them on every device and lets you publish to the gallery.' });
 
   async function run() {
     err.show('');
@@ -84,6 +87,13 @@ export function authDialog(app, { message, onDone } = {}) {
   return m;
 }
 
+/** resolves once the page knows who signed in; the dialog closes a moment earlier */
+const signedIn = session => new Promise(resolve => {
+  if (session.info().user) { resolve(); return; }
+  const off = session.on(i => { if (i.user) { setTimeout(() => off()); resolve(); } });
+  setTimeout(resolve, 6000);
+});
+
 // ------------------------------------------------------------------ library
 export async function libraryDialog(app, session, { tab, onChanged } = {}) {
   const m = modal({ title: 'Circuits', wide: true, body: spinner() });
@@ -137,7 +147,7 @@ export async function libraryDialog(app, session, { tab, onChanged } = {}) {
       buttons.push(h('button', { type: 'button', onclick: async () => {
         try {
           if (active === 'local') await duplicateLocal(item.id);
-          else await cloud.duplicateCircuit(item.id, { uid: info.user.uid, name: session.info().profile?.displayName });
+          else await cloud.duplicateCircuit(item.id, { uid: session.info().me.uid, name: session.info().profile?.displayName || item.ownerName });
           app.toast('Copy made.', 'good');
           await draw();
         } catch (e) { app.toast(e.message ?? String(e), 'warn'); }
@@ -170,13 +180,14 @@ export async function libraryDialog(app, session, { tab, onChanged } = {}) {
     let items = [], note = null;
     if (active === 'local') {
       items = await listLocal();
-    } else if (!now.user) {
+    } else if (!now.me) {
       note = h('p', { class: 'sub' }, 'Sign in to see the circuits saved in your account.');
     } else {
       try {
-        items = active === 'cloud' ? await cloud.listMyCircuits(now.user.uid) : await cloud.listSharedWithMe(now.user.uid);
+        items = active === 'cloud' ? await cloud.listMyCircuits(now.me.uid) : await cloud.listSharedWithMe(now.me.uid);
       } catch (e) { note = h('p', { class: 'form-error' }, e.message ?? String(e)); }
     }
+    if (active !== 'local' && now.me && !now.user) list.append(h('p', { class: 'sub' }, 'You can open these from this browser only. Sign in to keep them on every device.'));
     if (note) list.append(note);
     else if (!items.length) list.append(h('p', { class: 'sub' }, active === 'local' ? 'Nothing saved in this browser yet.' : active === 'cloud' ? 'Your account has no circuits yet.' : 'Nobody has shared a circuit with you yet.'));
     for (const item of items) {
@@ -196,7 +207,7 @@ export async function libraryDialog(app, session, { tab, onChanged } = {}) {
         onclick: () => { active = id; draw(); },
       }, label))),
       h('div', { class: 'lib-tools' },
-        active !== 'shared' ? h('button', { type: 'button', class: 'primary', onclick: saveCurrent }, active === 'local' ? 'Save current circuit here' : 'Save current circuit to my account') : null,
+        active === 'local' || (active === 'cloud' && now.user) ? h('button', { type: 'button', class: 'primary', onclick: saveCurrent }, active === 'local' ? 'Save current circuit here' : 'Save current circuit to my account') : null,
         active === 'local' ? h('button', { type: 'button', onclick: () => app.importFile() }, 'Import a file…') : null,
         active === 'local' && now.user ? h('button', { type: 'button', onclick: async () => {
           m.setBusy(true);
@@ -204,11 +215,78 @@ export async function libraryDialog(app, session, { tab, onChanged } = {}) {
           catch (e) { app.toast(e.message ?? String(e), 'warn'); }
           m.setBusy(false);
         } }, 'Copy all to my account') : null,
-        !now.user && active !== 'local' ? h('button', { type: 'button', class: 'primary', onclick: () => { m.close(); authDialog(app, { onDone: () => libraryDialog(app, session, { tab: active }) }); } }, 'Sign in') : null));
+        !now.user && active !== 'local' ? h('button', { type: 'button', class: 'primary', onclick: () => { m.close(); authDialog(app, { onDone: () => signedIn(session).then(() => libraryDialog(app, session, { tab: active })) }); } }, 'Sign in') : null));
     m.setBody(bar, list);
   }
 
   await draw();
+  return m;
+}
+
+// ------------------------------------------------------------------ importing beside the open circuit
+export async function importDialog(app, session) {
+  if (app.isReadOnly()) { app.toast('You have view-only access to this circuit.', 'warn'); return null; }
+  const m = modal({ title: 'Import a circuit', sub: 'It is placed beside what you already have. Nothing on your table moves or changes.', wide: true });
+  const { me } = session.info();
+  const tabs = [['gallery', 'Gallery'], ['local', 'This browser'], ...(me ? [['cloud', 'My circuits'], ['shared', 'Shared with me']] : [])];
+  let active = 'gallery', turn = 0;
+  const cache = {};
+  const list = h('div', { class: 'lib-list' }), bar = h('div', { class: 'tabs' });
+  const search = h('input', { type: 'search', class: 'field', placeholder: 'Search circuits', 'aria-label': 'Search circuits', oninput: () => show() });
+  const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    const res = await readCircuitFile(f, app.validationCtx());
+    if (res.ok) place(res, f.name.replace(/\.json$/i, '')); else app.toast(res.error, 'warn');
+  } });
+
+  function place(res, title) {
+    const n = app.addCircuit(res.state);
+    if (!n) { app.toast('That circuit has no parts in it.', 'warn'); return; }
+    m.close();
+    app.toast(`Added “${esc(title)}” beside your circuit. Undo takes it out again.`, 'good');
+  }
+  const sources = {
+    gallery: async () => {
+      const examples = GALLERY_EXAMPLES.map(e => ({ ...e, by: 'Arduino example', get: async () => e.state, thumb: e.thumb || thumbSvg(e.state) }));
+      const published = await gallery.listPublished().catch(() => []);
+      return [...published.map(c => ({ ...c, by: `by ${c.ownerName ?? 'someone'}`, get: async () => (await gallery.openPublished(c.id)).state })), ...examples];
+    },
+    local: async () => (await listLocal()).map(c => ({ ...c, get: async () => (await getLocal(c.id))?.state })),
+    cloud: async () => (await cloud.listMyCircuits(me.uid)).map(c => ({ ...c, get: async () => (await cloud.getCircuit(c.id)).state })),
+    shared: async () => (await cloud.listSharedWithMe(me.uid)).map(c => ({ ...c, by: `by ${c.ownerName ?? 'someone'}`, get: async () => (await cloud.getCircuit(c.id)).state })),
+  };
+
+  function show() {
+    const q = search.value.trim().toLowerCase();
+    const items = (cache[active] ?? []).filter(c => !q || `${c.title} ${c.by ?? ''} ${c.description ?? ''}`.toLowerCase().includes(q));
+    list.replaceChildren(...(items.length ? items.map(c => h('div', { class: 'lib-item' },
+      thumbEl(c.thumb),
+      h('div', { class: 'lib-meta' }, h('b', {}, c.title || 'Untitled circuit'), c.by ? h('span', {}, c.by) : null),
+      h('div', { class: 'lib-actions' }, h('button', { type: 'button', class: 'primary', 'aria-label': `Import ${c.title || 'Untitled circuit'}`, onclick: async () => {
+        m.setBusy(true);
+        try {
+          const res = normalizeState(await c.get(), app.validationCtx());
+          if (!res.ok) throw new Error(res.error);
+          place(res, c.title || 'Untitled circuit');
+        } catch (e) { app.toast(e.message ?? String(e), 'warn'); }
+        m.setBusy(false);
+      } }, 'Import')))) : [h('p', { class: 'sub' }, q ? 'No circuits match that search.' : 'There are no circuits here yet.')]));
+  }
+  async function open(id) {
+    active = id;
+    const mine = ++turn;
+    bar.replaceChildren(...tabs.map(([t, label]) => h('button', { type: 'button', class: `tab${t === active ? ' sel' : ''}`, 'aria-pressed': String(t === active), onclick: () => open(t) }, label)));
+    if (!cache[id]) {
+      list.replaceChildren(spinner());
+      try { cache[id] = await sources[id](); }
+      catch (e) { if (mine === turn) list.replaceChildren(h('p', { class: 'form-error' }, e.message ?? String(e))); return; }
+    }
+    if (mine === turn) show();
+  }
+  m.setBody(h('div', { class: 'lib-bar' }, bar, h('div', { class: 'lib-tools' }, search, h('button', { type: 'button', onclick: () => file.click() }, 'From a file…'), file)), list);
+  await open('gallery');
   return m;
 }
 
@@ -218,15 +296,19 @@ export async function shareDialog(app, session) {
   if (info.kind !== 'cloud') {
     const m = modal({
       title: 'Share this circuit',
-      sub: 'Sharing needs the circuit saved in your account, so other people can open it from any device.',
+      sub: 'This puts the circuit online and gives you a link. Anyone with the link can open it and edit it with you. Nobody needs an account.',
       actions: [
         h('span', { style: { flex: '1' } }),
         h('button', { type: 'button', onclick: () => m.close() }, 'Not now'),
         h('button', { type: 'button', class: 'primary', onclick: async () => {
-          if (!session.info().user) { m.close(); authDialog(app, { message: 'Sign in to save this circuit to your account and share it.', onDone: () => shareDialog(app, session) }); return; }
-          try { await session.saveToCloud(session.info().title); m.close(); shareDialog(app, session); }
-          catch (e) { app.toast(e.message ?? String(e), 'warn'); }
-        } }, 'Save to my account'),
+          m.setBusy(true);
+          try { await session.share(); m.close(); shareDialog(app, session); }
+          catch (e) {
+            if (e.message === 'SIGN_IN_REQUIRED') { m.close(); authDialog(app, { message: 'Sign in to share this circuit.', onDone: () => signedIn(session).then(() => shareDialog(app, session)) }); return; }
+            app.toast(e.message ?? String(e), 'warn');
+          }
+          m.setBusy(false);
+        } }, 'Create a link'),
       ],
     });
     return m;
@@ -242,6 +324,10 @@ export async function shareDialog(app, session) {
     const members = await collab.listMembers(cid).catch(() => []);
     const isOwner = now.role === 'owner';
     const body = [];
+    const copyLink = link => h('button', { type: 'button', class: 'primary', onclick: async () => {
+      try { await navigator.clipboard.writeText(link.value); app.toast('Link copied.', 'good'); }
+      catch { link.select(); app.toast('Press Ctrl+C to copy the link.'); }
+    } }, 'Copy link');
 
     if (isOwner) {
       const roleSel = h('select', { class: 'field', onchange: async () => {
@@ -263,19 +349,20 @@ export async function shareDialog(app, session) {
           share.enabled ? h('label', { class: 'inline' }, 'People with the link ', roleSel) : null),
         share.enabled ? h('div', { class: 'share-row' },
           link,
-          h('button', { type: 'button', class: 'primary', onclick: async () => {
-            try { await navigator.clipboard.writeText(link.value); app.toast('Link copied.', 'good'); }
-            catch { link.select(); app.toast('Press Ctrl+C to copy the link.'); }
-          } }, 'Copy link'),
+          copyLink(link),
           h('button', { type: 'button', onclick: async () => {
             if (!await confirmDialog('Make a new link? The old link stops working for everyone.', { ok: 'New link', danger: false })) return;
             try { await collab.resetShareLink(cid, share.role); app.toast('A new link is ready.', 'good'); await draw(); }
             catch (e) { app.toast(e.message ?? String(e), 'warn'); }
           } }, 'New link')) : null,
-        share.enabled ? h('p', { class: 'dfoot' }, 'Anyone who opens the link and signs in joins with the permission chosen here. You can change or remove them at any time.') : null,
+        share.enabled ? h('p', { class: 'dfoot' }, 'Anyone who opens the link joins with the permission chosen here, without an account. You can change or remove them at any time.') : null,
       );
     } else {
       body.push(h('p', { class: 'sub' }, `You can ${now.role === 'viewer' ? 'view and simulate' : 'edit'} this circuit. It belongs to ${meta.ownerName ?? 'someone else'}.`));
+      if (share.enabled) {
+        const link = h('input', { class: 'field', readonly: true, value: collab.shareLink(cid, share.key, share.role) });
+        body.push(h('div', { class: 'share-row' }, link, copyLink(link)));
+      }
     }
 
     if (members.length) {
@@ -313,9 +400,13 @@ export async function shareDialog(app, session) {
     if (!isOwner) {
       actions.push(h('button', { type: 'button', class: 'danger', onclick: async () => {
         if (!await confirmDialog('Leave this shared circuit? You will need the link again to rejoin.', { ok: 'Leave' })) return;
-        try { await collab.removeMember(cid, now.user.uid); await session.leave(); m.close(); app.toast('You left the shared circuit.'); }
+        try { await collab.removeMember(cid, now.me.uid); await session.leave(); m.close(); app.toast('You left the shared circuit.'); }
         catch (e) { app.toast(e.message ?? String(e), 'warn'); }
       } }, 'Leave'));
+      actions.push(h('button', { type: 'button', onclick: async () => {
+        try { await session.editCopy(); m.close(); app.toast('This is your own copy. Change anything you like: the original stays as it is.', 'good'); }
+        catch (e) { app.toast(e.message ?? String(e), 'warn'); }
+      } }, 'Edit my own copy'));
     }
     actions.push(h('span', { style: { flex: '1' } }), h('button', { type: 'button', onclick: () => m.close() }, 'Done'));
     m.foot.replaceChildren(...actions);
@@ -329,6 +420,7 @@ export async function shareDialog(app, session) {
 // ------------------------------------------------------------------ gallery publishing
 export async function publishDialog(app, session) {
   const info = session.info();
+  if (!info.user) return authDialog(app, { message: 'Sign in to publish to the gallery.', onDone: () => signedIn(session).then(() => { if (session.info().user) publishDialog(app, session); }) });
   if (info.kind !== 'cloud' || info.role !== 'owner') {
     app.toast('Save the circuit in your own account before publishing it.', 'warn');
     return null;

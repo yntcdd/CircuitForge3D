@@ -275,7 +275,7 @@ kbd { background: #f1f4f8; border: 1px solid var(--border); border-radius: 4px; 
 .meter.bad { border-color: var(--danger); color: var(--danger); }
 .hide-meters .meter { display: none; }
 
-.rotate-btn { position: fixed; z-index: 6; display: none; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+.rotate-btn { position: fixed; z-index: 2; display: none; width: 30px; height: 30px; padding: 0; border-radius: 50%;
   border: 1.5px solid var(--blue); background: #fff; color: var(--blue); font-size: 16px; line-height: 1;
   transform: translate(-50%, -50%); box-shadow: var(--shadow); cursor: grab; touch-action: none; }
 .rotate-btn:hover { background: var(--blue); color: #fff; }
@@ -480,7 +480,7 @@ input.field:focus, select.field:focus, textarea.field:focus { outline: 2px solid
 .schematic text { pointer-events: none; }
 body.view2d .labels, body.view2d .rotate-btn, body.view2d #tip { display: none !important; }
 body.readonly #palette { display: none; }
-body.readonly #btn-undo, body.readonly #btn-redo, body.readonly #btn-clear, body.readonly #btn-import,
+body.readonly #btn-undo, body.readonly #btn-redo, body.readonly #btn-clear, body.readonly #btn-import, body.readonly #btn-add-circuit,
 body.readonly #btn-example, body.readonly #btn-diagram, body.readonly #doc-title { opacity: .5; }
 .sim .tools a.btnlink, .sim .presence { display: none !important; }
 
