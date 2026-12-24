@@ -22,7 +22,9 @@
 - Select a part to change it in the side panel: LED colour, resistor value, supply voltage, potentiometer knob, and so on.
 - **Any resistance:** a resistor (or a potentiometer's total) has a number box and a unit picker — type `4.7` and choose `kΩ`, or `2` and choose `GΩ`. The quick-value buttons are still there.
 - `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
-- Camera: left-drag orbits, right-drag pans, scroll zooms. **Home view** resets it.
+- **Selecting:** left-click a part or wire. Drag from empty space to draw a box around several. A breadboard counts only when all of it is inside the box. Hold `Shift` and drag to start a box on top of a breadboard, and `Shift`+click to add or remove one thing. `Ctrl+A` selects everything.
+- With several things selected, drag any of them to move them all, or press `Delete` to remove them.
+- **Camera:** hold the scroll wheel and drag to turn, right-drag to move around, and roll the wheel to zoom. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
 The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, undo and redo. The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
 

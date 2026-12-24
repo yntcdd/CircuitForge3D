@@ -263,7 +263,10 @@ controls.enableDamping = true;
 controls.maxPolarAngle = 1.45;
 controls.minDistance = 8;
 controls.maxDistance = 440;
-controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+// left is for selecting, holding the wheel turns the view, right slides it; rolling the wheel zooms
+const MOUSE_3D = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
+const MOUSE_FLAT = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };   // seen from above there is nothing to turn
+controls.mouseButtons = { ...MOUSE_3D };
 controls.rotateSpeed = -1;   // orbit follows the mouse: drag right -> camera right, drag up -> camera up
 // turning sideways goes with the hand everywhere on screen: drag right and the near side of the bench moves right
 const baseRotateLeft = controls._rotateLeft.bind(controls);
@@ -600,6 +603,9 @@ let selected = null;        // {kind:'part'|'wire', id}
 // readings float above a part only while it is selected, so the scene stays clean
 const metersVisible = p => selected?.kind === 'part' && selected.id === p.id;
 let selHelper = null;
+let group = [];             // two or more things selected together; `selected` is null while this is in use
+let groupHelpers = [];
+const inGroup = (kind, id) => group.some(g => g.kind === kind && g.id === id);
 let placing = null;
 let wiringFrom = null;      // endpoint
 let wiringJoints = [];      // route joints placed while drawing with the Jumper Wire tool
@@ -1093,6 +1099,7 @@ function removePart(part) {
   part.model.traverse(o => { if (o.isMesh) o.material.dispose(); });
   parts.delete(part.id);
   if (selected?.kind === 'part' && selected.id === part.id) select(null);
+  else if (inGroup('part', part.id)) selectMany(group.filter(g => g.kind !== 'part' || g.id !== part.id));
   refreshPickLists();
 }
 
@@ -1291,6 +1298,7 @@ function removeWire(w) {
   w.mesh.material.dispose();
   wires.delete(w.id);
   if (selected?.kind === 'wire' && selected.id === w.id) select(null);
+  else if (inGroup('wire', w.id)) selectMany(group.filter(g => g.kind !== 'wire' || g.id !== w.id));
   else refreshWireHandles();
   refreshPickLists();
 }
@@ -1402,7 +1410,7 @@ function updateFlow(time) {
     const I = showFlow && netResult ? (netResult.current.get('w' + w.id) ?? 0) : 0;
     const A = Math.abs(I);
     const live = A > 0.0002;
-    const sel = selected?.kind === 'wire' && selected.id === w.id;
+    const sel = (selected?.kind === 'wire' && selected.id === w.id) || inGroup('wire', w.id);
     if (live) {
       const energy = 1 + 3.2 * Math.log10(1 + A * 1000);          // quietly small for µA, strong for amps
       const speed = Math.min(16, 1.6 + 2.4 * Math.log10(1 + A * 1000));
@@ -2635,6 +2643,9 @@ function updateMeter(p) {
 
 // =================================================================== selection + inspector
 function select(sel) {
+  group = [];
+  for (const h of groupHelpers) { scene.remove(h); h.dispose(); }
+  groupHelpers = [];
   selected = sel;
   for (const p of parts.values()) p.meterEl?.classList.toggle('show', metersVisible(p));
   if (selHelper) { scene.remove(selHelper); selHelper.dispose(); selHelper = null; }
@@ -2648,6 +2659,139 @@ function select(sel) {
   }
   renderInspector();
   for (const fn of selectionHooks) fn(selected);
+}
+
+/** select several parts and wires at once; one or none falls back to the ordinary selection */
+function selectMany(list) {
+  if (list.length < 2) { select(list[0] ?? null); return; }
+  select(null);
+  group = list;
+  for (const g of group) {
+    if (g.kind === 'wire') { wires.get(g.id).mesh.material.emissiveIntensity = 0.5; continue; }
+    const h = new THREE.BoxHelper(parts.get(g.id).model, 0x1e88e5);
+    h.material.depthTest = false;
+    h.renderOrder = 3;
+    scene.add(h);
+    groupHelpers.push(h);
+  }
+  renderInspector();
+}
+const selection = () => (group.length ? group : selected ? [selected] : []);
+function toggleInSelection(item) {
+  const now = selection(), rest = now.filter(g => g.kind !== item.kind || g.id !== item.id);
+  selectMany(rest.length < now.length ? rest : [...now, item]);
+}
+function removeGroup() {
+  const list = group;
+  pushUndo();
+  select(null);
+  for (const g of list) if (g.kind === 'wire' && wires.has(g.id)) removeWire(wires.get(g.id));
+  // parts come off before the breadboards that carry them
+  const gone = list.filter(g => g.kind === 'part').map(g => parts.get(g.id)).filter(Boolean);
+  for (const p of gone.sort((a, b) => isBreadboardType(a.type) - isBreadboardType(b.type))) removePart(p);
+  runSim();
+}
+
+// ---- drawing a box around things to select them
+const areaEl = document.createElement('div');
+areaEl.id = 'select-area';
+areaEl.hidden = true;
+document.body.appendChild(areaEl);
+let area = null;                  // {x0, y0, x1, y1, add} in window pixels
+function drawArea(e) {
+  area.x1 = e.clientX; area.y1 = e.clientY;
+  areaEl.hidden = false;
+  areaEl.style.left = `${Math.min(area.x0, area.x1)}px`;
+  areaEl.style.top = `${Math.min(area.y0, area.y1)}px`;
+  areaEl.style.width = `${Math.abs(area.x1 - area.x0)}px`;
+  areaEl.style.height = `${Math.abs(area.y1 - area.y0)}px`;
+}
+function dropArea() { area = null; areaEl.hidden = true; }
+function finishArea() {
+  const a = area, r = el.getBoundingClientRect(), v = new THREE.Vector3(), box = new THREE.Box3();
+  dropArea();
+  const inside = (x, y, z) => {
+    v.set(x, y, z).project(camera);
+    const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height;
+    return v.z < 1 && sx >= Math.min(a.x0, a.x1) && sx <= Math.max(a.x0, a.x1) && sy >= Math.min(a.y0, a.y1) && sy <= Math.max(a.y0, a.y1);
+  };
+  const found = [];
+  for (const p of parts.values()) {
+    if (p === placing) continue;
+    box.setFromObject(p.model);
+    const { min, max } = box;
+    // a breadboard has to be all the way inside, so a box drawn on it picks only what is plugged in there
+    const hit = isBreadboardType(p.type)
+      ? [min.x, max.x].every(x => [min.z, max.z].every(z => inside(x, max.y, z)))
+      : inside((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2);
+    if (hit) found.push({ kind: 'part', id: p.id });
+  }
+  for (const w of wires.values()) if ([w.a, w.b].every(ep => { const p = epWorld(ep); return p && inside(p.x, p.y, p.z); })) found.push({ kind: 'wire', id: w.id });
+  const keep = a.add ? selection().filter(g => !found.some(f => f.kind === g.kind && f.id === g.id)) : [];
+  selectMany([...keep, ...found]);
+}
+
+// ---- moving everything that is selected, hole by hole, so the pieces keep their places next to each other
+let groupDrag = null;
+function startGroupDrag(point) {
+  pushUndo();
+  const ids = new Set(group.filter(g => g.kind === 'part').map(g => g.id));
+  const roots = [...ids].map(id => parts.get(id)).filter(p => !ids.has(p.mount));      // the rest ride on their breadboard
+  const rides = id => ids.has(id) || ids.has(parts.get(id)?.mount);
+  const lines = [];
+  for (const w of wires.values()) {
+    const own = inGroup('wire', w.id);
+    const ends = ['a', 'b'].map(k => {
+      const ep = w[k], carried = ep.kind === 'pin' ? rides(ep.part) : ids.has(ep.board);
+      return { k, ep, carried, from: !carried && own && ep.kind === 'hole' ? epWorld(ep) : null };
+    });
+    if (ends.some(n => n.carried || n.from)) lines.push({ w, ends, joints: w.joints.map(j => ({ ...j })) });
+  }
+  const board = parts.get(roots.find(p => p.mount != null)?.mount ?? lines.flatMap(l => l.ends).find(n => n.from)?.ep.board);
+  groupDrag = {
+    plane: new THREE.Plane(UP, -point.y), point: point.clone(), lines, dx: 0, dz: 0, steps: { x: 0, z: 0 },
+    turn: board ? board.rot * Math.PI / 2 : 0,
+    roots: roots.map(part => { const at = worldPos(part); return { part, x: at.x, z: at.z }; }),
+  };
+}
+function moveGroup(commit) {
+  const gd = groupDrag, up = UP, step = new THREE.Vector3();
+  const at = commit ? null : ray.ray.intersectPlane(gd.plane, new THREE.Vector3());
+  if (at) {
+    step.subVectors(at, gd.point).setY(0).applyAxisAngle(up, -gd.turn);
+    const steps = { x: Math.round(step.x), z: Math.round(step.z) };
+    if (steps.x === gd.steps.x && steps.z === gd.steps.z) return;
+    gd.steps = steps;
+    step.set(steps.x, 0, steps.z).applyAxisAngle(up, gd.turn);
+    gd.dx = step.x; gd.dz = step.z;
+  } else if (!commit) return;
+  for (const r of gd.roots) placePart(r.part, r.x + gd.dx, r.z + gd.dz, commit);
+  for (const { w, ends, joints } of gd.lines) {
+    // a selected wire takes its ends along to the matching holes; if one would miss the board, both stay
+    const next = ends.map(n => {
+      if (!n.from) return n.ep;
+      const at = (dx, dz) => {
+        const p = n.from.clone().add(new THREE.Vector3(dx, 0, dz).applyAxisAngle(up, gd.turn));
+        for (const b of boards()) { const h = holeAtWorld(b, p, 0.45); if (h) return { kind: 'hole', board: b.id, hole: h.key }; }
+        return null;
+      };
+      // an end that would run off its rows keeps its row: that is the same strip further along, and rails have gaps to step over
+      const rail = /^[FN][pn]/.test(n.ep.hole), { x, z } = gd.steps;
+      return at(x, z) ?? at(x, 0) ?? (rail ? at(x + 1, 0) ?? at(x - 1, 0) : null);
+    });
+    const ok = next.every(Boolean);
+    ends.forEach((n, i) => { w[n.k] = ok ? next[i] : n.ep; });
+    const along = ok && ends.every(n => n.carried || n.from);
+    w.joints = joints.map(j => (along ? { x: j.x + gd.dx, y: j.y, z: j.z + gd.dz } : { ...j }));
+  }
+  updateAllWires();
+  for (const h of groupHelpers) h.update();
+}
+function endGroupDrag() {
+  moveGroup(true);
+  groupDrag = null;
+  runSim();
+  selectMany(group);              // redraw the outlines and the wire glow
 }
 
 // =================================================================== floating rotate button
@@ -2759,6 +2903,15 @@ function renderWireToolInspector() {
 }
 function renderInspector() {
   if (holdInspector) return;
+  if (group.length) {
+    const np = group.filter(g => g.kind === 'part').length, nw = group.length - np;
+    const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+    inspectorEl.classList.remove('hidden');
+    inspectorEl.innerHTML = `<h3>${[np && count(np, 'part'), nw && count(nw, 'wire')].filter(Boolean).join(' and ')} selected</h3>`
+      + (readOnly ? '' : '<p class="note">Drag any of them to move them all. Hold <b>Shift</b> and click to add or remove one.</p>')
+      + `<div class="btns"><button type="button" data-act="cleargroup">Deselect</button><button type="button" data-act="deletegroup" class="danger">Delete all</button></div>`;
+    return;
+  }
   if (!selected) {
     if (wireTool) renderWireToolInspector(); else inspectorEl.classList.add('hidden');
     return;
@@ -3033,6 +3186,8 @@ inspectorEl.addEventListener('click', e => {
       previewMat.emissive.set(wireToolColor);
       renderInspector();
     }
+    if (t.dataset.act === 'cleargroup') select(null);
+    if (t.dataset.act === 'deletegroup' && group.length) removeGroup();
     if (t.dataset.act === 'cancelwire') { cancelModes(); renderInspector(); }
     return;
   }
@@ -3559,6 +3714,8 @@ function finishJointPointer() {
 
 const el = renderer.domElement;
 el.addEventListener('contextmenu', e => e.preventDefault());
+el.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });      // no browser auto-scroll while the wheel is held
+let rightPress = null;            // a right click puts down what you are holding, a right drag only slides the view
 /**
  * Keep the camera still while something is being pressed or dragged. With a finger the camera only
  * loses its one-finger turn: it still has to see the touch, or a second finger could not pinch.
@@ -3569,6 +3726,8 @@ const extraFinger = e => e.pointerType === 'touch' && !e.isPrimary;
 let touchPlacing = false;                          // a new part is under the finger and lands when it lifts
 /** a second finger or a system gesture took over: whatever the first finger was doing is not a tap */
 function dropPress() {
+  dropArea();
+  if (groupDrag) endGroupDrag();
   if (drag) { const p = drag.part, at = worldPos(p); drag = null; placePart(p, at.x, at.z, true); updateAllWires(); selHelper?.update(); runSim(); }
   if (press?.button) { press.button.props.pressed = false; runSim(); }
   press = null;
@@ -3579,6 +3738,11 @@ el.addEventListener('pointerdown', e => {
   if (extraFinger(e)) { if (!jointDrag) dropPress(); return; }
   freeCamera();
   aim(e);
+  // Alt with the left button turns the view too, for touchpads that have no wheel to hold
+  const turning = e.altKey && e.button === 0 && e.pointerType !== 'touch';
+  controls.mouseButtons.LEFT = turning ? controls.mouseButtons.MIDDLE : null;
+  rightPress = e.button === 2 ? { x: e.clientX, y: e.clientY } : null;
+  if (turning) { press = null; return; }
   if (!simMode && !readOnly && view !== '2d') {
     const hh = handleHit();
     if (hh) {
@@ -3589,7 +3753,7 @@ el.addEventListener('pointerdown', e => {
       if (e.button === 0) { e.preventDefault(); startJointPointer(hh, e); return; }
     }
   }
-  if (e.button !== 0) { if (wiringFrom || placing || wireTool) cancelModes(); return; }
+  if (e.button !== 0) return;
   if (placing && e.pointerType === 'touch') {
     const g = cursorPoint();
     if (g) placePart(placing, g.x, g.z, false);
@@ -3614,6 +3778,11 @@ el.addEventListener('pointerdown', e => {
     return;
   }
   press = { hit, x: e.clientX, y: e.clientY };
+  if (e.pointerType !== 'touch') {
+    press.add = (e.shiftKey || e.ctrlKey || e.metaKey) && !wiringFrom && !wireTool;
+    holdCamera(e);
+    return;
+  }
   // on a phone the board fills the screen, so a finger on it turns the camera unless the board was picked first
   const boardId = hit?.kind === 'hole' ? hit.board : hit?.kind === 'part' && isBreadboardType(parts.get(hit.id)?.type) ? hit.id : null;
   press.look = e.pointerType === 'touch' && boardId != null && !(selected?.kind === 'part' && selected.id === boardId);
@@ -3633,6 +3802,26 @@ window.addEventListener('pointermove', e => {
   if (simMode) { document.body.classList.toggle('hovering', (() => { const h = e.target === el && pick(); const p = h?.kind === 'part' ? parts.get(h.id) : h?.kind === 'pin' ? parts.get(h.ref.part) : null; return !!p && (SIM_CLICKABLE.has(p.type) || (isBoard(p.type) && h.kind === 'pin')); })()); return; }
   if (readOnly) { hover(e); return; }
   if (press?.look && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) press = null;      // turning the camera, not tapping
+  if (area) { drawArea(e); return; }
+  if (groupDrag) { moveGroup(false); return; }
+  if (press && e.pointerType !== 'touch' && !drag && !wiringFrom && !wireTool && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) {
+    const h = press.hit, over = h && { kind: h.kind === 'wire' ? 'wire' : 'part', id: h.kind === 'pin' ? h.ref.part : h.kind === 'hole' ? h.board : h.id };
+    if (press.add || !h || (h.kind === 'wire' && !inGroup('wire', h.id))) {
+      area = { x0: press.x, y0: press.y, add: press.add };
+      el.setPointerCapture?.(e.pointerId);
+      tipEl.classList.add('hidden');
+      hl.count = 0;
+      drawArea(e);
+      return;
+    }
+    if (inGroup(over.kind, over.id)) {
+      tipEl.classList.add('hidden');
+      hl.count = 0;
+      startGroupDrag(h.point);
+      moveGroup(false);
+      return;
+    }
+  }
   if (press && !press.look && !drag && !wiringFrom && press.hit && Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === 'touch' ? 10 : 5)) {
     const h = press.hit;
     const target = h.kind === 'part' ? parts.get(h.id) : h.kind === 'pin' ? parts.get(h.ref.part) : h.kind === 'hole' ? parts.get(h.board) : null;
@@ -3708,6 +3897,14 @@ window.addEventListener('pointerup', e => {
   if (extraFinger(e)) return;
   aim(e);
   if (jointDrag) { finishJointPointer(); press = null; return; }
+  if (rightPress && Math.hypot(e.clientX - rightPress.x, e.clientY - rightPress.y) < 6 && (wiringFrom || placing || wireTool)) { cancelModes(); renderInspector(); }
+  rightPress = null;
+  if (area || groupDrag) {
+    if (area) finishArea(); else endGroupDrag();
+    press = null;
+    freeCamera();
+    return;
+  }
   if (touchPlacing) { touchPlacing = false; if (placing) finishPlacing(); freeCamera(); return; }
   if (drag) {
     const dropped = drag.part;
@@ -3728,6 +3925,9 @@ window.addEventListener('pointerup', e => {
       const ap = parts.get(press.hit.ref?.part);
       if (isBoard(ap?.type)) { pushUndo(); cycleArduinoPin(ap, press.hit.ref.pin); }
     }
+  } else if (press?.add) {
+    const h = press.hit;
+    if (h) toggleInSelection({ kind: h.kind === 'wire' ? 'wire' : 'part', id: h.kind === 'pin' ? h.ref.part : h.kind === 'hole' ? h.board : h.id });
   } else if (press) {
     click(press.hit);
   }
@@ -3784,14 +3984,14 @@ let zoomCursor = 0;
 function showCursor(e) {
   if (e.pointerType === 'touch') return;
   const held = e.target === el || el.hasPointerCapture?.(e.pointerId) ? e.buttons : 0;
-  let c = 'grab';                                                   // empty bench: drag to turn the view
-  if (drag || jointDrag) c = 'grabbing';
+  let c = 'default';                                                // empty bench: drag to select an area
+  if (drag || jointDrag || groupDrag) c = 'grabbing';
   else if (placing) c = 'copy';
   else if (held & 2) c = 'move';                                    // right button: slide the view
-  else if (held & 4) c = 'ns-resize';                               // wheel button: zoom
+  else if ((held & 4) || ((held & 1) && controls.mouseButtons.LEFT != null)) c = view === 'flat' ? 'move' : 'grabbing';      // wheel held: turn the view
+  else if (area) c = 'crosshair';
   else if (wireTool || wiringFrom) c = 'crosshair';
-  else if ((held & 1) && !press?.hit) c = 'grabbing';
-  else if (simMode) c = document.body.classList.contains('hovering') ? 'pointer' : 'grab';
+  else if (simMode) c = document.body.classList.contains('hovering') ? 'pointer' : 'default';
   else if (guideAim()) c = 'crosshair';
   else if (hoverKind === 'handle') c = 'move';
   else if (hoverKind === 'pin' || hoverKind === 'hole') c = readOnly ? 'help' : 'crosshair';      // a wire starts here
@@ -3799,11 +3999,11 @@ function showCursor(e) {
   if (el.style.cursor !== c) el.style.cursor = c;
 }
 for (const type of ['pointermove', 'pointerdown', 'pointerup']) window.addEventListener(type, showCursor);
-window.addEventListener('keyup', () => { if (!wireTool && !wiringFrom && !placing && /crosshair|copy/.test(el.style.cursor)) el.style.cursor = 'grab'; });
+window.addEventListener('keyup', () => { if (!wireTool && !wiringFrom && !placing && /crosshair|copy/.test(el.style.cursor)) el.style.cursor = 'default'; });
 el.addEventListener('wheel', e => {
   el.style.cursor = e.deltaY < 0 ? 'zoom-in' : 'zoom-out';
   clearTimeout(zoomCursor);
-  zoomCursor = setTimeout(() => { el.style.cursor = 'grab'; }, 260);
+  zoomCursor = setTimeout(() => { el.style.cursor = 'default'; }, 260);
 }, { passive: true });
 
 document.getElementById('wire-done').onclick = () => { cancelModes(); renderInspector(); };
@@ -3821,8 +4021,14 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (simMode) { if (k === 'escape') setSimMode(false); return; }   // no editing while simulating
   if (readOnly) { if (k === 'escape') { closeDiagram(); cancelModes(); select(null); } return; }
-  if (k === 'escape') { closeDiagram(); cancelModes(); select(null); }
+  if (k === 'escape') { dropArea(); if (!groupDrag) press = null; closeDiagram(); cancelModes(); select(null); }
   if (e.ctrlKey || e.metaKey) {
+    if (k === 'a' && view !== '2d' && e.target.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      cancelModes();
+      selectMany([...[...parts.keys()].map(id => ({ kind: 'part', id })), ...[...wires.keys()].map(id => ({ kind: 'wire', id }))]);
+      return;
+    }
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
     if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; }
   }
@@ -3835,6 +4041,8 @@ window.addEventListener('keydown', e => {
     if (view === '2d') { schematic.rotateSelected(); schematic.rotateSelected(); }
     else if (selected?.kind === 'part') { pushUndo(); flipPart(parts.get(selected.id)); runSim(); }
   }
+  if ((k === 'r' || k === 'f') && group.length && view !== '2d') toast('Pick one part to turn or flip it.');
+  if ((k === 'delete' || k === 'backspace') && group.length && !groupDrag) { removeGroup(); return; }
   if ((k === 'delete' || k === 'backspace') && selected) {
     pushUndo();
     if (selected.kind === 'part') removePart(parts.get(selected.id));
@@ -4430,9 +4638,10 @@ const app = {
   parts, wires, serialize, loadState, runSim, select, toast,
   frameAll() { frameAll(); },
   getSelection: () => selected,
+  getSelectionAll: () => selection().map(g => ({ ...g })),
   getView: () => view,
   isReadOnly: () => readOnly,
-  isBusy: () => !!(placing || wiringFrom || drag || press || rotating) || (schematic?.busy ?? false),
+  isBusy: () => !!(placing || wiringFrom || drag || groupDrag || press || rotating) || (schematic?.busy ?? false),
   setReadOnly(on) {
     readOnly = !!on;
     if (readOnly) cancelModes();
@@ -4552,7 +4761,7 @@ const app = {
     if (v === 'flat') {
       if (!flatPose) { savedView3d = { pos: camera.position.clone(), target: controls.target.clone() }; flatPose = true; }
       controls.enableRotate = false;
-      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      controls.mouseButtons = { ...MOUSE_FLAT };
       const to = topPose();
       camera.position.copy(to.pos);
       controls.target.copy(to.target);
@@ -4560,7 +4769,7 @@ const app = {
     } else if (flatPose) {
       flatPose = false;
       controls.enableRotate = true;
-      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      controls.mouseButtons = { ...MOUSE_3D };
       const to = savedView3d ?? { pos: HOME.pos.clone(), target: HOME.target.clone() };
       camera.position.copy(to.pos);
       controls.target.copy(to.target);
