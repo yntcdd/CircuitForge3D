@@ -27,3 +27,5 @@ firebase-public/
 .agents/
 backups/
 skills-lock.json
+tools/
+node_modules/
