@@ -3,39 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17252b">
+  <meta name="theme-color" content="#ffc928">
   <title>Circuit gallery · CircuitForge 3D</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="landing/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="gallery.css">
 </head>
 <body class="gallery-page">
 
-  <header id="topbar">
-    <a class="brand" href="index.html" title="Go to the home page"><span class="logo">CF</span> <span class="brand-name">CircuitForge <b>3D</b></span></a>
-    <div class="tools">
-      <a class="btnlink" href="app.html"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px" aria-hidden="true"><path d="M14 8H3M6 5L3 8l3 3"/></svg> Back to the simulator</a>
-      <select id="lang-select" class="lang" translate="no" aria-label="Language" title="Language"></select>
-      <button id="btn-account" class="primary" title="Account">Sign in</button>
+  <header class="sh">
+    <div class="sh-in">
+      <a class="sh-brand" href="index.html"><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></svg>CircuitForge 3D</a>
+      <nav class="sh-nav" aria-label="Main"><a href="index.html">Home</a><a href="gallery.html" aria-current="page">Explore</a><a href="course.html">Learn</a></nav>
+      <div class="sh-acts"><select id="lang-select" class="lang" translate="no" aria-label="Language" title="Language"></select><button id="btn-account" class="primary" title="Account">Sign in</button><a class="go" href="app.html?new=1">Launch Editor</a></div>
     </div>
   </header>
 
-  <main class="gal-wrap">
-    <div class="gal-head">
+  <main>
+    <div class="gal-top"><div class="gal-in">
       <h1>Circuit gallery</h1>
       <p>Circuits other people published. Hover a card to switch from its 3D breadboard to the circuit diagram. On touch, use the Diagram button.</p>
+    </div></div>
+    <div class="gal-main gal-in">
+      <div class="gal-controls">
+        <div class="gal-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="gal-search" type="search" enterkeyhint="search" placeholder="Search circuits or creators" aria-label="Search the gallery"></div>
+        <div id="gal-cats" class="tabs"></div>
+        <select id="gal-sort" class="field" style="width:auto" aria-label="Sort">
+          <option value="recent">Recently added</option>
+          <option value="popular">Most popular</option>
+          <option value="trending">Trending</option>
+        </select>
+      </div>
+      <div id="gal-grid" class="gal-grid"></div>
     </div>
-    <div class="gal-controls">
-      <input id="gal-search" type="search" enterkeyhint="search" placeholder="Search circuits or creators" aria-label="Search the gallery">
-      <div id="gal-cats" class="tabs"></div>
-      <select id="gal-sort" class="field" style="width:auto" aria-label="Sort">
-        <option value="recent">Recently added</option>
-        <option value="popular">Most popular</option>
-        <option value="trending">Trending</option>
-      </select>
-    </div>
-    <div id="gal-grid" class="gal-grid"></div>
   </main>
+
+  <footer class="sf"><div class="sf-in">
+    <div><a class="sh-brand" href="index.html"><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></svg>CircuitForge 3D</a><p>A 3D breadboard for people who learn by building.</p><p>Open source · MIT · built by Michael Zhang</p></div>
+    <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="index.html#builds">Guided builds</a><a href="index.html#diagram">Build from a diagram</a></nav>
+    <nav aria-label="Discover"><a href="gallery.html">Gallery</a><a href="course.html">Course</a></nav>
+    <nav aria-label="Project"><a href="app.html?signin=1">Sign in</a><a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a></nav>
+  </div></footer>
 
   <div id="toasts"></div>
   <script type="module" src="js/gallery-page.js"></script>

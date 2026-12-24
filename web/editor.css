@@ -1,4 +1,5 @@
-/* CircuitForge 3D editor. Loaded after style.css, by app.html only.
+/* CircuitForge 3D editor. Loaded after style.css by app.html, and by gallery.html for its tokens,
+   buttons and dialogs.
    Same materials as the home page: meter yellow for "run it", ink for selection,
    white panels, one neutral grey. Colours go through the tokens so the
    dark mode and the Settings themes keep working. */

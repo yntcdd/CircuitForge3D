@@ -258,11 +258,37 @@
     on('pointermove', e => { if (e.buttons) return; if (opts.onHover) opts.onHover(holeAt(e)); const p = partAt(e); canvas.style.cursor = opts.cursor?.() || (p && ('on' in p || opts.onPart) ? 'pointer' : opts.interactive ? 'grab' : ''); });
     on('pointerleave', () => opts.onHover?.(null));
 
+    // opening: parts fall into their holes one after another, chips first and the battery last
+    let intro = null;
+    const FALL = .46, GAP = .085, HIGH = 24, ORDER = { timer: 0, capacitor: 1, resistor: 2, led: 3, wire: 4, battery: 6 };
+    function dropIn(done) {
+      if (calm.matches) return done?.();
+      const list = [...built.values()].sort((a, b) => (ORDER[a.g.userData.part.type] ?? 5) - (ORDER[b.g.userData.part.type] ?? 5));
+      list.forEach(b => { const p = b.g.userData.part; b.g.visible = false; b.left = p.type !== 'battery' && pos(p.at || p.a)[0] < -8; });
+      intro = { list, t: -.35, done }; dirty = true;
+    }
+    function stepIntro(dt) {
+      intro.t += dt; let left = 0;
+      intro.list.forEach((b, i) => {
+        const k = (intro.t - i * GAP) / FALL; b.g.visible = k > 0;
+        if (k < 1.5) left++;
+        // falls under gravity, then one small hop as the legs seat
+        const y = b.g.position.y = k <= 0 ? HIGH : k < 1 ? HIGH * (1 - k * k) : k < 1.5 ? .55 * (1 - ((k - 1.25) * 4) ** 2) : 0;
+        b.g.position.x = b.left && k < 1 ? y * .8 : 0; // parts at the left end swing in from the right, clear of the headline
+      });
+      dirty = true; if (!left) endIntro();
+    }
+    function endIntro() {
+      if (!intro) return; const { list, done } = intro; intro = null;
+      list.forEach(b => { b.g.visible = true; b.g.position.set(0, 0, 0); }); dirty = true; done?.();
+    }
+
     // loop, paused whenever the canvas is off screen
     let seen = false, raf = 0, last = 0;
     function frame(now) {
       raf = 0; if (dead || !seen) return;
-      const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+      const gone = (now - last) / 1000 || 0, dt = Math.min(.05, gone); last = now;
+      if (intro) stepIntro(Math.min(.12, gone));
       if (glide) {
         glide.t = Math.min(1, glide.t + dt / .7); const k = 1 - (1 - glide.t) ** 4, { from: a, to: b } = glide, m = (x, y) => x + (y - x) * k;
         view = { ...b, az: m(a.az, b.az), el: m(a.el, b.el), w: m(a.w, b.w), h: m(a.h, b.h), target: b.target.map((y, i) => m(a.target[i], y)) }; place(); if (glide.t === 1) { glide = null; }
@@ -278,7 +304,7 @@
     const ro = new ResizeObserver(() => { resize(); }), io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; dirty = true; wake(); });
 
     const api = {
-      sim, setParts, setView, mark, select,
+      sim, setParts, setView, mark, select, dropIn, endIntro,
       refresh() { sim.load(parts); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
       setFlow(f) { flow = f; dirty = true; },
       get view() { return view; },

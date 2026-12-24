@@ -1,4 +1,6 @@
 // Beginner's Course: lessons, hands-on projects, quick checks and saved progress.
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5 10-11"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const LESSONS = [
   {
     id: 'led-resistor', module: 'Module 1 · The electricity toolkit', minutes: 6,
@@ -383,7 +385,8 @@ const state = {
 };
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* storage blocked */ } };
 const isDone = id => state.completed.includes(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  .replace(/(\d) (?=(?:[kM]?Ω|m?A|m?V|µF|Hz)(?![a-z]))/g, '$1\u00a0'); // keep a number and its unit on one line
 
 const outlineEl = document.getElementById('course-outline');
 const lessonEl = document.getElementById('lesson');
@@ -417,10 +420,15 @@ function renderOutline() {
     html += `<div class="co-module">${esc(m.name)}</div>`;
     for (const { l, i } of m.items) {
       const cls = ['co-item', l.id === state.current ? 'active' : '', isDone(l.id) ? 'done' : ''].filter(Boolean).join(' ');
-      html += `<button class="${cls}" data-lesson="${l.id}" type="button"><span class="co-num">${isDone(l.id) ? '✓' : i + 1}</span><span class="co-name">${esc(l.title)}</span><span class="co-check"></span></button>`;
+      html += `<button class="${cls}" data-lesson="${l.id}" type="button"><span class="co-num">${isDone(l.id) ? TICK : i + 1}</span><span class="co-name">${esc(l.title)}</span><span class="co-check"></span></button>`;
     }
   }
+  const x = outlineEl.scrollLeft;
   outlineEl.innerHTML = html;
+  outlineEl.scrollLeft = x;
+  // on narrow screens the outline is a sideways strip: keep the open lesson in it
+  const act = outlineEl.querySelector('.active');
+  if (act && outlineEl.scrollWidth > outlineEl.clientWidth) outlineEl.scrollLeft = act.offsetLeft - outlineEl.offsetLeft - 18;
   outlineEl.querySelectorAll('[data-lesson]').forEach(btn => btn.addEventListener('click', () => goTo(btn.dataset.lesson, true)));
 }
 
@@ -437,7 +445,7 @@ function renderLesson(scrollToTop = false) {
     let cls = 'qz-option';
     if (answered && i === q.answer) cls += ' correct';
     else if (answered && i === ans) cls += ' wrong';
-    const mark = answered && i === q.answer ? '✓' : answered && i === ans ? '✕' : '';
+    const mark = answered && i === q.answer ? TICK : answered && i === ans ? CROSS : '';
     return `<button class="${cls}" type="button" data-option="${i}" ${answered ? 'disabled' : ''}><span class="qz-mark">${mark}</span><span>${esc(opt)}</span></button>`;
   }).join('');
   const feedbackCls = answered ? (ans === q.answer ? 'good' : 'bad') : '';
@@ -451,12 +459,11 @@ function renderLesson(scrollToTop = false) {
     <p class="lsn-lead">${esc(l.intro)}</p>
     <div class="lsn-sections">${sectionsHtml}</div>
     <div class="project-box">
-      <span class="tag">Hands-on project</span>
-      <h3>${esc(l.project.label)}</h3>
+      <h3>Project: ${esc(l.project.label)}</h3>
       <p class="pj-brief">${esc(l.project.brief)}</p>
       <ol>${l.project.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <div class="pj-actions">
-        <a class="pill pill-primary" href="app.html?tutorial=${encodeURIComponent(l.project.tutorial)}">Start the project in the 3D editor</a>
+        <a class="btn main" href="app.html?tutorial=${encodeURIComponent(l.project.tutorial)}">Start the project in the 3D editor</a>
         <span class="pj-note">It opens with a step-by-step guide — use “Do it for me” if you get stuck.</span>
       </div>
     </div>
@@ -465,13 +472,12 @@ function renderLesson(scrollToTop = false) {
       <ul>${l.tryIt.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     </div>
     <div class="quiz-box">
-      <div class="qz-label">Quick check</div>
       <h3>${esc(q.q)}</h3>
       <div class="qz-options">${optionsHtml}</div>
       <div class="qz-feedback ${feedbackCls} ${answered ? 'show' : ''}" id="qz-feedback">${feedbackText}</div>
     </div>
     <div class="lsn-footer">
-      <button class="btn-complete ${done ? 'done' : ''}" id="btn-complete" type="button">${done ? '✓ Lesson complete — click to undo' : 'Mark lesson complete'}</button>
+      <button class="btn btn-complete ${done ? 'done' : ''}" id="btn-complete" type="button">${done ? TICK + 'Lesson complete. Click to undo' : 'Mark lesson complete'}</button>
       <span class="pj-note">Progress is saved in this browser.</span>
     </div>`;
 
@@ -480,11 +486,11 @@ function renderLesson(scrollToTop = false) {
 
   prevBtn.disabled = idx === 0;
   nextBtn.disabled = idx === LESSONS.length - 1;
-  nextBtn.textContent = idx === LESSONS.length - 1 ? 'Course finished' : 'Next lesson →';
+  nextBtn.textContent = idx === LESSONS.length - 1 ? 'Course finished' : 'Next lesson';
   updateProgress();
 
   if (scrollToTop) {
-    const y = lessonEl.getBoundingClientRect().top + window.scrollY - 78;
+    const y = lessonEl.getBoundingClientRect().top + window.scrollY - document.querySelector('.sh').offsetHeight - 24;
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 }
@@ -523,20 +529,3 @@ const fromHash = decodeURIComponent(location.hash.slice(1));
 if (fromHash && LESSONS.some(l => l.id === fromHash)) state.current = fromHash;
 renderOutline();
 renderLesson(false);
-
-// nav frost + reveal animations (same behaviour as the landing page)
-(function () {
-  const nav = document.getElementById('nav');
-  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-  const items = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    items.forEach(el => el.classList.add('in'));
-    return;
-  }
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  items.forEach(el => io.observe(el));
-})();

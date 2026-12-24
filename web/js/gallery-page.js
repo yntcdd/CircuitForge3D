@@ -17,6 +17,10 @@ import { PREBUILT_3D } from './gallery-3d-map.js';
 
 startI18n();
 
+const heartTpl = document.createElement('template');
+heartTpl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 8.800A4.700 4.700 0 0 1 12 6.200a4.700 4.700 0 0 1 8.500 2.600C20.500 15 12 20 12 20z"/></svg>';
+const heart = () => heartTpl.content.firstElementChild.cloneNode(true);
+
 const $ = id => document.getElementById(id);
 const grid = $('gal-grid'), searchEl = $('gal-search'), sortEl = $('gal-sort'), catsEl = $('gal-cats'), accountBtn = $('btn-account');
 
@@ -55,9 +59,9 @@ const authorOf = c => {
 const isLiked = c => (c.builtin ? localLikeIds.has(c.id) : likes.has(c.id));
 const likeCountOf = c => (c.builtin ? (localLikes.counts[c.id] ?? c.likeCount ?? 0) : (c.likeCount ?? 0));
 const openHref = c => (c.builtin ? `app.html?example=${encodeURIComponent(c.id)}` : `app.html?c=${encodeURIComponent(c.id)}`);
-const byline = c => (c.builtin
-  ? `Arduino example · ${c.category} · ${timeAgo(c.publishedAt)}`
-  : `by ${authorOf(c)} · ${c.category || 'Uncategorised'} · ${timeAgo(c.publishedAt)}`);
+// each piece is its own text node, so it translates on its own; empty pieces are left out
+const dotted = (...bits) => bits.filter(Boolean).flatMap((b, i) => i ? [' · ', b] : [b]);
+const byline = c => dotted(c.builtin ? 'Arduino example' : `by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt));
 
 function visible() {
   const q = searchEl.value.trim().toLowerCase();
@@ -138,7 +142,7 @@ async function copyToBrowser(c) {
 
 function details(c) {
   const mine = !c.builtin && !!user && c.ownerId === user.uid;
-  const like = h('button', { type: 'button', class: `like${isLiked(c) ? ' on' : ''}`, onclick: () => toggleLike(c) }, `♥ ${likeCountOf(c)}`);
+  const like = h('button', { type: 'button', class: `like${isLiked(c) ? ' on' : ''}`, onclick: () => toggleLike(c) }, heart(), likeCountOf(c));
   const preview = thumbEl(c.thumb);
   preview.style.width = '100%';
   preview.style.height = 'auto';
@@ -147,10 +151,10 @@ function details(c) {
     title: c.title,
     sub: c.builtin
       ? `by ${authorOf(c)} · Arduino example · ${c.category || 'Beginner'} · published ${timeAgo(c.publishedAt)}`
-      : `by ${authorOf(c)} · ${c.category || 'Uncategorised'} · published ${timeAgo(c.publishedAt)}`,
+      : dotted(`by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt) && `published ${timeAgo(c.publishedAt)}`).join(''),
     wide: true,
     body: [preview, h('p', { class: 'sub' }, c.description || 'The creator did not write a description.'),
-      h('p', { class: 'dfoot' }, `${c.partCount ?? 0} parts · ${c.wireCount ?? 0} wires · last changed ${timeAgo(c.updatedAt)}`)],
+      h('p', { class: 'dfoot' }, dotted(`${c.partCount ?? 0} parts`, `${c.wireCount ?? 0} wires`, timeAgo(c.updatedAt) && `last changed ${timeAgo(c.updatedAt)}`))],
   });
   const actions = [];
   if (mine) {
@@ -292,7 +296,7 @@ function draw() {
       h('div', { class: 'gal-by' }, byline(c)),
       h('p', { class: 'gal-desc' }, c.description || 'No description.'),
       h('div', { class: 'gal-foot' },
-        h('button', { type: 'button', class: `like${isLiked(c) ? ' on' : ''}`, title: c.builtin ? 'Like this example' : 'Like this circuit', onclick: () => toggleLike(c) }, `♥ ${likeCountOf(c)}`),
+        h('button', { type: 'button', class: `like${isLiked(c) ? ' on' : ''}`, title: c.builtin ? 'Like this example' : 'Like this circuit', 'aria-pressed': String(isLiked(c)), onclick: () => toggleLike(c) }, heart(), likeCountOf(c)),
         h('span', { class: 'spacer' }),
         h('button', { type: 'button', onclick: () => details(c) }, 'Details'),
         h('a', { class: 'btnlink', href: openHref(c) }, 'Open'))))));
