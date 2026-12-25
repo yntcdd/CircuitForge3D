@@ -8,21 +8,24 @@
 
 export const FLOW_GAP = 4;            // world units between beads; also turns a speed into a beat
 
-export const newFlow = () => ({ phase: 0, rate: 0, level: 0 });
+export const newFlow = () => ({ phase: 0, rate: 0, level: 0, idle: 0 });
 export const beadCount = length => Math.max(1, Math.round(length / FLOW_GAP));
 
 const wrap = x => x - Math.floor(x);
 
 /**
  * Move every wire's beads on by dt seconds.
- * items: [{ flow, amps, speed }], where amps is signed along the wire and speed is 0 when nothing flows.
+ * items: [{ flow, amps, speed, hold }], where amps is signed along the wire and speed is 0 when nothing flows.
+ * hold: seconds the beads wait where they stopped before they fade, so a blinking circuit does not lose them on every blink.
  * settle: skip the fades, for still pictures and for people who asked for less motion.
  */
 export function stepFlows(items, dt, settle = false) {
   const leaders = [];                 // one wire for each different size of current; the rest keep time with it
-  for (const { flow: f, amps, speed } of items) {
+  for (const { flow: f, amps, speed, hold = 0 } of items) {
     const live = speed > 0;
     const target = Math.sign(amps) * speed / FLOW_GAP;
+    f.idle = live ? 0 : (f.idle || 0) + dt;
+    const waiting = !live && f.idle < hold && !settle;
     if (live) {
       const starting = f.level === 0;
       f.rate = starting || settle ? target : f.rate + (target - f.rate) * Math.min(1, dt * 8);
@@ -37,7 +40,11 @@ export function stepFlows(items, dt, settle = false) {
         const most = Math.abs(f.rate) * 0.4 * dt;      // catch up gently, never fast enough to run backwards
         f.phase = wrap(f.phase + (starting || settle ? off : Math.max(-most, Math.min(most, off))));
       }
-    } else f.phase = wrap(f.phase + f.rate * dt);      // still drifting on while it fades out
+    } else {
+      if (hold) f.rate -= f.rate * Math.min(1, dt * 8);  // coast to a stop
+      f.phase = wrap(f.phase + f.rate * dt);            // otherwise still drifting on while it fades out
+    }
+    if (waiting) continue;
     f.level = settle ? +live : Math.max(0, Math.min(1, f.level + (live ? dt : -dt) * 6));
   }
 }

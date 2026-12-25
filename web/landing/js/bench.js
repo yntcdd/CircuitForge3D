@@ -184,10 +184,12 @@
     let flow = opts.flow !== false; const mat4 = new T.Matrix4(), tmp = v3(0, 0, 0);
     function drawBeads(dt, settle) {
       const items = []; let n = 0;
+      // a 555 stops and starts its branches on every flash: let their beads pause in place rather than vanish and pop back
+      const hold = flow && sim.parts.some(p => p.type === 'timer') && sim.parts.some(p => p.type === 'battery' && !p.off) ? 3 : 0;
       built.forEach((b, id) => {
         if (!b.path) return;
         const i = sim.state[id]?.i || 0, on = flow && Math.abs(i) >= 5e-5;
-        items.push({ b, flow: b.flow, amps: i, speed: on ? 1.2 + Math.min(1, Math.abs(i) / .03) * 4 : 0 });
+        items.push({ b, flow: b.flow, amps: i, speed: on ? 1.2 + Math.min(1, Math.abs(i) / .03) * 4 : 0, hold });
       });
       stepFlows(items, dt, settle);
       for (const { b, flow: f } of items) {
@@ -222,6 +224,9 @@
     const ctl = new OrbitControls(cam, canvas); ctl.enabled = !!opts.interactive; ctl.enableDamping = !calm.matches; ctl.enablePan = false; ctl.enableZoom = !!opts.zoom; ctl.minPolarAngle = .05; ctl.maxPolarAngle = 1.42; ctl.rotateSpeed = .6;
     canvas.style.touchAction = opts.interactive ? (opts.zoom ? 'none' : 'pan-y') : 'auto';
     ctl.addEventListener('change', () => dirty = true);
+    // same as the editor: grab above the middle of the board and it turns the opposite way, settled when the button goes down
+    let fromTop = false;
+    const rotateLeft = ctl._rotateLeft.bind(ctl); ctl._rotateLeft = angle => rotateLeft(fromTop ? -angle : angle);
     let view = { target: [0, 0, 0], az: .3, el: .8, w: 34, h: 22, ...opts.view };
     function distance() { const t = Math.tan(cam.fov * Math.PI / 360) * 2; return Math.max(view.h / t, view.w / (t * cam.aspect)); }
     function place() {
@@ -258,7 +263,11 @@
     }
     let down = null;
     const on = (t, f) => canvas.addEventListener(t, f);
-    on('pointerdown', e => { down = [e.clientX, e.clientY]; glide = null; });
+    on('pointerdown', e => {
+      down = [e.clientX, e.clientY]; glide = null;
+      const r = canvas.getBoundingClientRect(), middle = .5 + (view.shift?.[1] || 0);   // the board can sit below the canvas centre
+      fromTop = e.pointerType !== 'touch' && e.clientY < r.top + r.height * middle;
+    });
     on('pointerup', e => {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null;
       if (opts.onHole?.(holeAt(e))) return;

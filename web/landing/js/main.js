@@ -27,9 +27,17 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   /* ---- 3D views load when they are about to be seen ---- */
+  // one switch shows or hides the moving current on every board, and the choice is remembered
+  const FLOW_KEY = 'circuitforge3d.landing.current', benches = new Set();
+  let showCurrent = true; try { showCurrent = localStorage.getItem(FLOW_KEY) !== '0'; } catch { }
+  const setCurrent = on => {
+    showCurrent = on; $('#current').setAttribute('aria-checked', on); benches.forEach(b => b.setFlow(on));
+    try { localStorage.setItem(FLOW_KEY, on ? '1' : '0'); } catch { }
+  };
+  $('#current').onclick = () => setCurrent(!showCurrent); $('#current').setAttribute('aria-checked', showCurrent);
   function mount(canvas, opts, ready) {
     const host = canvas.closest('.view3,.stage');
-    const go = () => CF.createBench(canvas, opts).then(b => { canvas.classList.add('on'); ready?.(b); }).catch(e => { console.warn('3D view unavailable:', e); host.classList.add('failed'); canvas.style.display = 'none'; });
+    const go = () => CF.createBench(canvas, opts).then(b => { canvas.classList.add('on'); benches.add(b); b.setFlow(showCurrent); ready?.(b); }).catch(e => { console.warn('3D view unavailable:', e); host.classList.add('failed'); canvas.style.display = 'none'; });
     const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '500px' }); io.observe(host);
   }
 

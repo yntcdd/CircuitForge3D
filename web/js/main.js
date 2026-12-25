@@ -20,6 +20,7 @@ import { startI18n } from './i18n.js';
 import { TUTORIALS } from './tutorials.js';
 import { TUTORIAL_TEXT } from './tutorial-text.js';
 import { createCodePanel } from './code-panel.js';
+import { createAnimate } from './animate.js';
 
 startI18n();
 
@@ -352,9 +353,10 @@ window.addEventListener('resize', () => {
 
 // the parts list and the code editor are docked over the sides, so slide the picture into the space between them
 let viewShift = 0;
-const codeInset = () => (document.body.classList.contains('code-open') && window.innerWidth > 760
+let stage = null;                 // the Animate screen, made once everything it needs exists
+const codeInset = () => (!stage?.on && document.body.classList.contains('code-open') && window.innerWidth > 760
   ? document.getElementById('code-panel').offsetWidth : 0);
-const partsInset = () => (EMBED_ANY || document.body.classList.contains('palette-closed') || window.innerWidth <= 760
+const partsInset = () => (EMBED_ANY || stage?.on || document.body.classList.contains('palette-closed') || window.innerWidth <= 760
   ? 0 : document.getElementById('palette').offsetWidth);
 function fitView(force = false, dt = 1) {
   const want = (codeInset() - partsInset()) / 2;
@@ -1410,7 +1412,7 @@ function updateFlow(time, settle = false) {
   flowPrev = time;
   const items = [];
   for (const w of wires.values()) {
-    const I = showFlow && netResult ? (netResult.current.get('w' + w.id) ?? 0) : 0;
+    const I = showFlow && netResult && !stage?.falling ? (netResult.current.get('w' + w.id) ?? 0) : 0;
     const A = Math.abs(I);
     const live = A > 0.0002;
     const sel = (selected?.kind === 'wire' && selected.id === w.id) || inGroup('wire', w.id);
@@ -3746,6 +3748,7 @@ el.addEventListener('pointerdown', e => {
   aim(e);
   const box = el.getBoundingClientRect();
   turnFromTop = e.pointerType !== 'touch' && e.clientY < box.top + box.height / 2;
+  if (stage?.on) { stage.touch(); controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE; return; }      // only looking: every drag moves the view
   // Alt with the left button turns the view too, for touchpads that have no wheel to hold
   const turning = e.altKey && e.button === 0 && e.pointerType !== 'touch';
   controls.mouseButtons.LEFT = turning ? controls.mouseButtons.MIDDLE : null;
@@ -3798,7 +3801,7 @@ el.addEventListener('pointerdown', e => {
 }, { capture: true });
 
 window.addEventListener('pointermove', e => {
-  if (extraFinger(e)) return;
+  if (stage?.on || extraFinger(e)) return;
   aim(e);
   if (jointDrag) { moveJointPointer(e); return; }
   if (placing) {
@@ -3902,7 +3905,7 @@ function hover(e) {
 }
 
 window.addEventListener('pointerup', e => {
-  if (extraFinger(e)) return;
+  if (stage?.on || extraFinger(e)) return;
   aim(e);
   if (jointDrag) { finishJointPointer(); press = null; return; }
   if (rightPress && Math.hypot(e.clientX - rightPress.x, e.clientY - rightPress.y) < 6 && (wiringFrom || placing || wireTool)) { cancelModes(); renderInspector(); }
@@ -3993,7 +3996,8 @@ function showCursor(e) {
   if (e.pointerType === 'touch') return;
   const held = e.target === el || el.hasPointerCapture?.(e.pointerId) ? e.buttons : 0;
   let c = 'default';                                                // empty bench: drag to select an area
-  if (drag || jointDrag || groupDrag) c = 'grabbing';
+  if (stage?.on) c = held & 2 ? 'move' : held ? 'grabbing' : 'grab';
+  else if (drag || jointDrag || groupDrag) c = 'grabbing';
   else if (placing) c = 'copy';
   else if (held & 2) c = 'move';                                    // right button: slide the view
   else if ((held & 4) || ((held & 1) && controls.mouseButtons.LEFT != null)) c = view === 'flat' ? 'move' : 'grabbing';      // wheel held: turn the view
@@ -4024,6 +4028,7 @@ window.addEventListener('keydown', e => {
   renderInspector();
 }, true);
 window.addEventListener('keydown', e => {
+  if (stage?.on) { if (e.key === 'Escape') stage.close(); return; }       // nothing can be edited from the Animate screen
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (!dlg.classList.contains('hidden') && e.key !== 'Escape') return;
   const k = e.key.toLowerCase();
@@ -4498,6 +4503,30 @@ document.getElementById('diagram-sample').onclick = () => {
   buildFromNetlist(SAMPLE_7SEG, 'the sample diagram');
 };
 
+// =================================================================== the Animate screen
+let viewBefore = '3d';
+stage = createAnimate({
+  parts, wires, camera, controls, canvas: renderer.domElement, toast,
+  render: () => composer.render(),
+  isBoard: isBreadboardType, isSource: type => SOURCES.has(type),
+  title: () => document.getElementById('doc-title')?.value,
+  before() {
+    if (simMode) setSimMode(false);
+    cancelModes(); closeDiagram(); closeSettings(); select(null);
+    tipEl.classList.add('hidden'); hl.count = 0;
+    guideMarks.visible = false;
+    viewBefore = view;
+    if (view !== '3d') app.setView('3d');
+    camTween = null;
+  },
+  after() {
+    guideMarks.visible = true;
+    controls.mouseButtons.LEFT = null;
+    el.style.cursor = 'default';
+    if (viewBefore !== view) app.setView(viewBefore);
+  },
+});
+
 // =================================================================== animation loop
 let camTween = null;
 const clock = new THREE.Clock();
@@ -4527,7 +4556,7 @@ function animate() {
   const puff = smokeTimer > 0.35;
   if (puff) smokeTimer = 0;
   for (const p of parts.values()) {
-    const r = p.reading;
+    const r = stage?.falling ? null : p.reading;      // no light and no motion until every piece has landed
     if (p.type === 'led') {
       const target = !p.burnt && r?.on ? Math.min(1.5, r.current / SPECS.led.iFull) : 0;
       p.brightness += (target - p.brightness) * Math.min(1, dt * 12);
@@ -4581,9 +4610,11 @@ function animate() {
 
   updateFlow(time);
   updateFx(dt);
+  stage?.tick(dt);
   controls.update();
   guideTick();
   composer.render();
+  stage?.drawn();
   labelRenderer.render(scene, camera);
   placeRotateBtn();
   requestAnimationFrame(animate);
@@ -4649,7 +4680,7 @@ const app = {
   getSelectionAll: () => selection().map(g => ({ ...g })),
   getView: () => view,
   isReadOnly: () => readOnly,
-  isBusy: () => !!(placing || wiringFrom || drag || groupDrag || press || rotating) || (schematic?.busy ?? false),
+  isBusy: () => !!(placing || wiringFrom || stage?.on || drag || groupDrag || press || rotating) || (schematic?.busy ?? false),
   setReadOnly(on) {
     readOnly = !!on;
     if (readOnly) cancelModes();
