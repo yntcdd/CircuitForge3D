@@ -423,3 +423,6 @@ body.dark #btn-back3d { background: #ffc928; color: #17191b; }
 @media (max-width: 760px) {
   #btn-back3d { left: auto; right: 10px; top: calc(var(--topbar-h) + 10px); }     /* the Components button has the left corner */
 }
+#animate-hint { flex: none; width: 0; min-width: 100%; padding-top: 2px; text-align: center; font-size: 13px; color: #4d5357; }
+#animate-bar.recording #animate-hint { display: none; }
+@media (pointer: coarse), (max-width: 560px) { #animate-hint { display: none; } }

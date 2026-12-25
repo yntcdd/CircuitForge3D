@@ -3783,10 +3783,10 @@ el.addEventListener('pointerdown', e => {
   aim(e);
   const box = el.getBoundingClientRect();
   turnFromTop = e.pointerType !== 'touch' && e.clientY < box.top + box.height / 2;
-  if (stage?.on) { stage.touch(); controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE; return; }      // only looking: every drag moves the view
   // Alt with the left button turns the view too, for touchpads that have no wheel to hold
   const turning = e.altKey && e.button === 0 && e.pointerType !== 'touch';
   controls.mouseButtons.LEFT = turning ? controls.mouseButtons.MIDDLE : null;
+  if (stage?.on) { if (e.button !== 0 || turning || e.pointerType === 'touch') stage.touch(); return; }      // the Animate screen moves the same way, with nothing to pick up
   rightPress = e.button === 2 ? { x: e.clientX, y: e.clientY } : null;
   if (turning) { press = null; return; }
   if (!simMode && !readOnly && view !== '2d') {
@@ -4031,7 +4031,7 @@ function showCursor(e) {
   if (e.pointerType === 'touch') return;
   const held = e.target === el || el.hasPointerCapture?.(e.pointerId) ? e.buttons : 0;
   let c = 'default';                                                // empty bench: drag to select an area
-  if (stage?.on) c = held & 2 ? 'move' : held ? 'grabbing' : 'grab';
+  if (stage?.on) c = held & 2 ? 'move' : held & 4 || (held & 1 && e.altKey) ? 'grabbing' : 'default';
   else if (drag || jointDrag || groupDrag) c = 'grabbing';
   else if (placing) c = 'copy';
   else if (held & 2) c = 'move';                                    // right button: slide the view
