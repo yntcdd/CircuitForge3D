@@ -331,7 +331,7 @@ export default {
  "Resistor": "Resistor",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "mga resistor (zigzag o kahon), baterya, pinagmumulan ng boltahe at current, capacitor, diode, LED at simbolo ng ground, na may halagang tulad ng 2 Ω, 20 V, 4 A — dagdag pa ang 74LS47 → 7-segment na diagram.",
  "Right-drag": "I-drag pakanan",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Paikutin: i-click para sa sangkapat na ikot, i-drag para malayang paikutin, hawakan ang Shift para lumundag sa 15° bawat hakbang",
+ "Rotate: click or drag, 90° at a time": "Paikutin: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Patakbuhin ang [#] (nagsisimula ito ng lokal na web server) sa halip na buksan ang index.html nang direkta.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Walang Rx sa diagram: 330 Ω ang ginamit para sa bawat segment.",
  "same current": "parehong current",

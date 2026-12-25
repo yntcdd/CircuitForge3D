@@ -331,7 +331,7 @@ export default {
  "Resistor": "Rezistor",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "rezistory (klikaté nebo obdélníkové), baterie, zdroje napětí a proudu, kondenzátory, diody, LED a symboly země, s hodnotami jako 2 Ω, 20 V, 4 A — plus diagramy 74LS47 → sedmisegmentové.",
  "Right-drag": "Táhnout pravým",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Otáčení: kliknutím o čtvrt otáčky, tažením libovolně, se Shiftem po krocích 15°",
+ "Rotate: click or drag, 90° at a time": "Otáčení: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Spusťte [#] (nastartuje místní webový server) místo přímého otevření index.html.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx není v diagramu uvedeno: pro každý segment se použije 330 Ω.",
  "same current": "stejný proud",

@@ -331,7 +331,7 @@ export default {
  "Resistor": "Direnç",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "dirençler (zikzak veya kutu), piller, gerilim ve akım kaynakları, kondansatörler, diyotlar, LED'ler ve toprak sembolleri; 2 Ω, 20 V, 4 A gibi değerlerle — ayrıca 74LS47 → 7 segment şemaları.",
  "Right-drag": "Sağ tıkla sürükle",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Döndür: çeyrek tur için tıkla, serbestçe döndürmek için sürükle, 15°'lik adımlara oturtmak için Shift'i basılı tut",
+ "Rotate: click or drag, 90° at a time": "Döndür: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "index.html'i doğrudan açmak yerine [#] çalıştırın (yerel bir web sunucusu başlatır).",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Şemada Rx verilmemiş: her segment için 330 Ω kullanıldı.",
  "same current": "aynı akım",

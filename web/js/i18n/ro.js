@@ -331,7 +331,7 @@ export default {
  "Resistor": "Rezistor",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "rezistoare (în zigzag sau dreptunghi), baterii, surse de tensiune și curent, condensatoare, diode, LED-uri și simboluri de masă, cu valori ca 2 Ω, 20 V, 4 A — plus diagrame 74LS47 → 7 segmente.",
  "Right-drag": "Trage cu dreapta",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Rotire: click pentru un sfert de tură, trageți pentru rotire liberă, țineți Shift pentru pași de 15°",
+ "Rotate: click or drag, 90° at a time": "Rotire: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Rulați [#] (pornește un server web local) în loc să deschideți direct index.html.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx nu este dat în diagramă: se folosește 330 Ω pentru fiecare segment.",
  "same current": "același curent",

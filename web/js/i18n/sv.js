@@ -331,7 +331,7 @@ export default {
  "Resistor": "Motstånd",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "motstånd (sicksack eller ruta), batterier, spännings- och strömkällor, kondensatorer, dioder, lysdioder och jordsymboler, med värden som 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segmentscheman.",
  "Right-drag": "Högerdra",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Rotera: klicka för ett kvarts varv, dra för att vrida fritt, håll Shift för att snäppa till 15°-steg",
+ "Rotate: click or drag, 90° at a time": "Rotera: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Kör [#] (det startar en lokal webbserver) i stället för att öppna index.html direkt.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx anges inte i schemat: 330 Ω används för varje segment.",
  "same current": "samma ström",

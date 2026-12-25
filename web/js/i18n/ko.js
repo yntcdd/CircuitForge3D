@@ -331,7 +331,7 @@ export default {
  "Resistor": "저항",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "저항(지그재그 또는 박스), 전지, 전압원·전류원, 커패시터, 다이오드, LED, 접지 기호. 값은 2 Ω, 20 V, 4 A 등 — 74LS47 → 7세그먼트 회로도까지.",
  "Right-drag": "오른쪽 끌기",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "회전: 클릭하면 90°, 끌면 자유 회전, Shift를 누르면 15° 단위",
+ "Rotate: click or drag, 90° at a time": "회전: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "index.html을 직접 열지 말고 [#] 을 실행하세요(로컬 웹 서버가 시작됩니다).",
  "Rx not given on the diagram: 330 Ω used for each segment.": "도면에 Rx가 없어 각 세그먼트에 330 Ω을 사용했습니다.",
  "same current": "같은 전류",

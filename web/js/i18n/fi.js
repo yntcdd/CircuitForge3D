@@ -331,7 +331,7 @@ export default {
  "Resistor": "Vastus",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "vastukset (siksak tai laatikko), paristot, jännite- ja virtalähteet, kondensaattorit, diodit, LEDit ja maasymbolit, arvoilla kuten 2 Ω, 20 V, 4 A — sekä 74LS47 → 7-segmenttikaaviot.",
  "Right-drag": "Oikea veto",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Kierrä: napsauta neljänneskierros, vedä vapaasti, pidä Shift ja kierrä 15° askelissa",
+ "Rotate: click or drag, 90° at a time": "Kierrä: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Suorita [#] (se käynnistää paikallisen verkkopalvelimen) sen sijaan, että avaat index.html:n suoraan.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx puuttuu kaaviosta: 330 Ω kullekin segmentille.",
  "same current": "sama virta",

@@ -331,7 +331,7 @@ export default {
  "Resistor": "Αντίσταση",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "αντιστάσεις (ζιγκ-ζαγκ ή κουτί), μπαταρίες, πηγές τάσης και ρεύματος, πυκνωτές, δίοδοι, LED και σύμβολα γείωσης, με τιμές όπως 2 Ω, 20 V, 4 A — και διαγράμματα 74LS47 → 7 τμημάτων.",
  "Right-drag": "Σύρσιμο με δεξί",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Περιστροφή: πατήστε για τέταρτο στροφής, σύρετε για ελεύθερη περιστροφή, κρατήστε Shift για βήματα 15°",
+ "Rotate: click or drag, 90° at a time": "Περιστροφή: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Τρέξτε το [#] (ξεκινά τοπικό διακομιστή web) αντί να ανοίξετε το index.html απευθείας.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Το Rx δεν δίνεται στο διάγραμμα: χρησιμοποιείται 330 Ω για κάθε τμήμα.",
  "same current": "ίδιο ρεύμα",

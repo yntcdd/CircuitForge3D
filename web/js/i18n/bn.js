@@ -331,7 +331,7 @@ export default {
  "Resistor": "রোধক",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "রোধক (জিগজ্যাগ বা বক্স), ব্যাটারি, ভোল্টেজ ও কারেন্ট সোর্স, ক্যাপাসিটর, ডায়োড, LED এবং গ্রাউন্ড চিহ্ন, 2 Ω, 20 V, 4 A-এর মতো মানসহ — সাথে 74LS47 → 7-সেগমেন্ট ডায়াগ্রাম।",
  "Right-drag": "ডান-টান",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "ঘোরান: এক চতুর্থাংশ ঘোরাতে ক্লিক করুন, মুক্তভাবে ঘোরাতে টানুন, 15° ধাপে আটকাতে Shift চেপে ধরুন",
+ "Rotate: click or drag, 90° at a time": "ঘোরান: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "index.html সরাসরি না খুলে [#] চালান (এটি লোকাল ওয়েব সার্ভার চালু করে)।",
  "Rx not given on the diagram: 330 Ω used for each segment.": "ডায়াগ্রামে Rx দেওয়া নেই: প্রতিটি সেগমেন্টের জন্য 330 Ω ব্যবহার হয়েছে।",
  "same current": "একই কারেন্ট",

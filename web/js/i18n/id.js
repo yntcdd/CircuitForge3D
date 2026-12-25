@@ -331,7 +331,7 @@ export default {
  "Resistor": "Resistor",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "resistor (zigzag atau kotak), baterai, sumber tegangan dan arus, kapasitor, dioda, LED, dan simbol ground, dengan nilai seperti 2 Ω, 20 V, 4 A — plus diagram 74LS47 → 7-segmen.",
  "Right-drag": "Seret kanan",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Putar: klik untuk seperempat putaran, seret untuk memutar bebas, tahan Shift untuk mengunci per 15°",
+ "Rotate: click or drag, 90° at a time": "Putar: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Jalankan [#] (ini memulai server web lokal) bukan membuka index.html langsung.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx tidak dicantumkan di diagram: 330 Ω dipakai untuk tiap segmen.",
  "same current": "arus sama",

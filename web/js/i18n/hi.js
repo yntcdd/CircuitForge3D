@@ -331,7 +331,7 @@ export default {
  "Resistor": "प्रतिरोधक",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "प्रतिरोधक (ज़िगज़ैग या बॉक्स), बैटरी, वोल्टता और धारा स्रोत, संधारित्र, डायोड, LED और ग्राउंड चिह्न, 2 Ω, 20 V, 4 A जैसे मानों के साथ — साथ ही 74LS47 → 7-सेगमेंट आरेख।",
  "Right-drag": "दाईं ओर खींचें",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "घुमाएँ: चौथाई चक्कर के लिए क्लिक करें, मुक्त घुमाने के लिए खींचें, 15° के चरणों में रोकने के लिए Shift दबाए रखें",
+ "Rotate: click or drag, 90° at a time": "घुमाएँ: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "index.html सीधे खोलने के बजाय [#] चलाएँ (यह लोकल वेब सर्वर शुरू करता है)।",
  "Rx not given on the diagram: 330 Ω used for each segment.": "आरेख में Rx नहीं दिया है: हर सेगमेंट के लिए 330 Ω लिया गया।",
  "same current": "वही धारा",

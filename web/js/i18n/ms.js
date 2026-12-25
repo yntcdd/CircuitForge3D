@@ -331,7 +331,7 @@ export default {
  "Resistor": "Perintang",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "perintang (zigzag atau kotak), bateri, sumber voltan dan arus, kapasitor, diod, LED dan simbol bumi, dengan nilai seperti 2 Ω, 20 V, 4 A — serta 74LS47 → gambar rajah 7 segmen.",
  "Right-drag": "Seret kanan",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Putar: klik untuk suku pusingan, seret untuk memutarnya dengan bebas, tahan Shift untuk melompat 15° setiap langkah",
+ "Rotate: click or drag, 90° at a time": "Putar: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Jalankan [#] (ia memulakan pelayan web setempat) dan bukan membuka index.html terus.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx tiada pada rajah: 330 Ω digunakan untuk setiap segmen.",
  "same current": "arus yang sama",

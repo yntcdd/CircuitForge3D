@@ -97,7 +97,7 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}
 .chips button,.saved{min-height:44px;padding:0 14px;border-radius:var(--r);font-weight:500;border:1.5px solid transparent}
 .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
-.saved{display:inline-flex;align-items:center;gap:8px;border-color:#8b9295}.saved[aria-pressed=true]{background:var(--yellow);border-color:var(--ink)}
+.saved{display:inline-flex;align-items:center;gap:8px;border-color:#8b9295}.saved[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 @media(hover:hover){.chips button:not([aria-pressed=true]):hover{background:#dde0df}}
 .tools select{width:auto;padding-right:34px}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-size:.95rem;color:var(--ink-2);margin-bottom:18px}
@@ -152,7 +152,7 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 .les:nth-child(-n+2){border-top:1px solid var(--line)}
 .les .th{aspect-ratio:4/3;background:var(--mist);overflow:hidden;border-radius:3px;transition:background-color .2s}.les img{width:100%;height:100%;object-fit:cover}
 .les p{color:var(--ink-2);font-size:.98rem;margin-top:3px}.les .lv{font-size:.92rem;margin-top:6px;color:var(--ink)}
-.les[aria-current] .th{background:var(--yellow)}@media(hover:hover){.les:hover .th{background:var(--yellow)}.les:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}}
+.les[aria-current] .th{outline:2.5px solid var(--ink);outline-offset:-2.5px}@media(hover:hover){.les:hover .th{background:#dde0df}.les:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}}
 .les .done{color:var(--green);display:flex}
 
 /* share */

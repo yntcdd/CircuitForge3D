@@ -15,7 +15,7 @@
 
 - Click a part in the list, then click the workplane or the breadboard to drop it. Legs snap into the holes.
 - Drag parts to move them (dragging a breadboard moves everything plugged into it).
-- **Rotating:** click a part and a **⟳** button appears above it. Click it for a quarter turn, or drag it to turn the part to any angle — hold **Shift** while dragging to snap to 15° steps. `R` also turns the selected part a quarter turn. On a breadboard the part settles into the nearest holes that fit; a part that cannot fit that way round, such as a chip, skips to the next turn that does. If there is no room it stays as it was.
+- **Rotating:** click a part and a **⟳** button appears above it. Click it for a quarter turn, or drag it round. Parts always turn in 90° steps, so they stay lined up with the breadboard. `R` also turns the selected part a quarter turn. On a breadboard the part settles into the nearest holes that fit; a part that cannot fit that way round, such as a chip, skips to the next turn that does. If there is no room it stays as it was.
 - **On a phone:** tap a part in the list, then touch the bench, slide it into place and lift your finger. One finger turns the camera, two fingers pinch and pan. To move a breadboard, tap it first.
 - **Wires:** click a hole, a leg or a terminal, then click another one. Select a wire to change its colour.
 - Hover a breadboard hole to see, in green, every hole it is connected to — and its voltage.

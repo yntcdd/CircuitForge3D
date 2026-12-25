@@ -331,7 +331,7 @@ export default {
  "Resistor": "电阻",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "电阻（折线或方框）、电池、电压源和电流源、电容、二极管、LED 和接地符号，数值如 2 Ω、20 V、4 A — 还有 74LS47 → 七段数码管图。",
  "Right-drag": "右键拖动",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "旋转：点击转四分之一圈，拖动可自由旋转，按住 Shift 以 15° 为步长",
+ "Rotate: click or drag, 90° at a time": "旋转：90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "运行 [#]（它会启动本地 Web 服务器），不要直接打开 index.html。",
  "Rx not given on the diagram: 330 Ω used for each segment.": "图中未标注 Rx：每段按 330 Ω 处理。",
  "same current": "相同的电流",

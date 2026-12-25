@@ -331,7 +331,7 @@ export default {
  "Resistor": "Rezistorius",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "rezistoriai (zigzagas ar dėžutė), baterijos, įtampos ir srovės šaltiniai, kondensatoriai, diodai, LED ir įžeminimo simboliai, su reikšmėmis kaip 2 Ω, 20 V, 4 A — plius 74LS47 → 7 segmentų schemos.",
  "Right-drag": "Tempk dešiniuoju",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Pasukti: spustelėk ketvirčiui apsisukimo, tempk, kad suktum laisvai, laikyk Shift, kad fiksuotų 15° žingsniais",
+ "Rotate: click or drag, 90° at a time": "Pasukti: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Paleisk [#] (jis paleidžia vietinį web serverį), o ne atverk index.html tiesiogiai.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx brėžinyje nenurodyta: kiekvienam segmentui naudota 330 Ω.",
  "same current": "ta pati srovė",

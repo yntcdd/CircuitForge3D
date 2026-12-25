@@ -331,7 +331,7 @@ export default {
  "Resistor": "Điện trở",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "điện trở (zic zắc hoặc hình hộp), pin, nguồn áp và nguồn dòng, tụ điện, diode, LED và ký hiệu nối đất, với giá trị như 2 Ω, 20 V, 4 A — cùng sơ đồ 74LS47 → 7 đoạn.",
  "Right-drag": "Kéo phải",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Xoay: nhấp để xoay một phần tư vòng, kéo để xoay tự do, giữ Shift để bám theo bước 15°",
+ "Rotate: click or drag, 90° at a time": "Xoay: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Chạy [#] (nó khởi động máy chủ web cục bộ) thay vì mở thẳng index.html.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Sơ đồ không ghi Rx: dùng 330 Ω cho mỗi đoạn.",
  "same current": "cùng dòng",

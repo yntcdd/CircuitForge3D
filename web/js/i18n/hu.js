@@ -331,7 +331,7 @@ export default {
  "Resistor": "Ellenállás",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "ellenállásokat (cikkcakk vagy téglalap), elemeket, feszültség- és áramforrásokat, kondenzátorokat, diódákat, LED-eket és földszimbólumokat, olyan értékekkel mint 2 Ω, 20 V, 4 A — valamint 74LS47 → 7 szegmenses ábrákat.",
  "Right-drag": "Jobb húzás",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Forgatás: kattintson negyed fordulathoz, húzza szabad forgatáshoz, tartsa a Shiftet a 15°-os lépésekhez",
+ "Rotate: click or drag, 90° at a time": "Forgatás: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Futtassa a [#] (helyi webszervert indít) az index.html közvetlen megnyitása helyett.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Az Rx nincs megadva az ábrán: minden szegmenshez 330 Ω-ot használunk.",
  "same current": "ugyanaz az áram",

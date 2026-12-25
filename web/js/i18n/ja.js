@@ -331,7 +331,7 @@ export default {
  "Resistor": "抵抗",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "抵抗（ジグザグまたは箱）、電池、電圧源・電流源、コンデンサ、ダイオード、LED、グランド記号。値は 2 Ω、20 V、4 A など — さらに 74LS47 → 7セグの回路図も。",
  "Right-drag": "右ドラッグ",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "回転: クリックで 90°、ドラッグで自由に回転、Shift を押すと 15° 単位",
+ "Rotate: click or drag, 90° at a time": "回転: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "index.html を直接開かず、[#] を実行してください（ローカル Web サーバーが起動します）。",
  "Rx not given on the diagram: 330 Ω used for each segment.": "図に Rx がないため、各セグメントに 330 Ω を使用しました。",
  "same current": "同じ電流",

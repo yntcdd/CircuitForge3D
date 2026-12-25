@@ -331,7 +331,7 @@ export default {
  "Resistor": "Resistore",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "resistori (a zigzag o a scatola), batterie, generatori di tensione e di corrente, condensatori, diodi, LED e simboli di massa, con valori come 2 Ω, 20 V, 4 A — e diagrammi 74LS47 → 7 segmenti.",
  "Right-drag": "Trascina (destro)",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Ruota: clicca per un quarto di giro, trascina per ruotarlo liberamente, tieni Shift per scatti di 15°",
+ "Rotate: click or drag, 90° at a time": "Ruota: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Esegui [#] (avvia un server web locale) invece di aprire index.html direttamente.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx non indicata nello schema: 330 Ω per ogni segmento.",
  "same current": "stessa corrente",

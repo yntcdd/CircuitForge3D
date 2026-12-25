@@ -331,7 +331,7 @@ export default {
  "Resistor": "Otpornik",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "otpornike (cik-cak ili pravokutne), baterije, izvore napona i struje, kondenzatore, diode, LED i oznake uzemljenja, s vrijednostima poput 2 Ω, 20 V, 4 A — plus 74LS47 → sheme sa 7 segmenata.",
  "Right-drag": "Povuci desnom tipkom",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Rotiraj: kliknite za četvrtinu okreta, povucite za slobodno okretanje, držite Shift za korake od 15°",
+ "Rotate: click or drag, 90° at a time": "Rotiraj: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Pokrenite [#] (pokreće lokalni web poslužitelj) umjesto da izravno otvarate index.html.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx nije zadan na shemi: za svaki segment korišteno je 330 Ω.",
  "same current": "ista struja",

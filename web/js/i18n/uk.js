@@ -331,7 +331,7 @@ export default {
  "Resistor": "Резистор",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "резистори (зигзаг або рамка), батареї, джерела напруги й струму, конденсатори, діоди, LED і символи землі, зі значеннями як 2 Ω, 20 V, 4 A — плюс схеми 74LS47 → 7 сегментів.",
  "Right-drag": "Права кнопка",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Поворот: клацання — на чверть оберту, перетягування — вільно, Shift — крок 15°",
+ "Rotate: click or drag, 90° at a time": "Поворот: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Запускайте [#] (він піднімає локальний вебсервер), а не відкривайте index.html напряму.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx не вказано на кресленні: для кожного сегмента береться 330 Ω.",
  "same current": "той самий струм",

@@ -331,7 +331,7 @@ export default {
  "Resistor": "Rezistors",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "rezistori (līkloču vai kastītes), baterijas, sprieguma un strāvas avoti, kondensatori, diodes, LED un zemes simboli, ar vērtībām kā 2 Ω, 20 V, 4 A — plus 74LS47 → 7 segmentu diagrammas.",
  "Right-drag": "Velc ar labo",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Pagriezt: klikšķini ceturtdaļapgriezienam, velc, lai grieztu brīvi, turi Shift, lai lēktu pa 15° soļiem",
+ "Rotate: click or drag, 90° at a time": "Pagriezt: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Palaid [#] (tas startē vietējo tīmekļa serveri), nevis atver index.html tieši.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx nav dots diagrammā: katram segmentam izmantots 330 Ω.",
  "same current": "tāda pati strāva",

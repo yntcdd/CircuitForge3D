@@ -331,7 +331,7 @@ export default {
  "Resistor": "Weerstand",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "weerstanden (zigzag of blokje), batterijen, spannings- en stroombronnen, condensatoren, diodes, LED's en massasymbolen, met waarden zoals 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segmentdiagrammen.",
  "Right-drag": "Slepen met rechts",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Draaien: klik voor een kwart slag, sleep om hem vrij te draaien, houd Shift ingedrukt voor stappen van 15°",
+ "Rotate: click or drag, 90° at a time": "Draaien: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Start [#] (het start een lokale webserver) in plaats van index.html direct te openen.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Rx staat niet in het diagram: 330 Ω gebruikt voor elk segment.",
  "same current": "dezelfde stroom",

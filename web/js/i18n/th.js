@@ -331,7 +331,7 @@ export default {
  "Resistor": "ตัวต้านทาน",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "ตัวต้านทาน (ซิกแซกหรือกล่อง) แบตเตอรี่ แหล่งจ่ายแรงดันและกระแส ตัวเก็บประจุ ไดโอด LED และสัญลักษณ์กราวด์ พร้อมค่าต่าง ๆ เช่น 2 Ω, 20 V, 4 A — รวมถึงไดอะแกรม 74LS47 → 7 ส่วน",
  "Right-drag": "ลากขวา",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "หมุน: คลิกเพื่อหมุนหนึ่งในสี่รอบ ลากเพื่อหมุนอิสระ กด Shift ค้างเพื่อหมุนทีละ 15°",
+ "Rotate: click or drag, 90° at a time": "หมุน: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "เรียกใช้ [#] (จะเริ่มเว็บเซิร์ฟเวอร์ในเครื่อง) แทนการเปิด index.html โดยตรง",
  "Rx not given on the diagram: 330 Ω used for each segment.": "ไดอะแกรมไม่ได้ระบุ Rx: ใช้ 330 Ω ต่อหนึ่งส่วน",
  "same current": "กระแสเท่ากัน",

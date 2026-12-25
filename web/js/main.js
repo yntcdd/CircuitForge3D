@@ -1096,15 +1096,18 @@ function turnLoose(part, rot) {
   part.rot = rot;
   placePart(part, to.x, to.z);
 }
+/** the next quarter turn; a part saved at an odd angle by an older version straightens up */
+const nextTurn = rot => Math.floor(rot + 0.001) + 1;
 function rotatePart(part) {
   if (isBreadboardType(part.type)) {
-    part.rot = (part.rot + 1) % 4;
+    const by = nextTurn(part.rot) - part.rot;
+    part.rot = (part.rot + by) % 4;
     part.group.rotation.y = part.rot * Math.PI / 2;
-    for (const p of parts.values()) if (p.mount === part.id) p.rot = (p.rot + 1) % 4;
+    for (const p of parts.values()) if (p.mount === part.id) p.rot = (p.rot + by) % 4;
   } else {
     const pos = worldPos(part), r = part.rot;
     if (part.mount) turnPlugged(part, [1, 2, 3].map(k => (r + k) % 4), { rot: r, x: pos.x, z: pos.z, mount: part.mount });      // a chip only fits across the middle, so its next turn is half way round
-    else turnLoose(part, (r + 1) % 4);
+    else turnLoose(part, nextTurn(r) % 4);
   }
   updateAllWires();
   if (selHelper) selHelper.update();
@@ -2838,16 +2841,15 @@ function endGroupDrag() {
 }
 
 // =================================================================== floating rotate button
-const SNAP_DEG = 15;
 const rotateBtn = document.createElement('button');
 rotateBtn.className = 'rotate-btn';
 rotateBtn.type = 'button';
 rotateBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>';
-rotateBtn.title = 'Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps';
+rotateBtn.title = 'Rotate: click or drag, 90° at a time';
 document.body.appendChild(rotateBtn);
 let rotating = null;
 
-/** Turn a part to any angle (in quarter turns); a breadboard carries the parts plugged into it. */
+/** Turn a part to `rot` quarter turns; a breadboard carries the parts plugged into it. */
 function setPartRot(part, rot) {
   const delta = rot - part.rot;
   if (part.group.parent === scene && !isBreadboardType(part.type)) { const to = turnedAt(part, rot); part.group.position.x = to.x; part.group.position.z = to.z; }
@@ -2885,7 +2887,7 @@ rotateBtn.addEventListener('pointerdown', e => {
   const p = selected?.kind === 'part' ? parts.get(selected.id) : null;
   if (!p || e.button !== 0 || !canEdit()) return;
   e.preventDefault(); e.stopPropagation();
-  const c = worldPos(p).project(camera);
+  const c = p.group.localToWorld(templates[p.type].box.getCenter(new THREE.Vector3())).project(camera);      // it turns about its middle, so measure from there
   const cx = (c.x * 0.5 + 0.5) * window.innerWidth, cy = (-c.y * 0.5 + 0.5) * window.innerHeight;
   rotating = { part: p, cx, cy, x0: e.clientX, y0: e.clientY, a: Math.atan2(e.clientY - cy, e.clientX - cx), acc: 0, startRot: p.rot, was: { rot: p.rot, x: worldPos(p).x, z: worldPos(p).z, mount: p.mount }, moved: false };
 });
@@ -2895,15 +2897,15 @@ window.addEventListener('pointermove', e => {
   if (!r.moved) {
     if (Math.hypot(e.clientX - r.x0, e.clientY - r.y0) < 5) return;
     r.moved = true;
-    pushUndo();
   }
   const a = Math.atan2(e.clientY - r.cy, e.clientX - r.cx);
   let d = a - r.a;                                        // unwrap, so a drag past ±180° keeps turning the same way
   if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
   r.a = a;
   r.acc -= d;                                             // the screen angle grows clockwise, a positive rotation.y is anticlockwise
-  let rot = r.startRot + r.acc / (Math.PI / 2);
-  if (e.shiftKey) rot = Math.round(rot * 90 / SNAP_DEG) * SNAP_DEG / 90;
+  const rot = Math.round(r.startRot + r.acc / (Math.PI / 2));      // parts only stand at 0, 90, 180 or 270 degrees
+  if (((rot % 4) + 4) % 4 === r.part.rot) return;
+  if (!r.turned) { r.turned = true; pushUndo(); }
   setPartRot(r.part, rot);
 });
 function endRotate() {
@@ -2912,7 +2914,7 @@ function endRotate() {
   rotating = null;
   const p = r.part;
   if (!r.moved) { pushUndo(); rotatePart(p); }            // a plain click is a quarter turn
-  else {
+  else if (r.turned) {
     const pos = worldPos(p);
     if (r.was.mount) {                                     // legs only fit holes at quarter turns: take the one nearest to where it was let go
       const q = ((p.rot % 4) + 4) % 4, near = Math.round(q) % 4;

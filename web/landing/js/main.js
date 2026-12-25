@@ -45,8 +45,8 @@
   {
     const parts = copyParts('wigwag'), rt = parts.find(p => p.id === 'rt'), bat = parts.find(p => p.type === 'battery'), tempo = $('#tempo');
     const narrow = matchMedia('(max-width:760px)');
-    const view = () => narrow.matches ? { target: [3, 0, .5], az: -.32, el: .74, w: 40, h: 25, shift: null }
-      : innerWidth < 1100 ? { target: [5, 0, 0], az: -.36, el: .72, w: 62, h: 41, shift: [.13, .17] } : innerWidth < 1360 || innerHeight < 780 ? { target: [5, 0, 0], az: -.42, el: .7, w: 60, h: 39, shift: [.2, .13] } : { target: [5, 0, 0], az: -.42, el: .7, w: 54, h: 33, shift: [.17, .1] };
+    const view = () => narrow.matches ? { target: [3, 0, .5], az: -.32, el: .74, w: 44.4, h: 27.8, shift: [0, -.04] }
+      : innerWidth < 1100 ? { target: [5, 0, 0], az: -.36, el: .72, w: 68.9, h: 45.6, shift: [.13, .11] } : innerWidth < 1360 || innerHeight < 780 ? { target: [5, 0, 0], az: -.42, el: .7, w: 66.7, h: 43.3, shift: [.2, .07] } : { target: [5, 0, 0], az: -.42, el: .7, w: 60, h: 36.7, shift: [.17, .04] };
     let bench;
     const show = () => { fill(tempo); $('#tempoOut').textContent = CF.fmtOhms(rt.ohms); $('#rate').textContent = bat.off ? '0' : CF.blinkRate(rt.ohms).toFixed(1); };
     tempo.oninput = () => { rt.ohms = +tempo.value; bench?.refresh(); show(); };
@@ -60,7 +60,7 @@
   /* ---- build in 3D ---- */
   {
     const all = copyParts('dimmer'), stage = n => all.filter(p => p.type === 'battery' ? n > 2 : p.type === 'wire' ? n > 1 : true);
-    const cams = { desk: { target: [3, 0, -1], az: -.3, el: .62, w: 60, h: 31 }, top: { target: [5, 0, -.5], az: 0, el: 1.5, w: 64, h: 34 }, low: { target: [4, 1.5, -2], az: -.25, el: .22, w: 56, h: 26 } };
+    const cams = { desk: { target: [3, 0, -1], az: -.3, el: .62, w: 76, h: 39 }, top: { target: [5, 0, -.5], az: 0, el: 1.5, w: 80, h: 42 }, low: { target: [4, 1.5, -2], az: -.25, el: .22, w: 70, h: 33 } };
     let bench, n = 3;
     const press = (sel, on) => $$(sel).forEach(b => b.setAttribute('aria-pressed', b === on));
     $$('[data-stage]').forEach(b => b.onclick = () => { n = +b.dataset.stage; press('[data-stage]', b); bench?.setParts(stage(n)); });

@@ -331,7 +331,7 @@ export default {
  "Resistor": "Takisti",
  "resistors (zigzag or box), batteries, voltage and current sources, capacitors, diodes, LEDs and ground symbols, with values like 2 Ω, 20 V, 4 A — plus 74LS47 → 7-segment diagrams.": "takisteid (siksak või kast), patareisid, pinge- ja vooluallikaid, kondensaatoreid, dioode, LED-e ja maanduse sümboleid, väärtustega nagu 2 Ω, 20 V, 4 A — pluss 74LS47 → 7-segmendi skeemid.",
  "Right-drag": "Paremlohistus",
- "Rotate: click for a quarter turn, drag to turn it freely, hold Shift to snap to 15° steps": "Pööra: klõpsa veerandpööret, lohista vabaks pööramiseks, hoia Shift all, et kinni jääda 15° sammude juurde",
+ "Rotate: click or drag, 90° at a time": "Pööra: 90°",
  "Run [#] (it starts a local web server) instead of opening index.html directly.": "Käivita [#] (see käivitab kohaliku veebiserveri), selle asemel et avada index.html otse.",
  "Rx not given on the diagram: 330 Ω used for each segment.": "Skeemil ei ole Rx antud: iga segmendi jaoks kasutati 330 Ω.",
  "same current": "sama vool",
