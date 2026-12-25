@@ -54,7 +54,7 @@
     $('#power').onclick = () => { const on = !!bat.off; if (on) bench?.endIntro(); power(on); };
     show();
     const draw = $('#draw'); let avg = 0;
-    mount($('#heroCanvas'), { parts, view: view(), interactive: true, onTick: s => { avg += (s.supply() - avg) * .25; draw.textContent = CF.fmtAmps(avg < 1e-5 ? 0 : avg); } }, b => { bench = b; power(false); b.dropIn(() => power(true)); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } }); });
+    mount($('#heroCanvas'), { parts, view: view(), interactive: true, onTick: s => { avg = bat.off ? 0 : avg + (s.supply() - avg) * .25; draw.textContent = CF.fmtAmps(avg < 1e-5 ? 0 : avg); } }, b => { bench = b; power(false); b.dropIn(() => power(true)); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } }); });
   }
 
   /* ---- build in 3D ---- */

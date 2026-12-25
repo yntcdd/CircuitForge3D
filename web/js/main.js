@@ -4508,7 +4508,7 @@ let viewBefore = '3d';
 stage = createAnimate({
   parts, wires, camera, controls, canvas: renderer.domElement, toast,
   render: () => composer.render(),
-  isBoard: isBreadboardType, isSource: type => SOURCES.has(type),
+  isBoard: isBreadboardType,
   title: () => document.getElementById('doc-title')?.value,
   before() {
     if (simMode) setSimMode(false);

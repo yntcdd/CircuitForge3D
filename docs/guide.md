@@ -42,10 +42,10 @@ Click **■ Stop simulation** or press `Esc` to go back to building.
 
 ## Animate and download
 
-Press **Animate** in the top bar to see your circuit on its own, with its pieces falling into place. It lights up once the last one lands.
+Press **Animate** in the top bar to see your circuit on its own, with its pieces falling into place: breadboards first, then components, then wires. It lights up once the last one lands.
 
 - Drag to turn it, right-drag to move it, and scroll to zoom.
-- **Download video** records the pieces falling and one turn around the circuit, about 15 seconds at most. You can turn it yourself while it records. Keep the tab open until it finishes. The file is MP4 or WebM, depending on your browser.
+- **Download video** records the pieces falling and one turn around the circuit, usually 12 to 17 seconds. You can turn it yourself while it records. Keep the tab open until it finishes. The file is MP4 or WebM, depending on your browser.
 - **Download picture** saves what you see as a PNG.
 - **Done** or `Esc` goes back to the editor. Animate never changes your circuit.
 

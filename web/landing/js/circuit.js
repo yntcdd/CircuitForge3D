@@ -99,7 +99,8 @@
           case 'capacitor': { const c = p.uF * 1e-6 / dt; g(L[0], L[1], c, c * s.vc); break; }
           case 'pot': g(L[0], L[1], 1 / Math.max(1, p.ohms * p.pos)); g(L[1], L[2], 1 / Math.max(1, p.ohms * (1 - p.pos))); break;
           case 'timer': {
-            const [gnd, , out, , ctl, , dis, vcc] = L;
+            const [gnd, , out, rst, ctl, , dis, vcc] = L;
+            g(rst, gnd, 1 / 90000);                                                 // a real NE555 takes about 0.1 mA into RESET
             g(vcc, ctl, 1 / 5000); g(ctl, gnd, 1 / 10000);
             if (s.live) { g(out, s.high ? vcc : gnd, .1); if (!s.high) g(dis, gnd, .1); }
           }

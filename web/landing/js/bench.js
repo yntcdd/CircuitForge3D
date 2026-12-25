@@ -184,12 +184,21 @@
     let flow = opts.flow !== false; const mat4 = new T.Matrix4(), tmp = v3(0, 0, 0);
     function drawBeads(dt, settle) {
       const items = []; let n = 0;
-      // a 555 stops and starts its branches on every flash: let their beads pause in place rather than vanish and pop back
-      const hold = flow && sim.parts.some(p => p.type === 'timer') && sim.parts.some(p => p.type === 'battery' && !p.off) ? 3 : 0;
+      // a 555 switches its branches on and off with every flash. Beads that copied that would stutter, so in such a
+      // circuit they move with the average current. The capacitor's wires average to nothing: theirs slide in and back out.
+      const on = sim.parts.some(p => p.type === 'battery' && !p.off), flashing = on && sim.parts.some(p => p.type === 'timer');
+      const ease = settle ? 1 : 1 - Math.exp(-dt / 2);
       built.forEach((b, id) => {
         if (!b.path) return;
-        const i = sim.state[id]?.i || 0, on = flow && Math.abs(i) >= 5e-5;
-        items.push({ b, flow: b.flow, amps: i, speed: on ? 1.2 + Math.min(1, Math.abs(i) / .03) * 4 : 0, hold });
+        let i = sim.state[id]?.i || 0, least = 5e-5;
+        if (!flashing) b.mean = b.size = null;
+        else {
+          if (b.mean == null) { b.mean = i; b.size = Math.abs(i); }
+          b.mean += (i - b.mean) * ease; b.size += (Math.abs(i) - b.size) * ease;
+          if (Math.abs(b.mean) > b.size * .8) i = b.mean; else least = 1e-6;
+        }
+        const live = flow && Math.abs(i) >= least;
+        items.push({ b, flow: b.flow, amps: i, speed: live ? 1.2 + Math.min(1, Math.abs(i) / .03) * 4 : 0, hold: flow && flashing ? 3 : 0 });
       });
       stepFlows(items, dt, settle);
       for (const { b, flow: f } of items) {

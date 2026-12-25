@@ -19,23 +19,26 @@ const height = t => {
 const VIDEO_TYPES = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.4d0028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
 const videoType = () => (window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? VIDEO_TYPES.find(t => MediaRecorder.isTypeSupported(t)) : null);
 
-export function createAnimate({ parts, wires, camera, controls, canvas, render, isBoard, isSource, before, after, toast, title }) {
+export function createAnimate({ parts, wires, camera, controls, canvas, render, isBoard, before, after, toast, title }) {
   const bar = document.getElementById('animate-bar'), $ = id => document.getElementById(id);
   let on = false, t = 0, end = 0, list = [], touched = false, saved = null, rec = null, wantPicture = false;
   const type = videoType();
   $('animate-video').hidden = !type;
 
-  /** breadboards first, then parts from left to right, wires, and the power last */
+  /** from the bottom up: breadboards, then every component, then the wires, each layer down before the next one starts */
   function line() {
-    const x = p => p.group.getWorldPosition(new THREE.Vector3()).x;
-    const ps = [...parts.values()].sort((a, b) => x(a) - x(b));
-    const boards = ps.filter(p => isBoard(p.type)), power = ps.filter(p => isSource(p.type)), rest = ps.filter(p => !boards.includes(p) && !power.includes(p));
+    const low = p => new THREE.Box3().setFromObject(p.model).min.y, x = p => p.group.getWorldPosition(new THREE.Vector3()).x;
+    const ps = [...parts.values()].map(p => ({ p, y: Math.round(low(p)), x: x(p) })).sort((a, b) => a.y - b.y || a.x - b.x).map(o => o.p);
     const piece = p => ({ objs: [p.model], y: [p.model.position.y] });
     const wire = w => { const objs = [w.mesh, ...w.ends]; return { objs, y: objs.map(o => o.position.y) }; };
-    const all = [...boards.map(piece), ...rest.map(piece), ...[...wires.values()].map(wire), ...power.map(piece)];
-    const gap = Math.min(0.2, LONGEST / Math.max(1, all.length));
-    all.forEach((p, i) => { p.at = 0.3 + i * gap; });
-    end = 0.3 + (all.length - 1) * gap + FALL * 1.4;
+    const layers = [ps.filter(p => isBoard(p.type)).map(piece), ps.filter(p => !isBoard(p.type)).map(piece), [...wires.values()].map(wire)].filter(l => l.length);
+    const all = layers.flat(), gap = Math.min(0.2, LONGEST / all.length);
+    let at = 0.3;
+    for (const layer of layers) {
+      for (const p of layer) { p.at = at; at += gap; }
+      at += FALL - gap;                       // the last piece of this layer touches down as the next layer is let go
+    }
+    end = all.at(-1).at + FALL * 1.4;
     return all;
   }
   function pose() {
