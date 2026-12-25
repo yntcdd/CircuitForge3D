@@ -901,7 +901,8 @@ function groundMarkup(g, th) {
 
 function symbolMarkup(s, th, selected, live) {
   const c = { th, part: s.part, live: live?.[s.id] };
-  let out = `<g data-kind="part" data-id="${s.id}">`;
+  let out = `<g data-kind="part" data-id="${s.id}">`
+    + `<rect x="${f(s.box.x1)}" y="${f(s.box.y1)}" width="${f(s.box.x2 - s.box.x1)}" height="${f(s.box.y2 - s.box.y1)}" fill="transparent"/>`;   // the gaps between the lines are clickable too
   out += `<g transform="translate(${f(s.x)},${f(s.y)}) rotate(${s.r * 90})">${s.def.body(c)}</g>`;
   for (const l of s.def.labels?.(c) ?? []) {
     const p = rotate({ x: l.x, y: l.y }, s.r);

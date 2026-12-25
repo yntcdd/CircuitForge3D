@@ -89,7 +89,9 @@ export function createShell(app, session) {
   $('btn-add-circuit').addEventListener('click', () => importDialog(app, session));
   $('btn-publish').addEventListener('click', () => publishDialog(app, session));
   for (const b of viewButtons) b.addEventListener('click', () => app.setView(b.dataset.view));
+  $('btn-back3d').addEventListener('click', () => app.setView('3d'));
   app.onView(view => {
+    $('btn-back3d').hidden = view === '3d';
     for (const b of viewButtons) b.classList.toggle('on', b.dataset.view === view);
     $('sim-hints').classList.toggle('sch', view === '2d');
   });

@@ -14,7 +14,7 @@ export function createSchematicView(app, host) {
 
   let scale = 8, tx = 0, ty = 0;
   let layout = null;
-  let wireFrom = null, preview = null, drag = null, pan = null, others = [];
+  let wireFrom = null, preview = null, drag = null, pan = null, held = null, others = [];
   let visible = false, userMoved = false, lastCount = null, justFit = false;
 
   const theme = () => (document.body.classList.contains('dark') ? DARK : LIGHT);
@@ -46,7 +46,7 @@ export function createSchematicView(app, host) {
       return b.width > 0 && b.height > 0 ? b : null;
     };
     const pal = cover('palette'), hints = cover('hints'), bar = cover('topbar');
-    const left = pal ? Math.max(0, pal.right - r.left) : 0;
+    const left = pal && !document.body.classList.contains('palette-closed') && window.innerWidth > 760 ? Math.max(0, pal.right - r.left) : 0;
     const top = bar ? Math.max(0, bar.bottom - r.top) : 0;
     const bottom = hints ? Math.max(0, r.bottom - hints.top) : 0;
     return { x: left, y: top, w: Math.max(80, r.width - left), h: Math.max(80, r.height - top - bottom) };
@@ -116,7 +116,13 @@ export function createSchematicView(app, host) {
     try { svg.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
     const t = e.target.closest?.('[data-kind]');
     const kind = t?.dataset.kind;
-    if (e.button === 0) {
+    // while simulating nothing is edited: a click works the switches, and anything else moves the sheet
+    if (app.isSimulating() && e.button === 0 && (kind === 'pin' || kind === 'part')) {
+      held = { id: +(kind === 'pin' ? t.dataset.part : t.dataset.id), pin: kind === 'pin' ? t.dataset.pin : null };
+      app.operate(held.id, held.pin);
+      return;
+    }
+    if (e.button === 0 && !app.isSimulating()) {
       if (kind === 'pin') { useEndpoint({ kind: 'pin', part: +t.dataset.part, pin: t.dataset.pin }); return; }
       if (kind === 'part') {
         const id = +t.dataset.id;
@@ -153,8 +159,11 @@ export function createSchematicView(app, host) {
     if (wireFrom) { preview = w; render(); }
   });
 
+  const letGo = () => { const h = held; held = null; if (h) app.operate(h.id, h.pin, false); };
+  svg.addEventListener('pointercancel', () => { letGo(); drag = null; pan = null; render(); });
   svg.addEventListener('pointerup', e => {
     if (!visible) return;
+    if (held) { letGo(); return; }
     if (drag) {
       const d = drag;
       drag = null;
@@ -184,6 +193,8 @@ export function createSchematicView(app, host) {
   return {
     el: svg,
     render, fit,
+    /** slide the sheet by this many pixels */
+    slide(dx, dy) { tx += dx; ty += dy; userMoved = true; render(); },
     /** the place on the sheet where a new part is dropped */
     center() {
       const s = sheet();
@@ -192,7 +203,7 @@ export function createSchematicView(app, host) {
     setVisible(on) {
       visible = on;
       svg.style.display = on ? 'block' : 'none';
-      if (on) { lastCount = null; fit(); } else { wireFrom = null; drag = null; pan = null; }
+      if (on) { lastCount = null; fit(); } else { letGo(); wireFrom = null; drag = null; pan = null; }
     },
     cancel() { wireFrom = null; drag = null; pan = null; render(); },
     setOthers(list) { others = list; render(); },

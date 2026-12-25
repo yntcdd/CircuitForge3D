@@ -55,7 +55,7 @@
         <button id="btn-account" class="primary sim-hide" title="Account">Sign in</button>
         <span class="menu-sep"></span>
         <div class="menu-label">View</div>
-        <div id="view-switch" class="view-switch sim-hide" role="group" aria-label="View">
+        <div id="view-switch" class="view-switch" role="group" aria-label="View">
           <button id="btn-view3d" data-view="3d" title="3D view">3D</button>
           <button id="btn-viewflat" data-view="flat" title="2D breadboard">2D</button>
           <button id="btn-viewschem" data-view="2d" title="Schematic view">Schematic</button>
@@ -90,6 +90,8 @@
       <input id="file-input" type="file" accept=".json,application/json" hidden>
     </div>
   </header>
+
+  <button id="btn-back3d" type="button" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to 3D</button>
 
   <aside id="palette">
     <button id="palette-tab" type="button" title="Show or hide the components" aria-expanded="true">Components <svg class="chev" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -141,7 +143,7 @@
   <footer id="sim-hints">
     <span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-1px"><path d="M4 2l10 6-10 6V2z"/></svg> <b>Simulation mode</b></span>
     <span><kbd>Click</kbd> a switch, lever or button to flip it</span>
-    <span><kbd>Hold the wheel</kbd> turn · <kbd>Right-drag</kbd> move · <kbd>Scroll</kbd> zoom</span>
+    <span><kbd>Hold the wheel</kbd> or <kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>Right-drag</kbd> or <kbd>W A S D</kbd> move · <kbd>Scroll</kbd> zoom</span>
   </footer>
   <div id="wire-bar" role="status"><span>Jumper wire: click a hole or pin to start, empty space to bend, another hole to finish.</span><button id="wire-done" type="button">Stop wiring <kbd>Esc</kbd></button></div>
   <footer id="hints">
@@ -152,7 +154,7 @@
     <span><kbd>F</kbd> flip</span>
     <span><kbd>Del</kbd> delete</span>
     <span><kbd>Drag</kbd> empty space to select an area</span>
-    <span><kbd>Hold the wheel</kbd> turn · <kbd>Right-drag</kbd> move · <kbd>Scroll</kbd> zoom</span>
+    <span><kbd>Hold the wheel</kbd> or <kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>Right-drag</kbd> or <kbd>W A S D</kbd> move · <kbd>Scroll</kbd> zoom</span>
   </footer>
 
   <div id="diagram-dialog" class="hidden">

@@ -25,7 +25,7 @@
 - `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
 - **Selecting:** left-click a part or wire. Drag from empty space to draw a box around several. A breadboard counts only when all of it is inside the box. Hold `Shift` and drag to start a box on top of a breadboard, and `Shift`+click to add or remove one thing. `Ctrl+A` selects everything.
 - With several things selected, drag any of them to move them all, or press `Delete` to remove them.
-- **Camera:** hold the scroll wheel and drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), right-drag to move around, and roll the wheel to zoom. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
+- **Camera:** hold the scroll wheel and drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), right-drag to move around, and roll the wheel to zoom. From the keyboard, hold **W A S D** to move and **Q** or **E** to turn. The same keys work in 2D and on the Animate screen, and W A S D slide the schematic. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
 The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, undo and redo. The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
 
@@ -189,6 +189,14 @@ Everyone editing sees each other's changes as they happen, and the avatars in th
 ### Circuit gallery
 
 **Gallery** opens [`web/gallery.html`](../web/gallery.html): published circuits with a thumbnail, title, creator and description, plus six built-in **Arduino board examples** (Blink, pushbutton-controlled LED, potentiometer PWM dimmer, traffic light, two-tone buzzer and Nano breathing LED). The built-in examples live in [`web/js/gallery_examples.js`](../web/js/gallery_examples.js), appear even when the cloud is offline, and open in the simulator with their sketch editor running so the board is already blinking, dimming or beeping. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.
+
+### Chips and small boards
+
+Drop a chip, an Arduino Nano, an ESP32, an ESP8266 or a Raspberry Pi Pico over the middle of a breadboard and it clicks into the nearest holes, turning a quarter turn if it has to. If it does not fit there, because it is too far off the middle or another part is in the way, it is put beside the breadboard. An Uno, Leonardo or Mega is too wide to plug in, so it always goes beside.
+
+### 2D views
+
+**2D** in the gear menu shows the same board from straight above, with working lights and switches. **Back to 3D**, at the top left, brings you back.
 
 ### 2D schematic view
 

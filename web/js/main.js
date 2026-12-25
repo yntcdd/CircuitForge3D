@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { newFlow, beadCount, stepFlows, beadSize } from './flow.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -129,7 +130,15 @@ const INFO = {
   usbpower: { name: 'USB Power Supply', spec: '5 V USB wall adapter' },
   barreljack: { name: 'DC Barrel Jack', spec: '2-terminal DC power input' },
 };
-const LEGGED = new Set(['led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'jumpers', 'bbps', 'transformer', 'timer555', 'dff7474', 'adder7483', 'l293d', 'l298n', 'hcsr04', 'dht11', 'bmp280', 'ds18b20', 'rotaryencoder', 'joystick', 'rfid', 'hcsr501', 'hc05', 'nrf24', 'ds3231', 'microsd', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper', 'seg4', 'matrix8x8', 'stepper', 'bldc', 'neopixel', 'aabattery', 'usbpower', 'barreljack']);
+const LEGGED = new Set(['atmega328p', 'nano', 'esp32', 'esp8266', 'pico', 'led', 'resistor', 'switch', 'dipswitch', 'dipswitch8', 'ic14', 'ic16', 'sevenseg', 'pushbutton', 'pot', 'capacitor', 'ceramic', 'inductor', 'diode', 'zener', 'schottky', 'fuse', 'ldr', 'thermistor', 'buzzer', 'npn', 'pnp', 'mosfet', 'motor', 'servo', 'crystal', 'regulator', 'lm317', 'lm358', 'rgbled', 'pir', 'ir', 'sound', 'soil', 'toggle', 'relay', 'hall', 'captouch', 'mq2', 'irled', 'photodiode', 'abuzzer', 'vibmotor', 'solenoid', 'keypad44', 'rotary', 'jumpers', 'bbps', 'transformer', 'timer555', 'dff7474', 'adder7483', 'l293d', 'l298n', 'hcsr04', 'dht11', 'bmp280', 'ds18b20', 'rotaryencoder', 'joystick', 'rfid', 'hcsr501', 'hc05', 'nrf24', 'ds3231', 'microsd', 'lcd1602', 'lcd2004', 'oled096', 'oled130', 'tft24', 'tft35', 'nokia5110', 'epaper', 'seg4', 'matrix8x8', 'stepper', 'bldc', 'neopixel', 'aabattery', 'usbpower', 'barreljack']);
+// chips and small boards that straddle the middle of a breadboard
+const PLUGS = new Set(['timer555', 'ic14', 'ic16', 'dff7474', 'adder7483', 'l293d', 'lm358', 'atmega328p', 'nano', 'esp32', 'esp8266', 'pico']);
+// drawn with legs a little off the holes: [stretch along the legs, stretch across them] puts every leg one hole apart and on a row
+const HOLE_FIT = {
+  nano: [11 / 10, 1.5 / 1.7], pico: [11 / 16, 2.5 / 2.8], esp32: [11 / 18.5, 2.5 / 4.1], esp8266: [11 / 18, 2.5 / 3.8],
+  timer555: [1, 1.5 / 1.35], atmega328p: [1, 1.5 / 1.65],
+};
+const LEG_LENGTH = 0.42;                                       // how far these legs reach below the part
 // the Components panel, grouped and ordered like a real parts catalogue
 const PART_GROUPS = [
   ['Development boards', ['arduino', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico', 'atmega328p']],
@@ -373,54 +382,6 @@ function fitView(force = false, dt = 1) {
   else if (camera.view) camera.clearViewOffset();
 }
 
-// 2D images for the flat, bird's-eye view: straight-down renders of every
-// part (made in Blender), so the view reads like a Tinkercad top view
-const flatTextures = {};
-const flatLoader = new THREE.TextureLoader();
-let flatTexturesPromise = null;
-function loadFlatTextures() {
-  // Only fetch the straight-down images when the flat view is opened. Loading
-  // all of them at startup competes with the 3D models the first screen needs.
-  if (flatTexturesPromise) return flatTexturesPromise;
-  flatTexturesPromise = Promise.all(TYPES.map(async type => {
-    let tex;
-    try {
-      tex = await flatLoader.loadAsync(`assets/thumbs2d/${type}.png`);
-    } catch {
-      tex = await flatLoader.loadAsync(`assets/thumbs/${type}.png`);
-    }
-    tex.colorSpace = THREE.SRGBColorSpace;
-    flatTextures[type] = tex;
-  })).then(() => {
-    // Textures can arrive after parts were placed; give each one its sprite now.
-    for (const p of parts.values()) {
-      if (p.sprite) continue;
-      p.sprite = createPartSprite(p);
-      if (p.sprite) { p.sprite.visible = view === 'flat'; p.group.add(p.sprite); }
-    }
-  });
-  return flatTexturesPromise;
-}
-
-function createPartSprite(part) {
-  const tex = flatTextures[part.type];
-  if (!tex) return null;
-  const t = templates[part.type];
-  const box = t.box;
-  const w = box.max.x - box.min.x;
-  const h = box.max.z - box.min.z;
-  const aspect = tex.image.width / tex.image.height;
-  const scale = Math.max(w, h) * 1.18;
-  const geom = new THREE.PlaneGeometry(scale * aspect, scale);
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geom, mat);
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(0, box.max.y + 0.1, 0);
-  mesh.visible = false;
-  mesh.userData.partId = part.id;
-  return mesh;
-}
-
 // the top bar wraps onto a second row on a narrow window; the panels below it follow its height
 const topbar = document.getElementById('topbar');
 const fitTopbar = () => document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
@@ -659,7 +620,7 @@ function boardHasHole(board, key) {
   holesForBoard(board);
   return holesForBoardCache.get(board.type ?? 'breadboard').keys.has(key);
 }
-const boards = () => [...parts.values()].filter(p => isBreadboardType(p.type));
+const boards = () => [...parts.values()].filter(p => isBreadboardType(p.type) && !p.leaving);
 const pinWorld = (part, pin) => { part.group.updateMatrixWorld(true); return part.pins[pin].getWorldPosition(new THREE.Vector3()); };
 function holeWorld(board, hole, dy = 0) {
   board.group.updateMatrixWorld(true);
@@ -669,7 +630,7 @@ function holeAtWorld(board, p, tol = 0.3) {
   board.group.updateMatrixWorld(true);
   const l = board.group.worldToLocal(p.clone());
   const h = holeByCoord.get(coordKey(l.x, l.z));
-  if (!h || !boardHasHole(board, h.key) || Math.abs(l.x - h.x) > tol || Math.abs(l.z - h.z) > tol || Math.abs(l.y - layout.topY) > 1) return null;
+  if (!h || !boardHasHole(board, h.key) || Math.abs(l.x - h.x) > tol || Math.abs(l.z - h.z) > tol || l.y < layout.topY - 1 || l.y > layout.topY + 2.6) return null;      // a board's pins are named at the top of its header
   return h;
 }
 function holeNear(board, p) {
@@ -848,9 +809,6 @@ function createPart(type, opts = {}) {
   part.meter.position.set(0, t.box.max.y + (SOURCES.has(type) ? 1.5 : 1.2), 0);
   if (!isBreadboardType(type)) group.add(part.meter);
 
-  // 2D sprite for flat view
-  part.sprite = createPartSprite(part);
-  if (part.sprite) group.add(part.sprite);
 
   parts.set(id, part);
   refreshPickLists();
@@ -996,15 +954,86 @@ function tryMount(part, x, z) {
   return null;
 }
 
+/**
+ * Click a chip or a small board into the nearest holes: every leg in a strip of its own, and no other part
+ * underneath. `turn` lets it make a quarter turn when it only fits the other way.
+ */
+function clickIn(part, x, z, { turn = false, ignore = null } = {}) {
+  const names = Object.keys(part.pins), was = part.rot;
+  for (const rot of turn && Number.isInteger(was) ? [was, (was + 1) % 4] : [was]) {
+    part.rot = rot;
+    for (const board of boards()) {
+      const legs = [];
+      for (const p of parts.values()) if (p !== part && p.mount === board.id && !ignore?.has(p.id)) for (const n of Object.keys(p.pins)) legs.push(pinWorld(p, n));
+      setPose(part, x, layout.topY, z);
+      const p0 = pinWorld(part, names[0]), l = board.group.worldToLocal(p0.clone()), cands = [];
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+        const hx = Math.floor(l.x) + 0.5 + dx, hz = Math.floor(l.z) + 0.5 + dz, h = holeByCoord.get(coordKey(hx, hz));
+        if (h) cands.push({ h, d: Math.hypot(hx - l.x, hz - l.z) });
+      }
+      cands.sort((a, b) => a.d - b.d);
+      for (const { h } of cands) {
+        const target = holeWorld(board, h), px = x + target.x - p0.x, pz = z + target.z - p0.z;
+        setPose(part, px, layout.topY, pz);
+        const holes = names.map(n => holeAtWorld(board, pinWorld(part, n)));
+        if (!holes.every(Boolean) || new Set(holes.map(o => o.group)).size < names.length) continue;
+        const f = footprintOf([{ type: part.type, x: px, z: pz, rot }]);
+        if (legs.some(v => v.x > f.minX && v.x < f.maxX && v.z > f.minZ && v.z < f.maxZ)) continue;
+        return board;
+      }
+    }
+  }
+  part.rot = was;
+  return null;
+}
+const spotOf = p => { const at = worldPos(p); return footprintOf([{ type: p.type, x: at.x, z: at.z, rot: p.rot }]); };
+const touching = (f, g, slack) => f.minX + slack < g.maxX && f.maxX - slack > g.minX && f.minZ + slack < g.maxZ && f.maxZ - slack > g.minZ;
+/** the free place on the table closest to x,z next to the breadboard a part was dropped on, or null when it is not over one */
+function besideBoard(part, x, z) {
+  const at = (px, pz) => footprintOf([{ type: part.type, x: px, z: pz, rot: part.rot }]);
+  const f = at(x, z), under = boards().map(spotOf).find(g => touching(f, g, 1));
+  if (!under) return null;
+  const taken = [...parts.values()].filter(p => p !== part && p !== placing && !p.mount).map(spotOf);
+  let best = null;
+  const offer = (px, pz) => {
+    px = snap(px); pz = snap(pz);
+    const d = Math.hypot(px - x, pz - z);
+    if ((!best || d < best.d) && !taken.some(g => touching(at(px, pz), g, -0.5))) best = { x: px, z: pz, d };
+  };
+  for (let out = 1.5; out < 60; out += 2) for (let along = -60; along <= 60; along += 2) {
+    offer(x + along, z + under.maxZ - f.minZ + out);
+    offer(x + along, z + under.minZ - f.maxZ - out);
+    offer(x + under.maxX - f.minX + out, z + along);
+    offer(x + under.minX - f.maxX - out, z + along);
+  }
+  return best;
+}
+// how placePart treats chips and boards: as dropped by hand, moved along with others, turned in place, or exactly as saved
+const DROPPED = { turn: true, beside: true }, IN_PLACE = {}, AS_SAVED = { saved: true };
+
 /** Place a part at world x,z: legged parts snap into breadboard holes when they fit. */
-function placePart(part, x, z, commit = true) {
+function placePart(part, x, z, commit = true, how = DROPPED) {
   if (part.group.parent !== scene) scene.attach(part.group);
   part.mount = null;
   if (isBreadboardType(part.type)) {
     setPose(part, Math.round(x), 0, Math.round(z));
     return;
   }
-  const board = LEGGED.has(part.type) ? tryMount(part, x, z) : null;
+  let board = null;
+  if (PLUGS.has(part.type) && !how.saved) board = clickIn(part, x, z, how);
+  else if (LEGGED.has(part.type)) {
+    board = tryMount(part, x, z);
+    // older circuits have these lying loose; they only count as plugged in when saved exactly in the holes
+    if (board && HOLE_FIT[part.type] && Math.hypot(part.group.position.x - x, part.group.position.z - z) > 0.05) board = null;
+  }
+  if (!board && commit && how.beside && (PLUGS.has(part.type) || isBoard(part.type))) {
+    const to = besideBoard(part, x, z);
+    if (to) {
+      setPose(part, to.x, restY(part, to.x, to.z), to.z);
+      toast(PLUGS.has(part.type) ? 'It does not fit in the holes there, so it was put beside the breadboard.' : 'This board is too wide to plug in, so it was put beside the breadboard.');
+      return;
+    }
+  }
   if (board) {
     part.mount = board.id;
     if (commit) board.group.attach(part.group);
@@ -1014,11 +1043,8 @@ function placePart(part, x, z, commit = true) {
 }
 /** how high a part sits when its legs are in no holes: on the table, or on top of a breadboard it lies over, never inside it */
 function restY(part, x, z) {
-  const f = footprintOf([{ type: part.type, x, z, rot: part.rot }]), slack = 1;       // merely touching the edge is still beside it
-  const over = !isBreadboardType(part.type) && boards().some(b => {
-    const at = worldPos(b), g = footprintOf([{ type: b.type, x: at.x, z: at.z, rot: b.rot }]);
-    return f.minX + slack < g.maxX && f.maxX - slack > g.minX && f.minZ + slack < g.maxZ && f.maxZ - slack > g.minZ;
-  });
+  const f = footprintOf([{ type: part.type, x, z, rot: part.rot }]);
+  const over = !isBreadboardType(part.type) && boards().some(b => touching(f, spotOf(b), 1));       // merely touching the edge is still beside it
   return (legBelow[part.type] ?? 0) + (over ? layout.topY : 0);
 }
 /** the breadboard holes that already have a leg or a wire in them */
@@ -1040,9 +1066,9 @@ NUDGES.sort((a, b) => a[2] - b[2]);
  */
 function turnPlugged(part, rots, was) {
   const home = parts.get(was.mount), used = usedHoles(part);
-  const settle = (rot, x, z) => {
+  const settle = (rot, x, z, how = IN_PLACE) => {
     part.rot = rot;
-    placePart(part, x, z);
+    placePart(part, x, z, true, how);
     return part.mount === home.id;
   };
   for (const rot of rots) {
@@ -1051,7 +1077,7 @@ function turnPlugged(part, rots, was) {
       if (settle(rot, was.x + dx, was.z + dz) && Object.keys(part.pins).every(n => !used.has(`${home.id}|${holeAtWorld(home, pinWorld(part, n)).key}`))) return true;
     }
   }
-  settle(was.rot, was.x, was.z);
+  settle(was.rot, was.x, was.z, AS_SAVED);
   toast('It does not fit that way round here. Move it somewhere with more room, then turn it.', 'warn');
   return false;
 }
@@ -1100,6 +1126,7 @@ function flipPart(part) {
 
 function removePart(part) {
   if (isBreadboardType(part.type)) {
+    part.leaving = true;                              // nothing may plug back into it
     for (const p of [...parts.values()]) {
       if (p.mount === part.id) { const pos = worldPos(p); placePart(p, pos.x, pos.z); }
     }
@@ -2780,7 +2807,8 @@ function moveGroup(commit) {
     step.set(steps.x, 0, steps.z).applyAxisAngle(up, gd.turn);
     gd.dx = step.x; gd.dz = step.z;
   } else if (!commit) return;
-  for (const r of gd.roots) placePart(r.part, r.x + gd.dx, r.z + gd.dz, commit);
+  const how = { ignore: new Set(gd.roots.map(r => r.part.id)), beside: true };
+  for (const r of gd.roots) placePart(r.part, r.x + gd.dx, r.z + gd.dz, commit, how);
   for (const { w, ends, joints } of gd.lines) {
     // a selected wire takes its ends along to the matching holes; if one would miss the board, both stay
     const next = ends.map(n => {
@@ -2835,7 +2863,7 @@ function setPartRot(part, rot) {
 }
 
 function placeRotateBtn() {
-  const p = selected?.kind === 'part' && !simMode && !placing && !drag && view === '3d' ? parts.get(selected.id) : null;
+  const p = selected?.kind === 'part' && !simMode && !placing && !drag && view !== '2d' ? parts.get(selected.id) : null;
   if (!p) { rotateBtn.style.display = 'none'; return; }
   let x, y;
   const m = p.meterEl.getBoundingClientRect();          // sit just above the reading when there is one
@@ -4072,6 +4100,41 @@ window.addEventListener('keydown', e => {
   if (k === ' ' && selected?.kind === 'part' && ['switch', 'toggle'].includes(parts.get(selected.id).type)) { e.preventDefault(); toggleSwitch(parts.get(selected.id)); }
 });
 
+// ---- W A S D move the view and Q E turn it, for as long as they are held. They go by where the keys sit, not what is printed on them.
+const LOOK_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
+const lookHeld = new Set();
+const typing = t => t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button)$/.test(t.type));
+window.addEventListener('keydown', e => {
+  if (!LOOK_KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !dlg.classList.contains('hidden') || document.querySelector('.modal')) return;
+  lookHeld.add(e.code);
+});
+window.addEventListener('keyup', e => { lookHeld.delete(e.code); if (e.key === 'Meta' || e.key === 'Control') lookHeld.clear(); });
+window.addEventListener('blur', () => lookHeld.clear());
+document.addEventListener('focusin', e => { if (typing(e.target)) lookHeld.clear(); });
+const lookSpeed = { x: 0, z: 0, turn: 0 };
+function lookTick(dt) {
+  const on = c => (lookHeld.has(c) ? 1 : 0), ease = 1 - Math.exp(-dt * 14);
+  const want = { x: on('KeyD') - on('KeyA'), z: on('KeyS') - on('KeyW'), turn: on('KeyQ') - on('KeyE') };
+  const far = Math.hypot(want.x, want.z);
+  if (far > 1) { want.x /= far; want.z /= far; }                       // two keys at once are not faster than one
+  for (const k in want) { lookSpeed[k] += (want[k] - lookSpeed[k]) * ease; if (Math.abs(lookSpeed[k]) < 0.004) lookSpeed[k] = 0; }
+  if (!lookSpeed.x && !lookSpeed.z && !lookSpeed.turn) return;
+  if (view === '2d') { schematic.slide(-lookSpeed.x * dt * 700, -lookSpeed.z * dt * 700); return; }
+  camTween = null;
+  if (stage?.on) stage.touch();
+  const arm = camera.position.clone().sub(controls.target);
+  if (lookSpeed.turn && view !== 'flat') {
+    arm.applyAxisAngle(UP, lookSpeed.turn * dt * 1.6);
+    camera.position.copy(controls.target).add(arm);
+  }
+  // the same share of the screen each second however far out the view is
+  const pace = arm.length() * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.3 * dt;
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0).setY(0).normalize(), back = new THREE.Vector3().crossVectors(right, UP);
+  const step = right.multiplyScalar(lookSpeed.x * pace).add(back.multiplyScalar(lookSpeed.z * pace));
+  camera.position.add(step);
+  controls.target.add(step);
+}
+
 // =================================================================== save / load / undo
 function serialize() {
   const list = [...parts.values()].filter(p => p !== placing);
@@ -4116,10 +4179,10 @@ function loadState(state) {
   nextId = 1;
   const list = (state.parts ?? []).filter(p => templates[p.type]);
   // breadboards first so parts can plug into them
-  list.sort((a, b) => (a.type === 'breadboard' ? 0 : 1) - (b.type === 'breadboard' ? 0 : 1));
+  list.sort((a, b) => (isBreadboardType(a.type) ? 0 : 1) - (isBreadboardType(b.type) ? 0 : 1));
   for (const s of list) {
     const p = createPart(s.type, s);
-    placePart(p, s.x, s.z, true);
+    placePart(p, s.x, s.z, true, AS_SAVED);
   }
   for (const w of state.wires ?? []) {
     const ok = ep => (ep.kind === 'hole' ? parts.has(ep.board) && holeByKey.has(ep.hole) : parts.get(ep.part)?.pins[ep.pin]);
@@ -4163,7 +4226,7 @@ function addCircuit(raw) {
   for (const s of list) {
     const p = createPart(s.type, { rot: s.rot, props: JSON.parse(JSON.stringify(s.props ?? {})), burnt: s.burnt });
     ids.set(s.id, p.id);
-    placePart(p, s.x + dx, s.z + dz, true);
+    placePart(p, s.x + dx, s.z + dz, true, AS_SAVED);
   }
   const moved = ep => (ep.kind === 'hole' ? { ...ep, board: ids.get(ep.board) } : { ...ep, part: ids.get(ep.part) });
   const ok = ep => (ep.kind === 'hole' ? parts.has(ep.board) && holeByKey.has(ep.hole) : parts.get(ep.part)?.pins[ep.pin]);
@@ -4247,6 +4310,7 @@ function setSimMode(on) {
   simBtn.setAttribute('aria-label', on ? 'Stop simulation' : 'Simulate');
   toggleBtn('btn-flow', showFlow);
   runSim();                                        // redraws the status line and the supply screens
+  schematic?.render();
   toast(on ? 'Simulation mode: readings are hidden. Click the switches and watch what happens. Esc to stop.' : 'Back to building.', 'good');
 }
 document.getElementById('btn-sim').onclick = () => setSimMode(!simMode);
@@ -4621,6 +4685,7 @@ function animate() {
   updateFlow(time);
   updateFx(dt);
   stage?.tick(dt);
+  lookTick(dt);
   controls.update();
   guideTick();
   composer.render();
@@ -4639,18 +4704,27 @@ const changeHooks = new Set(), selectionHooks = new Set(), viewHooks = new Set()
 let session = null, shell = null, schematic = null, codePanel = null;
 let savedView3d = null, flatPose = false;
 
+// The flat view shows the same parts from straight above, through a long lens so tall parts do not lean
+const LENS_3D = { fov: camera.fov, near: camera.near, far: camera.far, min: controls.minDistance, max: controls.maxDistance };
+const LENS_FLAT = { fov: 6, near: 20, far: 12000, min: 60, max: 9000 };
+function setLens(l) {
+  Object.assign(camera, { fov: l.fov, near: l.near, far: l.far });
+  controls.minDistance = l.min; controls.maxDistance = l.max;
+  camera.updateProjectionMatrix();
+}
 /** where the camera stands for the flat, top-down 2D breadboard view */
 function topPose() {
   const box = new THREE.Box3();
-  for (const p of parts.values()) if (p.type !== 'breadboard') box.expandByObject(p.group);
-  for (const p of parts.values()) if (p.type === 'breadboard') box.expandByObject(p.group);
+  for (const p of parts.values()) box.expandByObject(p.group);
+  for (const w of wires.values()) box.expandByObject(w.mesh);
   if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(-18, 3, 0), new THREE.Vector3(70, 8, 34));
-  const c = box.getCenter(new THREE.Vector3());
-  const s = box.getSize(new THREE.Vector3());
-  const half = Math.max(s.z / 2, s.x / 2 / camera.aspect, 8);
-  const dist = (half / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.25;
-  // nudge the scene right so the parts list does not sit on top of it
-  return { target: new THREE.Vector3(c.x - 14, c.y, c.z), pos: new THREE.Vector3(c.x - 14, c.y + dist, c.z + 0.02) };
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  // fit it into the part of the window that the top bar and the side panels leave free; fitView handles left and right
+  const H = window.innerHeight, bar = topbar.offsetHeight, wide = Math.max(200, window.innerWidth - codeInset() - partsInset());
+  const half = Math.max(s.z * H / (H - bar), s.x * H / wide, 16) / 2 * 1.2;
+  const dist = Math.min(LENS_FLAT.max, half / Math.tan(THREE.MathUtils.degToRad(LENS_FLAT.fov / 2)));
+  const z = c.z - half * bar / H;
+  return { target: new THREE.Vector3(c.x, 0, z), pos: new THREE.Vector3(c.x, dist, z + 0.02) };
 }
 
 const VIEW_ONLY = 'You have view-only access to this circuit.';
@@ -4690,6 +4764,19 @@ const app = {
   getSelectionAll: () => selection().map(g => ({ ...g })),
   getView: () => view,
   isReadOnly: () => readOnly,
+  isSimulating: () => simMode,
+  /** work a switch or button from the schematic while simulating; a pin says which lever of a switch box */
+  operate(id, pin, down = true) {
+    const p = parts.get(id);
+    if (!simMode || !p) return;
+    if (p.type === 'pushbutton') { p.props.pressed = down; runSim(); schematic.render(); return; }
+    if (!down) return;
+    if (p.type === 'switch' || p.type === 'toggle') toggleSwitch(p);
+    else if (p.type === 'rotary') cycleRotary(p);
+    else if (isDip(p.type)) { const n = DIP_LEVERS[p.type]; if (pin) toggleDip(p, (+pin <= n ? +pin : 2 * n + 1 - +pin) - 1); else { toast('Click one of its pins to flip that switch.'); return; } }
+    else return;
+    schematic.render();
+  },
   isBusy: () => !!(placing || wiringFrom || stage?.on || drag || groupDrag || press || rotating) || (schematic?.busy ?? false),
   setReadOnly(on) {
     readOnly = !!on;
@@ -4795,22 +4882,19 @@ const app = {
   cursorMoved(pos) { session?.setCursor(pos); },
   setView(v) {
     if (v === view) return;
-    if (v === 'flat') loadFlatTextures();
+    if (group.length) select(null);
     view = v;
     cancelModes();
     document.body.classList.toggle('view2d', v === '2d');
     document.body.classList.toggle('flat', v === 'flat');
     schematic.setVisible(v === '2d');
-    // Toggle 3D models vs 2D sprites
-    const useSprites = v === 'flat';
-    for (const p of parts.values()) {
-      if (p.model) p.model.visible = !useSprites;
-      if (p.sprite) p.sprite.visible = useSprites;
-    }
+    camTween = null;                                 // a camera move still under way belongs to the view being left
+    sun.shadow.intensity = v === 'flat' ? 0 : 1;     // long slanted shadows would only confuse a flat drawing
     if (v === 'flat') {
       if (!flatPose) { savedView3d = { pos: camera.position.clone(), target: controls.target.clone() }; flatPose = true; }
       controls.enableRotate = false;
       controls.mouseButtons = { ...MOUSE_FLAT };
+      setLens(LENS_FLAT);
       const to = topPose();
       camera.position.copy(to.pos);
       controls.target.copy(to.target);
@@ -4819,11 +4903,13 @@ const app = {
       flatPose = false;
       controls.enableRotate = true;
       controls.mouseButtons = { ...MOUSE_3D };
+      setLens(LENS_3D);
       const to = savedView3d ?? { pos: HOME.pos.clone(), target: HOME.target.clone() };
       camera.position.copy(to.pos);
       controls.target.copy(to.target);
       controls.update();
     }
+    freeCamera();
     refreshWireHandles();
     for (const fn of viewHooks) fn(v);
     session?.setView(v);
@@ -5217,7 +5303,7 @@ function guideLand(part, fresh) {
   }
   removePart(part);
   const p = createPart(t.type, { rot: t.rot, props: cloneProps(t.props) });
-  placePart(p, spot.x, spot.z, true);
+  placePart(p, spot.x, spot.z, true, AS_SAVED);
   guide.map.set(t.id, p.id);
   return p;
 }
@@ -5236,7 +5322,7 @@ function guideDo() {
         const stray = guidePart(t.id) ?? [...parts.values()].find(p => p.type === t.type && !taken.has(p.id));
         if (stray) removePart(stray);
         const p = createPart(t.type, { rot: t.rot, props: cloneProps(t.props) }), spot = guideSpot(t);
-        placePart(p, spot.x, spot.z, true);
+        placePart(p, spot.x, spot.z, true, AS_SAVED);
         guide.map.set(t.id, p.id);
       }
     } else if (s.kind === 'wire') {
@@ -5542,6 +5628,22 @@ async function revealBench() {
   loadingEl.classList.add('lit', 'done');
 }
 
+/** make a chip or small board match the hole spacing, and give a board the legs that go into the holes */
+function fitToHoles(type, scene) {
+  const [sx, sz] = HOLE_FIT[type];
+  scene.scale.set(sx, 1, sz);
+  legBelow[type] = LEG_LENGTH;
+  if (!isBoard(type)) return;
+  scene.updateMatrixWorld(true);
+  const legs = [], top = 1;                                      // hidden inside the board
+  scene.traverse(o => {
+    if (!o.userData.pin) return;
+    const at = o.getWorldPosition(new THREE.Vector3());
+    legs.push(new THREE.BoxGeometry(0.2 / sx, top + LEG_LENGTH, 0.2 / sz).translate(at.x / sx, (top - LEG_LENGTH) / 2, at.z / sz));
+  });
+  scene.add(new THREE.Mesh(mergeGeometries(legs), new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.8, roughness: 0.35 })));
+}
+
 async function boot() {
   const meta = await (await fetch('assets/models/parts.json')).json();
   layout = meta.breadboard;
@@ -5558,6 +5660,7 @@ async function boot() {
     const gltf = await loadPart(loader, `assets/models/${type}.glb`);
     loadProgress(++arrived / TYPES.length);
     if (type === 'battery') gltf.scene.scale.setScalar(2 / 3);
+    if (HOLE_FIT[type]) fitToHoles(type, gltf.scene);
     gltf.scene.updateMatrixWorld(true);
     templates[type] = { scene: gltf.scene, box: new THREE.Box3().setFromObject(gltf.scene) };
   }));

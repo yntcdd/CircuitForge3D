@@ -302,7 +302,7 @@ html.dark-start .load-msg button { background: #ffc928; color: #17191b; }
 
 /* ---- corrections where the older dark and simulation rules are more specific */
 .menu > * { flex: none; }
-.sim #btn-account + .menu-sep, .sim #view-switch + .menu-sep, .sim #btn-clear + .menu-sep { display: none; }
+.sim #btn-account + .menu-sep, .sim #btn-clear + .menu-sep { display: none; }
 body.dark #palette .pal-seg-btn.active, body.dark #palette .pal-seg-btn.active:hover { color: var(--text); border-bottom-color: #ffc928; }
 body.dark .rotate-btn { background: #ffc928; border-color: #17191b; color: #17191b; }
 body.theme-cyberpunk #palette .pal-seg-btn.active, body.theme-cyberpunk #palette .pal-seg-btn.active:hover { background: none; color: var(--text); }
@@ -414,4 +414,12 @@ body.animating #toasts { top: 20px; bottom: auto; left: 50%; right: auto; transf
   button.icon-btn.lab#btn-animate, button.icon-btn.lab#btn-diagram { width: 40px; padding: 0; justify-content: center; }
   button.icon-btn.lab#btn-animate span, button.icon-btn.lab#btn-diagram span { display: none; }
   button.icon-btn.lab#btn-animate::after, button.icon-btn.lab#btn-diagram::after { display: block; }
+}
+/* the way out of the 2D and schematic views, always in sight */
+#btn-back3d { position: fixed; z-index: 6; top: calc(var(--topbar-h) + 14px); left: calc(var(--l) + 14px); display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 12px; border: 0; border-radius: 5px; background: #17191b; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+#btn-back3d:hover { background: #3a3f43; }
+#btn-back3d[hidden] { display: none; }
+body.dark #btn-back3d { background: #ffc928; color: #17191b; }
+@media (max-width: 760px) {
+  #btn-back3d { left: auto; right: 10px; top: calc(var(--topbar-h) + 10px); }     /* the Components button has the left corner */
 }
