@@ -332,6 +332,13 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(480, 480),
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
+// the Animate screen swaps the grid for one plain colour, floor and background alike, with only the shadows on it
+const STAGE_COLOR = new THREE.Color(0xffc928).multiplyScalar(1.1);     // the tone mapping takes it back down to the site's yellow
+const stageFloor = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), new THREE.ShadowMaterial({ opacity: 0.5 }));
+stageFloor.rotation.x = -Math.PI / 2;
+stageFloor.receiveShadow = true;
+stageFloor.visible = false;
+scene.add(stageFloor);
 
 // post-processing: gentle bloom so lit LEDs glow
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(
@@ -4537,7 +4544,7 @@ function animate() {
 
   fitView(false, dt);
   document.body.classList.toggle('bench-empty', !parts.size);
-  const L = night ? LIGHT_NIGHT : LIGHT_DAY;
+  const L = night && !stage?.on ? LIGHT_NIGHT : LIGHT_DAY;
   for (const k in lightNow) lightNow[k] += (L[k] - lightNow[k]) * Math.min(1, dt * 4);
   hemi.intensity = lightNow.hemi;
   sun.intensity = lightNow.sun;
@@ -4549,6 +4556,9 @@ function animate() {
   // in the flat view the grid stays visible but is toned down so the pale part drawings read clearly
   if (view === 'flat') ground.material.color.setScalar(lightNow.bg > 0.5 ? 0.38 : 0.58);
   else ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
+  ground.visible = !stage?.on;
+  stageFloor.visible = !!stage?.on;
+  if (stage?.on) scene.background.copy(STAGE_COLOR);
   bloom.strength = view === 'flat' ? 0 : 0.15 + 0.55 * lightNow.bg;
   bloom.threshold = 1.6 - 0.75 * lightNow.bg;
 

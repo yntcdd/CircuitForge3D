@@ -123,12 +123,16 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 .guides{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,3vw,48px);margin-top:clamp(28px,3.4vw,48px)}
 .guides a{display:block;padding:18px 0;border-top:1px solid var(--line);text-decoration:none}.guides b{display:block;font:700 1.15rem/1.25 var(--display)}.guides span{color:var(--ink-2);font-size:.97rem}
 @media(hover:hover){.guides a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}}
-#diagram{padding-top:0}.dia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(28px,5vw,88px);align-items:center}
+/* every section is its own full-width field: white, ink, white, grey, white, yellow, with a hard edge between the pale ones */
+#builds,#explore,#learn,#share{border-top:1.5px solid var(--ink)}
+#diagram{background:var(--ink);color:#fff}#diagram p{color:#c9ced0}#diagram p b{color:#fff}#diagram .dia img{border:0}#diagram :focus-visible{outline-color:var(--yellow)}
+@media(hover:hover){#diagram .btn.line:hover{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}}
+.dia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(28px,5vw,88px);align-items:center}
 .dia p{color:var(--ink-2);margin-top:18px;max-width:32rem}.dia .btn{margin-top:26px}.dia img{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line)}
 @media(max-width:860px){.dia,.guides{grid-template-columns:1fr}}
 
 /* together */
-#together{padding-top:0;scroll-margin-top:28px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,32px)}.duo figure{margin:0}.duo img{width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r)}.duo figcaption{margin-top:10px;color:var(--ink-2)}
+#together{scroll-margin-top:-36px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,32px)}.duo figure{margin:0}.duo img{width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r)}.duo figcaption{margin-top:10px;color:var(--ink-2)}
 @media(max-width:760px){.duo{grid-template-columns:1fr}}
 
 /* learn */

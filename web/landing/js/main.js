@@ -60,7 +60,7 @@
   /* ---- build in 3D ---- */
   {
     const all = copyParts('dimmer'), stage = n => all.filter(p => p.type === 'battery' ? n > 2 : p.type === 'wire' ? n > 1 : true);
-    const cams = { desk: { target: [3, 0, -1], az: -.3, el: .62, w: 42, h: 21 }, top: { target: [5, 0, -.5], az: 0, el: 1.5, w: 48, h: 25 }, low: { target: [-2, 1.5, -4], az: -.25, el: .2, w: 26, h: 12 } };
+    const cams = { desk: { target: [3, 0, -1], az: -.3, el: .62, w: 60, h: 31 }, top: { target: [5, 0, -.5], az: 0, el: 1.5, w: 64, h: 34 }, low: { target: [4, 1.5, -2], az: -.25, el: .22, w: 56, h: 26 } };
     let bench, n = 3;
     const press = (sel, on) => $$(sel).forEach(b => b.setAttribute('aria-pressed', b === on));
     $$('[data-stage]').forEach(b => b.onclick = () => { n = +b.dataset.stage; press('[data-stage]', b); bench?.setParts(stage(n)); });
