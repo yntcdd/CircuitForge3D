@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;ba
 
 /* header */
 .top{position:sticky;top:0;z-index:20;background:var(--yellow);border-bottom:1px solid transparent;transition:background-color .25s,border-color .25s}
-.top.off{background:var(--white);border-color:var(--line)}
+.top.off{border-color:var(--ink)}
 .top .wrap{display:flex;align-items:center;gap:clamp(14px,2.6vw,40px);height:72px}
 .brand{display:flex;align-items:center;gap:11px;font:700 1.28rem/1 var(--display);letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
 .brand svg{width:36px;height:30px;flex:none}
