@@ -1,0 +1,50 @@
+// The yellow beads that show current, shared by the editor and the home page.
+//
+// Every wire holds a whole number of evenly spaced beads and moves them one bead-spacing per
+// "beat". Wires carrying the same current share the same beat, so at the moment a bead sinks
+// into the end of one wire the next bead rises out of the start of the following one: the
+// current reads as one stream round the circuit. Beads grow and shrink at the ends of a wire
+// and fade when the current starts or stops, so none of them pops into or out of sight.
+
+export const FLOW_GAP = 4;            // world units between beads; also turns a speed into a beat
+
+export const newFlow = () => ({ phase: 0, rate: 0, level: 0 });
+export const beadCount = length => Math.max(1, Math.round(length / FLOW_GAP));
+
+const wrap = x => x - Math.floor(x);
+
+/**
+ * Move every wire's beads on by dt seconds.
+ * items: [{ flow, amps, speed }], where amps is signed along the wire and speed is 0 when nothing flows.
+ * settle: skip the fades, for still pictures and for people who asked for less motion.
+ */
+export function stepFlows(items, dt, settle = false) {
+  const leaders = [];                 // one wire for each different size of current; the rest keep time with it
+  for (const { flow: f, amps, speed } of items) {
+    const live = speed > 0;
+    const target = Math.sign(amps) * speed / FLOW_GAP;
+    if (live) {
+      const starting = f.level === 0;
+      f.rate = starting || settle ? target : f.rate + (target - f.rate) * Math.min(1, dt * 8);
+      const size = Math.abs(amps), dir = Math.sign(amps);
+      const lead = leaders.find(l => Math.abs(l.size - size) <= 0.01 * l.size);
+      f.phase = wrap(f.phase + f.rate * dt);
+      if (!lead) leaders.push({ size, dir, flow: f });
+      else {
+        // a wire drawn the other way round counts its beat backwards
+        const want = lead.dir === dir ? lead.flow.phase : 1 - lead.flow.phase;
+        const off = wrap(want - f.phase + 0.5) - 0.5;
+        const most = Math.abs(f.rate) * 0.4 * dt;      // catch up gently, never fast enough to run backwards
+        f.phase = wrap(f.phase + (starting || settle ? off : Math.max(-most, Math.min(most, off))));
+      }
+    } else f.phase = wrap(f.phase + f.rate * dt);      // still drifting on while it fades out
+    f.level = settle ? +live : Math.max(0, Math.min(1, f.level + (live ? dt : -dt) * 6));
+  }
+}
+
+/** bead size from 0 to 1 at fraction s of a path: full along the way, nothing at the very ends */
+export function beadSize(flow, s, length, count) {
+  const edge = Math.min(0.8, length / count * 0.3);
+  const t = Math.min(1, Math.min(s, 1 - s) * length / edge);
+  return flow.level * t * t * (3 - 2 * t);
+}

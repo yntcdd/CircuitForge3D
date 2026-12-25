@@ -4,6 +4,8 @@ Build circuits on a 3D breadboard, switch them on, and see what the current does
 
 ### [Open the app](https://circuitforge-3d.web.app)
 
+If you like it, please give it a ⭐ star at the top of this page. It helps other people find the project.
+
 ![Following a guided build: placing a battery, resistor and LED, wiring them, and pressing Simulate to light the LED](docs/screenshots/demo.gif)
 
 ## What you can do

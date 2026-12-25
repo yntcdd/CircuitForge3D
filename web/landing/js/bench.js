@@ -13,8 +13,8 @@
       }
     }
   };
-  const load = () => lib || (lib = Promise.all([import(THREE_DIR + 'build/three.module.js'), import(THREE_DIR + 'addons/controls/OrbitControls.js'), import(THREE_DIR + 'addons/environments/RoomEnvironment.js')])
-    .then(([T, o, e]) => ({ T, OrbitControls: o.OrbitControls, Room: e.RoomEnvironment, RoundedBox: roundedBox(T) }))
+  const load = () => lib || (lib = Promise.all([import(THREE_DIR + 'build/three.module.js'), import(THREE_DIR + 'addons/controls/OrbitControls.js'), import(THREE_DIR + 'addons/environments/RoomEnvironment.js'), import('../../js/flow.js')])
+    .then(([T, o, e, flowing]) => ({ T, flowing, OrbitControls: o.OrbitControls, Room: e.RoomEnvironment, RoundedBox: roundedBox(T) }))
     .catch(e => { lib = null; throw e; }));
 
   const ROWZ = { '+t': -9, '-t': -8, a: -5.5, b: -4.5, c: -3.5, d: -2.5, e: -1.5, f: 1.5, g: 2.5, h: 3.5, i: 4.5, j: 5.5, '-b': 8, '+b': 9 };
@@ -49,7 +49,7 @@
 
   /* opts: parts, view {target,az,el,w,h,shift:[x,y]}, interactive, flow, onTick(sim), onPart(part), onHole(hole|null), onHover(hole|null) */
   CF.createBench = async function (canvas, opts) {
-    const { T, OrbitControls, RoundedBox, Room } = await load();
+    const { T, OrbitControls, RoundedBox, Room, flowing: { newFlow, beadCount, stepFlows, beadSize } } = await load();
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opts.capture });
     renderer.setPixelRatio(opts.capture ? 1 : Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -109,7 +109,7 @@
           const lead = (x, hx, hz, colr) => { const c = new T.CubicBezierCurve3(v3(x, 2.4, -8.3), v3(x, 5, -14.5), v3(hx + 1, 6.5, hz - 2.5), v3(hx, -.1, hz)); g.add(tube(c, .26, std(CF.WIRE[colr], .45), 48)); return c; };
           const plus = lead(24.6, ax, az, 'red'), minus = lead(20.4, bx, bz, 'black');
           // out of the + terminal to the board, then from the board back into the - terminal
-          path = { getLength: () => plus.getLength() + minus.getLength(), getPointAt(t, v) { return t < .5 ? plus.getPointAt(t * 2, v) : minus.getPointAt(2 - t * 2, v); } };
+          path = { runs: 2, getLength: () => plus.getLength() + minus.getLength(), getPointAt(t, v) { return t < .5 ? plus.getPointAt(t * 2, v) : minus.getPointAt(2 - t * 2, v); } };
         } else if (p.type === 'resistor') {
           const y = .75, L = Math.min(2.6, len - .5), c = new T.CurvePath();
           const P = [v3(-len / 2, -.1, 0), v3(-len / 2, y, 0), v3(len / 2, y, 0), v3(len / 2, -.1, 0)];
@@ -134,7 +134,7 @@
           pool.rotation.x = -Math.PI / 2; pool.position.y = .03; pool.raycast = () => { }; mid.add(pool);
           let glow = 0;
           update = (now) => { const b = Math.min(1, Math.sqrt(Math.max(0, sim.state[p.id]?.i || 0) / .018)); glow += (b - glow) * (now ? 1 : .35); mat.color.set(col).multiplyScalar(.42 + glow * .58); mat.emissiveIntensity = glow * .75; core.material.opacity = glow * .7; pool.material.opacity = glow * .75; return Math.abs(b - glow) > .01; };
-          path = { getLength: () => 3, getPointAt: (t, v) => v.set(ax + (bx - ax) * Math.round(t), 1.3 * (t < .5 ? t * 2 : 2 - t * 2), az + (bz - az) * Math.round(t)) };
+          path = { runs: 2, getLength: () => 3, getPointAt: (t, v) => v.set(ax + (bx - ax) * Math.round(t), 1.3 * (t < .5 ? t * 2 : 2 - t * 2), az + (bz - az) * Math.round(t)) };
         } else if (p.type === 'capacitor') {
           leg(mid, -len / 2, 0, .6); leg(mid, len / 2, 0, .6);
           const r = p.uF >= 470 ? 1.7 : 1.15, h = p.uF >= 470 ? 5 : 3.6;
@@ -159,7 +159,7 @@
       }
       g.traverse(o => o.userData.part = p);
       update?.(true);
-      return { g, path, update, len: path ? path.getLength() : 0, phase: 0, sig: sig(p) };
+      return { g, path, update, len: path ? path.getLength() : 0, flow: newFlow(), sig: sig(p) };
     }
     // geometry only depends on these; value changes go through update()
     const sig = p => [p.type, p.a, p.b, p.at, p.color, p.type === 'capacitor' && p.uF >= 470].join();
@@ -182,14 +182,23 @@
     const beads = new T.InstancedMesh(new T.SphereGeometry(.3, 12, 8), new T.MeshStandardMaterial({ color: '#ffc928', emissive: '#ffb400', emissiveIntensity: .5, roughness: .4 }), 420);
     beads.frustumCulled = false; beads.raycast = () => { }; scene.add(beads);
     let flow = opts.flow !== false; const mat4 = new T.Matrix4(), tmp = v3(0, 0, 0);
-    function drawBeads(dt) {
-      let n = 0;
-      if (flow) built.forEach((b, id) => {
-        const i = sim.state[id]?.i || 0; if (!b.path || Math.abs(i) < 5e-5) return;
-        const k = Math.max(1, Math.round(b.len / 6));
-        b.phase = (b.phase + Math.sign(i) * dt * (1.2 + Math.min(1, Math.abs(i) / .03) * 4) / b.len * 1 + 10) % 1;
-        for (let j = 0; j < k && n < 420; j++) { const t = (b.phase + j / k) % 1; b.path.getPointAt(t, tmp); beads.setMatrixAt(n++, mat4.makeTranslation(tmp.x, tmp.y, tmp.z)); }
+    function drawBeads(dt, settle) {
+      const items = []; let n = 0;
+      built.forEach((b, id) => {
+        if (!b.path) return;
+        const i = sim.state[id]?.i || 0, on = flow && Math.abs(i) >= 5e-5;
+        items.push({ b, flow: b.flow, amps: i, speed: on ? 1.2 + Math.min(1, Math.abs(i) / .03) * 4 : 0 });
       });
+      stepFlows(items, dt, settle);
+      for (const { b, flow: f } of items) {
+        if (!f.level) continue;
+        // a part such as the battery has two separate stretches, one each side of its body
+        const runs = b.path.runs || 1, len = b.len / runs, k = beadCount(len);
+        for (let r = 0; r < runs; r++) for (let j = 0; j < k && n < 420; j++) {
+          const s = (j + f.phase) / k, z = beadSize(f, s, len, k); if (z < .01) continue;
+          b.path.getPointAt((r + s) / runs, tmp); beads.setMatrixAt(n++, mat4.makeScale(z, z, z).setPosition(tmp));
+        }
+      }
       beads.count = n; beads.instanceMatrix.needsUpdate = true; return n;
     }
 
@@ -295,7 +304,7 @@
       } else ctl.update();
       const steps = Math.min(12, Math.max(1, Math.round(dt / .004))); for (let i = 0; i < steps; i++) sim.step(dt / steps || .004);
       let busy = dirty; dirty = false; built.forEach(b => { if (b.update?.()) busy = true; });
-      const n = drawBeads(calm.matches ? 0 : dt);
+      const n = drawBeads(calm.matches ? 0 : dt, calm.matches);
       if (busy || n || sim.parts.some(p => p.type === 'timer' || p.type === 'buzzer')) renderer.render(scene, cam);
       if (opts.onTick && now - tick > 90) { tick = now; opts.onTick(sim); }
       raf = requestAnimationFrame(frame);
@@ -308,7 +317,7 @@
       refresh() { sim.load(parts); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
       setFlow(f) { flow = f; dirty = true; },
       get view() { return view; },
-      snapshot() { resize(true); sim.run(1.2); built.forEach(b => { b.phase = .3; b.update?.(true); }); drawBeads(0); renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
+      snapshot() { resize(true); sim.run(1.2); built.forEach(b => { b.flow.phase = .3; b.update?.(true); }); drawBeads(0, true); renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
       dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ctl.dispose(); room.dispose?.(); renderer.dispose(); renderer.forceContextLoss(); }
     };
     setParts(opts.parts); resize(true); ro.observe(canvas); io.observe(canvas);

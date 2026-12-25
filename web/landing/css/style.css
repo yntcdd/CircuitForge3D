@@ -185,3 +185,5 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 @media(max-width:520px){.grid{grid-template-columns:1fr}.brand{font-size:1.1rem;gap:8px}.brand svg{width:30px}.acts .text{display:none}.top .btn{padding:0 13px}.cta .btn{flex:1 0 auto}.foot .wrap{grid-template-columns:1fr 1fr}.head .seg{width:100%}.seg button{flex:1;padding:0 6px}.remix li{gap:14px}}
 @media(min-width:521px){.links .only{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.acts .star{gap:8px;white-space:nowrap}
+@media(max-width:960px){.acts .star{display:none}.links .only.star{display:block}}

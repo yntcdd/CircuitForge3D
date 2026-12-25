@@ -24,7 +24,7 @@
 - `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
 - **Selecting:** left-click a part or wire. Drag from empty space to draw a box around several. A breadboard counts only when all of it is inside the box. Hold `Shift` and drag to start a box on top of a breadboard, and `Shift`+click to add or remove one thing. `Ctrl+A` selects everything.
 - With several things selected, drag any of them to move them all, or press `Delete` to remove them.
-- **Camera:** hold the scroll wheel and drag to turn, right-drag to move around, and roll the wheel to zoom. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
+- **Camera:** hold the scroll wheel and drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), right-drag to move around, and roll the wheel to zoom. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
 The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, undo and redo. The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
 

@@ -389,3 +389,8 @@ body:has(#guide:not(.hidden)):not(.guide-lost) #wire-bar { display: none; }
 /* the box you draw to select several things; it stays under the panels */
 #select-area { position: fixed; z-index: 1; pointer-events: none; border: 1.5px solid #1e88e5; background: rgba(30, 136, 229, .12); border-radius: 2px; }
 #select-area[hidden] { display: none; }
+/* GitHub link in the top bar; on narrower screens it is only in the settings menu */
+.star-link { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 5px; color: inherit; font: 600 14px/1 var(--body); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .star-link:hover { background: var(--blue-soft); } }
+@media (max-width: 1500px) { .star-link { width: 40px; padding: 0; justify-content: center; } .star-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1000px) { .star-link { display: none; } }

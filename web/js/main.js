@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { newFlow, beadCount, stepFlows, beadSize } from './flow.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -268,9 +269,12 @@ const MOUSE_3D = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PA
 const MOUSE_FLAT = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };   // seen from above there is nothing to turn
 controls.mouseButtons = { ...MOUSE_3D };
 controls.rotateSpeed = -1;   // orbit follows the mouse: drag right -> camera right, drag up -> camera up
-// turning sideways goes with the hand everywhere on screen: drag right and the near side of the bench moves right
+// turning sideways goes with the hand, like spinning a turntable: grab the lower half of the screen and the near
+// side of the bench follows the mouse, grab the upper half and the far side does, which is the opposite turn.
+// Which half counts is settled when the button goes down, so crossing the middle mid-drag does not jerk the view.
+let turnFromTop = false;
 const baseRotateLeft = controls._rotateLeft.bind(controls);
-controls._rotateLeft = angle => baseRotateLeft(-angle);
+controls._rotateLeft = angle => baseRotateLeft(turnFromTop ? angle : -angle);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -1171,7 +1175,7 @@ function createWire(a, b, opts = {}) {
     return e;
   });
   scene.add(mesh);
-  const w = { id, a, b, color, joints: cleanJoints(opts.joints), mesh, ends, curve: null, length: 0, flowOffset: 0, flowOn: false };
+  const w = { id, a, b, color, joints: cleanJoints(opts.joints), mesh, ends, curve: null, length: 0, flow: newFlow(), flowOn: false };
   wires.set(id, w);
   buildWire(w);
   refreshPickLists();
@@ -1388,10 +1392,9 @@ function showHighlight(board, hole) {
 }
 
 // =================================================================== current flow
-// Every wire that carries current glows and shows bright pulses running along it,
-// in the direction the current moves; soft orbs ride along the same path.
+// Every wire that carries current glows, with beads running along it in the direction
+// the current moves. flow.js keeps the beads in step from one wire to the next.
 const MAX_DOTS = 4000;
-const FLOW_GAP = 6;                    // world units between the beads that show current
 const FLOW_COLOR = new THREE.Color(0xffb43c);
 
 const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffc928, toneMapped: false }), MAX_DOTS);
@@ -1402,35 +1405,38 @@ const beadAt = new THREE.Matrix4();
 scene.add(beads);
 
 let flowPrev = 0;
-function updateFlow(time) {
+function updateFlow(time, settle = false) {
   const dt = Math.min(0.08, Math.max(0, time - flowPrev));
   flowPrev = time;
-  let n = 0;
+  const items = [];
   for (const w of wires.values()) {
     const I = showFlow && netResult ? (netResult.current.get('w' + w.id) ?? 0) : 0;
     const A = Math.abs(I);
     const live = A > 0.0002;
     const sel = (selected?.kind === 'wire' && selected.id === w.id) || inGroup('wire', w.id);
+    // with the display switched off the beads go at once; a circuit that stops lets them fade
+    if (!showFlow) w.flow.level = 0;
+    items.push({ w, flow: w.flow, amps: I, speed: live ? Math.min(16, 1.6 + 2.4 * Math.log10(1 + A * 1000)) : 0 });
     if (live) {
       const energy = 1 + 3.2 * Math.log10(1 + A * 1000);          // quietly small for µA, strong for amps
-      const speed = Math.min(16, 1.6 + 2.4 * Math.log10(1 + A * 1000));
       const pulse = 0.85 + 0.15 * Math.sin(time * 5 + w.id * 1.7);
       w.mesh.material.emissive.copy(FLOW_COLOR);
       w.mesh.material.emissiveIntensity = Math.max(sel ? 0.5 : 0, Math.min(2.6, 0.55 + energy * 0.18) * pulse);
       w.flowOn = true;
-      if (w.curve) {
-        const count = Math.max(1, Math.round(w.length / FLOW_GAP));
-        w.flowOffset = (w.flowOffset + Math.sign(I) * speed * dt / w.length) % 1;      // carried on from the last frame, so a changing current never makes the beads jump
-        for (let k = 0; k < count && n < MAX_DOTS; k++) {
-          const s = (w.flowOffset + k / count + 1) % 1;
-          const p = w.curve.getPointAt(s);
-          beads.setMatrixAt(n++, beadAt.makeTranslation(p.x, p.y, p.z));
-        }
-      }
     } else if (w.flowOn) {
       w.flowOn = false;
       w.mesh.material.emissive.set(w.color);
       w.mesh.material.emissiveIntensity = sel ? 0.5 : 0;
+    }
+  }
+  stepFlows(items, dt, settle);
+  let n = 0;
+  for (const { w, flow } of items) {
+    if (!flow.level || !w.curve) continue;
+    const count = beadCount(w.length);
+    for (let k = 0; k < count && n < MAX_DOTS; k++) {
+      const s = (k + flow.phase) / count, size = beadSize(flow, s, w.length, count);
+      if (size > 0.01) beads.setMatrixAt(n++, beadAt.makeScale(size, size, size).setPosition(w.curve.getPointAt(s)));
     }
   }
   beads.count = n;
@@ -3738,6 +3744,8 @@ el.addEventListener('pointerdown', e => {
   if (extraFinger(e)) { if (!jointDrag) dropPress(); return; }
   freeCamera();
   aim(e);
+  const box = el.getBoundingClientRect();
+  turnFromTop = e.pointerType !== 'touch' && e.clientY < box.top + box.height / 2;
   // Alt with the left button turns the view too, for touchpads that have no wheel to hold
   const turning = e.altKey && e.button === 0 && e.pointerType !== 'touch';
   controls.mouseButtons.LEFT = turning ? controls.mouseButtons.MIDDLE : null;
@@ -4988,7 +4996,7 @@ function snapshotGalleryState(state) {
         p.bodyMat.emissiveIntensity = p.heat * (0.6 + 0.3 * Math.sin(time * 6));
       }
     }
-    updateFlow(time);
+    updateFlow(time, true);
     composer.render();
     return renderer.domElement.toDataURL('image/webp', 0.82);
   }).catch(err => {
