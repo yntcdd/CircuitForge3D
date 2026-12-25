@@ -136,6 +136,8 @@ export function createAnimate({ parts, wires, camera, controls, canvas, render, 
   $('animate-replay').onclick = () => { stopVideo(false); replay(); };
   $('animate-video').onclick = startVideo;
   $('animate-picture').onclick = () => { wantPicture = true; };
+  // a phone turned on its side gets the whole circuit back in the picture
+  window.addEventListener('resize', () => { if (on) { settle(); frame(); pose(); } });
   // a hidden page draws nothing, so a video would freeze: say so instead of saving a broken one
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && rec) { stopVideo(false); toast('The recording stopped because you left this tab. Keep it open while it records.', 'warn', 8000); }

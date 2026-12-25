@@ -398,6 +398,8 @@ body:has(#guide:not(.hidden)):not(.guide-lost) #wire-bar { display: none; }
 /* the Animate screen: only the circuit and one row of buttons */
 body.animating > *:not(#viewport):not(#animate-bar):not(#toasts):not(script) { display: none !important; }
 body.animating .labels { display: none; }
+/* messages go to the top here, so they never cover the buttons */
+body.animating #toasts { top: 20px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); align-items: center; }
 #animate-bar { position: fixed; z-index: 30; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px); padding: 10px; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; box-shadow: 0 8px 24px rgba(23, 25, 27, .16); }
 #animate-bar[hidden] { display: none; }
 #animate-bar button { height: 42px; padding: 0 16px; font: 600 14px/1 inherit; font-family: inherit; color: #17191b; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; cursor: pointer; }
