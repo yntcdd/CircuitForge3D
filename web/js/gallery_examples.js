@@ -14,6 +14,11 @@ const PIN_OFFSETS = {
   pushbutton: { '1a': [-1, 1.5], '1b': [-1, -1.5], '2a': [1, 1.5], '2b': [1, -1.5] },
   pot: { end1: [-1, 1], wiper: [0, 1], end2: [1, 1] },
   buzzer: { pos: [1.5, 0], neg: [-1.5, 0] },
+  ldr: { p1: [-1, 0], p2: [1, 0] },
+  thermistor: { p1: [-1, 0], p2: [1, 0] },
+  pir: { vcc: [-1, 0], gnd: [0, 0], out: [1, 0] },
+  rgbled: { r: [0.5, 0], g: [-1.5, 0], b: [1.5, 0], k: [-0.5, 0] },
+  sevenseg: { a: [1, -3.5] },
 };
 const rotOffset = ([x, z], rot) => {
   const r = ((rot % 4) + 4) % 4;
@@ -35,7 +40,10 @@ function makeState({ board, boardProps = {}, parts, wires }) {
     ...parts,
   ];
   const byId = new Map(allParts.map(p => [p.id, p]));
-  const endpoint = (partId, pin) => {
+  // a wire end is [part, pin], or the name of a breadboard hole: 'j12', or 'Fp13' / 'Fn13' on the + / − rail
+  const endpoint = end => {
+    if (typeof end === 'string') return { kind: 'hole', board: 1, hole: end };
+    const [partId, pin] = end;
     const p = byId.get(partId);
     const offsets = p && PIN_OFFSETS[p.type];
     if (!offsets) return { kind: 'pin', part: partId, pin };
@@ -51,7 +59,7 @@ function makeState({ board, boardProps = {}, parts, wires }) {
     parts: allParts,
     wires: wires.map((w, i) => ({
       id: 10 + i,
-      a: endpoint(...w.a), b: endpoint(...w.b), color: w.color,
+      a: endpoint(w.a), b: endpoint(w.b), color: w.color,
       ...(w.joints ? { joints: w.joints } : {}),
     })),
   };
@@ -176,7 +184,164 @@ void loop() {
 }
 `;
 
-const BUILT_AT = Date.UTC(2026, 11, 19, 18, 0, 0);
+const SKETCH_CHASER = `// Light five LEDs one after another, there and back.
+const int FIRST = 3;
+const int LAST = 7;
+const int WAIT = 120;   // make this smaller to go faster
+
+void setup() {
+  for (int pin = FIRST; pin <= LAST; pin++) {
+    pinMode(pin, OUTPUT);
+  }
+}
+
+void flash(int pin) {
+  digitalWrite(pin, HIGH);
+  delay(WAIT);
+  digitalWrite(pin, LOW);
+}
+
+void loop() {
+  for (int pin = FIRST; pin <= LAST; pin++) {
+    flash(pin);
+  }
+  for (int pin = LAST - 1; pin > FIRST; pin--) {
+    flash(pin);
+  }
+}
+`;
+
+const SKETCH_NIGHT = `// Turn the LED on D9 on when the room gets dark.
+const int SENSOR = A0;
+const int LED = 9;
+const int DARK = 300;   // below this reading counts as dark
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int light = analogRead(SENSOR);   // brighter room, bigger number
+  if (light < DARK) {
+    digitalWrite(LED, HIGH);
+  } else {
+    digitalWrite(LED, LOW);
+  }
+  Serial.print("Light = ");
+  Serial.println(light);
+  delay(200);
+}
+`;
+
+const SKETCH_TEMP = `// Blue LED while it is normal, red LED when it gets hot.
+const int SENSOR = A0;
+const int BLUE = 9;
+const int RED = 10;
+const int HOT = 600;    // about 35 degrees C with this thermistor
+
+void setup() {
+  pinMode(BLUE, OUTPUT);
+  pinMode(RED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int heat = analogRead(SENSOR);    // hotter, bigger number
+  if (heat > HOT) {
+    digitalWrite(RED, HIGH);
+    digitalWrite(BLUE, LOW);
+  } else {
+    digitalWrite(RED, LOW);
+    digitalWrite(BLUE, HIGH);
+  }
+  Serial.print("Reading = ");
+  Serial.println(heat);
+  delay(200);
+}
+`;
+
+const SKETCH_MOTION = `// Flash and beep while the motion sensor sees something.
+const int SENSOR = 2;
+const int BUZZER = 8;
+const int LED = 13;
+
+void setup() {
+  pinMode(SENSOR, INPUT);
+  pinMode(BUZZER, OUTPUT);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(SENSOR) == HIGH) {
+    digitalWrite(LED, HIGH);
+    tone(BUZZER, 880);
+    delay(200);
+    digitalWrite(LED, LOW);
+    noTone(BUZZER);
+    delay(200);
+  }
+  delay(20);
+}
+`;
+
+const SKETCH_RGB = `// Mix red, green and blue light into new colours.
+const int RED = 9;
+const int GREEN = 10;
+const int BLUE = 11;
+
+void setup() {
+  pinMode(RED, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+  pinMode(BLUE, OUTPUT);
+}
+
+void show(int r, int g, int b) {
+  analogWrite(RED, r);      // 0 is off, 255 is full
+  analogWrite(GREEN, g);
+  analogWrite(BLUE, b);
+  delay(700);
+}
+
+void loop() {
+  show(255, 0, 0);          // red
+  show(255, 255, 0);        // yellow
+  show(0, 255, 0);          // green
+  show(0, 255, 255);        // cyan
+  show(0, 0, 255);          // blue
+  show(255, 0, 255);        // magenta
+  show(255, 255, 255);      // white
+}
+`;
+
+const SKETCH_DIGITS = `// Count from 0 to 9 on a 7-segment display.
+// Segments a to g are on pins 2 to 8.
+const int FIRST_PIN = 2;
+
+// one number per digit: bit 0 is segment a, bit 6 is segment g
+const int DIGITS[] = { 63, 6, 91, 79, 102, 109, 125, 7, 127, 111 };
+
+void setup() {
+  for (int i = 0; i < 7; i++) {
+    pinMode(FIRST_PIN + i, OUTPUT);
+  }
+}
+
+void show(int digit) {
+  for (int i = 0; i < 7; i++) {
+    digitalWrite(FIRST_PIN + i, bitRead(DIGITS[digit], i));
+  }
+}
+
+void loop() {
+  for (int digit = 0; digit <= 9; digit++) {
+    show(digit);
+    delay(800);
+  }
+}
+`;
+
+const BUILT_AT = Date.UTC(2026, 11, 19, 18, 0, 0), ADDED_AT = Date.UTC(2026, 11, 25, 0, 0, 0);
 
 function example({ id, title, description, category, board, boardProps, parts, wires, publishedAt }) {
   const state = makeState({ board, boardProps, parts, wires });
@@ -318,6 +483,170 @@ export const GALLERY_EXAMPLES = [
       { a: [4, 'cathode'], b: [2, 'gnd'], color: DARK },
     ],
     publishedAt: BUILT_AT - 5 * 3600000,
+  }),
+  example({
+    id: 'arduino-chaser',
+    title: 'Arduino LED chaser',
+    description: 'Five LEDs on D3 to D7 light one after another, there and back. The sketch walks through the pins with two for loops, so changing one number changes the speed.',
+    category: 'Beginner',
+    board: { type: 'arduino', x: -6, z: -22, rot: 0 },
+    boardProps: { sketch: SKETCH_CHASER },
+    parts: [
+      mount(3, 'resistor', 10, 'h', 0, { ohms: 330 }),
+      mount(4, 'led', 14, 'g', 2, { color: 'red' }),
+      mount(5, 'resistor', 19, 'h', 0, { ohms: 330 }),
+      mount(6, 'led', 23, 'g', 2, { color: 'yellow' }),
+      mount(7, 'resistor', 28, 'h', 0, { ohms: 330 }),
+      mount(8, 'led', 32, 'g', 2, { color: 'green' }),
+      mount(9, 'resistor', 37, 'h', 0, { ohms: 330 }),
+      mount(10, 'led', 41, 'g', 2, { color: 'yellow' }),
+      mount(11, 'resistor', 46, 'h', 0, { ohms: 330 }),
+      mount(12, 'led', 50, 'g', 2, { color: 'red' }),
+    ],
+    wires: [
+      { a: [2, 'gnd'], b: 'Fn8', color: DARK },
+      { a: [2, 'd3'], b: 'j10', color: RED },
+      { a: 'j15', b: 'Fn15', color: DARK },
+      { a: [2, 'd4'], b: 'j19', color: ORANGE },
+      { a: 'j24', b: 'Fn25', color: DARK },
+      { a: [2, 'd5'], b: 'j28', color: GREEN },
+      { a: 'j33', b: 'Fn33', color: DARK },
+      { a: [2, 'd6'], b: 'j37', color: ORANGE },
+      { a: 'j42', b: 'Fn43', color: DARK },
+      { a: [2, 'd7'], b: 'j46', color: RED },
+      { a: 'j51', b: 'Fn51', color: DARK },
+    ],
+    publishedAt: ADDED_AT - 0 * 3600000,
+  }),
+  example({
+    id: 'arduino-night-light',
+    title: 'Arduino night light',
+    description: 'A photoresistor on A0 tells the sketch how bright the room is. In the dark the LED on D9 turns on. Select the photoresistor and slide the light up to see it switch off.',
+    category: 'Beginner',
+    board: { type: 'arduino', x: -6, z: -22, rot: 0 },
+    boardProps: { sketch: SKETCH_NIGHT },
+    parts: [
+      mount(3, 'ldr', 12, 'h', 0, { light: 20 }),
+      mount(4, 'resistor', 14, 'g', 0, { ohms: 10000 }),
+      mount(5, 'resistor', 30, 'h', 0, { ohms: 330 }),
+      mount(6, 'led', 34, 'g', 2, { color: 'yellow' }),
+    ],
+    wires: [
+      { a: [2, 'gnd'], b: 'Fn8', color: DARK },
+      { a: [2, '5v'], b: 'Fp7', color: RED },
+      { a: 'Fp13', b: 'j12', color: RED },
+      { a: 'j14', b: [2, 'a0'], color: ORANGE },
+      { a: 'j18', b: 'Fn19', color: DARK },
+      { a: [2, 'd9'], b: 'j30', color: BLUE },
+      { a: 'j35', b: 'Fn35', color: DARK },
+    ],
+    publishedAt: ADDED_AT - 1 * 3600000,
+  }),
+  example({
+    id: 'arduino-temperature',
+    title: 'Arduino temperature warning',
+    description: 'A thermistor on A0 changes with heat. The blue LED means normal and the red one means hot. Select the thermistor and raise the temperature past about 35 °C.',
+    category: 'Intermediate',
+    board: { type: 'arduino', x: -6, z: -22, rot: 0 },
+    boardProps: { sketch: SKETCH_TEMP },
+    parts: [
+      mount(3, 'thermistor', 12, 'h', 0, { temp: 25 }),
+      mount(4, 'resistor', 14, 'g', 0, { ohms: 10000 }),
+      mount(5, 'resistor', 30, 'h', 0, { ohms: 330 }),
+      mount(6, 'led', 34, 'g', 2, { color: 'blue' }),
+      mount(7, 'resistor', 42, 'h', 0, { ohms: 330 }),
+      mount(8, 'led', 46, 'g', 2, { color: 'red' }),
+    ],
+    wires: [
+      { a: [2, 'gnd'], b: 'Fn8', color: DARK },
+      { a: [2, '5v'], b: 'Fp7', color: RED },
+      { a: 'Fp13', b: 'j12', color: RED },
+      { a: 'j14', b: [2, 'a0'], color: ORANGE },
+      { a: 'j18', b: 'Fn19', color: DARK },
+      { a: [2, 'd9'], b: 'j30', color: BLUE },
+      { a: 'j35', b: 'Fn35', color: DARK },
+      { a: [2, 'd10'], b: 'j42', color: RED },
+      { a: 'j47', b: 'Fn47', color: DARK },
+    ],
+    publishedAt: ADDED_AT - 2 * 3600000,
+  }),
+  example({
+    id: 'arduino-motion-alarm',
+    title: 'Arduino motion alarm',
+    description: 'A PIR motion sensor on D2 watches the room. When it sees motion, the LED on D13 flashes and the buzzer on D8 beeps. Select the sensor to switch motion on and off.',
+    category: 'Intermediate',
+    board: { type: 'arduino', x: -6, z: -22, rot: 0 },
+    boardProps: { sketch: SKETCH_MOTION },
+    parts: [
+      mount(3, 'pir', 14, 'h', 0, { motion: false }),
+      mount(4, 'resistor', 28, 'h', 0, { ohms: 330 }),
+      mount(5, 'led', 32, 'g', 2, { color: 'red' }),
+      mount(6, 'buzzer', 44, 'g', 2, {}),
+    ],
+    wires: [
+      { a: [2, 'gnd'], b: 'Fn8', color: DARK },
+      { a: [2, '5v'], b: 'Fp7', color: RED },
+      { a: 'Fp14', b: 'j14', color: RED },
+      { a: 'j15', b: 'Fn15', color: DARK },
+      { a: 'j16', b: [2, 'd2'], color: GREEN },
+      { a: [2, 'd13'], b: 'j28', color: ORANGE },
+      { a: 'j33', b: 'Fn33', color: DARK },
+      { a: [2, 'd8'], b: 'j44', color: BLUE },
+      { a: 'j47', b: 'Fn47', color: DARK },
+    ],
+    publishedAt: ADDED_AT - 3 * 3600000,
+  }),
+  example({
+    id: 'arduino-rgb-mixer',
+    title: 'Arduino RGB colour mixer',
+    description: 'One RGB LED, three resistors and three PWM pins. The sketch steps through red, yellow, green, cyan, blue, magenta and white by mixing the three colours.',
+    category: 'Intermediate',
+    board: { type: 'arduino', x: -6, z: -22, rot: 0 },
+    boardProps: { sketch: SKETCH_RGB },
+    parts: [
+      mount(3, 'rgbled', 32, 'g', 0, {}),
+      mount(4, 'resistor', 32, 'd', 1, { ohms: 330 }),
+      mount(5, 'resistor', 26, 'h', 0, { ohms: 330 }),
+      mount(6, 'resistor', 37, 'h', 2, { ohms: 330 }),
+    ],
+    wires: [
+      { a: [2, 'gnd'], b: 'Fn8', color: DARK },
+      { a: [2, 'd9'], b: 'a32', color: RED },
+      { a: [2, 'd10'], b: 'j26', color: GREEN },
+      { a: [2, 'd11'], b: 'j37', color: BLUE },
+      { a: 'j31', b: 'Fn31', color: DARK },
+    ],
+    publishedAt: ADDED_AT - 4 * 3600000,
+  }),
+  example({
+    id: 'arduino-digit-counter',
+    title: 'Arduino digit counter',
+    description: 'A 7-segment display counts from 0 to 9 and starts again. Each segment has its own resistor and pin, D2 to D8, and one number per digit says which segments to light.',
+    category: 'Digital Logic',
+    board: { type: 'arduino', x: -6, z: -22, rot: 0 },
+    boardProps: { sketch: SKETCH_DIGITS },
+    parts: [
+      mount(3, 'sevenseg', 31, 'h', 0, { common: 'cathode', color: 'red' }),
+      mount(4, 'resistor', 35, 'j', 2, { ohms: 330 }),   // segment a
+      mount(5, 'resistor', 36, 'i', 2, { ohms: 330 }),   // segment b
+      mount(6, 'resistor', 35, 'a', 2, { ohms: 330 }),   // segment c
+      mount(7, 'resistor', 25, 'a', 0, { ohms: 330 }),   // segment d
+      mount(8, 'resistor', 24, 'b', 0, { ohms: 330 }),   // segment e
+      mount(9, 'resistor', 25, 'j', 0, { ohms: 330 }),   // segment f
+      mount(10, 'resistor', 24, 'i', 0, { ohms: 330 }),   // segment g
+    ],
+    wires: [
+      { a: [2, 'gnd'], b: 'Fn8', color: DARK },
+      { a: 'j30', b: 'Fn31', color: DARK },
+      { a: [2, 'd2'], b: 'f35', color: RED },
+      { a: [2, 'd3'], b: 'f36', color: ORANGE },
+      { a: [2, 'd4'], b: 'e35', color: GREEN },
+      { a: [2, 'd5'], b: 'e25', color: BLUE },
+      { a: [2, 'd6'], b: 'e24', color: RED },
+      { a: [2, 'd7'], b: 'f25', color: ORANGE },
+      { a: [2, 'd8'], b: 'f24', color: GREEN },
+    ],
+    publishedAt: ADDED_AT - 5 * 3600000,
   }),
 ];
 

@@ -63,9 +63,11 @@ const openHref = c => (c.builtin ? `app.html?example=${encodeURIComponent(c.id)}
 const dotted = (...bits) => bits.filter(Boolean).flatMap((b, i) => i ? [' · ', b] : [b]);
 const byline = c => dotted(c.builtin ? 'Arduino example' : `by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt));
 
+const isArduino = c => c.builtin || /arduino/i.test(`${c.title} ${c.description ?? ''}`);
+
 function visible() {
   const q = searchEl.value.trim().toLowerCase();
-  const list = all.filter(c => (category === 'All' || c.category === category)
+  const list = all.filter(c => (category === 'All' || c.category === category || (category === 'Arduino' && isArduino(c)))
     && (!q || `${c.title} ${c.description ?? ''} ${c.ownerName ?? ''} ${authorOf(c)} ${c.builtin ? 'arduino example sketch' : ''}`.toLowerCase().includes(q)));
   if (sortEl.value === 'popular') list.sort((a, b) => likeCountOf(b) - likeCountOf(a) || b.publishedAt - a.publishedAt);
   else if (sortEl.value === 'trending') list.sort((a, b) => (b.builtin ? 0 : trend(b)) - (a.builtin ? 0 : trend(a)) || b.publishedAt - a.publishedAt);
@@ -82,7 +84,7 @@ function drawAccount() {
 }
 
 function drawCategories() {
-  catsEl.replaceChildren(...['All', ...GALLERY_CATEGORIES].map(c => h('button', {
+  catsEl.replaceChildren(...['All', 'Arduino', ...GALLERY_CATEGORIES].map(c => h('button', {
     type: 'button', class: `tab${c === category ? ' sel' : ''}`,
     onclick: () => { category = c; drawCategories(); draw(); },
   }, c)));

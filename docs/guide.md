@@ -172,7 +172,7 @@ When you sign in, circuits saved in the browser can be copied to the account wit
 
 ![The Import a circuit window](screenshots/import-circuit.png)
 
-**Settings → Import a circuit** brings in a circuit from the gallery, this browser, your online circuits or a `.json` file and places it in free space beside the open one. Nothing already on the table moves or changes, and one **Undo** takes it out again. (**Open** still replaces the table with a file.)
+**Settings → Import a circuit** brings in a circuit from the gallery, this browser, your online circuits or a `.json` file and places it in free space beside the open one. The **Arduino** tab has twelve ready-made Arduino circuits with their sketches: import one, then press **Arduino code** to run it. Nothing already on the table moves or changes, and one **Undo** takes it out again. (**Open** still replaces the table with a file.)
 
 ### Shared with me
 
