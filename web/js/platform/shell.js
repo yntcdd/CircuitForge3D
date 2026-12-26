@@ -38,7 +38,7 @@ export function createShell(app, session) {
     const items = [];
     if (info.user) {
       const name = info.profile?.displayName || info.user.displayName || 'Signed in';
-      items.push(h('div', { class: 'menu-head' },
+      items.push(h('a', { class: 'menu-head', href: 'profile.html', title: 'Open my profile' },
         avatar(name, info.profile?.photoURL || info.user.photoURL),
         h('div', {}, h('b', {}, name), h('span', {}, info.user.email || `@${info.profile?.username ?? ''}`))));
       items.push(h('a', { class: 'menu-link', href: 'profile.html' }, 'My profile'));

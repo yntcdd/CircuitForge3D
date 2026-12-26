@@ -188,7 +188,7 @@ Everyone editing sees each other's changes as they happen, and the avatars in th
 
 ### Your profile
 
-A new account gets a made-up name such as **CoolLizard**; press **New name** for another or type your own. [`web/profile.html`](../web/profile.html) shows your name, your join date and every circuit you have made, online and in this browser. Other people see only the circuits you published. Open someone's profile from their name in the gallery or their icon in a shared circuit.
+A new account gets a made-up name such as **CoolLizard**; press **New name** for another or type your own. [`web/profile.html`](../web/profile.html) shows your name, your join date and every circuit you have made, online and in this browser. Other people see only the circuits you published. Open someone's profile from their name in the gallery or their icon in a shared circuit; hovering over the icon shows their newest public circuits.
 
 ### Circuit gallery
 
