@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Pin 9V",
  "9V Battery: + terminal": "Pin 9V: cực +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Nguồn để bàn cho điện áp ổn định. Chip logic (74xx) cần [#]. Cọc đỏ là [#], cọc đen là [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Tụ điện tích điện. Khi đã nạp, không có dòng một chiều (DC) ổn định chạy qua nó, nên trình mô phỏng này hiển thị nó sau khi nạp. Vạch sọc đánh dấu chân [#].",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Tụ điện tích điện. Nó nạp và xả qua các linh kiện xung quanh, chậm hơn khi tụ hoặc điện trở lớn hơn. Vạch sọc đánh dấu chân [#].",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Nguồn dòng đẩy [#] ra khỏi cọc [#] của nó bất kể đấu gì, và tăng hoặc giảm điện áp để làm vậy. Nó cần một vòng kín quay về [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Diode chỉ cho dòng chạy từ [#] sang [#] (đầu có vạch bạc), như một van một chiều.",
  "a hole or leg, then another → wire": "một lỗ hoặc chân, rồi một cái nữa → dây",

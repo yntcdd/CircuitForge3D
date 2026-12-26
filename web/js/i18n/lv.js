@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9 V baterija",
  "9V Battery: + terminal": "9 V baterija: + spaile",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Laboratorijas barošanas avots dod vienmērīgu spriegumu. Loģikas mikroshēmām (74xx) vajag [#]. Sarkanais kontakts ir [#], melnais kontakts ir [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondensators uzglabā lādiņu. Kad tas ir uzlādēts, caur to neplūst vienmērīga (DC) strāva, tāpēc šis simulators to parāda pēc uzlādes. Svītra iezīmē [#] kāju.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondensators uzglabā lādiņu. Tas uzlādējas un izlādējas caur apkārtējām detaļām, ar lielāku kondensatoru vai rezistoru lēnāk. Svītra iezīmē [#] kāju.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Strāvas avots izspiež [#] no sava [#] kontakta neatkarīgi no tā, kas ir pievienots, un tāpēc paaugstina vai pazemina spriegumu. Tam vajag pilnu cilpu atpakaļ uz [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Diode ļauj strāvai plūst tikai no [#] uz [#] (gals ar sudraba svītru), kā vienvirziena vārsts.",
  "a hole or leg, then another → wire": "caurums vai kāja, tad vēl viens → vads",

@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Pile 9 V",
  "9V Battery: + terminal": "Pile 9 V : borne +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Une alimentation de labo donne une tension stable. Les puces logiques (74xx) ont besoin de [#]. La borne rouge est [#], la borne noire est [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Un condensateur stocke des charges. Une fois chargé, aucun courant continu (DC) ne le traverse, donc ce simulateur le montre une fois chargé. La bande marque la patte [#].",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Un condensateur stocke des charges. Il se remplit et se vide à travers les composants qui l’entourent, plus lentement si le condensateur ou la résistance est plus grand. La bande marque la patte [#].",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Une source de courant pousse le [#] hors de sa borne [#] quoi qu'il soit connecté, et ajuste sa tension pour cela. Il lui faut une boucle complète jusqu'à [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Une diode ne laisse passer le courant que de la [#] vers la [#] (l'extrémité avec la bague argentée), comme un clapet anti-retour.",
  "a hole or leg, then another → wire": "un trou ou une patte, puis un autre → fil",

@@ -290,7 +290,7 @@ const LESSONS = [
     id: 'timer555', module: 'Module 3 · Chips, motion and code', minutes: 10,
     title: 'The 555 timer IC',
     subtitle: 'A small chip that turns its output on and off at the right moment.',
-    parts: [{ name: '5 V power supply', img: 'supply' }, { name: 'Slide switch', img: 'switch' }, { name: '555 timer IC', img: 'timer555' }, { name: '330 Ω resistor', img: 'resistor' }, { name: 'Red LED', img: 'led' }],
+    parts: [{ name: 'Breadboard', img: 'breadboard' }, { name: '5 V power supply', img: 'supply' }, { name: 'Slide switch', img: 'switch' }, { name: '555 timer IC', img: 'timer555' }, { name: '330 Ω resistor', img: 'resistor' }, { name: 'Red LED', img: 'led' }],
     intro: 'The 555 timer has been around since 1972 and is still used in blinking lights, alarms and toys. It has one output that is either on or off. Other pins decide when it changes.',
     sections: [
       { h: 'The five pins you will use', p: 'Pin 8 (VCC) is power and pin 1 (GND) is ground. Pin 4 (RESET) must stay at + or the chip switches off. Pin 2 (TRIGGER) is the pin the chip watches. Pin 3 (OUTPUT) is the result: on or off.' },
@@ -301,10 +301,11 @@ const LESSONS = [
       tutorial: 'course-555', label: 'Meet the 555 timer',
       brief: 'Control a 555 chip with a switch and see its output on an LED.',
       steps: [
-        'Place the power supply, the slide switch, the 555 chip, the resistor and the LED.',
+        'Place the breadboard with the power supply beside it. Put the 555 chip across the middle gap, then add the switch, the resistor and the LED.',
+        'Connect the supply to the + and − rails, and join the front + rail to the back one.',
         'Give the chip power: pin 8 to +, pin 1 to −, and pin 4 (RESET) to + so it stays awake.',
         'Wire the switch: left leg to −, right leg to +, and the middle leg to pin 2 (TRIGGER).',
-        'Wire pin 3 (OUTPUT) to the resistor, the resistor to the LED’s + leg, and the LED’s − leg to −.',
+        'Wire pin 3 (OUTPUT) to the resistor and the LED’s − leg to −. The resistor and the LED’s + leg share a column, so they are already joined.',
         'Press Simulate and click the switch. Trigger low: LED on. Trigger high: LED off.',
       ],
     },

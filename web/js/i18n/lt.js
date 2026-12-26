@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V baterija",
  "9V Battery: + terminal": "9V baterija: + gnybtas",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Stalinis šaltinis duoda pastovią įtampą. Loginiams lustams (74xx) reikia [#]. Raudonas gnybtas yra [#], juodas gnybtas yra [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondensatorius kaupia krūvį. Kai jis įkrautas, per jį neteka pastovi (DC) srovė, todėl šis simuliatorius rodo jį po įkrovimo. Juosta žymi [#] kojelę.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondensatorius kaupia krūvį. Jis įsikrauna ir išsikrauna per aplinkines dalis, su didesniu kondensatoriumi ar rezistoriumi lėčiau. Juosta žymi [#] kojelę.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Srovės šaltinis stumia [#] iš savo [#] gnybto, kad ir kas prijungta, ir tam pakelia ar nuleidžia savo įtampą. Jam reikia uždaros grandinės atgal į [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Diodas leidžia srovei tekėti tik iš [#] į [#] (galas su sidabrine juosta), kaip vienkryptis vožtuvas.",
  "a hole or leg, then another → wire": "vieną angą ar kojelę, tada kitą → laidas",

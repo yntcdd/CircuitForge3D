@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V 電池",
  "9V Battery: + terminal": "9V 電池: + 端子",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "安定化電源は一定の電圧を供給します。ロジック IC（74xx）には [#] が必要です。赤い端子は [#]、黒い端子は [#]。",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "コンデンサは電荷を蓄えます。充電後は定常（DC）電流が流れないため、このシミュレーターでは充電後の状態を表示します。ストライプは [#] 側の足の印です。",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "コンデンサは電荷を蓄えます。周りの部品を通して充電と放電をし、コンデンサや抵抗が大きいほどゆっくりになります。ストライプは [#] 側の足の印です。",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "電流源は接続に関係なく [#] を [#] 端子から流し、そのために電圧を上下させます。[#] へ戻る閉回路が必要です。",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "ダイオードは [#] から [#]（銀色の帯がある側）へだけ電流を流します。一方弁のようなものです。",
  "a hole or leg, then another → wire": "穴か足、次にもう一つ → 配線",

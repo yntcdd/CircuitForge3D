@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V baterija",
  "9V Battery: + terminal": "9V baterija: + pol",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Laboratorijski vir daje stalno napetost. Logični čipi (74xx) potrebujejo [#]. Rdeča sponka je [#], črna sponka je [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondenzator shranjuje naboj. Ko se napolni, skozenj ne teče enakomeren (DC) tok, zato ga ta simulator pokaže po polnjenju. Črta označuje [#] nožico.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondenzator shranjuje naboj. Polni in prazni se skozi dele okoli sebe, z večjim kondenzatorjem ali uporom počasneje. Črta označuje [#] nožico.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Tokovni vir potiska [#] iz svojega [#] pola ne glede na to, kaj je priključeno, in zato zviša ali zniža svojo napetost. Potrebuje sklenjeno zanko nazaj do [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Dioda spusti tok samo od [#] proti [#] (konec s srebrno črto), kot enosmerni ventil.",
  "a hole or leg, then another → wire": "luknjo ali nožico, nato še drugo → žica",

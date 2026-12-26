@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Bateria 9V",
  "9V Battery: + terminal": "Bateria 9V: zacisk +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Zasilacz laboratoryjny daje stałe napięcie. Układy logiczne (74xx) potrzebują [#]. Czerwony zacisk to [#], czarny to [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondensator gromadzi ładunek. Gdy jest naładowany, nie płynie przez niego prąd stały (DC), więc ten symulator pokazuje go po naładowaniu. Pasek oznacza [#] nóżkę.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondensator gromadzi ładunek. Ładuje się i rozładowuje przez elementy wokół niego, wolniej przy większym kondensatorze lub rezystorze. Pasek oznacza [#] nóżkę.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Źródło prądowe wypycha [#] ze swojego zacisku [#], niezależnie od tego, co jest podłączone, i podnosi lub obniża napięcie, aby to zrobić. Potrzebuje pełnej pętli z powrotem do [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Dioda przepuszcza prąd tylko od [#] do [#] (końca ze srebrnym paskiem), jak zawór jednokierunkowy.",
  "a hole or leg, then another → wire": "otwór lub nóżkę, potem kolejny → przewód",

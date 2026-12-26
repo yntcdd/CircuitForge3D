@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V-Batterie",
  "9V Battery: + terminal": "9V-Batterie: + Pol",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Ein Labornetzteil liefert eine stabile Spannung. Logikchips (74xx) brauchen [#]. Die rote Buchse ist [#], die schwarze ist [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Ein Kondensator speichert Ladung. Ist er geladen, fließt kein Gleichstrom (DC) mehr durch ihn, deshalb zeigt dieser Simulator ihn nach dem Laden. Der Streifen markiert das [#] Bein.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Ein Kondensator speichert Ladung. Er lädt und entlädt sich über die Bauteile um ihn herum, bei größerem Kondensator oder Widerstand langsamer. Der Streifen markiert das [#] Bein.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Eine Stromquelle treibt den [#] aus ihrer [#] Buchse, egal was angeschlossen ist, und hebt oder senkt dazu ihre Spannung. Sie braucht einen geschlossenen Stromkreis zurück nach [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Eine Diode lässt Strom nur vom [#] zum [#] fließen (das Ende mit dem silbernen Ring), wie ein Einwegventil.",
  "a hole or leg, then another → wire": "ein Loch oder Bein, dann ein weiteres → Kabel",

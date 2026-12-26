@@ -230,7 +230,7 @@ The parts list has more than 90 parts, including sensors, displays, relays, regu
 | <img src="../web/assets/thumbs/dipswitch8.png" width="110" alt="Long switch box"> | **Long Switch Box** | The same in red, with eight switches. |
 | <img src="../web/assets/thumbs/pushbutton.png" width="110" alt="Pushbutton"> | **Pushbutton** | Hold the mouse down on it to press. |
 | <img src="../web/assets/thumbs/pot.png" width="110" alt="Potentiometer"> | **Potentiometer** | 1 kΩ, 10 kΩ or 100 kΩ. The 3D knob is only a picture of the setting — turn it with the **Knob** slider in the side panel. |
-| <img src="../web/assets/thumbs/capacitor.png" width="110" alt="Capacitor"> | **Capacitor** | 100 µF. Blocks steady current; shows its voltage and stored charge. |
+| <img src="../web/assets/thumbs/capacitor.png" width="110" alt="Capacitor"> | **Capacitor** | 100 µF. Fills and empties over time; shows its voltage and stored charge. |
 | <img src="../web/assets/thumbs/diode.png" width="110" alt="Diode"> | **Diode** | 1N4001: conducts one way above 0.7 V. |
 | <img src="../web/assets/thumbs/buzzer.png" width="110" alt="Buzzer"> | **Piezo Buzzer** | Beeps when current flows from + to −. |
 | <img src="../web/assets/thumbs/npn.png" width="110" alt="NPN transistor"> | **NPN Transistor** | 2N2222 style. A small base current switches a much bigger one. |
@@ -252,7 +252,7 @@ The simulator uses nodal analysis, the same core method real circuit simulators 
 - **Bench power supply:** set it to 3.3, 5, 6, 9, 12, 20 or 24 V (or any value from a diagram); the screen shows the voltage and current
 - **Current source:** pushes a set current (1 mA … 4 A) out of its + post and changes its own voltage to do it. It is added to the nodal equations as a current injected into a node — the textbook way.
 - **Diode (1N4001):** conducts one way above 0.7 V; burns out above 1 A
-- **Capacitor:** blocks steady (DC) current; the app shows its voltage and stored charge (Q = C × V) once charged
+- **Capacitor:** charges and discharges in real time through the parts around it (Q = C × V), so RC delays and 555 blinkers run by themselves. Blinking faster than about 8 times a second is shown as a steady average. A full capacitor blocks steady (DC) current
 - **Potentiometer:** two resistors that add up to its total value; the knob moves the middle (wiper) leg
 - **Pushbutton:** hold the mouse down on it to press; the legs on each side are joined inside
 - **Piezo buzzer:** about 200 Ω; beeps when current flows from + to −

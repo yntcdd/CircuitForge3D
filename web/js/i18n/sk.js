@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V batéria",
  "9V Battery: + terminal": "9V batéria: svorka +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Laboratórny zdroj dáva stále napätie. Logické obvody (74xx) potrebujú [#]. Červená svorka je [#], čierna je [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondenzátor uchováva náboj. Keď je nabitý, neprechádza ním ustálený (DC) prúd, takže tento simulátor ho zobrazí po nabití. Pásik označuje [#] nožičku.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondenzátor uchováva náboj. Nabíja sa a vybíja cez okolité súčiastky, s väčším kondenzátorom alebo rezistorom pomalšie. Pásik označuje [#] nožičku.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Zdroj prúdu tlačí [#] zo svojej [#] svorky bez ohľadu na to, čo je pripojené, a na to zvyšuje alebo znižuje svoje napätie. Potrebuje úplnú slučku späť do [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Dióda prepúšťa prúd len z [#] do [#] (koniec so strieborným pásikom), ako jednosmerný ventil.",
  "a hole or leg, then another → wire": "otvor alebo nožičku, potom ďalší → vodič",

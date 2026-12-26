@@ -51,7 +51,7 @@ export default {
  "9V Battery": "แบตเตอรี่ 9V",
  "9V Battery: + terminal": "แบตเตอรี่ 9V: ขั้ว +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "แหล่งจ่ายบนโต๊ะให้แรงดันคงที่ ชิปลอจิก (74xx) ต้องการ [#] ขั้วสีแดงคือ [#] ขั้วสีดำคือ [#]",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "ตัวเก็บประจุสะสมประจุ เมื่อชาร์จเต็มแล้วจะไม่มีกระแสตรง (DC) ไหลผ่าน โปรแกรมจำลองนี้จึงแสดงผลหลังชาร์จ แถบสีบอกขา [#]",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "ตัวเก็บประจุสะสมประจุ มันชาร์จและคายประจุผ่านชิ้นส่วนรอบตัว ยิ่งตัวเก็บประจุหรือตัวต้านทานใหญ่ก็ยิ่งช้า แถบสีบอกขา [#]",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "แหล่งจ่ายกระแสจะดัน [#] ออกทางขั้ว [#] ไม่ว่าต่ออะไรอยู่ และปรับแรงดันขึ้นหรือลงเพื่อทำเช่นนั้น ต้องมีวงจรครบกลับไปยัง [#]",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "ไดโอดให้กระแสไหลจาก [#] ไปยัง [#] เท่านั้น (ด้านที่มีแถบเงิน) เหมือนวาล์วทางเดียว",
  "a hole or leg, then another → wire": "รูหรือขา แล้วอีกจุด → สายไฟ",

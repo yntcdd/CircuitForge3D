@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V-batteri",
  "9V Battery: + terminal": "9V-batteri: + pol",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Ett bänkaggregat ger en stabil spänning. Logikchips (74xx) behöver [#]. Röd pol är [#], svart pol är [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "En kondensator lagrar laddning. När den är laddad flyter ingen jämn (DC) ström genom den, så den här simulatorn visar den efter laddning. Randen markerar [#] benet.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "En kondensator lagrar laddning. Den laddas och laddas ur genom delarna runt den, långsammare med en större kondensator eller resistor. Randen markerar [#] benet.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "En strömkälla trycker ut [#] ur sin [#] pol oavsett vad som är anslutet, och höjer eller sänker sin spänning för att göra det. Den behöver en sluten slinga tillbaka till [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "En diod låter ström flyta bara från [#] till [#] (änden med silverbandet), som en envägsventil.",
  "a hole or leg, then another → wire": "ett hål eller ben, sedan ett till → kabel",

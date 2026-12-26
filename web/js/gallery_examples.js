@@ -11,6 +11,7 @@ const ROW_Z = { a: 5.5, b: 4.5, c: 3.5, d: 2.5, e: 1.5, f: -1.5, g: -2.5, h: -3.
 const PIN_OFFSETS = {
   resistor: { p1: [-2, 0], p2: [2, 0] },
   led: { anode: [0.5, 0], cathode: [-0.5, 0] },
+  capacitor: { pos: [0.5, 0], neg: [-0.5, 0] },
   pushbutton: { '1a': [-1, 1.5], '1b': [-1, -1.5], '2a': [1, 1.5], '2b': [1, -1.5] },
   pot: { end1: [-1, 1], wiper: [0, 1], end2: [1, 1] },
   buzzer: { pos: [1.5, 0], neg: [-1.5, 0] },
@@ -366,6 +367,26 @@ function example({ id, title, description, category, board, boardProps, parts, w
   };
 }
 
+const WIRES_FLASHER = [
+  { a: [2, 'pos'], b: 'Fp1', color: RED },
+  { a: [2, 'neg'], b: 'Fn2', color: DARK },
+  { a: 'Fp4', b: 'Np4', color: RED },          // power to both sides of the board
+  { a: 'Fn5', b: 'Nn5', color: DARK },
+  { a: 'j29', b: 'Fp29', color: RED },         // pin 8, VCC
+  { a: 'a29', b: 'Nn29', color: DARK },        // pin 1, GND
+  { a: 'a32', b: 'Np32', color: RED },         // pin 4, RESET held high
+  { a: 'j26', b: 'Fp26', color: RED },
+  { a: 'g30', b: 'g34', color: ORANGE },       // pin 7, DISCHARGE
+  { a: 'j38', b: 'j31', color: BLUE },         // pin 6, THRESHOLD
+  { a: 'g31', b: 'b30', color: BLUE },         // joined to pin 2, TRIGGER
+  { a: 'a30', b: 'a25', color: BLUE },         // and to the top of the capacitor
+  { a: 'a24', b: 'Nn23', color: DARK },
+  { a: 'b31', b: 'b38', color: GREEN },        // pin 3, OUTPUT, to the red LED
+  { a: 'a43', b: 'Nn43', color: DARK },
+  { a: 'd31', b: 'j47', color: GREEN },        // and to the blue LED, which lights when the output is low
+  { a: 'Fp52', b: 'j52', color: RED },
+];
+
 export const GALLERY_EXAMPLES = [
   example({
     id: 'arduino-blink',
@@ -681,6 +702,25 @@ export const GALLERY_EXAMPLES = [
       { a: 'Fp50', b: 'j50', color: RED },
     ],
     publishedAt: Date.UTC(2026, 11, 26, 0, 0, 0),
+  }),
+  example({
+    id: 'timer-555-flasher',
+    title: '555 timer: flashing LEDs',
+    description: 'A 555 that runs by itself. A 10 µF capacitor fills through two resistors until the chip empties it again, over and over, and the red and blue LEDs take turns. Pick another capacitor or resistor to change the speed.',
+    category: 'Intermediate',
+    parts: [
+      { id: 2, type: 'supply', x: -45, z: 0, rot: 0, props: { volts: 5 } },
+      { id: 3, type: 'timer555', x: 0, z: 0, rot: 0, props: {} },             // pins 1-4 in e29-e32, pins 8-5 in f29-f32
+      mount(4, 'capacitor', 25, 'c', 0, { uf: 10 }),
+      mount(5, 'resistor', 26, 'i', 0, { ohms: 1000 }),                       // + to pin 7, DISCHARGE
+      mount(6, 'resistor', 34, 'h', 0, { ohms: 68000 }),                      // pin 7 to pin 6, THRESHOLD
+      mount(7, 'resistor', 38, 'c', 0, { ohms: 330 }),
+      mount(8, 'led', 42, 'b', 2, { color: 'red' }),
+      mount(9, 'resistor', 52, 'h', 2, { ohms: 330 }),
+      mount(10, 'led', 48, 'g', 0, { color: 'blue' }),
+    ],
+    wires: WIRES_FLASHER,
+    publishedAt: Date.UTC(2026, 11, 26, 1, 0, 0),
   }),
 ];
 

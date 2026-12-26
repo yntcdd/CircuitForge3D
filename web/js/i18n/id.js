@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Baterai 9V",
  "9V Battery: + terminal": "Baterai 9V: terminal +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Catu daya meja memberi tegangan tetap. Chip logika (74xx) butuh [#]. Pos merah adalah [#], pos hitam adalah [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kapasitor menyimpan muatan. Setelah penuh, tidak ada arus searah (DC) yang mengalir melewatinya, jadi simulator ini menampilkannya setelah terisi. Garis pada badan menandai kaki [#].",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kapasitor menyimpan muatan. Kapasitor terisi dan kosong melalui komponen di sekitarnya, lebih lambat jika kapasitor atau resistornya lebih besar. Garis pada badan menandai kaki [#].",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Sumber arus mendorong [#] keluar dari pos [#] apa pun yang terhubung, dan menaikkan atau menurunkan tegangannya untuk itu. Perlu loop lengkap kembali ke [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Dioda hanya melewatkan arus dari [#] ke [#] (ujung dengan pita perak), seperti katup satu arah.",
  "a hole or leg, then another → wire": "lubang atau kaki, lalu yang lain → kabel",

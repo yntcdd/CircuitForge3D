@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9 V patarei",
  "9V Battery: + terminal": "9 V patarei: + klemm",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Laualabori toiteallikas annab püsiva pinge. Loogikakiibid (74xx) vajavad [#]. Punane post on [#], must post on [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondensaator salvestab laengut. Kui see on laetud, siis püsiv (DC) vool läbi selle ei voola, seega näitab see simulaator seda pärast laadimist. Triip märgib [#] jalga.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondensaator salvestab laengut. See laadub ja tühjeneb ümbritsevate osade kaudu, suurema kondensaatori või takistiga aeglasemalt. Triip märgib [#] jalga.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Vooluallikas surub [#] oma [#] postist välja, hoolimata sellest, mis on ühendatud, ja tõstab või langetab selleks oma pinget. See vajab täielikku ahelat tagasi [#] juurde.",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Diood laseb voolul voolata ainult [#] poolt [#] poole (ots, kus on hõbedane triip), nagu ühesuunaline klapp.",
  "a hole or leg, then another → wire": "auku või jalga, siis teist → traat",

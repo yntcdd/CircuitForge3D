@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Батарея 9V",
  "9V Battery: + terminal": "Батарея 9V: вывод +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Лабораторный источник даёт стабильное напряжение. Логическим микросхемам (74xx) нужно [#]. Красный вывод — [#], чёрный — [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Конденсатор накапливает заряд. Когда он заряжен, постоянный ток (DC) через него не идёт, поэтому симулятор показывает его после заряда. Полоса отмечает [#] ножку.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Конденсатор накапливает заряд. Он заряжается и разряжается через соседние детали, и чем больше конденсатор или резистор, тем медленнее. Полоса отмечает [#] ножку.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Источник тока выдаёт [#] из своего [#] вывода независимо от нагрузки и для этого поднимает или снижает напряжение. Ему нужен замкнутый путь обратно в [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Диод пропускает ток только от [#] к [#] (там серебристая полоса), как односторонний клапан.",
  "a hole or leg, then another → wire": "отверстие или ножку, потом другую → провод",

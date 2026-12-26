@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V elem",
  "9V Battery: + terminal": "9V elem: + pólus",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "A pad tápegység állandó feszültséget ad. A logikai chipeknek (74xx) [#] kell. A piros pólus [#], a fekete pólus [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "A kondenzátor töltést tárol. Feltöltődése után nem folyik rajta állandó (DC) áram, ezért ez a szimulátor csak feltöltés után mutatja. A csík a [#] lábat jelöli.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "A kondenzátor töltést tárol. A körülötte lévő alkatrészeken át töltődik és ürül, nagyobb kondenzátorral vagy ellenállással lassabban. A csík a [#] lábat jelöli.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Az áramforrás a [#] nyomja ki a [#] pólusán, akármi van csatlakoztatva, és ehhez emeli vagy csökkenti a feszültségét. Teljes hurokra van szüksége vissza a [#] felé.",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "A dióda csak a [#]-tól a [#] felé engedi az áramot (az ezüst sávos vég), mint egy egyirányú szelep.",
  "a hole or leg, then another → wire": "egy lyuk vagy láb, majd egy másik → vezeték",

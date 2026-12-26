@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V батерия",
  "9V Battery: + terminal": "9V батерия: + клема",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Лабораторното захранване дава стабилно напрежение. Логическите ИС (74xx) искат [#]. Червената клема е [#], черната е [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Кондензаторът трупа заряд. След зареждане през него не тече постоянен (DC) ток, затова симулаторът го показва след зареждане. Ивицата маркира [#] краче.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Кондензаторът трупа заряд. Той се зарежда и разрежда през частите около него, по-бавно при по-голям кондензатор или резистор. Ивицата маркира [#] краче.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Източникът на ток избутва [#] от своята [#] клема, каквото и да е свързано, и за това вдига или сваля напрежението си. Нужна му е затворена верига обратно до [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Диодът пропуска ток само от [#] към [#] (краят със сребристата ивица), като еднопосочен клапан.",
  "a hole or leg, then another → wire": "отвор или краче, после друго → проводник",

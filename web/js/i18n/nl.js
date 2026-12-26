@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V-batterij",
  "9V Battery: + terminal": "9V-batterij: + pool",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Een labovoeding geeft een stabiele spanning. Logicachips (74xx) hebben [#] nodig. De rode klem is [#], de zwarte klem is [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Een condensator slaat lading op. Als hij geladen is, loopt er geen gelijkstroom (DC) meer door, dus deze simulator toont hem na het laden. De streep markeert het [#] pootje.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Een condensator slaat lading op. Hij laadt en ontlaadt via de onderdelen eromheen, langzamer bij een grotere condensator of weerstand. De streep markeert het [#] pootje.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Een stroombron duwt [#] uit zijn [#] klem, wat er ook is aangesloten, en verhoogt of verlaagt daarvoor zijn spanning. Er moet een gesloten lus terug naar [#] zijn.",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Een diode laat stroom maar in één richting door: van de [#] naar de [#] (het uiteinde met de zilveren band), als een eenrichtingsklep.",
  "a hole or leg, then another → wire": "een gaatje of pootje, dan nog een → draad",

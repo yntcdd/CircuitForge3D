@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V ব্যাটারি",
  "9V Battery: + terminal": "9V ব্যাটারি: + টার্মিনাল",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "বেঞ্চ সাপ্লাই স্থির ভোল্টেজ দেয়। লজিক চিপ (74xx)-এর [#] দরকার। লাল পোস্ট [#], কালো পোস্ট [#]।",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "ক্যাপাসিটর চার্জ সঞ্চয় করে। চার্জ হয়ে গেলে এর ভেতর দিয়ে কোনো স্থির (DC) কারেন্ট বয় না, তাই এই সিমুলেটর এটিকে চার্জ হওয়ার পরে দেখায়। ডোরাকাটা দাগটি [#] পা বোঝায়।",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "ক্যাপাসিটর চার্জ সঞ্চয় করে। এটি আশেপাশের যন্ত্রাংশের মধ্য দিয়ে ভরে ও খালি হয়, আর বড় ক্যাপাসিটর বা রেজিস্টর তা ধীর করে দেয়। ডোরাকাটা দাগটি [#] পা বোঝায়।",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "একটি কারেন্ট সোর্স যা-ই সংযুক্ত থাকুক, তার [#] পোস্ট থেকে [#] বের করে, আর সেজন্য নিজের ভোল্টেজ বাড়ায় বা কমায়। এর জন্য [#] পর্যন্ত পূর্ণ লুপ দরকার।",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "ডায়োড কারেন্টকে কেবল [#] থেকে [#]-এর দিকে যেতে দেয় (রুপালি ব্যান্ডের দিক), একমুখী ভালভের মতো।",
  "a hole or leg, then another → wire": "একটি ছিদ্র বা পা, তারপর আরেকটি → তার",

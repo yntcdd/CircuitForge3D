@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Pilha 9V",
  "9V Battery: + terminal": "Pilha 9V: terminal +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Uma fonte de bancada dá uma tensão estável. Os chips lógicos (74xx) precisam de [#]. O borne vermelho é [#], o borne preto é [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Um condensador guarda carga. Depois de carregado, não passa corrente contínua (DC) por ele, por isso este simulador mostra-o depois de carregar. A faixa marca a perna [#].",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Um condensador guarda carga. Ele enche e esvazia através dos componentes à sua volta, mais devagar com um condensador ou uma resistência maior. A faixa marca a perna [#].",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Uma fonte de corrente empurra a [#] para fora do seu borne [#], seja o que for que esteja ligado, e aumenta ou diminui a sua tensão para o conseguir. Precisa de um circuito fechado de volta a [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Um díodo só deixa a corrente passar do [#] para o [#] (a extremidade com a faixa prateada), como uma válvula de sentido único.",
  "a hole or leg, then another → wire": "um furo ou uma perna, depois outra → fio",

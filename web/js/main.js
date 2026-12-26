@@ -1449,9 +1449,10 @@ function updateFlow(time, settle = false) {
   flowPrev = time;
   const items = [];
   for (const w of wires.values()) {
-    const I = showFlow && netResult && !stage?.falling ? (netResult.current.get('w' + w.id) ?? 0) : 0;
+    const even = simClock?.flows;                        // in a blinking circuit even the small timing currents show
+    const I = showFlow && netResult && !stage?.falling ? (simClock?.flows?.get('w' + w.id) ?? netResult.current.get('w' + w.id) ?? 0) : 0;
     const A = Math.abs(I);
-    const live = A > 0.0002;
+    const live = A > (even ? 5e-6 : 0.0002);
     const sel = (selected?.kind === 'wire' && selected.id === w.id) || inGroup('wire', w.id);
     // with the display switched off the beads go at once; a circuit that stops lets them fade
     if (!showFlow) w.flow.level = 0;
@@ -1752,6 +1753,15 @@ function extraMeter(p, r, el, tag) {
 }
 let extraUnknownMeter = () => {};
 
+/* ---- time ----
+   Most circuits settle at once, so runSim solves them once per change. Capacitors do not: each one is solved as a source
+   holding its voltage behind a conductance C/h (the backward Euler rule SPICE uses), and simClock below moves the circuit
+   on by h over and over until nothing changes any more, or for ever when the circuit blinks by itself. */
+const CAP_PINS = { capacitor: ['pos', 'neg'], ceramic: ['p1', 'p2'] };
+const FIRST_LOOK = 0.02;       // a change is first solved as if this long had passed, so a filling capacitor is no short circuit
+const LASTING = 0.12;          // the rush into an empty capacitor harms nothing; the same current for this long does
+let simClock = null;           // { step(h), show(res) } while the circuit on the table has capacitors
+
 function runSim() {
   const live = [...parts.values()].filter(p => p !== placing);
   const { find, union, epKey } = connectivity(live);
@@ -1764,7 +1774,7 @@ function runSim() {
   const index = new Map();
   const node = key => { const r = find(key); if (!index.has(r)) index.set(r, index.size); return index.get(r); };
   const pn = (p, pin) => node(`P${p.id}:${pin}`);
-  const base = [];
+  const base = [], caps = [];
   for (const w of wires.values()) base.push({ id: 'w' + w.id, a: node(epKey(w.a)), b: node(epKey(w.b)), G: 1 / SPECS.wire.r, E: 0 });
   for (const p of live) {
     const id = 'p' + p.id;
@@ -1790,7 +1800,11 @@ function runSim() {
         base.push({ id: `p${p.id}_${pin}`, a: pn(p, pin), b: g, ...spec });
       }
     }
-    if (p.type === 'capacitor') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.capacitor.rLeak, E: 0 });
+    if (CAP_PINS[p.type]) {
+      const [a, b] = CAP_PINS[p.type], el = { id, a: pn(p, a), b: pn(p, b), G: 0, E: 0 };
+      base.push(el);
+      if (el.a !== el.b) caps.push({ p, el });
+    }
     if (p.type === 'buzzer') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.buzzer.r, E: 0 });
     if (p.type === 'motor') base.push({ id, a: pn(p, 'pos'), b: pn(p, 'neg'), G: 1 / SPECS.motor.r, E: 0 });
     if (p.type === 'servo') base.push({ id, a: pn(p, 'vcc'), b: pn(p, 'gnd'), G: 1 / SPECS.servo.rIdle, E: 0 });
@@ -1825,7 +1839,6 @@ function runSim() {
     if (p.type === 'fuse') { pn(p, 'p1'); pn(p, 'p2'); if (!p.blown) base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.fuse.r, E: 0 }); }
     if (p.type === 'ldr') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / ldrOhms(p), E: 0 });
     if (p.type === 'thermistor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / thermOhms(p), E: 0 });
-    if (p.type === 'ceramic') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.capacitor.rLeak, E: 0 });
     if (p.type === 'inductor') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.inductor.r, E: 0 });
     if (p.type === 'mosfet') { pn(p, 'g'); pn(p, 'd'); pn(p, 's'); }
     if (p.type === 'crystal') base.push({ id, a: pn(p, 'p1'), b: pn(p, 'p2'), G: 1 / SPECS.crystal.r, E: 0 });
@@ -1972,7 +1985,7 @@ function runSim() {
   const mods = live.filter(p => MOD_CFG[p.type]);
   for (const p of mods) p.state = {};
   const timers = live.filter(p => p.type === 'timer555');
-  for (const p of timers) p.state = { on: false, q: false, vcc: 5 };
+  for (const p of timers) if (!caps.length || !p.state) p.state = { on: false, q: false, vcc: 5 };   // mid-blink, a 555 remembers its output
   const flops = live.filter(p => p.type === 'dff7474');
   for (const p of flops) p.state = { pwr: false, q1: false, q2: false, vcc: 5 };
   const adders = live.filter(p => p.type === 'adder7483');
@@ -1980,7 +1993,9 @@ function runSim() {
   const drivers = live.filter(p => p.type === 'l293d' || p.type === 'l298n');
   for (const p of drivers) p.state = { outs: [null, null, null, null] };
   for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
-  let res;
+  let res, passed = 0;                                   // passed: seconds since the last look, 0 right after a change
+  const settle = h => {
+  for (const { p, el } of caps) { el.G = Math.max(1e-12, (p.props.uf ?? 1) * 1e-6 / h); el.E = p.vc ?? 0; }
   for (let pass = 0; pass < 16; pass++) {
     const els = base.slice();
     for (const p of chips) {
@@ -2206,27 +2221,37 @@ function runSim() {
     }
     if (!changed) break;
   }
+  };
+  settle(FIRST_LOOK);
+  // too much current only counts once it has lasted, when there are capacitors it could be filling
+  const lasting = (p, bad) => {
+    if (!caps.length) return bad;
+    p.strain = bad ? (p.strain ?? 0) + passed : 0;
+    return p.strain > LASTING;
+  };
+  // read results back onto the parts; returns nothing, and starts over if something burned out
+  const show = (tick = false) => {
   const V = (p, pin) => res.V[pn(p, pin)] ?? 0;
 
   // read results back onto the parts; LEDs that got too much current burn out
   for (const p of live) {
     if (p.burnt) continue;
     const I = p.type === 'sevenseg' ? Math.max(...SEGS.map(s => res.current.get(`s${p.id}_${s}`) ?? 0)) : res.current.get('p' + p.id) ?? 0;
-    if (p.type === 'fuse' && !p.blown && Math.abs(I) > (p.props.amps ?? 0.5)) {
+    if (p.type === 'fuse' && !p.blown && lasting(p, Math.abs(I) > (p.props.amps ?? 0.5))) {
       p.blown = true;
       smoke(p.group.localToWorld(new THREE.Vector3(0, 2, 0)), 14, true);
       pop();
       toast(`<b>Fuse blown!</b> ${fmtI(Math.abs(I))} went through it, but this fuse is rated ${p.props.amps} A. Select it and press Replace fuse, or Ctrl+Z.`, 'warn', 8000);
       return runSim();
     }
-    if (p.type === 'diode' && I > SPECS.diode.iMax) {
+    if (p.type === 'diode' && lasting(p, I > SPECS.diode.iMax)) {
       p.burnt = true;
       smoke(p.group.localToWorld(new THREE.Vector3(0, 2, 0)), 16, true);
       pop();
       toast(`💥 <b>Diode burned out!</b> ${fmtI(I)} went through it, but a 1N4001 can only take about 1 A. Add a resistor.`, 'warn', 8000);
       return runSim();
     }
-    if ((p.type === 'led' || p.type === 'irled' || p.type === 'sevenseg') && I > SPECS.led.iMax) {
+    if ((p.type === 'led' || p.type === 'irled' || p.type === 'sevenseg') && lasting(p, I > SPECS.led.iMax)) {
       p.burnt = true;
       if (p.type === 'led') applyLedLook(p); else applySegLook(p);
       smoke(p.group.localToWorld(new THREE.Vector3(0, 4.5, 0)), 16, true);
@@ -2272,7 +2297,7 @@ function runSim() {
     } else if (SOURCES.has(p.type)) {
       r.voltage = V(p, 'pos') - V(p, 'neg');
       r.current = -I;
-      r.shorted = !p.props.ideal && r.current > ((p.type === 'battery' || p.type === 'aabattery') ? SPECS.battery.shortAmps : SPECS.supply.shortAmps);
+      r.shorted = lasting(p, !p.props.ideal && r.current > ((p.type === 'battery' || p.type === 'aabattery') ? SPECS.battery.shortAmps : SPECS.supply.shortAmps));
       if (r.shorted && !p.reading?.shorted) {
         toast(`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 6v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> <b>Short circuit!</b> ${fmtI(r.current)} is pouring straight out of the ${p.type === 'battery' ? 'battery' : 'power supply'}. Remove that wire!`, 'warn', 7000);
         blip(140, 0.35, 'sawtooth', 0.05);
@@ -2297,7 +2322,7 @@ function runSim() {
     } else if (p.type === 'resistor') {
       r.voltage = V(p, 'p1') - V(p, 'p2');
       r.power = I * I * p.props.ohms;
-      r.hot = !p.props.ideal && r.power > SPECS.resistor.powerRating;
+      r.hot = lasting(p, !p.props.ideal && r.power > SPECS.resistor.powerRating);
       if (r.hot && !p.reading?.hot) toast(`🔥 <b>Resistor overheating:</b> ${fmtW(r.power)} is more than its ${SPECS.resistor.powerRating * 1000} mW rating. Use a bigger resistance.`, 'warn', 7000);
     } else if (p.type === 'sevenseg') {
       r.segs = {};
@@ -2518,7 +2543,7 @@ function runSim() {
     p.reading = r;
     updateMeter(p);
   }
-  if (lit > (runSim.lastLit ?? 0)) blip(880, 0.1, 'triangle', 0.04);
+  if (!tick && lit > (runSim.lastLit ?? 0)) blip(880, 0.1, 'triangle', 0.04);
   buzz(live.some(p => (p.type === 'buzzer' || p.type === 'abuzzer') && p.reading?.on));
   runSim.lastLit = lit;
 
@@ -2532,8 +2557,98 @@ function runSim() {
     statusEl.hidden = true;
   }
   else { statusEl.hidden = true; statusEl.textContent = ''; }
-  renderInspector();
-  save();
+  if (!tick) { renderInspector(); save(); }
+  };
+
+  simClock = !caps.length ? null : makeClock({
+    // move on by h seconds; returns how fast the busiest capacitor is changing, in volts per second
+    step(h) {
+      settle(h);
+      let fastest = 0;
+      for (const { p, el } of caps) {
+        const now = res.V[el.a] - res.V[el.b];
+        fastest = Math.max(fastest, Math.abs(now - (p.vc ?? 0)) / h);
+        p.vc = now;
+      }
+      return fastest;
+    },
+    result: () => res,
+    // what is on and what is off just now: a circuit whose list keeps changing is blinking
+    switches: () => [...timers.map(p => !!p.state?.q), ...transistors.map(p => !!p.state?.on), ...chips.flatMap(p => [...p.logic.out.values()]), ...res.on.values()],
+    show(seconds, blurred) { const sharp = res; res = blurred ?? res; passed = seconds; show(true); passed = 0; res = sharp; },
+    strained: () => live.some(p => p.strain > 0 && p.strain <= LASTING),
+  });
+  show();
+}
+
+function makeClock(sim) {
+  const old = simClock;                       // a circuit changed while blinking keeps its rhythm
+  const c = { flows: old?.flows ?? null };
+  let asleep = false, now = 0, unseen = 0, list = null, beat = -1, cost = 1, lastPanel = 0;
+  let flips = [], turn = null, blur = null;
+  const newTurn = () => ({ time: 0, high: 0, sum: new Map(), size: new Map(), up: new Map() });
+
+  // current averaged over one whole blink, so the beads run evenly instead of stopping and starting with every flash
+  function follow(h, res) {
+    const next = sim.switches(), changed = list ? next.findIndex((v, i) => v !== list[i]) : -1;
+    if (changed >= 0) {
+      flips.push(now);
+      if (beat < 0 || beat >= next.length) beat = changed;
+      if (next[beat] && !list[beat]) {
+        if (turn && turn.time < 2.5) {
+          c.flows = new Map();
+          for (const [id, sum] of turn.sum) c.flows.set(id, Math.abs(sum) > turn.size.get(id) * 0.2 ? sum / turn.time : (turn.up.get(id) ?? 0) / (turn.high || 1));
+        } else c.flows = null;
+        turn = newTurn();
+      }
+    }
+    list = next;
+    while (flips.length && now - flips[0] > 1) flips.shift();
+    if (turn) {
+      turn.time += h; if (next[beat]) turn.high += h;
+      if (turn.time > 2.5) { turn = null; c.flows = null; }        // too slow, or it stopped: show the current as it is
+      else for (const [id, i] of res.current) {
+        if (id[0] !== 'w') continue;
+        turn.sum.set(id, (turn.sum.get(id) ?? 0) + i * h); turn.size.set(id, (turn.size.get(id) ?? 0) + Math.abs(i) * h);
+        if (next[beat]) turn.up.set(id, (turn.up.get(id) ?? 0) + i * h);
+      }
+    } else if (!flips.length && now > 2.5) c.flows = null;
+    return changed >= 0;
+  }
+
+  // faster than the eye can follow, an LED looks steadily lit at its average brightness
+  function smear(h, res) {
+    const k = Math.min(1, h / 0.25);
+    if (!blur || blur.V.length !== res.V.length) blur = { V: [...res.V], current: new Map(res.current), on: new Map(res.on) };
+    res.V.forEach((v, i) => { blur.V[i] += (v - blur.V[i]) * k; });
+    for (const [id, i] of res.current) { const was = blur.current.get(id) ?? 0; blur.current.set(id, was + (i - was) * k); }
+    for (const id of res.on.keys()) blur.on.set(id, blur.current.get(id) > 1e-5);
+  }
+
+  c.tick = dt => {
+    if (asleep || !(dt > 0)) return;
+    const rapid = flips.length > 16, want = Math.ceil(dt / (rapid ? 0.002 : 0.008));
+    const n = Math.max(1, Math.min(want, Math.floor(6 / cost))), h = dt / n, began = performance.now();   // at most about 6 ms of work a frame
+    let fastest = 0, flipped = false;
+    for (let i = 0; i < n; i++) {
+      now += h;
+      fastest = Math.max(fastest, sim.step(h));
+      if (follow(h, sim.result())) flipped = true;
+      if (rapid) smear(h, sim.result()); else blur = null;
+    }
+    cost += ((performance.now() - began) / n - cost) * 0.1; cost = Math.max(0.05, cost);
+    unseen += dt;
+    const done = fastest < 0.002 && !flips.length && !sim.strained();
+    if ((flipped && !rapid) || unseen > 0.05 || done) {
+      const seconds = unseen; unseen = 0;
+      sim.show(seconds, blur);
+      if (simClock !== c) return;                                  // something burned out and the circuit was solved afresh
+      // the panel is redrawn a few times a second, and never under a press or the keyboard
+      if (selected && (now - lastPanel > 0.2 || done) && !inspectorEl.matches(':active') && !inspectorEl.contains(document.activeElement)) { lastPanel = now; renderInspector(); }
+    }
+    if (done && !sim.strained()) { asleep = true; c.flows = null; }     // still too much current somewhere: keep counting
+  };
+  return c;
 }
 
 function updateMeter(p) {
@@ -3022,8 +3137,8 @@ function renderInspector() {
     } else if (p.type === 'capacitor') {
       html += `<div class="label">Capacitance</div><div class="chips">${CAP_VALUES.map(v =>
         `<button class="chip ${v === p.props.uf ? 'sel' : ''}" data-uf="${v}">${fmtUF(v)}</button>`).join('')}</div>`;
-      html += row('Voltage', fmtV(r.voltage ?? 0)) + row('Stored charge', `${((r.charge ?? 0) * 1e6).toFixed(1)} µC`) + row('Steady current', '0 mA');
-      html += `<p class="note">A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the <b>−</b> leg.</p>`;
+      html += row('Voltage', fmtV(r.voltage ?? 0)) + row('Stored charge', `${((r.charge ?? 0) * 1e6).toFixed(1)} µC`) + row('Current', Math.abs(r.current ?? 0) < 1e-3 ? `${Math.round((r.current ?? 0) * 1e6) || 0} µA` : fmtI(r.current));
+      html += `<p class="note">A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the <b>−</b> leg.</p>`;
     } else if (p.type === 'buzzer') {
       html += row('State', r.on ? 'Beeping' : 'Quiet') + row('Current', fmtI(r.current ?? 0)) + row('Voltage', fmtV(r.voltage ?? 0));
       html += `<p class="note">The buzzer beeps when current flows from its <b>+</b> leg to its <b>−</b> leg.</p>`;
@@ -4684,6 +4799,7 @@ function animate() {
     if (camTween.t >= 1) camTween = null;
   }
 
+  if (!stage?.falling) simClock?.tick(dt);
   updateFlow(time);
   updateFx(dt);
   stage?.tick(dt);

@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V 전지",
  "9V Battery: + terminal": "9V 전지: + 단자",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "벤치 전원은 일정한 전압을 공급합니다. 로직 칩(74xx)에는 [#] 이 필요합니다. 빨간 단자는 [#], 검은 단자는 [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "커패시터는 전하를 저장합니다. 충전이 끝나면 정상(DC) 전류가 흐르지 않으므로 이 시뮬레이터는 충전 후 상태를 보여 줍니다. 줄무늬는 [#] 쪽 다리 표시입니다.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "커패시터는 전하를 저장합니다. 주변 부품을 통해 충전되고 방전되며, 커패시터나 저항이 클수록 느려집니다. 줄무늬는 [#] 쪽 다리 표시입니다.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "전류원은 무엇이 연결되든 [#] 를 [#] 단자에서 밀어내고, 그렇게 하려고 전압을 올리거나 내립니다. [#] 로 돌아오는 닫힌 회로가 필요합니다.",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "다이오드는 [#] 에서 [#] (은색 띠가 있는 쪽)로만 전류를 흐르게 합니다. 일방향 밸브와 같습니다.",
  "a hole or leg, then another → wire": "구멍이나 다리, 그다음 하나 더 → 배선",

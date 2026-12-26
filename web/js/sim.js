@@ -24,7 +24,6 @@ export const SPECS = {
   pot: { rWiperMin: 1 },
   buzzer: { r: 200, iOn: 0.004 },               // piezo buzzer: ~25 mA at 5 V
   pushbutton: { rOn: 0.05 },
-  capacitor: { rLeak: 1e9 },                   // DC: a capacitor blocks steady current
   // a transistor is a diode from base to emitter plus a collector-emitter path that closes
   // once enough base current flows (the app iterates, like it does for logic chips)
   transistor: { vbe: 0.7, rs: 2, ibMin: 0.0002, vceSat: 0.2, rOn: 1.5 },

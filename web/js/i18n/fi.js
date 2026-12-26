@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9 V paristo",
  "9V Battery: + terminal": "9 V paristo: + napa",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Laboratorioteholähde antaa tasaisen jännitteen. Logiikkapiirit (74xx) tarvitsevat [#]. Punainen liitin on [#], musta liitin on [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Kondensaattori varastoi varausta. Kun se on varautunut, sen läpi ei kulje tasaista (DC) virtaa, joten tämä simulaattori näyttää sen varautumisen jälkeen. Raita merkitsee [#] jalkaa.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Kondensaattori varastoi varausta. Se latautuu ja purkautuu ympärillä olevien osien kautta, hitaammin suuremmalla kondensaattorilla tai vastuksella. Raita merkitsee [#] jalkaa.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Virtalähde työntää [#] ulos [#] liittimestään riippumatta siitä, mitä on kytketty, ja nostaa tai laskee jännitettään sen mukana. Se tarvitsee täydellisen silmukan takaisin [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Diodi päästää virran vain [#]:sta [#]:ään (päässä jossa on hopeinen raita), kuin yksisuuntaventtiili.",
  "a hole or leg, then another → wire": "reikä tai jalka, sitten toinen → johdin",

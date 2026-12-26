@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Baterie 9V",
  "9V Battery: + terminal": "Baterie 9V: borna +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "O sursă de laborator dă o tensiune stabilă. Cipurile logice (74xx) au nevoie de [#]. Borna roșie este [#], borna neagră este [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Un condensator stochează sarcină. După ce se încarcă, prin el nu mai circulă curent continuu (DC), așa că acest simulator îl arată după încărcare. Dunga marchează piciorul [#].",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Un condensator stochează sarcină. Se încarcă și se descarcă prin piesele din jur, mai lent cu un condensator sau un rezistor mai mare. Dunga marchează piciorul [#].",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "O sursă de curent împinge [#] pe borna sa [#], indiferent ce este conectat, și își ridică sau coboară tensiunea pentru asta. Are nevoie de o buclă completă înapoi la [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "O diodă lasă curentul să curgă doar de la [#] la [#] (capătul cu banda argintie), ca o supapă unidirecțională.",
  "a hole or leg, then another → wire": "o gaură sau un picior, apoi alta → fir",

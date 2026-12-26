@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V Pil",
  "9V Battery: + terminal": "9V Pil: + uç",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Bir tezgâh güç kaynağı sabit gerilim verir. Mantık çipleri (74xx) [#] ister. Kırmızı uç [#], siyah uç [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Bir kondansatör yük depolar. Şarj olduktan sonra içinden sabit (DC) akım geçmez, bu yüzden bu simülatör onu şarjdan sonra gösterir. Şerit [#] bacağı işaretler.",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Bir kondansatör yük depolar. Çevresindeki parçalar üzerinden dolar ve boşalır; kondansatör veya direnç büyüdükçe bu yavaşlar. Şerit [#] bacağı işaretler.",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Bir akım kaynağı ne bağlı olursa olsun [#] kendi [#] ucundan dışarı iter ve bunu yapmak için gerilimini yükseltir veya düşürür. [#] ucuna geri dönen tam bir halkaya ihtiyaç duyar.",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Bir diyot akımın yalnızca [#] ucundan [#] ucuna (gümüş bantlı uç) akmasına izin verir, tek yönlü bir valf gibi.",
  "a hole or leg, then another → wire": "bir delik veya bacak, sonra bir başka → tel",

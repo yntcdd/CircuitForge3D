@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V बैटरी",
  "9V Battery: + terminal": "9V बैटरी: + टर्मिनल",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "बेंच सप्लाई स्थिर वोल्टता देती है। लॉजिक चिप (74xx) को [#] चाहिए। लाल पोस्ट [#] है, काला पोस्ट [#] है।",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "संधारित्र आवेश संचित करता है। चार्ज होने के बाद उसमें से कोई स्थिर (DC) धारा नहीं बहती, इसलिए यह सिम्युलेटर इसे चार्ज होने के बाद दिखाता है। पट्टी [#] पैर दर्शाती है।",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "संधारित्र आवेश संचित करता है। यह आसपास के पुर्ज़ों से होकर भरता और खाली होता है, और बड़ा संधारित्र या प्रतिरोधक इसे धीमा कर देता है। पट्टी [#] पैर दर्शाती है।",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "धारा स्रोत जो भी जुड़ा हो, अपने [#] पोस्ट से [#] बाहर भेजता है, और इसके लिए अपनी वोल्टता बढ़ाता या घटाता है। इसके लिए [#] तक पूरा लूप चाहिए।",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "डायोड धारा को केवल [#] से [#] की ओर बहने देता है (चाँदी की पट्टी वाला सिरा), एक वन-वे वाल्व की तरह।",
  "a hole or leg, then another → wire": "एक छेद या पैर, फिर दूसरा → तार",

@@ -5,6 +5,7 @@ import { SAVED_CIRCUITS } from './saved_circuits.js';
 import { SAMPLE_7SEG } from './autobuild.js';
 
 const pin = (part, name) => ({ kind: 'pin', part, pin: name });
+const hole = (name, board = 6) => ({ kind: 'hole', board, hole: name });
 const RED = '#e53935', DARK = '#222222', GREEN = '#2e9e44', BLUE = '#1e6fd9';
 
 const battery = (id, x, z = 0) => ({ id, type: 'battery', x, z, rot: 0 });
@@ -284,26 +285,29 @@ export const TUTORIALS = [
     level: 'Beginner',
     minutes: 10,
     about: 'The 555 switches its output on when its trigger pin goes low. Flip a switch to control the trigger and watch the LED follow.',
-    parts: ['5 V power supply', 'Slide switch', '555 timer IC', '330 Ω resistor', 'Red LED'],
+    parts: ['Breadboard', '5 V power supply', 'Slide switch', '555 timer IC', '330 Ω resistor', 'Red LED'],
     state: () => ({
       version: 3,
       parts: [
-        { id: 1, type: 'supply', x: -34, z: 0, rot: 0, props: { volts: 5 } },
-        { id: 5, type: 'switch', x: -18, z: 6, rot: 0, props: { slide: 'left' } },
-        { id: 2, type: 'timer555', x: -6, z: 0, rot: 0 },
-        resistor(3, 8),
-        led(4, 20),
+        { id: 6, type: 'breadboard', x: 0, z: 0, rot: 0 },
+        { id: 1, type: 'supply', x: -45, z: 0, rot: 0, props: { volts: 5 } },
+        { id: 2, type: 'timer555', x: 0, z: 0, rot: 0 },                                  // pins 1-4 in e29-e32, pins 8-5 in f29-f32
+        { id: 5, type: 'switch', x: -10.5, z: 3.5, rot: 0, props: { slide: 'left' } },     // c19, c20, c21
+        { id: 3, type: 'resistor', x: 7.5, z: 3.5, rot: 0, props: { ohms: 330 } },         // c36 to c40
+        { id: 4, type: 'led', x: 10, z: 4.5, rot: 2, props: { color: 'red' } },            // + in b40, - in b41
       ],
       wires: [
-        { id: 10, a: pin(2, '8'), b: pin(1, 'pos'), color: RED },
-        { id: 11, a: pin(2, '1'), b: pin(1, 'neg'), color: DARK },
-        { id: 12, a: pin(2, '4'), b: pin(1, 'pos'), color: RED },
-        { id: 13, a: pin(5, 'left'), b: pin(1, 'neg'), color: DARK },
-        { id: 14, a: pin(5, 'right'), b: pin(1, 'pos'), color: RED },
-        { id: 15, a: pin(5, 'common'), b: pin(2, '2'), color: BLUE },
-        { id: 16, a: pin(2, '3'), b: pin(3, 'p1'), color: GREEN },
-        { id: 17, a: pin(3, 'p2'), b: pin(4, 'anode'), color: GREEN },
-        { id: 18, a: pin(4, 'cathode'), b: pin(1, 'neg'), color: DARK },
+        { id: 19, a: pin(1, 'pos'), b: hole('Np1'), color: RED },
+        { id: 20, a: pin(1, 'neg'), b: hole('Nn2'), color: DARK },
+        { id: 21, a: hole('Np5'), b: hole('Fp5'), color: RED },
+        { id: 10, a: hole('Fp29'), b: hole('j29'), color: RED },
+        { id: 11, a: hole('a29'), b: hole('Nn29'), color: DARK },
+        { id: 12, a: hole('a32'), b: hole('Np32'), color: RED },
+        { id: 13, a: hole('a19'), b: hole('Nn19'), color: DARK },
+        { id: 14, a: hole('a21'), b: hole('Np21'), color: RED },
+        { id: 15, a: hole('a20'), b: hole('a30'), color: BLUE },
+        { id: 16, a: hole('b31'), b: hole('b36'), color: GREEN },
+        { id: 18, a: hole('a41'), b: hole('Nn41'), color: DARK },
       ],
     }),
   },

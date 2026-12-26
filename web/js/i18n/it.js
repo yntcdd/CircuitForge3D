@@ -51,7 +51,7 @@ export default {
  "9V Battery": "Batteria 9V",
  "9V Battery: + terminal": "Batteria 9V: terminale +",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "Un alimentatore da banco dà una tensione stabile. I chip logici (74xx) hanno bisogno di [#]. Il morsetto rosso è [#], quello nero è [#].",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "Un condensatore accumula carica. Una volta carico non passa più corrente continua (DC), quindi questo simulatore lo mostra dopo la carica. La striscia segna il piedino [#].",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "Un condensatore accumula carica. Si carica e si scarica attraverso i componenti vicini, più lentamente se il condensatore o la resistenza è maggiore. La striscia segna il piedino [#].",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "Un generatore di corrente spinge [#] fuori dal suo morsetto [#] qualunque cosa sia collegata, e alza o abbassa la sua tensione per farlo. Serve un percorso completo di ritorno a [#].",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "Un diodo lascia passare la corrente solo dal [#] al [#] (l'estremità con la fascia argentata), come una valvola unidirezionale.",
  "a hole or leg, then another → wire": "un foro o piedino, poi un altro → filo",

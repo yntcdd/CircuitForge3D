@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V 电池",
  "9V Battery: + terminal": "9V 电池：+ 极",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "台式电源提供稳定电压。逻辑芯片（74xx）需要 [#]。红色接线柱是 [#]，黑色接线柱是 [#]。",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "电容储存电荷。充电完成后，直流（DC）电流就不再通过它，所以本模拟器显示的是充电后的状态。色带标出的是 [#] 脚。",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "电容储存电荷。它通过周围的元件充电和放电，电容或电阻越大就越慢。色带标出的是 [#] 脚。",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "电流源不管外接什么，都会把 [#] 从它的 [#] 接线柱推出，并为此升高或降低电压。它需要一条回到 [#] 的完整回路。",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "二极管只允许电流从 [#] 流向 [#]（有银色色带的一端），像单向阀一样。",
  "a hole or leg, then another → wire": "一个孔或引脚，再点另一个 → 连线",

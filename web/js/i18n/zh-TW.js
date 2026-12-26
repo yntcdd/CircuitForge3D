@@ -51,7 +51,7 @@ export default {
  "9V Battery": "9V 電池",
  "9V Battery: + terminal": "9V 電池：+ 端",
  "A bench supply gives a steady voltage. Logic chips (74xx) need [#]. Red post is [#], black post is [#].": "桌上型電源供應器提供穩定電壓。邏輯 IC（74xx）需要 [#]。紅色接線柱是 [#]，黑色接線柱是 [#]。",
- "A capacitor stores charge. Once it is charged, no steady (DC) current flows through it, so this simulator shows it after charging. The stripe marks the [#] leg.": "電容儲存電荷。充電完成後，直流（DC）電流就不再通過它，所以本模擬器顯示的是充電後的狀態。色帶標示的是 [#] 腳。",
+ "A capacitor stores charge. It fills up and empties through the parts around it, and a bigger capacitor or resistor makes that slower. The stripe marks the [#] leg.": "電容儲存電荷。它透過周圍的元件充電和放電，電容或電阻越大就越慢。色帶標示的是 [#] 腳。",
  "A current source pushes the [#] out of its [#] post no matter what is connected, and raises or lowers its voltage to do it. It needs a complete loop back to [#].": "電流源不論外接什麼，都會把 [#] 從它的 [#] 接線柱推出，並為此升高或降低電壓。它需要一條回到 [#] 的完整迴路。",
  "A diode lets current flow only from the [#] to the [#] (the end with the silver band), like a one-way valve.": "二極體只允許電流從 [#] 流向 [#]（有銀色色帶的一端），就像單向閥。",
  "a hole or leg, then another → wire": "一個孔或接腳，再點另一個 → 連線",
