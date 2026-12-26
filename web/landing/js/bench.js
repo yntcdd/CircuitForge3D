@@ -186,11 +186,11 @@
     // A 555 switches its branches on and off with every flash, and beads that copied that would shake and stall. So the
     // current is worked out once over one whole flash and the beads run steadily on that. The capacitor's wires carry as
     // much back as they carry in; theirs run the way the current goes while it charges.
-    let steady = null, preview = false;     // preview: show the path the current takes even while the battery is off
+    let steady = null;
     function findSteady() {
       steady = null;
       const timer = parts.find(p => p.type === 'timer'), bat = parts.find(p => p.type === 'battery');
-      if (!timer || !bat || (bat.off && !preview)) return;
+      if (!timer || !bat || bat.off) return;
       const trial = new CF.Sim(bat.off ? parts.map(p => p === bat ? { ...p, off: false } : p) : parts), DT = .008, sum = {}, size = {}, up = {}; let was = true, rises = 0, steps = 0, ups = 0;
       const clear = () => { steps = ups = 0; parts.forEach(p => { sum[p.id] = size[p.id] = up[p.id] = 0; }); };
       clear();
@@ -393,7 +393,7 @@
     const api = {
       sim, setParts, setView, mark, select, dropIn, endIntro,
       refresh() { sim.load(parts); findSteady(); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
-      setFlow(f, whileOff = false) { flow = f; dirty = true; if (preview !== whileOff) { preview = whileOff; findSteady(); } },
+      setFlow(f) { flow = f; dirty = true; },
       get view() { return view; },
       get beads() { return [...built].filter(([, b]) => b.path).map(([id, b]) => ({ id, len: b.len / (b.path.runs || 1), count: b.runs?.[0].count || 0, ...b.flow })); },
       // where every bead is on screen (-1 to 1), by part and bead: lets a test see what a visitor sees

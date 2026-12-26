@@ -34,12 +34,8 @@
     showCurrent = on; $('#current').setAttribute('aria-checked', on); benches.forEach(b => b.setFlow(on));
     try { localStorage.setItem(FLOW_KEY, on ? '1' : '0'); } catch { }
   };
-  // Switching the first circuit off stops its current. Show current then works on its own: it runs the beads along the
-  // path the current would take, with the LEDs dark and the readings at zero.
-  let hero = null;
-  const heroIsOff = () => $('#power').getAttribute('aria-checked') !== 'true';
-  const showPath = on => { $('#current').setAttribute('aria-checked', on); hero?.setFlow(on, on); };
-  $('#current').onclick = () => heroIsOff() ? showPath($('#current').getAttribute('aria-checked') !== 'true') : setCurrent(!showCurrent); $('#current').setAttribute('aria-checked', showCurrent);
+  // with the first circuit switched off there is no current to show, so the switch is greyed out until it is back on
+  $('#current').onclick = () => setCurrent(!showCurrent); $('#current').setAttribute('aria-checked', showCurrent);
   function mount(canvas, opts, ready) {
     const host = canvas.closest('.view3,.stage');
     const go = () => CF.createBench(canvas, opts).then(b => { canvas.classList.add('on'); benches.add(b); b.setFlow(showCurrent); ready?.(b); }).catch(e => { console.warn('3D view unavailable:', e); host.classList.add('failed'); canvas.style.display = 'none'; });
@@ -55,11 +51,11 @@
     let bench;
     const show = () => { fill(tempo); $('#tempoOut').textContent = CF.fmtOhms(rt.ohms); $('#rate').textContent = bat.off ? '0' : CF.blinkRate(rt.ohms).toFixed(1); };
     tempo.oninput = () => { rt.ohms = +tempo.value; bench?.refresh(); show(); };
-    const power = on => { bat.off = !on; $('#power').setAttribute('aria-checked', on); on ? ($('#current').setAttribute('aria-checked', showCurrent), bench?.setFlow(showCurrent)) : showPath(false); bench?.refresh(); show(); };
+    const power = on => { bat.off = !on; $('#power').setAttribute('aria-checked', on); $('#current').disabled = !on; $('#current').setAttribute('aria-checked', on && showCurrent); bench?.refresh(); show(); };
     $('#power').onclick = () => { const on = $('#power').getAttribute('aria-checked') !== 'true'; bench?.endIntro(); power(on); };
     show();
     const draw = $('#draw'); let avg = 0;
-    mount($('#heroCanvas'), { parts, view: view(), interactive: true, onTick: s => { avg = bat.off ? 0 : avg + (s.supply() - avg) * .25; draw.textContent = CF.fmtAmps(avg < 1e-5 ? 0 : avg); } }, b => { bench = hero = b; bat.off = true; b.refresh(); show(); /* the switch says on; the power waits for the parts to land */ b.dropIn(() => power(true), narrow.matches ? .45 : 0); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } }); });
+    mount($('#heroCanvas'), { parts, view: view(), interactive: true, onTick: s => { avg = bat.off ? 0 : avg + (s.supply() - avg) * .25; draw.textContent = CF.fmtAmps(avg < 1e-5 ? 0 : avg); } }, b => { bench = b; bat.off = true; b.refresh(); show(); /* the switch says on; the power waits for the parts to land */ b.dropIn(() => power(true), narrow.matches ? .45 : 0); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } }); });
   }
 
   /* ---- build in 3D ---- */

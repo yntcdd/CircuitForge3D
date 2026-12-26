@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  // The page is never laid out narrower than 450px (see min-width in style.css): a smaller phone shows all of it, scaled down to fit.
+  (function () {
+    var meta = document.querySelector('meta[name=viewport]'), wide = matchMedia('(orientation:landscape)');
+    function fit() {
+      var w = Math[wide.matches ? 'max' : 'min'](screen.width, screen.height);
+      meta.content = w < 450 ? 'width=450' : 'width=device-width,initial-scale=1';
+    }
+    fit(); if (wide.addEventListener) wide.addEventListener('change', fit);
+  })();
+</script>
 <title>CircuitForge 3D — build and simulate circuits on a 3D breadboard</title>
 <meta name="description" content="Build and simulate electronics on an interactive 3D breadboard. Get live readings, learn with short lessons, or turn a circuit diagram into a wired breadboard.">
 <meta name="theme-color" content="#ffc928">
