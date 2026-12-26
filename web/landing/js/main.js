@@ -45,16 +45,16 @@
   {
     const parts = copyParts('wigwag'), rt = parts.find(p => p.id === 'rt'), bat = parts.find(p => p.type === 'battery'), tempo = $('#tempo');
     const narrow = matchMedia('(max-width:760px)');
-    const view = () => narrow.matches ? { target: [3, 0, .5], az: -.32, el: .74, w: 44.4, h: 27.8, shift: [0, -.04] }
-      : innerWidth < 1100 ? { target: [5, 0, 0], az: -.36, el: .72, w: 68.9, h: 45.6, shift: [.13, .11] } : innerWidth < 1360 || innerHeight < 780 ? { target: [5, 0, 0], az: -.42, el: .7, w: 66.7, h: 43.3, shift: [.2, .07] } : { target: [5, 0, 0], az: -.42, el: .7, w: 60, h: 36.7, shift: [.17, .04] };
+    const view = () => narrow.matches ? { target: [3, 0, .5], az: -.32, el: .74, w: 49.3, h: 30.9, shift: [0, -.04] }
+      : innerWidth < 1100 ? { target: [5, 0, 0], az: -.36, el: .72, w: 76.6, h: 50.7, shift: [.13, .11] } : innerWidth < 1360 || innerHeight < 780 ? { target: [5, 0, 0], az: -.42, el: .7, w: 74.1, h: 48.1, shift: [.2, .07] } : { target: [5, 0, 0], az: -.42, el: .7, w: 66.7, h: 40.8, shift: [.17, .04] };
     let bench;
     const show = () => { fill(tempo); $('#tempoOut').textContent = CF.fmtOhms(rt.ohms); $('#rate').textContent = bat.off ? '0' : CF.blinkRate(rt.ohms).toFixed(1); };
     tempo.oninput = () => { rt.ohms = +tempo.value; bench?.refresh(); show(); };
     const power = on => { bat.off = !on; $('#power').setAttribute('aria-checked', on); bench?.refresh(); show(); };
-    $('#power').onclick = () => { const on = !!bat.off; if (on) bench?.endIntro(); power(on); };
+    $('#power').onclick = () => { const on = $('#power').getAttribute('aria-checked') !== 'true'; bench?.endIntro(); power(on); };
     show();
     const draw = $('#draw'); let avg = 0;
-    mount($('#heroCanvas'), { parts, view: view(), interactive: true, onTick: s => { avg = bat.off ? 0 : avg + (s.supply() - avg) * .25; draw.textContent = CF.fmtAmps(avg < 1e-5 ? 0 : avg); } }, b => { bench = b; power(false); b.dropIn(() => power(true)); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } }); });
+    mount($('#heroCanvas'), { parts, view: view(), interactive: true, onTick: s => { avg = bat.off ? 0 : avg + (s.supply() - avg) * .25; draw.textContent = CF.fmtAmps(avg < 1e-5 ? 0 : avg); } }, b => { bench = b; bat.off = true; b.refresh(); show(); /* the switch says on; the power waits for the parts to land */ b.dropIn(() => power(true)); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } }); });
   }
 
   /* ---- build in 3D ---- */

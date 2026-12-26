@@ -183,7 +183,7 @@ section{position:relative}#builds,#explore,#learn{scroll-margin-top:-36px}#lesso
 .foot .wrap{grid-template-columns:repeat(3,1fr)}.foot .wrap>div{grid-column:1/-1}}
 @media(max-width:760px){body{font-size:16.5px}.band{padding-block:68px}
 .stage{height:auto}.stage .wrap{padding-top:26px}.stage canvas{position:relative;height:min(92vw,400px);margin-top:6px}.stage.failed img{position:static;width:100%}
-.panel .wrap{grid-template-columns:1fr 1fr;padding-block:8px}.panel .wrap>*{padding:12px 0!important;border:0}.panel .slide{grid-column:1/-1;grid-row:1}.panel .pw{grid-column:1/-1;flex-flow:row wrap}
+.panel .wrap{grid-template-columns:1fr 1fr;padding-block:8px}.panel .wrap>*{padding:12px 0!important;border:0}.panel .slide{grid-column:1/-1}.panel .pw{grid-column:1/-1;flex-flow:row wrap}
 .steps{grid-template-columns:1fr}.steps button,.steps li+li button{padding:18px 0 20px}
 .grid{grid-template-columns:1fr 1fr}.card.big{grid-column:1/-1}.card.big .pic{height:62vw}
 .find{max-width:none;flex-basis:100%}.chips{flex-basis:100%}.tools select{flex:1}

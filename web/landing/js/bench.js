@@ -175,30 +175,44 @@
         root.add(b.g); keep.set(p.id, b);
       });
       built.forEach(b => { root.remove(b.g); drop(b.g); });
-      built = keep; sim.run(.02); dirty = true; tick = 0; if (selected) select(selected);
+      built = keep; findSteady(); sim.run(.02); dirty = true; tick = 0; if (selected) select(selected);
     }
 
     // beads that show current
     const beads = new T.InstancedMesh(new T.SphereGeometry(.3, 12, 8), new T.MeshStandardMaterial({ color: '#ffc928', emissive: '#ffb400', emissiveIntensity: .5, roughness: .4 }), 420);
     beads.frustumCulled = false; beads.raycast = () => { }; scene.add(beads);
     let flow = opts.flow !== false; const mat4 = new T.Matrix4(), tmp = v3(0, 0, 0);
+    // A 555 switches its branches on and off with every flash, and beads that copied that would shake and stall. So the
+    // current is worked out once over one whole flash and the beads run steadily on that. The capacitor's wires carry as
+    // much back as they carry in; theirs run the way the current goes while it charges.
+    let steady = null;
+    function findSteady() {
+      steady = null;
+      const timer = parts.find(p => p.type === 'timer');
+      if (!timer || !parts.some(p => p.type === 'battery' && !p.off)) return;
+      const trial = new CF.Sim(parts), DT = .008, sum = {}, size = {}, up = {}; let was = true, rises = 0, steps = 0, ups = 0;
+      const clear = () => { steps = ups = 0; parts.forEach(p => { sum[p.id] = size[p.id] = up[p.id] = 0; }); };
+      clear();
+      for (let t = 0; t < 16; t += DT) {
+        trial.step(DT);
+        const high = trial.state[timer.id].high;
+        if (high && !was && ++rises === 1) clear();                                 // a whole flash runs from one rise to the next
+        was = high; if (rises === 2) break;
+        steps++; if (high) ups++;
+        parts.forEach(p => { const i = trial.state[p.id].i || 0; sum[p.id] += i; size[p.id] += Math.abs(i); if (high) up[p.id] += i; });
+      }
+      const amps = {}; parts.forEach(p => { amps[p.id] = Math.abs(sum[p.id]) > size[p.id] * .2 ? sum[p.id] / steps : up[p.id] / Math.max(1, ups); });
+      steady = { amps, supply: Math.abs(amps[parts.find(p => p.type === 'battery').id]) };
+    }
     function drawBeads(dt, settle) {
       const items = []; let n = 0;
-      // a 555 switches its branches on and off with every flash. Beads that copied that would stutter, so in such a
-      // circuit they move with the average current. The capacitor's wires average to nothing: theirs slide in and back out.
-      const on = sim.parts.some(p => p.type === 'battery' && !p.off), flashing = on && sim.parts.some(p => p.type === 'timer');
-      const ease = settle ? 1 : 1 - Math.exp(-dt / 2);
       built.forEach((b, id) => {
         if (!b.path) return;
-        let i = sim.state[id]?.i || 0, least = 5e-5;
-        if (!flashing) b.mean = b.size = null;
-        else {
-          if (b.mean == null) { b.mean = i; b.size = Math.abs(i); }
-          b.mean += (i - b.mean) * ease; b.size += (Math.abs(i) - b.size) * ease;
-          if (Math.abs(b.mean) > b.size * .8) i = b.mean; else least = 1e-6;
-        }
-        const live = flow && Math.abs(i) >= least;
-        items.push({ b, flow: b.flow, amps: i, speed: live ? 1.2 + Math.min(1, Math.abs(i) / .03) * 4 : 0, hold: flow && flashing ? 3 : 0 });
+        const i = steady ? steady.amps[id] || 0 : sim.state[id]?.i || 0;
+        const live = flow && Math.abs(i) >= (steady ? 1e-6 : 5e-5), len = b.len / (b.path.runs || 1);
+        // in a flashing circuit every wire keeps one pace: its branches differ from flash to flash, not in how fast they run
+        const pace = steady ? steady.supply : Math.abs(i);
+        items.push({ flow: b.flow, b, amps: i, speed: live ? 1.2 + Math.min(1, pace / .03) * 4 : 0, gap: len / beadCount(len) });
       });
       stepFlows(items, dt, settle);
       for (const { b, flow: f } of items) {
@@ -332,9 +346,10 @@
 
     const api = {
       sim, setParts, setView, mark, select, dropIn, endIntro,
-      refresh() { sim.load(parts); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
+      refresh() { sim.load(parts); findSteady(); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
       setFlow(f) { flow = f; dirty = true; },
       get view() { return view; },
+      get beads() { return [...built].filter(([, b]) => b.path).map(([id, b]) => ({ id, len: b.len / (b.path.runs || 1), ...b.flow })); },
       snapshot() { resize(true); sim.run(1.2); built.forEach(b => { b.flow.phase = .3; b.update?.(true); }); drawBeads(0, true); renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
       dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ctl.dispose(); room.dispose?.(); renderer.dispose(); renderer.forceContextLoss(); }
     };

@@ -15,15 +15,17 @@ const wrap = x => x - Math.floor(x);
 
 /**
  * Move every wire's beads on by dt seconds.
- * items: [{ flow, amps, speed, hold }], where amps is signed along the wire and speed is 0 when nothing flows.
+ * items: [{ flow, amps, speed, hold, gap }], where amps is signed along the wire and speed is 0 when nothing flows.
  * hold: seconds the beads wait where they stopped before they fade, so a blinking circuit does not lose them on every blink.
+ * gap: the real distance between this wire's beads. With it the beads cover ground at exactly `speed`, long wire or
+ *   short, instead of keeping the shared beat.
  * settle: skip the fades, for still pictures and for people who asked for less motion.
  */
 export function stepFlows(items, dt, settle = false) {
   const leaders = [];                 // one wire for each different size of current; the rest keep time with it
-  for (const { flow: f, amps, speed, hold = 0 } of items) {
+  for (const { flow: f, amps, speed, hold = 0, gap = 0 } of items) {
     const live = speed > 0;
-    const target = Math.sign(amps) * speed / FLOW_GAP;
+    const target = Math.sign(amps) * speed / (gap || FLOW_GAP);
     f.idle = live ? 0 : (f.idle || 0) + dt;
     const waiting = !live && f.idle < hold && !settle;
     if (live) {
@@ -32,7 +34,8 @@ export function stepFlows(items, dt, settle = false) {
       const size = Math.abs(amps), dir = Math.sign(amps);
       const lead = leaders.find(l => Math.abs(l.size - size) <= 0.01 * l.size);
       f.phase = wrap(f.phase + f.rate * dt);
-      if (!lead) leaders.push({ size, dir, flow: f });
+      if (gap) { /* keeps its own time */ }
+      else if (!lead) leaders.push({ size, dir, flow: f });
       else {
         // a wire drawn the other way round counts its beat backwards
         const want = lead.dir === dir ? lead.flow.phase : 1 - lead.flow.phase;
