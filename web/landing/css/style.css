@@ -133,7 +133,19 @@ select:focus{border-color:var(--ink);outline:3px solid var(--yellow);outline-off
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r);opacity:0;visibility:hidden;transition:.3s var(--ease);z-index:60;max-width:calc(100vw - 32px)}.toast a{color:var(--yellow);font-weight:600}.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
 .panel .pw{display:flex;gap:4px 26px;white-space:nowrap}
-@media(max-width:1320px){.panel .pw{flex-direction:column;padding-block:2px}}
+/* the strip under the hero circuit: everything on one line, down to phones */
+@media(min-width:761px){.panel .wrap{display:flex;min-height:56px;white-space:nowrap}.panel .wrap>*{flex:none;padding-block:4px;padding-inline:clamp(9px,1.5vw,24px)}
+.panel .pw{gap:0 clamp(12px,1.4vw,22px)}.panel .tog{gap:8px;font-size:.92rem}.panel .tog i{width:38px;height:22px}.panel .tog i::after{width:14px;height:13px}.panel .tog[aria-checked=true] i::after{transform:translateX(15px)}
+.panel .slide{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:12px}.panel .slide .lab{display:contents}.panel .slide .lab span{font-size:.92rem;font-weight:500}.panel .slide input{order:1;flex:1;min-width:60px}.panel .slide .num{order:2;min-width:3.6em;text-align:right}
+.panel .read{display:flex;align-items:baseline;gap:7px}.panel .read b{font-size:1.15rem;min-width:2.1em;text-align:right}.panel #draw{min-width:4.2em}
+.panel .edit .btn{min-height:38px;padding:0 13px;font-size:.92rem}}
+@media(min-width:761px) and (max-width:1240px){.panel .edit{display:none}}
+@media(min-width:761px) and (max-width:1100px){.panel .read:has(#rate){display:none}}
+/* most other languages need more letters for the same words */
+@media(min-width:761px){html:not([lang=en]) .panel .edit{display:none}}
+@media(min-width:761px) and (max-width:1300px){html:not([lang=en]) .panel .read:has(#rate){display:none}}
+@media(min-width:761px) and (max-width:850px){html:not([lang=en]) .panel .read span{display:none}}
+@media(min-width:761px) and (max-width:900px){.panel .slide .lab span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:1180px){
 .panel .wrap{grid-template-columns:auto 1.4fr 1fr 1fr}.panel .edit{display:none}}
 @media(max-width:1100px){.top .wrap{gap:10px}.links{position:absolute;inset:72px 0 auto;background:var(--white);display:none;flex-direction:column;gap:0;padding:8px var(--gut) 18px;border-bottom:1.5px solid var(--ink)}.links.open{display:flex}.links a{border-radius:0;padding:15px 0;font-size:1.2rem;border-bottom:1px solid var(--line);background:none}.links a[aria-current]{font-weight:700}

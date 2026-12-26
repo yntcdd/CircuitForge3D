@@ -138,6 +138,8 @@ export default {
  "Common cathode": "কমন ক্যাথোড",
  "Components": "যন্ত্রাংশ",
  "Conducting (ON)": "পরিবাহী (ON)",
+ "Continue with GitHub": "GitHub দিয়ে চালিয়ে যান",
+ "Continue with Microsoft": "Microsoft দিয়ে চালিয়ে যান",
  "Continue with Google": "Google দিয়ে চালিয়ে যান",
  "Copied {0} circuit{1} to your account.": "আপনার অ্যাকাউন্টে {0}টি সার্কিট{1} কপি করা হয়েছে।",
  "Copied to the circuits in your account.": "আপনার অ্যাকাউন্টের সার্কিটে কপি করা হয়েছে।",

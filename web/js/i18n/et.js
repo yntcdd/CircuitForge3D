@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Ühine katood",
  "Components": "Komponendid",
  "Conducting (ON)": "Juhib (SEES)",
+ "Continue with GitHub": "Jätka GitHub'iga",
+ "Continue with Microsoft": "Jätka Microsoft'iga",
  "Continue with Google": "Jätka Google'iga",
  "Copied {0} circuit{1} to your account.": "Kopeerisin sinu kontole {0} ahelat.{1}",
  "Copied to the circuits in your account.": "Kopeeritud sinu konto ahelate hulka.",

@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Közös katód",
  "Components": "Alkatrészek",
  "Conducting (ON)": "Vezető (BE)",
+ "Continue with GitHub": "Folytatás GitHub-lel",
+ "Continue with Microsoft": "Folytatás Microsoft-lel",
  "Continue with Google": "Folytatás Google-lel",
  "Copied {0} circuit{1} to your account.": "{0} áramkör{1} átmásolva a fiókjába.",
  "Copied to the circuits in your account.": "Átmásolva a fiókja áramkörei közé.",

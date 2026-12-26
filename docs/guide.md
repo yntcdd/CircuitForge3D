@@ -164,7 +164,7 @@ Circuits are stored in the browser (IndexedDB, with `localStorage` as a fallback
 
 ### My account (cloud)
 
-Sign in with Google or an email and password. Circuits saved to the account are stored in Firestore, so they follow you to another device. The circuit you are working on saves automatically while you edit. Only you can open your private circuits.
+Sign in with Google, GitHub, Microsoft, or an email and password. The GitHub and Microsoft buttons appear once that service is switched on in the Firebase console (Authentication, Sign-in method). If your email already has an account, sign in the old way once and both ways work afterwards. Circuits saved to the account are stored in Firestore, so they follow you to another device. The circuit you are working on saves automatically while you edit. Only you can open your private circuits.
 
 When you sign in, circuits saved in the browser can be copied to the account with **Copy all to my account**.
 

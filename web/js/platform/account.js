@@ -1,7 +1,7 @@
 // Sign-in and the public profile. Nothing here is needed to use the simulator:
 // circuits can be built and saved locally without an account.
 import { fb } from './firebase.js';
-import { SIGNED_IN_KEY } from './config.js';
+import { SIGNED_IN_KEY, FIREBASE_CONFIG } from './config.js';
 import { nameFor } from './names.js';
 
 
@@ -71,20 +71,49 @@ export async function ensureGuest() {
   }
 }
 
-export async function signInWithGoogle() {
+/** the services people can sign in with; GitHub and Microsoft are switched on in the Firebase console */
+export const SIGN_IN_SERVICES = [['google.com', 'Google'], ['github.com', 'GitHub'], ['microsoft.com', 'Microsoft']];
+
+const ready = new Map([['google.com', Promise.resolve(true)]]);
+/** whether the project has this service switched on, so nobody is offered a button that cannot work */
+export function serviceReady(id) {
+  if (!ready.has(id)) {
+    ready.set(id, fetch(`https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${FIREBASE_CONFIG.apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ providerId: id, continueUri: `https://${FIREBASE_CONFIG.authDomain}/__/auth/handler` }),
+    }).then(r => r.ok).catch(() => { ready.delete(id); return false; }));      // offline: ask again next time
+  }
+  return ready.get(id);
+}
+
+// Someone whose email already has an account signed in with another service. Once they sign in the
+// way they used to, the new service is added to that same account and works from then on.
+let waiting = null;
+async function addWaiting(m, result) {
+  const w = waiting;
+  waiting = null;
+  if (w && result?.user?.email?.toLowerCase() === w.email) await m.linkWithCredential(result.user, w.cred).catch(e => console.warn('[account] could not add the service:', e));
+  return result;
+}
+
+export async function signInWith(id) {
   const m = await need();
-  const provider = new m.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  const Provider = { 'google.com': m.GoogleAuthProvider, 'github.com': m.GithubAuthProvider }[id] ?? m.OAuthProvider;
+  const provider = new Provider(id);
+  if (id !== 'github.com') provider.setCustomParameters({ prompt: 'select_account' });
   const guest = m.auth.currentUser?.isAnonymous ? m.auth.currentUser : null;
   try {
     // a guest keeps the circuits they shared: the guest becomes the account
-    return guest ? await m.linkWithPopup(guest, provider) : await m.signInWithPopup(m.auth, provider);
+    return await addWaiting(m, guest ? await m.linkWithPopup(guest, provider) : await m.signInWithPopup(m.auth, provider));
   } catch (err) {
-    if (guest && err?.code?.includes('credential-already-in-use')) {
-      const cred = m.GoogleAuthProvider.credentialFromError(err);
-      if (cred) return m.signInWithCredential(m.auth, cred);
+    const code = err?.code ?? '', cred = Provider.credentialFromError(err);
+    if (guest && cred && code.includes('credential-already-in-use')) return addWaiting(m, await m.signInWithCredential(m.auth, cred));
+    if (code.includes('account-exists-with-different-credential') || code.includes('email-already-in-use')) {
+      const email = err.customData?.email?.toLowerCase();
+      if (cred && email) waiting = { cred, email };
+      throw new Error('You already have an account with that email. Sign in the way you did before, and both ways will work from then on.');
     }
-    if (err?.code?.includes('popup-blocked') || err?.code?.includes('operation-not-supported')) {
+    if (code.includes('popup-blocked') || code.includes('operation-not-supported')) {
       await m.signInWithRedirect(m.auth, provider);
       return null;
     }
@@ -94,7 +123,7 @@ export async function signInWithGoogle() {
 
 export async function signInWithEmail(email, password) {
   const m = await need();
-  return m.signInWithEmailAndPassword(m.auth, email, password);
+  return addWaiting(m, await m.signInWithEmailAndPassword(m.auth, email, password));
 }
 
 /** names are always made up here, never typed: the same account always gets the same one, and a guest keeps theirs */
@@ -118,7 +147,7 @@ export async function signOutNow() {
 export async function changePassword(currentPassword, newPassword) {
   const m = await need();
   const user = m.auth.currentUser;
-  if (!user?.email) throw new Error('This account signs in with Google, so it has no password to change.');
+  if (!user?.email) throw new Error('This account has no password to change.');
   await m.reauthenticateWithCredential(user, m.EmailAuthProvider.credential(user.email, currentPassword));
   await m.updatePassword(user, newPassword);
 }
@@ -137,11 +166,12 @@ export async function ensureProfile(user) {
   const m = await need();
   const existing = await getProfile(user.uid);
   if (existing) return existing;
-  const from = user.providerData?.[0];                // a guest that became an account has its picture only here
+  // only Google's picture is used unasked: the address of a GitHub picture points back to the person's GitHub account
+  const photoURL = user.providerData?.find(p => p.providerId === 'google.com')?.photoURL ?? '';
   const shown = nameFor(user.uid);                    // made up: never the real name from Google or a piece of the email address
   const base = cleanUsername(shown);
   const username = `${base.slice(0, 14)}${Math.floor(1000 + Math.random() * 9000)}`;
-  const profile = { uid: user.uid, displayName: shown, username, photoURL: user.photoURL ?? from?.photoURL ?? '' };
+  const profile = { uid: user.uid, displayName: shown, username, photoURL };
   await m.setDoc(userRef(m, user.uid), { ...profile, createdAt: m.serverTimestamp() });
   try { await m.setDoc(m.doc(m.db, 'usernames', username), { uid: user.uid }); } catch { /* someone else took it in the meantime */ }
   return { ...profile, createdAt: Date.now() };

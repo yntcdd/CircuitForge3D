@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Skupna katoda",
  "Components": "Komponente",
  "Conducting (ON)": "Prevaja (vklop)",
+ "Continue with GitHub": "Nadaljuj z GitHub",
+ "Continue with Microsoft": "Nadaljuj z Microsoft",
  "Continue with Google": "Nadaljuj z Google",
  "Copied {0} circuit{1} to your account.": "Kopirano v tvoj račun: {0} vezje{1}.",
  "Copied to the circuits in your account.": "Kopirano med vezja v tvojem računu.",

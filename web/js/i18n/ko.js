@@ -138,6 +138,8 @@ export default {
  "Common cathode": "공통 캐소드",
  "Components": "부품",
  "Conducting (ON)": "도통(ON)",
+ "Continue with GitHub": "GitHub로 계속",
+ "Continue with Microsoft": "Microsoft로 계속",
  "Continue with Google": "Google로 계속",
  "Copied {0} circuit{1} to your account.": "{0}개 회로{1}를 계정에 복사했습니다.",
  "Copied to the circuits in your account.": "계정의 회로로 복사했습니다.",

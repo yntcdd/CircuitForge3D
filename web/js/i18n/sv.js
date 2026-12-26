@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Gemensam katod",
  "Components": "Komponenter",
  "Conducting (ON)": "Ledande (PÅ)",
+ "Continue with GitHub": "Fortsätt med GitHub",
+ "Continue with Microsoft": "Fortsätt med Microsoft",
  "Continue with Google": "Fortsätt med Google",
  "Copied {0} circuit{1} to your account.": "Kopierade {0} krets{1} till ditt konto.",
  "Copied to the circuits in your account.": "Kopierat till kretsarna i ditt konto.",

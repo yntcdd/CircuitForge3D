@@ -138,6 +138,8 @@ export default {
  "Common cathode": "แคโทดร่วม",
  "Components": "ชิ้นส่วน",
  "Conducting (ON)": "นำไฟฟ้า (ON)",
+ "Continue with GitHub": "ดำเนินการต่อด้วย GitHub",
+ "Continue with Microsoft": "ดำเนินการต่อด้วย Microsoft",
  "Continue with Google": "ดำเนินการต่อด้วย Google",
  "Copied {0} circuit{1} to your account.": "คัดลอกวงจร {0} วงจร{1} ไปยังบัญชีของคุณแล้ว",
  "Copied to the circuits in your account.": "คัดลอกไปยังวงจรในบัญชีของคุณแล้ว",

@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Catod comun",
  "Components": "Componente",
  "Conducting (ON)": "Conducție (ON)",
+ "Continue with GitHub": "Continuați cu GitHub",
+ "Continue with Microsoft": "Continuați cu Microsoft",
  "Continue with Google": "Continuați cu Google",
  "Copied {0} circuit{1} to your account.": "Am copiat {0} circuit{1} în contul dumneavoastră.",
  "Copied to the circuits in your account.": "Copiat în circuitele din contul dumneavoastră.",

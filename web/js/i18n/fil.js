@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Common cathode",
  "Components": "Mga Piyesa",
  "Conducting (ON)": "Nagdadala ng current (ON)",
+ "Continue with GitHub": "Magpatuloy gamit ang GitHub",
+ "Continue with Microsoft": "Magpatuloy gamit ang Microsoft",
  "Continue with Google": "Magpatuloy gamit ang Google",
  "Copied {0} circuit{1} to your account.": "Naikopya ang {0} circuit{1} sa account mo.",
  "Copied to the circuits in your account.": "Naikopya sa mga circuit sa account mo.",

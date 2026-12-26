@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Cátodo común",
  "Components": "Componentes",
  "Conducting (ON)": "Conduce (ON)",
+ "Continue with GitHub": "Continuar con GitHub",
+ "Continue with Microsoft": "Continuar con Microsoft",
  "Continue with Google": "Continuar con Google",
  "Copied {0} circuit{1} to your account.": "Copiado {0} circuito{1} a tu cuenta.",
  "Copied to the circuits in your account.": "Copiado a los circuitos de tu cuenta.",

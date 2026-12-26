@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Общ катод",
  "Components": "Компоненти",
  "Conducting (ON)": "Провежда (вкл.)",
+ "Continue with GitHub": "Продължи с GitHub",
+ "Continue with Microsoft": "Продължи с Microsoft",
  "Continue with Google": "Продължи с Google",
  "Copied {0} circuit{1} to your account.": "Копирахте {0} схема{1} в акаунта си.",
  "Copied to the circuits in your account.": "Копирано в схемите в акаунта ви.",

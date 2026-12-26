@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Κοινή κάθοδος",
  "Components": "Εξαρτήματα",
  "Conducting (ON)": "Αγωγό (ενεργό)",
+ "Continue with GitHub": "Συνέχεια με GitHub",
+ "Continue with Microsoft": "Συνέχεια με Microsoft",
  "Continue with Google": "Συνέχεια με Google",
  "Copied {0} circuit{1} to your account.": "Αντιγράφηκαν {0} κύκλωμα{1} στον λογαριασμό σας.",
  "Copied to the circuits in your account.": "Αντιγράφηκε στα κυκλώματα του λογαριασμού σας.",

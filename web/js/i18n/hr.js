@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Zajednička katoda",
  "Components": "Komponente",
  "Conducting (ON)": "Provodi (UKLJ.)",
+ "Continue with GitHub": "Nastavi s GitHubom",
+ "Continue with Microsoft": "Nastavi s Microsoftom",
  "Continue with Google": "Nastavi s Googleom",
  "Copied {0} circuit{1} to your account.": "Kopirano {0} krug{1} na vaš račun.",
  "Copied to the circuits in your account.": "Kopirano u krugove na vašem računu.",

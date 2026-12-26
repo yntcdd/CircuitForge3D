@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Cathode chung",
  "Components": "Linh kiện",
  "Conducting (ON)": "Dẫn điện (BẬT)",
+ "Continue with GitHub": "Tiếp tục với GitHub",
+ "Continue with Microsoft": "Tiếp tục với Microsoft",
  "Continue with Google": "Tiếp tục với Google",
  "Copied {0} circuit{1} to your account.": "Đã sao chép {0} mạch{1} vào tài khoản của bạn.",
  "Copied to the circuits in your account.": "Đã sao chép vào các mạch trong tài khoản của bạn.",

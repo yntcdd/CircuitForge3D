@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Yhteinen katodi",
  "Components": "Komponentit",
  "Conducting (ON)": "Johtaa (ON)",
+ "Continue with GitHub": "Jatka GitHublla",
+ "Continue with Microsoft": "Jatka Microsoftlla",
  "Continue with Google": "Jatka Googlella",
  "Copied {0} circuit{1} to your account.": "Kopioitiin {0} piiri{1} tilillesi.",
  "Copied to the circuits in your account.": "Kopioitu tilisi piireihin.",

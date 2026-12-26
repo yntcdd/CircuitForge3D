@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Bendras katodas",
  "Components": "Komponentai",
  "Conducting (ON)": "Laidžia (ON)",
+ "Continue with GitHub": "Tęsti su GitHub",
+ "Continue with Microsoft": "Tęsti su Microsoft",
  "Continue with Google": "Tęsti su Google",
  "Copied {0} circuit{1} to your account.": "Nukopijuota {0} schema{1} į tavo paskyrą.",
  "Copied to the circuits in your account.": "Nukopijuota į tavo paskyros schemas.",

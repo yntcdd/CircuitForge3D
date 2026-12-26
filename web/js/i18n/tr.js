@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Ortak katot",
  "Components": "Bileşenler",
  "Conducting (ON)": "İletiyor (AÇIK)",
+ "Continue with GitHub": "GitHub ile devam et",
+ "Continue with Microsoft": "Microsoft ile devam et",
  "Continue with Google": "Google ile devam et",
  "Copied {0} circuit{1} to your account.": "{0} devre{1} hesabınıza kopyalandı.",
  "Copied to the circuits in your account.": "Hesabınızdaki devrelere kopyalandı.",

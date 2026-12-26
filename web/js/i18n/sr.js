@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Заједничка катода",
  "Components": "Компоненте",
  "Conducting (ON)": "Води (укључено)",
+ "Continue with GitHub": "Настави са GitHub",
+ "Continue with Microsoft": "Настави са Microsoft",
  "Continue with Google": "Настави са Google",
  "Copied {0} circuit{1} to your account.": "Копирано {0} коло{1} на твој налог.",
  "Copied to the circuits in your account.": "Копирано у кола на твом налогу.",

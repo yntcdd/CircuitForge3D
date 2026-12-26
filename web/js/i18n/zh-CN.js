@@ -138,6 +138,8 @@ export default {
  "Common cathode": "共阴极",
  "Components": "元件",
  "Conducting (ON)": "导通（开）",
+ "Continue with GitHub": "使用 GitHub 继续",
+ "Continue with Microsoft": "使用 Microsoft 继续",
  "Continue with Google": "使用 Google 继续",
  "Copied {0} circuit{1} to your account.": "已复制 {0} 个电路{1}到你的账户。",
  "Copied to the circuits in your account.": "已复制到账户中的电路。",

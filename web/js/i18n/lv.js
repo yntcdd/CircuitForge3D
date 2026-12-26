@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Kopējs katods",
  "Components": "Komponentes",
  "Conducting (ON)": "Vada (ON)",
+ "Continue with GitHub": "Turpināt ar GitHub",
+ "Continue with Microsoft": "Turpināt ar Microsoft",
  "Continue with Google": "Turpināt ar Google",
  "Copied {0} circuit{1} to your account.": "Uz tavu kontu nokopētas {0} shēma{1}.",
  "Copied to the circuits in your account.": "Nokopēts uz tavā kontā esošajām shēmām.",

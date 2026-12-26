@@ -138,6 +138,8 @@ export default {
  "Common cathode": "コモンカソード",
  "Components": "部品",
  "Conducting (ON)": "導通（ON）",
+ "Continue with GitHub": "GitHub で続ける",
+ "Continue with Microsoft": "Microsoft で続ける",
  "Continue with Google": "Google で続ける",
  "Copied {0} circuit{1} to your account.": "{0} 件の回路{1}をアカウントにコピーしました。",
  "Copied to the circuits in your account.": "アカウントの回路にコピーしました。",

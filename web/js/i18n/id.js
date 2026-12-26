@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Katoda bersama",
  "Components": "Komponen",
  "Conducting (ON)": "Menghantar (ON)",
+ "Continue with GitHub": "Lanjutkan dengan GitHub",
+ "Continue with Microsoft": "Lanjutkan dengan Microsoft",
  "Continue with Google": "Lanjutkan dengan Google",
  "Copied {0} circuit{1} to your account.": "{0} rangkaian{1} disalin ke akun Anda.",
  "Copied to the circuits in your account.": "Disalin ke rangkaian di akun Anda.",

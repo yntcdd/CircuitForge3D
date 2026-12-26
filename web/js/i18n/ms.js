@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Katod sepunya",
  "Components": "Komponen",
  "Conducting (ON)": "Mengalir (ON)",
+ "Continue with GitHub": "Teruskan dengan GitHub",
+ "Continue with Microsoft": "Teruskan dengan Microsoft",
  "Continue with Google": "Teruskan dengan Google",
  "Copied {0} circuit{1} to your account.": "{0} litar{1} telah disalin ke akaun anda.",
  "Copied to the circuits in your account.": "Disalin ke litar dalam akaun anda.",

@@ -4,7 +4,7 @@ export { initializeApp, getApps, getApp, deleteApp, setLogLevel, SDK_VERSION } f
 export {
   getAuth, onAuthStateChanged, onIdTokenChanged, signOut, setPersistence,
   browserLocalPersistence, indexedDBLocalPersistence,
-  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  GoogleAuthProvider, GithubAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, sendEmailVerification, updateProfile, updatePassword,
   EmailAuthProvider, reauthenticateWithCredential, deleteUser,

@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Gemeenschappelijke kathode",
  "Components": "Onderdelen",
  "Conducting (ON)": "Geleidt (AAN)",
+ "Continue with GitHub": "Doorgaan met GitHub",
+ "Continue with Microsoft": "Doorgaan met Microsoft",
  "Continue with Google": "Doorgaan met Google",
  "Copied {0} circuit{1} to your account.": "{0} circuit{1} naar je account gekopieerd.",
  "Copied to the circuits in your account.": "Gekopieerd naar de circuits in je account.",

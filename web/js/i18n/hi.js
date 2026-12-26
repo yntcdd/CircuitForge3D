@@ -138,6 +138,8 @@ export default {
  "Common cathode": "कॉमन कैथोड",
  "Components": "घटक",
  "Conducting (ON)": "चालू (ON)",
+ "Continue with GitHub": "GitHub से जारी रखें",
+ "Continue with Microsoft": "Microsoft से जारी रखें",
  "Continue with Google": "Google से जारी रखें",
  "Copied {0} circuit{1} to your account.": "आपके खाते में {0} सर्किट{1} कॉपी किए।",
  "Copied to the circuits in your account.": "आपके खाते के सर्किट में कॉपी किया।",

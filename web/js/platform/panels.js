@@ -53,13 +53,19 @@ export function authDialog(app, { message, onDone, mode = 'signin' } = {}) {
     m.setBusy(false);
   }
 
-  async function google() {
+  async function useService(id) {
     err.show('');
     m.setBusy(true);
-    try { await account.signInWithGoogle(); m.close(); onDone?.(); }
+    try { await account.signInWith(id); m.close(); onDone?.(); }
     catch (e) { err.show(account.authMessage(e)); }
     m.setBusy(false);
   }
+
+  const services = h('div', { class: 'services' }, account.SIGN_IN_SERVICES.map(([id, name]) => {
+    const b = h('button', { type: 'button', class: 'google', hidden: id !== 'google.com', onclick: () => useService(id) }, h('span', { class: `g ${name.toLowerCase()}`, 'aria-hidden': 'true' }), `Continue with ${name}`);
+    account.serviceReady(id).then(on => { b.hidden = !on; });
+    return b;
+  }));
 
   function draw() {
     m.setTitle(mode === 'signup' ? 'Create an account' : 'Sign in to CircuitForge');
@@ -73,7 +79,7 @@ export function authDialog(app, { message, onDone, mode = 'signin' } = {}) {
       h('div', { class: 'dbtns' }, h('span', { style: { flex: '1' } }), submit),
     ].filter(Boolean));
     m.setBody(
-      h('button', { type: 'button', class: 'google', onclick: google }, h('span', { class: 'g' }, 'G'), 'Continue with Google'),
+      services,
       h('div', { class: 'or' }, h('span', {}, mode === 'reset' ? 'reset with email' : 'or with email')),
       form,
       mode === 'signin' ? h('button', { type: 'button', class: 'new-account', onclick: () => { mode = 'signup'; draw(); } }, 'New here? Create an account') : null,

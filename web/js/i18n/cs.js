@@ -138,6 +138,8 @@ export default {
  "Common cathode": "Společná katoda",
  "Components": "Součástky",
  "Conducting (ON)": "Vede (zap)",
+ "Continue with GitHub": "Pokračovat přes GitHub",
+ "Continue with Microsoft": "Pokračovat přes Microsoft",
  "Continue with Google": "Pokračovat přes Google",
  "Copied {0} circuit{1} to your account.": "Zkopírováno {0} obvod{1} do vašeho účtu.",
  "Copied to the circuits in your account.": "Zkopírováno mezi obvody ve vašem účtu.",
