@@ -292,15 +292,16 @@
     const rotateLeft = ctl._rotateLeft.bind(ctl); ctl._rotateLeft = angle => rotateLeft(fromTop ? -angle : angle);
     let view = { target: [0, 0, 0], az: .3, el: .8, w: 34, h: 22, ...opts.view };
     function distance() { const t = Math.tan(cam.fov * Math.PI / 360) * 2; return Math.max(view.h / t, view.w / (t * cam.aspect)); }
+    let turn = null;                                       // the opening turn: how far round the camera still has to come
     function place() {
-      const d = distance(), c = Math.cos(view.el); ctl.target.set(...view.target);
-      cam.position.set(view.target[0] + d * c * Math.sin(view.az), view.target[1] + d * Math.sin(view.el), view.target[2] + d * c * Math.cos(view.az));
+      const togo = turn ? (1 - turn.t) ** 2 : 0, d = distance() * (1 + togo * (turn?.back || 0)), c = Math.cos(view.el), az = view.az + togo * TURN; ctl.target.set(...view.target);
+      cam.position.set(view.target[0] + d * c * Math.sin(az), view.target[1] + d * Math.sin(view.el), view.target[2] + d * c * Math.cos(az));
       ctl.minDistance = d * .35; ctl.maxDistance = d * 1.8; ctl.update(); dirty = true;
     }
     let glide = null;
     function setView(v, animate) {
       const from = { ...view, az: Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z), el: Math.asin((cam.position.y - ctl.target.y) / cam.position.distanceTo(ctl.target)) };
-      const to = { ...view, ...v };
+      const to = { ...view, ...v }; if (animate) turn = null;
       if (!animate || calm.matches) { glide = null; view = to; resize(true); return; }
       glide = { from, to, t: 0 };
     }
@@ -327,7 +328,7 @@
     let down = null;
     const on = (t, f) => canvas.addEventListener(t, f);
     on('pointerdown', e => {
-      down = [e.clientX, e.clientY]; glide = null;
+      down = [e.clientX, e.clientY]; glide = turn = null;
       const r = canvas.getBoundingClientRect(), middle = .5 + (view.shift?.[1] || 0);   // the board can sit below the canvas centre
       fromTop = e.pointerType !== 'touch' && e.clientY < r.top + r.height * middle;
     });
@@ -342,20 +343,23 @@
     // opening: parts fall into their holes one after another, chips first and the battery last
     let intro = null;
     const FALL = .46, GAP = .085, HIGH = 24, ORDER = { timer: 0, capacitor: 1, resistor: 2, led: 3, wire: 4, battery: 6 };
-    function dropIn(done) {
+    // the board turns by this much meanwhile and comes to rest as the last part lands; taking hold of it stops the turn
+    const TURN = -1.35;
+    function dropIn(done, back = 0) {   // back: how much further away to start, for a canvas too short for the board end on
       if (calm.matches) return done?.();
       const list = [...built.values()].sort((a, b) => (ORDER[a.g.userData.part.type] ?? 5) - (ORDER[b.g.userData.part.type] ?? 5));
-      list.forEach(b => { const p = b.g.userData.part; b.g.visible = false; b.left = p.type !== 'battery' && pos(p.at || p.a)[0] < -8; });
-      intro = { list, t: -.35, done }; dirty = true;
+      list.forEach(b => { const p = b.g.userData.part; b.g.visible = false; b.home = p.type !== 'battery' && pos(p.at || p.a); });
+      intro = { list, t: -.35, done }; turn = { back, t: 0, secs: .35 + (list.length - 1) * GAP + FALL * 1.5 }; place();
     }
     function stepIntro(dt) {
-      intro.t += dt; let left = 0;
+      intro.t += dt; let left = 0; const az = Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z);
       intro.list.forEach((b, i) => {
         const k = (intro.t - i * GAP) / FALL; b.g.visible = k > 0;
         if (k < 1.5) left++;
         // falls under gravity, then one small hop as the legs seat
         const y = b.g.position.y = k <= 0 ? HIGH : k < 1 ? HIGH * (1 - k * k) : k < 1.5 ? .55 * (1 - ((k - 1.25) * 4) ** 2) : 0;
-        b.g.position.x = b.left && k < 1 ? y * .8 : 0; // parts at the left end swing in from the right, clear of the headline
+        // the further left a part belongs on screen, the more it swings in from the right, clear of the headline
+        const side = b.home && k < 1 ? y * .8 * Math.min(1, Math.max(0, (3 - b.home[0] * Math.cos(az) + b.home[1] * Math.sin(az)) / 8)) : 0; b.g.position.x = side * Math.cos(az); b.g.position.z = -side * Math.sin(az);
       });
       dirty = true; if (!left) endIntro();
     }
@@ -370,6 +374,7 @@
       raf = 0; if (dead || !seen) return;
       const gone = (now - last) / 1000 || 0, dt = Math.min(.05, gone); last = now;
       if (intro) stepIntro(Math.min(.12, gone));
+      if (turn) { turn.t = Math.min(1, turn.t + Math.min(.12, gone) / turn.secs); place(); if (turn.t === 1) turn = null; }
       if (glide) {
         glide.t = Math.min(1, glide.t + dt / .7); const k = 1 - (1 - glide.t) ** 4, { from: a, to: b } = glide, m = (x, y) => x + (y - x) * k;
         view = { ...b, az: m(a.az, b.az), el: m(a.el, b.el), w: m(a.w, b.w), h: m(a.h, b.h), target: b.target.map((y, i) => m(a.target[i], y)) }; place(); if (glide.t === 1) { glide = null; }
