@@ -112,8 +112,9 @@
           path = { runs: 2, getLength: () => plus.getLength() + minus.getLength(), getPointAt(t, v) { return t < .5 ? plus.getPointAt(t * 2, v) : minus.getPointAt(2 - t * 2, v); } };
         } else if (p.type === 'resistor') {
           const y = .75, L = Math.min(2.6, len - .5), c = new T.CurvePath();
-          const P = [v3(-len / 2, -.1, 0), v3(-len / 2, y, 0), v3(len / 2, y, 0), v3(len / 2, -.1, 0)];
-          for (let i = 0; i < 3; i++) c.add(new T.LineCurve3(P[i], P[i + 1]));
+          // beads ride over the top of the body: inside it they would drop out of sight and seem to stop
+          const P = [v3(-len / 2, -.1, 0), v3(-len / 2, y, 0), v3(-L / 2, y + .5, 0), v3(L / 2, y + .5, 0), v3(len / 2, y, 0), v3(len / 2, -.1, 0)];
+          for (let i = 0; i < 5; i++) c.add(new T.LineCurve3(P[i], P[i + 1]));
           leg(mid, -len / 2, 0, y); leg(mid, len / 2, 0, y);
           const rod = mesh(cyl(.09, len, 8), M.steel, 0, y, 0); rod.rotation.z = Math.PI / 2; mid.add(rod);
           const body = new T.Group(); body.position.y = y; body.rotation.z = Math.PI / 2; mid.add(body);
@@ -134,7 +135,7 @@
           pool.rotation.x = -Math.PI / 2; pool.position.y = .03; pool.raycast = () => { }; mid.add(pool);
           let glow = 0;
           update = (now) => { const b = Math.min(1, Math.sqrt(Math.max(0, sim.state[p.id]?.i || 0) / .018)); glow += (b - glow) * (now ? 1 : .35); mat.color.set(col).multiplyScalar(.42 + glow * .58); mat.emissiveIntensity = glow * .75; core.material.opacity = glow * .7; pool.material.opacity = glow * .75; return Math.abs(b - glow) > .01; };
-          path = { runs: 2, getLength: () => 3, getPointAt: (t, v) => v.set(ax + (bx - ax) * Math.round(t), 1.3 * (t < .5 ? t * 2 : 2 - t * 2), az + (bz - az) * Math.round(t)) };
+          // no beads here: the legs are so short that they would only bob in place, and the light already shows the current
         } else if (p.type === 'capacitor') {
           leg(mid, -len / 2, 0, .6); leg(mid, len / 2, 0, .6);
           const r = p.uF >= 470 ? 1.7 : 1.15, h = p.uF >= 470 ? 5 : 3.6;
@@ -204,24 +205,37 @@
       const amps = {}; parts.forEach(p => { amps[p.id] = Math.abs(sum[p.id]) > size[p.id] * .2 ? sum[p.id] / steps : up[p.id] / Math.max(1, ups); });
       steady = { amps, supply: Math.abs(amps[parts.find(p => p.type === 'battery').id]) };
     }
-    // a short wire with a single bead stands empty while that bead dips into its hole, and looks stalled: give it two
-    const count = len => Math.max(len > 2.5 ? 2 : 1, beadCount(len));
-    // A bead climbing the far side of an arched wire hardly moves on screen, then races down the near side: from most
-    // angles that reads as a pause. So beads are spaced and paced by the distance they cover as seen from the camera.
-    const SEGS = 48, right = v3(0, 0, 0), upward = v3(0, 0, 0);
-    function look(b) {
-      const runs = b.path.runs || 1;
-      if (!b.runs) {
+    // Beads are spaced and paced by the distance they cover as seen on screen, so a wire that points away from the camera
+    // or lies further back runs as fast to the eye as any other. That is worked out for one direction of view and kept
+    // while the camera only sways with the mouse: redoing it on every small turn would push the beads to and fro.
+    const SEGS = 48, right = v3(0, 0, 0), upward = v3(0, 0, 0), ahead = v3(0, 0, 0);
+    function look(b, dt) {
+      const runs = b.path.runs || 1, first = !b.runs;
+      if (first) {
         b.g.updateMatrixWorld(true);
-        b.runs = Array.from({ length: runs }, (_, r) => ({ at: Array.from({ length: SEGS + 1 }, (_, i) => b.path.getPointAt((r + Math.min(i / SEGS, .9999)) / runs, v3(0, 0, 0)).clone()), sum: new Float32Array(SEGS + 1) }));
+        b.runs = Array.from({ length: runs }, (_, r) => ({ at: Array.from({ length: SEGS + 1 }, (_, i) => b.path.getPointAt((r + Math.min(i / SEGS, .9999)) / runs, v3(0, 0, 0)).clone()), sum: new Float32Array(SEGS + 1), want: new Float32Array(SEGS + 1), flow: r ? newFlow() : b.flow }));
       }
       const q = cam.quaternion;
-      if (b.seenFrom && Math.abs(b.seenFrom.dot(q)) > 1 - 1e-9) return;
-      (b.seenFrom ||= q.clone()).copy(q); right.set(1, 0, 0).applyQuaternion(q); upward.set(0, 1, 0).applyQuaternion(q);
-      b.runs.forEach(R => {
-        for (let i = 1; i <= SEGS; i++) { tmp.subVectors(R.at[i], R.at[i - 1]); R.sum[i] = R.sum[i - 1] + Math.hypot(tmp.dot(right), tmp.dot(upward), tmp.length() * .1); }
-      });
-      b.shown = Math.max(b.runs.reduce((t, R) => t + R.sum[SEGS], 0) / runs, b.len / runs * .5);
+      if (first || Math.abs(b.seenFrom.dot(q)) < .985) {                            // about 20 degrees
+        (b.seenFrom ||= q.clone()).copy(q); right.set(1, 0, 0).applyQuaternion(q); upward.set(0, 1, 0).applyQuaternion(q); ahead.set(0, 0, -1).applyQuaternion(q);
+        const far = cam.position.distanceTo(ctl.target);
+        b.runs.forEach(R => {
+          let x0 = 0, y0 = 0;
+          R.at.forEach((p, i) => {
+            tmp.subVectors(p, cam.position); const k = far / tmp.dot(ahead), x = tmp.dot(right) * k, y = tmp.dot(upward) * k;
+            if (i) R.want[i] = R.want[i - 1] + Math.hypot(x - x0, y - y0) + .002;    // never quite nothing, so there is always a way along
+            x0 = x; y0 = y;
+          });
+        });
+        b.easing = true;
+      }
+      const jump = first || !b.flow.level;
+      if (!b.easing) return;
+      const k = jump ? 1 : Math.min(1, dt * 3); let off = 0;                        // after a big turn, ease over to the new spacing
+      b.runs.forEach(R => { for (let i = 1; i <= SEGS; i++) { R.sum[i] += (R.want[i] - R.sum[i]) * k; off = Math.max(off, Math.abs(R.want[i] - R.sum[i])); } });
+      b.easing = off > .01;
+      // the number of beads never changes while they can be seen
+      b.runs.forEach(R => { const long = R.sum[SEGS]; if (jump) R.count = Math.max(long > 2.5 ? 2 : 1, beadCount(long)); R.gap = long / R.count; });
     }
     // where a bead is after the fraction s of a run, as seen; returns the fraction of the real wire it has covered
     function placeBead(R, s, out) {
@@ -231,21 +245,21 @@
     }
     function drawBeads(dt, settle) {
       const items = []; let n = 0;
+      // one speed for the whole circuit, set by what the battery gives: more current runs faster, but never one wire faster than another
+      const bat = parts.find(p => p.type === 'battery'), pace = steady ? steady.supply : Math.abs(sim.state[bat?.id]?.i || 0);
       built.forEach((b, id) => {
         if (!b.path) return;
         const i = steady ? steady.amps[id] || 0 : sim.state[id]?.i || 0;
-        const live = flow && Math.abs(i) >= (steady ? 1e-6 : 5e-5), len = b.len / (b.path.runs || 1);
-        // in a flashing circuit every wire keeps one pace: its branches differ from flash to flash, not in how fast they run
-        const pace = steady ? steady.supply : Math.abs(i);
-        items.push({ flow: b.flow, b, amps: i, speed: live ? 1.2 + Math.min(1, pace / .03) * 4 : 0, gap: (live ? (look(b), b.shown) : len) / count(len) });
+        const live = flow && Math.abs(i) >= (steady ? 1e-6 : 5e-5);
+        if (!live && !b.flow.level) return;
+        look(b, dt);
+        // a part such as the battery has two separate stretches, one each side of its body
+        for (const R of b.runs) items.push({ flow: R.flow, b, R, amps: i, speed: live ? 1.2 + Math.min(1, pace / .03) * 4 : 0, gap: R.gap });
       });
       stepFlows(items, dt, settle);
-      for (const { b, flow: f } of items) {
-        if (!f.level || !b.path) continue;
-        look(b);
-        // a part such as the battery has two separate stretches, one each side of its body
-        const len = b.len / b.runs.length, k = count(len);
-        for (const R of b.runs) for (let j = 0; j < k && n < 420; j++) {
+      for (const { b, R, flow: f } of items) {
+        const len = b.len / b.runs.length, k = R.count;
+        for (let j = 0; j < k && n < 420; j++) {
           const u = placeBead(R, (j + f.phase) / k, tmp), z = beadSize(f, u, len, k, .3); if (z < .01) continue;
           beads.setMatrixAt(n++, mat4.makeScale(z, z, z).setPosition(tmp));
         }
@@ -376,10 +390,10 @@
       refresh() { sim.load(parts); findSteady(); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
       setFlow(f, whileOff = false) { flow = f; dirty = true; if (preview !== whileOff) { preview = whileOff; findSteady(); } },
       get view() { return view; },
-      get beads() { return [...built].filter(([, b]) => b.path).map(([id, b]) => ({ id, len: b.len / (b.path.runs || 1), count: count(b.len / (b.path.runs || 1)), ...b.flow })); },
+      get beads() { return [...built].filter(([, b]) => b.path).map(([id, b]) => ({ id, len: b.len / (b.path.runs || 1), count: b.runs?.[0].count || 0, ...b.flow })); },
       // where every bead is on screen (-1 to 1), by part and bead: lets a test see what a visitor sees
-      get spots() { const o = []; built.forEach((b, id) => { if (b.runs && b.flow.level) b.runs.forEach((R, r) => { const k = count(b.len / b.runs.length); for (let j = 0; j < k; j++) { placeBead(R, (j + b.flow.phase) / k, tmp); const q = tmp.clone().project(cam); o.push([id + '.' + r, j, q.x, q.y]); } }); }); return o; },
-      snapshot() { resize(true); sim.run(1.2); built.forEach(b => { b.flow.phase = .3; b.update?.(true); }); drawBeads(0, true); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
+      get spots() { const o = []; built.forEach((b, id) => { if (b.runs && b.flow.level) b.runs.forEach((R, r) => { const k = R.count; for (let j = 0; j < k; j++) { placeBead(R, (j + R.flow.phase) / k, tmp); const q = tmp.clone().project(cam); o.push([id + '.' + r, j, q.x, q.y, placeBead(R, (j + R.flow.phase) / k, tmp)]); } }); }); return o; },
+      snapshot() { resize(true); sim.run(1.2); built.forEach(b => { (b.runs || [b]).forEach(R => R.flow.phase = .3); b.update?.(true); }); drawBeads(0, true); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
       dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ctl.dispose(); room.dispose?.(); renderer.dispose(); renderer.forceContextLoss(); }
     };
     setParts(opts.parts); resize(true); ro.observe(canvas); io.observe(canvas);
