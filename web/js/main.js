@@ -259,10 +259,10 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 labelRenderer.domElement.className = 'labels';
 host.appendChild(labelRenderer.domElement);
 
-const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xc4ad74);
+const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xe6c062);
 const BG_NIGHT = new THREE.Color(0x0c1018);
 // the flat view is a shade deeper so the pale part drawings read clearly
-const FLAT_BG_DAY = new THREE.Color(EMBED_ANY ? 0x5d6a76 : 0xa08a50);
+const FLAT_BG_DAY = new THREE.Color(EMBED_ANY ? 0x5d6a76 : 0xc0962f);
 const FLAT_BG_NIGHT = new THREE.Color(0x20262e);
 const scene = new THREE.Scene();
 scene.background = BG_DAY.clone();
@@ -317,17 +317,17 @@ const rimLamp = new THREE.PointLight(0xbcd4ff, 0, 0, 1.8);
 rimLamp.position.set(30, 36, 26);
 scene.add(rimLamp);
 
-// The table: a soft, dim yellow with a quiet grid. Pages that embed the bench keep the blue-grey one.
+// The table: a warm yellow with a quiet grid. Pages that embed the bench keep the blue-grey one.
 function workplaneTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#b59a58';
+  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#deb03f';
   g.fillRect(0, 0, 1024, 1024);
   const cells = 10, step = 1024 / cells;
   for (let i = 0; i <= cells; i++) {
     const major = i % 5 === 0;
-    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#9b8347' : '#a88f50');
+    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#be932d' : '#cfa236');
     g.lineWidth = major ? 3 : 2;
     g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 1024); g.stroke();
     g.beginPath(); g.moveTo(0, i * step); g.lineTo(1024, i * step); g.stroke();
