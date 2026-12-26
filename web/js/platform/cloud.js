@@ -70,7 +70,7 @@ export async function listSharedWithMe(uid) {
   const out = [];
   for (const docSnap of (await m.getDocs(q)).docs) {
     const cid = docSnap.ref.parent.parent?.id;
-    if (!cid) continue;
+    if (!cid || docSnap.data().role === 'removed') continue;
     try {
       const meta = await m.getDoc(metaRef(m, cid));
       if (meta.exists()) out.push({ ...metaOf(meta), myRole: docSnap.data().role });
@@ -111,7 +111,7 @@ export async function updateCircuitMeta(cid, patch) {
 export async function deleteCircuit(cid) {
   const m = await need();
   const ops = [];
-  for (const name of ['parts', 'wires', 'members', 'presence', 'likes']) {
+  for (const name of ['parts', 'wires', 'members', 'presence', 'likes', 'chat', 'signals']) {
     for (const d of (await m.getDocs(subCol(m, cid, name))).docs) ops.push(b => b.delete(d.ref));
   }
   ops.push(b => b.delete(metaRef(m, cid)));

@@ -182,9 +182,20 @@ Press **Share**, then **Create a link**. Neither you nor the people you send it 
 |---|---|
 | Owner | everything, plus managing access, renaming and deleting the circuit |
 | Editor | add, remove and change parts and wires |
-| Viewer | look at the circuit and simulate it, but not change it |
+| Commenter | look, simulate, chat and talk, but not change the circuit |
+| Viewer | look at the circuit and simulate it, read the chat and listen |
 
 Everyone editing sees each other's changes as they happen, and the avatars in the top bar show who is here. Edits are sent per part and per wire, so two people changing different things do not overwrite each other. **New link** makes every link handed out so far stop working, and **Stop sharing** removes everyone who joined. The permissions are enforced by the Firestore security rules, not only by the page.
+
+### The Group panel
+
+The **Group** button in the top bar of a shared circuit opens a panel with:
+
+- **People:** who is active now and who is not. People without an account are marked **Guest**.
+- **Chat:** the last 100 messages. You can delete your own; the organizer can delete any.
+- **Voice:** **Join voice** to talk, up to 8 people at once. The sound goes straight between the browsers and is not recorded or stored. Each person's browser therefore learns the internet address of the others, and some school or office networks block it.
+
+The owner is the organizer. **Manage** next to a person changes them to editor, commenter or viewer, mutes them (no chat, no voice), or kicks them out. Someone who was kicked out cannot come back with the link until the organizer presses **Let back in**. A guest who clears their browser counts as a new person, so press **New link** as well if somebody keeps coming back.
 
 ### Your profile
 

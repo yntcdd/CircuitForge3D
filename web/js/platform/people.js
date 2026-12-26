@@ -41,7 +41,7 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
     const name = String(prof?.displayName || p.name || 'Someone').slice(0, 60);
     const joined = prof && when(prof.createdAt);
     const doing = String(p.doing || '').slice(0, 40);
-    const key = JSON.stringify([p.uid, name, prof?.username, known, joined, doing, p.view, p.photoURL, p.color, ownerId, circuits.get(p.uid)?.length]);
+    const key = JSON.stringify([p.uid, name, prof?.username, known, p.guest, joined, doing, p.view, p.photoURL, p.color, ownerId, circuits.get(p.uid)?.length]);
     if (!card.hidden && key === shown) return;      // only their pointer moved
     shown = key;
     const pic = avatar(name, p.photoURL, p.color);
@@ -50,8 +50,8 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
     card.style.setProperty('--who', p.color);
     card.replaceChildren(
       h('div', { class: 'person-top' }, pic, h('div', {},
-        h('strong', {}, name),
-        h('span', {}, prof?.username ? `@${prof.username}` : known ? 'Guest, no account' : 'Loading profile…'))),
+        h('strong', { class: 'notranslate' }, name),
+        h('span', {}, prof?.username ? `@${prof.username}` : known || p.guest ? 'Guest, no account' : 'Loading profile…'))),
       h('p', { class: 'person-now' }, doing ? `${doing[0].toUpperCase()}${doing.slice(1)}` : WAIT[p.view] ?? WAIT['3d']),
       ...(p.uid === ownerId ? [h('p', {}, 'Owns this circuit')] : []),
       ...(joined ? [h('p', {}, `Joined ${joined}`)] : []),
@@ -87,7 +87,7 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
     const face = avatar(p.name, p.photoURL, p.color);
     face.removeAttribute('title');            // the card says it, and more
     if (face.tagName === 'IMG') face.alt = '';
-    const b = h('button', { type: 'button', class: 'person', 'aria-label': `${p.name || 'Someone'}, here now`, 'aria-expanded': 'false' }, face);
+    const b = h('button', { type: 'button', class: 'person', 'aria-label': `${p.name || 'Someone'}${p.guest ? ', guest' : ''}, here now`, 'aria-expanded': 'false' }, face);
     b.dataset.uid = p.uid;
     b.style.setProperty('--who', p.color);
     b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && !pinned) show(p.uid); });

@@ -14,4 +14,7 @@ export const FIREBASE_CONFIG = {
 // the simulator keeps working without them, saving locally instead.
 export const CLOUD_ENABLED = true;
 
+/** where this browser remembers who is signed in, so the home page can show it before Firebase has loaded */
+export const SIGNED_IN_KEY = 'circuitforge.signedIn';
+
 export const GALLERY_CATEGORIES = ['Beginner', 'Intermediate', 'Advanced', 'Digital Logic', 'Analog Electronics'];

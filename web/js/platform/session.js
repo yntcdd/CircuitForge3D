@@ -26,12 +26,13 @@ export function createSession(app) {
   let stopCircuit = null, stopPresence = null, token = 0;
   let saveTimer = 0, retryTimer = 0, presenceTimer = 0, muted = false, applying = false;
   let pendingRemote = null, dirtySince = 0;
-  let others = [];
+  let others = [], here = [];                 // here: everyone the cloud says is present; others: those who count
+  let members = [], mine = null, voice = null, stopMembers = null;
   let cursor = null, selection = null, picked = [], doing = '', view = '3d';
   const peerListeners = new Set();
 
   const who = () => user ?? guest;
-  const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer', others, user, profile, me: who() });
+  const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer' || role === 'commenter', others, members, muted: !!mine?.muted, user, profile, me: who() });
   const notify = () => { for (const fn of listeners) fn(info()); };
   const same = (a, b) => stableStringify(a) === stableStringify(b);
   const myName = () => (user ? profile?.displayName || user.displayName || 'Someone' : guest ? nameFor(guest.uid) : 'Someone');
@@ -92,7 +93,7 @@ export function createSession(app) {
     clearTimeout(saveTimer);
     clearTimeout(retryTimer);
     if (!dirty || saving) return;
-    if (kind === 'none' || role === 'viewer') { dirty = false; notify(); return; }   // the draft stays in this browser
+    if (kind === 'none' || info().readOnly) { dirty = false; notify(); return; }   // the draft stays in this browser
     const state = snapshot();
     if (synced && same(state, synced)) { dirty = false; notify(); return; }
     saving = true; error = null; notify();
@@ -151,21 +152,49 @@ export function createSession(app) {
       if (!me || kind !== 'cloud') return;
       collab.writePresence(id, me.uid, {
         name: myName(), color: collab.presenceColor(me.uid), photoURL: user ? pictureOf(profile, user) : '',
-        cursor, selection, picked, doing, view,
+        cursor, selection, picked, doing, view, voice, guest: !user,
       }).catch(() => {});
     }, others.length ? PRESENCE_LIVE_MS : PRESENCE_MS);
   }
   setInterval(() => {
     if (!others.length) return;
-    if (!document.hidden) schedulePresence();
-    setPresence(others);                       // someone who closed the lid without saying goodbye drops out
+    if (!document.hidden || voice) schedulePresence();
+    setPresence(here);                       // someone who closed the lid without saying goodbye drops out
   }, PRESENCE_BEAT_MS);
 
+  /** the member list and this person's own place in it; the owner can change both while the circuit is open */
+  function setMembers(list) {
+    members = list;
+    setPresence(here);
+    notify();
+  }
+  function setMine(m) {
+    if (role === 'owner') return;
+    if (!m || m.role === 'removed') {
+      const name = title;
+      leave().then(() => app.toast(`The organizer removed you from “${name}”. What is on your bench is now your own copy.`, 'warn', 9000));
+      return;
+    }
+    const was = mine;
+    mine = m;
+    if (m.role !== role) {
+      role = m.role;
+      const locked = info().readOnly;
+      if (locked && dirty && synced) adopt(synced);         // a change that was not sent yet can no longer be sent
+      app.setReadOnly(locked);
+      app.toast(`The organizer changed what you can do: you ${collab.ROLES[role] ?? 'can look'} now.`, '', 7000);
+    }
+    if (was && !!was.muted !== !!m.muted) app.toast(m.muted ? 'The organizer muted you.' : 'The organizer unmuted you.', '', 6000);
+    notify();
+  }
+
   function setPresence(list) {
+    here = list;
     const now = Date.now();
-    const before = new Set(others.map(p => p.uid)), roster = l => JSON.stringify(l.map(p => [p.uid, p.name, p.photoURL, p.color]));
+    const before = new Set(others.map(p => p.uid)), roster = l => JSON.stringify(l.map(p => [p.uid, p.name, p.photoURL, p.color, p.voice, p.guest]));
+    const gone = new Set(members.filter(m => m.role === 'removed').map(m => m.uid));
     const was = roster(others);
-    others = list.filter(p => p.uid !== who()?.uid && now - (p.lastSeen || 0) < STALE_MS)
+    others = list.filter(p => p.uid !== who()?.uid && !gone.has(p.uid) && now - (p.lastSeen || 0) < STALE_MS)
       .map(p => ({ ...p, color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : collab.presenceColor(p.uid) }));
     if (others.some(p => !before.has(p.uid))) schedulePresence();        // let someone who has just arrived see us
     for (const fn of peerListeners) fn(others);
@@ -178,10 +207,10 @@ export function createSession(app) {
     clearTimeout(saveTimer); clearTimeout(retryTimer); clearTimeout(presenceTimer); presenceTimer = 0;
     if (kind === 'cloud' && id && who()?.uid === openedAs && openedAs) collab.clearPresence(id, openedAs).catch(() => {});
     openedAs = null;
-    stopCircuit?.(); stopPresence?.();
-    stopCircuit = stopPresence = null;
+    stopCircuit?.(); stopPresence?.(); stopMembers?.();
+    stopCircuit = stopPresence = stopMembers = null;
     kind = 'none'; id = null; meta = null; role = 'owner'; synced = null; dirty = false; error = null;
-    others = []; pendingRemote = null;
+    others = []; here = []; members = []; mine = null; voice = null; pendingRemote = null;
     for (const fn of peerListeners) fn(others);
     app.setReadOnly(false);
     remember();
@@ -225,12 +254,12 @@ export function createSession(app) {
   }
 
   async function openCloud(cid, { key, role: linkRole } = {}) {
-    const wanted = linkRole === 'viewer' ? 'viewer' : 'editor';
+    const wanted = collab.linkRole(linkRole);
     if (key) await identify().catch(e => { if (e.message !== 'SIGN_IN_REQUIRED') throw e; });
     const me = who();
     const join = async () => {
-      try { return await collab.joinCircuit(cid, { key, role: wanted, uid: me.uid, name: myName() }); }
-      catch (err) { throw err?.code === 'permission-denied' ? new Error('This share link no longer works. Ask for a new one.') : err; }
+      try { return await collab.joinCircuit(cid, { key, role: wanted, uid: me.uid, name: myName(), guest: !user }); }
+      catch (err) { throw err?.code === 'permission-denied' ? new Error('This share link does not work for you: it was replaced, or the organizer removed you. Ask them to let you in.') : err; }
     };
     let circuit, myRole = null;
     try {
@@ -244,6 +273,7 @@ export function createSession(app) {
     if (me && circuit.meta.ownerId === me.uid) myRole = 'owner';
     else if (me && !myRole) myRole = await collab.myRole(cid, me.uid);
     if (!myRole && me && key) myRole = await join().catch(() => null);
+    if (myRole === 'removed') { if (!circuit.meta.published) throw new Error('The organizer removed you from this circuit.'); myRole = null; }
     if (!myRole) {
       if (!circuit.meta.published) throw new Error(user ? 'You no longer have access to that circuit.' : 'SIGN_IN_REQUIRED');
       // published circuits are public: everyone gets a copy of their own to change, the original stays as it is
@@ -255,7 +285,7 @@ export function createSession(app) {
     adopt(checked(circuit.state));
     openedAs = me.uid;
     kind = 'cloud'; id = cid; meta = circuit.meta; title = circuit.meta.title; role = myRole;
-    app.setReadOnly(myRole === 'viewer');
+    app.setReadOnly(info().readOnly);
     stopCircuit = await cloud.subscribeCircuit(cid, {
       onMeta: m => { if (token === start) { meta = m; if (m.title !== title && !dirty) title = m.title; notify(); } },
       onState: remote => { if (token === start) onRemote(remote); },
@@ -264,6 +294,11 @@ export function createSession(app) {
     if (token !== start) { stopCircuit(); return; }
     stopPresence = await collab.subscribePresence(cid, list => { if (token === start) setPresence(list); });
     if (token !== start) { stopPresence(); return; }
+    stopMembers = await collab.subscribeMembers(cid, me.uid, {
+      onList: list => { if (token === start) setMembers(list); },
+      onMine: myRole === 'owner' ? null : m => { if (token === start) setMine(m); },
+    });
+    if (token !== start) { stopMembers?.(); return; }
     schedulePresence();
     remember();
     notify();
@@ -372,6 +407,9 @@ export function createSession(app) {
       if (others.length) schedulePresence();
     },
     setSelection(s, all = s ? [s] : []) { selection = s; picked = all.slice(0, 40); schedulePresence(); },
+    /** { id, mic } while talking, null when not */
+    setVoice(v) { voice = v; schedulePresence(); },
+    myName,
     setView(v) { view = v; schedulePresence(); },
     retryNow: flush,
     get others() { return others; },

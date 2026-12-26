@@ -1,6 +1,7 @@
 // Sign-in and the public profile. Nothing here is needed to use the simulator:
 // circuits can be built and saved locally without an account.
 import { fb } from './firebase.js';
+import { SIGNED_IN_KEY } from './config.js';
 import { nameFor, randomName } from './names.js';
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -29,6 +30,14 @@ export function authMessage(err) {
   return err?.message ?? 'Something went wrong.';
 }
 
+/** a note for the pages that show who is signed in (js/account-link.js adds the name and picture) */
+function remember(uid) {
+  try {
+    if (!uid) localStorage.removeItem(SIGNED_IN_KEY);
+    else if (JSON.parse(localStorage.getItem(SIGNED_IN_KEY))?.uid !== uid) localStorage.setItem(SIGNED_IN_KEY, JSON.stringify({ uid }));
+  } catch { /* storage is off */ }
+}
+
 /**
  * calls onUser(user | null) now and whenever the sign-in state changes; resolves to an unsubscribe.
  * Guests are not signed in as far as the pages are concerned: they arrive through onGuest instead.
@@ -42,6 +51,7 @@ export async function watchAuth(onUser, onGuest) {
     const key = u ? `${u.uid}:${u.isAnonymous}` : '';
     if (key === last) return;
     last = key;
+    remember(u && !u.isAnonymous ? u.uid : '');
     onGuest?.(u?.isAnonymous ? u : null);
     return onUser(u && !u.isAnonymous ? u : null);
   });

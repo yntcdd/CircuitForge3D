@@ -28,9 +28,6 @@
 .sf nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .sf :focus-visible { outline: 3px solid #ffc928; outline-offset: 3px; }
 @media (max-width: 860px) {
-  .sh-in { flex-wrap: wrap; padding-top: 12px; }
-  .sh-brand { margin-right: auto; }
-  .sh-nav { order: 3; width: 100%; margin: 0 0 4px -13px; }
   .sf-in { grid-template-columns: repeat(3, 1fr); }
   .sf-in > div { grid-column: 1 / -1; }
 }
@@ -38,17 +35,28 @@
   .sh-brand { gap: 8px; font-size: 1.1rem; }
   .sh-brand svg { width: 30px; }
   .sh-acts { gap: 0; }
-  .gallery-page .sh-acts > a.go, .course .sh-acts > a:not(.go) { display: none; }
-  .sh-acts select.lang { max-width: 92px; }
+  .sh-acts > a.go { display: none; }
   .sh-acts > a, .sh-acts > button, .gallery-page .sh-acts #btn-account { padding: 0 6px 0 10px; }
   .sf-in { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-nav a { transition: none; } }
-/* the GitHub link: in the bar when there is room, otherwise the last item of the menu row */
-.sh-nav .star-nav { display: none; }
+/* small windows: one line, with the links behind a menu button, like the home page */
+.sh-menu, .sh-nav .star-nav, .sh-nav .only { display: none; }
+.sh-acts > .sh-menu { display: none; width: 44px; margin-right: -10px; padding: 0; justify-content: center; }
+.sh-menu[aria-expanded="true"] .bars, .sh-menu[aria-expanded="false"] .shut { display: none; }
+@media (max-width: 1340px) { .sh-acts > a.star span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 1100px) {
-  .sh .sh-acts > a.star { display: none; }
-  .sh-nav .star-nav { display: inline-block; }
+  .sh-acts { margin-left: auto; }
+  .sh-acts > a.star, .sh-acts > select.lang { display: none; }
+  .sh-acts > .sh-menu { display: inline-flex; }
+  .sh-nav { position: absolute; inset: 72px 0 auto; display: none; flex-direction: column; gap: 0; padding: 8px clamp(18px, 4.4vw, 72px) 18px; background: #fff; border-bottom: 1.5px solid #17191b; max-height: calc(100dvh - 72px); overflow-y: auto; }
+  .sh-nav.open { display: flex; }
+  .sh-nav a, .sh-nav .star-nav { display: block; padding: 14px 0; border-bottom: 1px solid #d9dcdb; background: none; font-size: 1.15rem; }
+  .sh-nav a[aria-current] { font-weight: 700; }
+  .sh-nav select.lang { display: block; width: 100%; height: 52px; margin-left: -4px; border: 0; background: transparent; color: inherit; font: 500 1.15rem/1 "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; }
+  .sh-nav a.only { display: none; }
 }
-@media (max-width: 520px) { .sh-nav a { padding-inline: 8px; background-position-x: 8px; white-space: nowrap; } .sh-nav a[aria-current] { background-size: calc(100% - 16px) 2px; } }
-@media (max-width: 520px) { .sh-acts #btn-account .acc-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* the picture is enough; screen readers still get the name */
+@media (max-width: 520px) { .sh-nav a.only { display: block; } }
+.sh-acts a.me .avatar { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; object-fit: cover; font-size: 11px; font-weight: 700; color: #fff; }
+.sh-acts .me .acc-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+@media (max-width: 520px) { .sh-acts #btn-account .acc-name, .sh-acts .me .acc-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* the picture is enough; screen readers still get the name */

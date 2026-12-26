@@ -111,7 +111,7 @@
       hit.sort((a, b) => f.sort === 'likes' ? likes(b) - likes(a) || b.publishedAt - a.publishedAt : f.sort === 'name' ? a.title.localeCompare(b.title) : (f.sort === 'feat' && !!still[b.id] - !!still[a.id]) || b.publishedAt - a.publishedAt); // featured: 3D renders first
       const plain = f.cat === 'All' && !f.saved && !words.length;
       const big = plain && hit.length >= 9 && !small.matches, show = hit.slice(0, small.matches ? 2 : big ? 9 : 12);
-      [...$('#cats').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === f.cat));
+      [...$('#cats').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === f.cat));
       $('#onlySaved').setAttribute('aria-pressed', f.saved); $('#savedN').textContent = all.filter(c => me.saved.includes(c.id)).length;
       $('#count').textContent = show.length < hit.length ? `Showing ${show.length} of ${hit.length} circuits` : hit.length === 1 ? '1 circuit' : hit.length + ' circuits';
       $('#grid').replaceChildren(...show.map((c, i) => card(c, big && !i)));
@@ -123,7 +123,7 @@
       try {
         const [ex, map, cfg] = await Promise.all([import('../../js/gallery_examples.js'), import('../../js/gallery-3d-map.js'), import('../../js/platform/config.js')]);
         still = map.PREBUILT_3D;
-        ['All', ...cfg.GALLERY_CATEGORIES].forEach(c => $('#cats').append(el('button', { textContent: c, onclick() { f.cat = c; draw(); } })));
+        ['All', ...cfg.GALLERY_CATEGORIES].forEach(c => { const b = el('button', { textContent: c, onclick() { f.cat = c; draw(); } }); b.dataset.cat = c; $('#cats').append(b); });
         const { thumbSvg } = await import('../../js/schematic/layout.js');
         const own = ex.GALLERY_EXAMPLES.map(e => ({ ...e, builtin: true, thumb: thumbSvg(e.state) })); readLocal();
         let published = [], offline = false;
@@ -131,7 +131,7 @@
         all = [...published, ...own]; draw();
         if (offline) { $('#galNote').textContent = 'The public gallery could not be reached, so these are the built-in examples.'; return; }
         const { watchAuth } = await import('../../js/platform/account.js');
-        await watchAuth(async u => { user = u; for (const a of $$('header a[href$="signin=1"], header a[href="profile.html"]')) { a.href = u ? 'profile.html' : 'app.html?signin=1'; a.textContent = u ? 'My profile' : 'Sign in'; } likedCloud = u ? await cloud.myLikes(u.uid).catch(() => new Set()) : new Set(); draw(); });
+        await watchAuth(async u => { user = u; likedCloud = u ? await cloud.myLikes(u.uid).catch(() => new Set()) : new Set(); draw(); });
       } catch (e) { console.warn('[landing] gallery:', e); if (!all.length) { $('#count').textContent = ''; $('#grid').replaceChildren(el('div', { className: 'none' }, el('h3', { textContent: 'The gallery could not load' }), el('p', { textContent: 'Reload the page, or open the gallery on its own page.' }), el('a', { className: 'btn line small', href: 'gallery.html', textContent: 'Open the gallery' }))); } }
     }
     $('#q').oninput = e => { f.q = e.target.value; draw(); }; $('#sort').onchange = e => { f.sort = e.target.value; draw(); }; $('#onlySaved').onclick = () => { f.saved = !f.saved; draw(); };

@@ -373,7 +373,8 @@ window.addEventListener('resize', () => {
 let viewShift = 0;
 let stage = null;                 // the Animate screen, made once everything it needs exists
 const codeInset = () => (!stage?.on && document.body.classList.contains('code-open') && window.innerWidth > 760
-  ? document.getElementById('code-panel').offsetWidth : 0);
+  ? document.getElementById('code-panel').offsetWidth
+  : !stage?.on && document.body.classList.contains('group-open') && window.innerWidth > 760 ? document.getElementById('group-panel').offsetWidth : 0);
 const partsInset = () => (EMBED_ANY || stage?.on || document.body.classList.contains('palette-closed') || window.innerWidth <= 760
   ? 0 : document.getElementById('palette').offsetWidth);
 function fitView(force = false, dt = 1) {
@@ -404,6 +405,7 @@ settingsBtn.addEventListener('click', e => {
 settingsMenu.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b && !b.classList.contains('toggle')) closeSettings();
+  if (b?.dataset.press) document.getElementById(b.dataset.press).click();          // small screens: a button the top bar has no room for
 });
 window.addEventListener('pointerdown', e => {
   if (!settingsMenu.classList.contains('open')) return;

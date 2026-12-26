@@ -80,7 +80,7 @@ function visible() {
 function drawAccount() {
   const name = profile?.displayName || user?.displayName;
   accountBtn.replaceChildren(...(user
-    ? [avatar(name, pictureOf(profile, user)), h('span', { class: 'acc-name' }, name || 'Account')]
+    ? [avatar(name, pictureOf(profile, user)), h('span', { class: `acc-name${name ? ' notranslate' : ''}` }, name || 'Account')]
     : [h('span', {}, 'Sign in')]));
   accountBtn.classList.toggle('primary', !user);
 }

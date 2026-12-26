@@ -203,7 +203,7 @@ export async function libraryDialog(app, session, { tab, onChanged } = {}) {
         h('div', { class: 'lib-meta' },
           h('b', {}, item.title || 'Untitled circuit'),
           h('span', {}, `${item.partCount ?? 0} parts · ${item.wireCount ?? 0} wires · ${timeAgo(item.updatedAt)}`),
-          active === 'shared' ? h('span', {}, `by ${item.ownerName ?? 'someone'} · you can ${item.myRole === 'viewer' ? 'view' : 'edit'}`) : null,
+          active === 'shared' ? h('span', {}, `by ${item.ownerName ?? 'someone'} · you ${collab.ROLES[item.myRole] ?? 'can edit'}`) : null,
           item.published ? h('span', { class: 'tag' }, `In the gallery · ${item.likeCount ?? 0} ♥`) : null),
         h('div', { class: 'lib-actions' }, await itemActions(item))));
     }
@@ -299,6 +299,8 @@ export async function importDialog(app, session) {
 }
 
 // ------------------------------------------------------------------ sharing
+const roleOptions = role => Object.entries(collab.ROLES).map(([value, label]) => h('option', { value, selected: value === (role ?? 'editor') }, label));
+
 export async function shareDialog(app, session) {
   const info = session.info();
   if (info.kind !== 'cloud') {
@@ -329,7 +331,7 @@ export async function shareDialog(app, session) {
     const now = session.info();
     const meta = now.meta ?? {};
     const share = meta.share ?? { enabled: false, key: '', role: 'editor' };
-    const members = await collab.listMembers(cid).catch(() => []);
+    const members = (await collab.listMembers(cid).catch(() => [])).filter(x => x.role !== 'removed');
     const isOwner = now.role === 'owner';
     const body = [];
     const copyLink = link => h('button', { type: 'button', class: 'primary', onclick: async () => {
@@ -341,7 +343,7 @@ export async function shareDialog(app, session) {
       const roleSel = h('select', { class: 'field', onchange: async () => {
         try { await collab.setLinkRole(cid, share.key, roleSel.value); app.toast('Link permissions updated.', 'good'); }
         catch (e) { app.toast(e.message ?? String(e), 'warn'); }
-      } }, h('option', { value: 'editor', selected: share.role !== 'viewer' }, 'can edit'), h('option', { value: 'viewer', selected: share.role === 'viewer' }, 'can view and simulate only'));
+      } }, roleOptions(share.role));
       const link = h('input', { class: 'field', readonly: true, value: share.enabled ? collab.shareLink(cid, share.key, share.role) : '' });
       body.push(
         h('div', { class: 'share-row' },
@@ -366,7 +368,7 @@ export async function shareDialog(app, session) {
         share.enabled ? h('p', { class: 'dfoot' }, 'Anyone who opens the link joins with the permission chosen here, without an account. You can change or remove them at any time.') : null,
       );
     } else {
-      body.push(h('p', { class: 'sub' }, `You can ${now.role === 'viewer' ? 'view and simulate' : 'edit'} this circuit. It belongs to ${meta.ownerName ?? 'someone else'}.`));
+      body.push(h('p', { class: 'sub' }, `You ${collab.ROLES[now.role] ?? 'can edit'}${now.readOnly ? ' and simulate' : ''} in this circuit. It belongs to ${meta.ownerName ?? 'someone else'}.`));
       if (share.enabled) {
         const link = h('input', { class: 'field', readonly: true, value: collab.shareLink(cid, share.key, share.role) });
         body.push(h('div', { class: 'share-row' }, link, copyLink(link)));
@@ -379,15 +381,15 @@ export async function shareDialog(app, session) {
         const roleSelect = h('select', { class: 'field small', onchange: async () => {
           try { await collab.setMemberRole(cid, mem.uid, roleSelect.value); app.toast('Permission updated.', 'good'); }
           catch (e) { app.toast(e.message ?? String(e), 'warn'); }
-        } }, h('option', { value: 'editor', selected: mem.role !== 'viewer' }, 'can edit'), h('option', { value: 'viewer', selected: mem.role === 'viewer' }, 'can view'));
+        } }, roleOptions(mem.role));
         return h('div', { class: 'member' },
           h('span', { class: 'avatar', style: { background: collab.presenceColor(mem.uid) } }, (mem.name ?? '?').slice(0, 1).toUpperCase()),
-          h('span', { class: 'member-name' }, mem.name ?? 'Someone'),
-          isOwner ? roleSelect : h('span', { class: 'tag' }, mem.role === 'viewer' ? 'can view' : 'can edit'),
+          h('span', { class: 'member-name' }, `${mem.name ?? 'Someone'}${mem.guest ? ' (Guest)' : ''}`),
+          isOwner ? roleSelect : h('span', { class: 'tag' }, collab.ROLES[mem.role] ?? ''),
           isOwner
             ? h('button', { type: 'button', class: 'danger', onclick: async () => {
-              if (!await confirmDialog(`Remove ${mem.name ?? 'this person'}? They will no longer be able to open the circuit.`, { ok: 'Remove' })) return;
-              try { await collab.removeMember(cid, mem.uid); await draw(); }
+              if (!await confirmDialog(`Remove ${mem.name ?? 'this person'}? They cannot come back with the link unless you let them back in from the Group panel.`, { ok: 'Remove' })) return;
+              try { await collab.kickMember(cid, mem.uid); await draw(); }
               catch (e) { app.toast(e.message ?? String(e), 'warn'); }
             } }, 'Remove')
             : null);
@@ -408,7 +410,7 @@ export async function shareDialog(app, session) {
     if (!isOwner) {
       actions.push(h('button', { type: 'button', class: 'danger', onclick: async () => {
         if (!await confirmDialog('Leave this shared circuit? You will need the link again to rejoin.', { ok: 'Leave' })) return;
-        try { await collab.removeMember(cid, now.me.uid); await session.leave(); m.close(); app.toast('You left the shared circuit.'); }
+        try { await session.leave(); await collab.removeMember(cid, now.me.uid).catch(() => {}); m.close(); app.toast('You left the shared circuit.'); }
         catch (e) { app.toast(e.message ?? String(e), 'warn'); }
       } }, 'Leave'));
       actions.push(h('button', { type: 'button', onclick: async () => {

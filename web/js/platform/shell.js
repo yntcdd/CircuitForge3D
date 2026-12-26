@@ -5,6 +5,8 @@ import { h, avatar } from './ui.js';
 import { pictureOf } from './pictures.js';
 import { authDialog, importDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
 import { createPeople } from './people.js';
+import { createGroup } from './group.js';
+import { linkRole } from './collab.js';
 import { watchAuth, ensureProfile, signOutNow } from './account.js';
 import { listLocal } from './local.js';
 import { cloudEnabled } from './firebase.js';
@@ -19,6 +21,7 @@ export function createShell(app, session) {
   const accountBtn = $('btn-account');
   const viewButtons = [...document.querySelectorAll('#view-switch button')];
   const people = createPeople(presenceEl, session);
+  const group = createGroup(app, session);
   let menu = null, offeredCopy = false;
 
   const shownTitle = info => (info.title === DEFAULT_TITLE ? t(DEFAULT_TITLE) : info.title);
@@ -62,6 +65,7 @@ export function createShell(app, session) {
     if (i.saving) return 'Saving…';
     if (i.error) return /offline|network|unavailable|failed/i.test(i.error) ? 'Offline — will retry' : `Not saved: ${i.error}`;
     if (i.role === 'viewer') return 'View only';
+    if (i.role === 'commenter') return 'View and chat';
     if (i.kind === 'none') return 'Draft in this browser';
     if (i.dirty) return 'Unsaved changes';
     return i.kind === 'local' ? 'Saved in this browser' : i.user ? 'Saved to your account' : 'Saved online';
@@ -73,9 +77,10 @@ export function createShell(app, session) {
     saveEl.classList.toggle('warn', !!info.error);
     saveEl.classList.toggle('ok', !info.error && !info.dirty && info.kind !== 'none');
     people.set(info);
+    group.set(info);
     const name = info.profile?.displayName || info.user?.displayName;
     accountBtn.replaceChildren(...(info.user
-      ? [avatar(name, pictureOf(info.profile, info.user)), h('span', { class: 'acc-name' }, name || 'Account')]
+      ? [avatar(name, pictureOf(info.profile, info.user)), h('span', { class: `acc-name${name ? ' notranslate' : ''}` }, name || 'Account')]
       : [h('span', {}, 'Sign in')]));
     accountBtn.classList.toggle('primary', !info.user);
     $('btn-share').disabled = false;
@@ -163,7 +168,7 @@ export function createShell(app, session) {
     const q = new URLSearchParams(location.search);
     const cid = q.get('c'), key = q.get('k');
     if (!cid) return false;
-    const role = q.get('r') === 'viewer' ? 'viewer' : 'editor';
+    const role = linkRole(q.get('r'));
     const open = async () => {
       try {
         const got = await session.openCloud(cid, { key, role });

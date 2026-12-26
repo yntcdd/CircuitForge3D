@@ -78,20 +78,32 @@ function buildPatterns() {
       src += i === parts.length - 2 ? '(.*?)' : '(.+?)';
     });
     const to = value.replace(/\{\d+\}/g, p => `{${order.get(p) ?? 0}}`);
-    out.push({ re: new RegExp(`^${src}$`), to });
+    out.push({ re: new RegExp(`^${src}$`), to, weight: key.replace(/\{\d+\}/g, '').length });
   }
-  return out;
+  return out.sort((a, b) => b.weight - a.weight);          // the most exact sentence first
 }
 
 /** the translation of one English string, or null when the pack has none */
-function lookup(text) {
-  const hit = dict[text];
+function lookup(text, depth = 0) {
+  const hit = Object.hasOwn(dict, text) ? dict[text] : null;
   if (hit != null) return hit;
   for (const p of patterns) {
     const m = p.re.exec(text);
-    if (m) return p.to.replace(/\{(\d+)\}/g, (_, i) => m[Number(i) + 1] ?? '');
+    // a value can be a word of its own, such as the part in "Place the {0}"
+    if (m) return p.to.replace(/\{(\d+)\}/g, (_, i) => { const v = m[Number(i) + 1] ?? ''; return depth < 2 && v ? inner(v, depth + 1) : v; });
   }
   return null;
+}
+
+function inner(value, depth) {
+  const core = value.trim();
+  if (!core) return value;
+  let out = lookup(core, depth);
+  if (out == null && /^[A-Z][a-z]/.test(core)) {          // "Slide switch" at the start of a label is "slide switch"
+    out = lookup(core[0].toLowerCase() + core.slice(1), depth);
+    if (out != null) out = out[0].toUpperCase() + out.slice(1);
+  }
+  return value.replace(core, () => out ?? core);
 }
 
 function writeText(node, value) {
@@ -243,15 +255,15 @@ export async function setLang(code) {
     document.documentElement.lang = code;
     try { localStorage.setItem(STORE, code); } catch { /* private mode */ }
     translateTree(document.body);
-    const sel = document.getElementById('lang-select');
-    if (sel && sel.value !== code) sel.value = code;
+    for (const sel of pickers()) if (sel.value !== code) sel.value = code;
   } finally { busy = false; }
   window.dispatchEvent(new CustomEvent('circuitforge:lang', { detail: { lang: code } }));
 }
 
-function buildPicker() {
-  const sel = document.getElementById('lang-select');
-  if (!sel) return;
+// a page can have two: one in the top bar and one in the phone menu
+const pickers = () => document.querySelectorAll('#lang-select, .lang-pick');
+const buildPicker = () => pickers().forEach(fillPicker);
+function fillPicker(sel) {
   sel.replaceChildren(...LANGS.map(l => {
     const o = document.createElement('option');
     o.value = l.code;
@@ -261,6 +273,8 @@ function buildPicker() {
   sel.value = lang;
   sel.addEventListener('change', () => setLang(sel.value));
 }
+
+window.addEventListener('storage', e => { if (e.key === STORE && e.newValue && e.newValue !== lang) setLang(e.newValue); });     // chosen in another tab
 
 /** translate what is on the page now and keep translating what the app adds later */
 export async function startI18n() {

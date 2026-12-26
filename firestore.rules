@@ -12,14 +12,21 @@ service cloud.firestore {
     // who may look at a circuit and everything inside it (published circuits are public)
     function canRead(cid) {
       return get(circuitRef(cid)).data.published == true
-        || (signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) in ['editor', 'viewer']));
+        || (signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) in ['editor', 'commenter', 'viewer']));
     }
     // who may change the parts and wires: the owner and editors, never viewers
     function canEdit(cid) {
       return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) == 'editor');
     }
     function isMemberOrOwner(cid) {
-      return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) in ['editor', 'viewer']);
+      return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid || roleOf(cid) in ['editor', 'commenter', 'viewer']);
+    }
+
+    // who may chat: the owner, editors and commenters, unless the owner muted them
+    function mayTalk(m) { return m.role in ['editor', 'commenter'] && m.get('muted', false) == false; }
+    function canTalk(cid) {
+      return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid
+                            || mayTalk(get(memberRef(cid, request.auth.uid)).data));
     }
 
     // public profile: display name, username, picture. No email is stored here.
@@ -48,7 +55,7 @@ service cloud.firestore {
     match /circuits/{cid} {
       allow read: if resource.data.published == true
         || (signedIn() && (resource.data.ownerId == request.auth.uid
-                           || get(memberRef(cid, request.auth.uid)).data.role in ['editor', 'viewer']));
+                           || get(memberRef(cid, request.auth.uid)).data.role in ['editor', 'commenter', 'viewer']));
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.title is string
@@ -92,15 +99,41 @@ service cloud.firestore {
           && request.resource.data.role == get(circuitRef(cid)).data.share.role
           && request.resource.data.key == get(circuitRef(cid)).data.share.key
           && get(circuitRef(cid)).data.share.enabled == true;
-        allow update: if isOwner(cid) && request.resource.data.uid == resource.data.uid;
-        allow delete: if isOwner(cid) || isSelf(uid);
+        // the owner changes roles, mutes, and removes people by giving them the role 'removed'
+        allow update: if isOwner(cid) && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role in ['editor', 'commenter', 'viewer', 'removed'];
+        // people may leave, but not to shake off what the owner decided about them by joining again
+        allow delete: if isOwner(cid) || (isSelf(uid) && resource.data.get('held', false) == false);
       }
 
       // who is looking at the circuit right now, and where their cursor is
       match /presence/{uid} {
-        allow read: if canRead(cid);
-        allow create, update: if isSelf(uid) && canRead(cid) && request.resource.data.uid == uid;
+        allow read: if isMemberOrOwner(cid);
+        allow create, update: if isSelf(uid) && isMemberOrOwner(cid) && request.resource.data.uid == uid;
         allow delete: if isSelf(uid) || isOwner(cid);
+      }
+
+      // the group chat: only for people in the circuit, also when the circuit itself is public
+      match /chat/{mid} {
+        allow read: if isMemberOrOwner(cid);
+        allow create: if canTalk(cid)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'guest', 'text', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+          && request.resource.data.at == request.time;
+        allow delete: if isOwner(cid) || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+
+      // how two browsers find each other for voice; only the two of them can read it
+      match /signals/{sid} {
+        allow read: if isOwner(cid) || (signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
+        allow create, update: if isMemberOrOwner(cid)
+          && request.resource.data.from == request.auth.uid
+          && sid == request.auth.uid + '_' + request.resource.data.to
+          && request.resource.data.sdp.size() < 20000;
+        allow delete: if isOwner(cid) || (signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid));
       }
 
       match /likes/{uid} {
