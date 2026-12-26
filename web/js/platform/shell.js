@@ -3,6 +3,7 @@
 // are here, and opening a shared link.
 import { h, avatar } from './ui.js';
 import { authDialog, importDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
+import { createPeople } from './people.js';
 import { watchAuth, ensureProfile, signOutNow } from './account.js';
 import { listLocal } from './local.js';
 import { cloudEnabled } from './firebase.js';
@@ -16,6 +17,7 @@ export function createShell(app, session) {
   const titleEl = $('doc-title'), saveEl = $('save-state'), presenceEl = $('presence');
   const accountBtn = $('btn-account');
   const viewButtons = [...document.querySelectorAll('#view-switch button')];
+  const people = createPeople(presenceEl, session);
   let menu = null, offeredCopy = false;
 
   const shownTitle = info => (info.title === DEFAULT_TITLE ? t(DEFAULT_TITLE) : info.title);
@@ -67,8 +69,7 @@ export function createShell(app, session) {
     saveEl.textContent = statusText(info);
     saveEl.classList.toggle('warn', !!info.error);
     saveEl.classList.toggle('ok', !info.error && !info.dirty && info.kind !== 'none');
-    presenceEl.replaceChildren(...(info.others ?? []).map(o => avatar(o.name, o.photoURL, o.color)));
-    presenceEl.title = (info.others ?? []).length ? `${info.others.map(o => o.name).join(', ')} here now` : '';
+    people.set(info);
     const name = info.profile?.displayName || info.user?.displayName;
     accountBtn.replaceChildren(...(info.user
       ? [avatar(name, info.profile?.photoURL || info.user.photoURL), h('span', { class: 'acc-name' }, name || 'Account')]

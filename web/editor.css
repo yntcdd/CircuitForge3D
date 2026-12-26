@@ -431,3 +431,23 @@ body.dark #btn-back3d { background: #ffc928; color: #17191b; }
 .peer svg { display: block; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
 .peer span { position: absolute; left: 16px; top: 18px; padding: 2px 8px; border-radius: 4px; background: var(--peer); color: #fff; font: 600 13px/1.4 "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; }
 .peer.on-sheet { position: absolute; left: 0; top: 0; z-index: 3; }
+
+/* people in a shared circuit: a round button each, and the card that says who they are */
+.presence .person { width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; }
+.presence .person .avatar { width: 30px; height: 30px; border-color: var(--who); }
+.presence .person:focus-visible { outline: 3px solid #17191b; outline-offset: 2px; }
+.person-card { position: fixed; z-index: 60; width: 230px; padding: 14px; border-radius: 6px; background: #fff; color: #17191b; border: 1px solid #d5d8d7; box-shadow: 0 8px 24px rgba(23, 25, 27, .16); font-size: 14px; }
+.person-card[hidden], .sim .person-card { display: none; }
+.person-top { display: flex; align-items: center; gap: 12px; }
+.person-top > div { min-width: 0; }
+.person-top strong, .person-top span:not(.avatar) { display: block; overflow-wrap: anywhere; }
+.person-top strong { font-size: 16px; line-height: 1.25; }
+.person-top div > span { color: #5a605e; }
+.person-card .avatar.big { width: 48px; height: 48px; font-size: 17px; }
+.person-card p { margin: 6px 0 0; color: #5a605e; }
+.person-card .person-now { margin-top: 12px; color: #17191b; font-weight: 500; }
+@media (max-width: 480px) {      /* no room for faces and the word: Simulate keeps its play sign, the faces overlap */
+  .presence .person + .person { margin-left: -14px; }
+  body:not(.sim) .tools .presence:not(:empty) ~ #btn-sim.sim-btn { width: 40px; padding: 0; justify-content: center; }
+  body:not(.sim) .tools .presence:not(:empty) ~ #btn-sim .t-run { display: none; }
+}

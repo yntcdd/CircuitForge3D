@@ -1354,6 +1354,8 @@ const jointGeo = new THREE.SphereGeometry(0.38, 16, 12);
 const midHandleGeo = new THREE.OctahedronGeometry(0.34, 0);
 const jointMat = new THREE.MeshBasicMaterial({ color: 0xff9f1c, depthTest: false, transparent: true, opacity: 0.96 });
 const midHandleMat = new THREE.MeshBasicMaterial({ color: 0x18d2c4, depthTest: false, transparent: true, opacity: 0.95 });
+const liftGeo = new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.13, 1], [0.42, 1], [0, 1.75]].map(([x, y]) => new THREE.Vector2(x, y)), 16);   // an arrow standing on the joint
+const LIFT_GAP = 0.55;
 const wireHandleGroup = new THREE.Group();
 wireHandleGroup.renderOrder = 12;
 scene.add(wireHandleGroup);
@@ -1371,6 +1373,13 @@ function refreshWireHandles() {
     m.userData = { handle: 'joint', wireId: w.id, index };
     wireHandleGroup.add(m);
     handleMeshes.push(m);
+    if (view === 'flat') return;                       // seen from straight above, up has no direction
+    const up = new THREE.Mesh(liftGeo, jointMat);
+    up.position.set(j.x, j.y + LIFT_GAP, j.z);
+    up.renderOrder = 13;
+    up.userData = { handle: 'lift', wireId: w.id, index };
+    wireHandleGroup.add(up);
+    handleMeshes.push(up);
   });
   for (const mid of wireRouteMidpoints(w)) {
     const m = new THREE.Mesh(midHandleGeo, midHandleMat);
@@ -1381,15 +1390,25 @@ function refreshWireHandles() {
     handleMeshes.push(m);
   }
 }
+/** zoomed out, the handles grow so they stay big enough to grab */
+function sizeWireHandles() {
+  for (const m of handleMeshes) {
+    const { handle, wireId, index } = m.userData;
+    const j = handle === 'lift' ? wires.get(wireId)?.joints[index] : null;
+    const k = view === 'flat' ? 1 : THREE.MathUtils.clamp(camera.position.distanceTo(m.position) / 55, 1, 3);
+    m.scale.setScalar(k);
+    if (j) m.position.y = j.y + LIFT_GAP * k;
+  }
+}
 function handleHit() {
   if (!handleMeshes.length) return null;
   const hits = ray.intersectObjects(handleMeshes, false);
   return hits[0] ? { ...hits[0].object.userData, point: hits[0].point } : null;
 }
 function wireJointTip(handle, w, index) {
-  if (handle === 'mid') return 'Add a route joint here — click or drag';
+  if (handle === 'mid') return view === 'flat' ? 'Drag to bend the wire here' : 'Drag up to lift the wire, sideways to bend it';
   const j = w?.joints?.[index];
-  return `Joint ${index + 1}${j ? ` · height ${j.y.toFixed(2)}` : ''} · drag to move · Shift-drag to lift · right-click to remove`;
+  return `Joint ${index + 1}${j ? ` · height ${j.y.toFixed(2)}` : ''} · ${handle === 'lift' ? 'drag up or down' : 'drag to move'} · right-click to remove`;
 }
 
 const previewMat = new THREE.MeshStandardMaterial({ color: 0x1e88e5, emissive: 0x1e88e5, emissiveIntensity: 0.4, transparent: true, opacity: 0.7 });
@@ -3063,7 +3082,7 @@ function renderWireToolInspector() {
     + `<p class="note" style="margin-top:0">One flexible wire. Click a <b>pin or breadboard hole</b> to start. While drawing, click empty space to add route joints, then click the far end to connect it. Press <kbd>Esc</kbd> to cancel.</p>`
     + `<div class="label">Wire color</div>${wireSwatches(wireToolColor, 'newcolor')}`
     + `<div class="btns"><button type="button" data-act="cancelwire">Cancel</button></div>`
-    + `<p class="note">After placing, drag the orange joints to bend the wire around parts, or drag a teal midpoint to add another joint.</p>`;
+    + `<p class="note">After placing, pull a teal point up to lift the wire or sideways to bend it. Drag an orange joint to move it, or its arrow to raise and lower it.</p>`;
 }
 function renderInspector() {
   if (holdInspector) return;
@@ -3334,7 +3353,7 @@ function renderInspector() {
     html += `<h3>Jumper Wire</h3>` + row('From', epLabel(w.a)) + row('To', epLabel(w.b)) + row('Current', fmtI(Math.abs(netResult?.current.get('w' + w.id) ?? 0))) + row('Joints', w.joints.length);
     html += `<div class="label">Wire color</div>${wireSwatches(w.color)}`;
     html += `<div class="btns"><button type="button" data-act="addjoint">+ Add joint</button><button type="button" data-act="clearjoints" ${w.joints.length ? '' : 'disabled'}>Clear joints</button><button type="button" data-act="delete" class="danger">Delete</button></div>`;
-    html += `<p class="note">Bend it around parts: drag the <b>orange joints</b> (hold <b>Shift</b> to lift them up or down). Drag a <b>teal midpoint</b> to add a joint, or press <b>Add joint</b>. Right-click a joint to remove it. The wire stays connected wherever you route it.</p>`;
+    html += `<p class="note">Pull a <b>teal point</b> up to lift the wire, or sideways to bend it around parts. Drag an <b>orange joint</b> to move it, or its <b>arrow</b> to raise and lower it. Right-click a joint to remove it. The wire stays connected wherever you route it.</p>`;
   }
   inspectorEl.innerHTML = html;
 }
@@ -3706,12 +3725,12 @@ function cancelModes() {
     document.body.classList.remove('placing');
     document.querySelectorAll('.part-card.active').forEach(c => c.classList.remove('active'));
   }
-  if (wiringFrom) { wiringFrom = null; wiringJoints = []; preview.visible = false; document.body.classList.remove('wiring'); }
+  wiringFrom = null;
+  wiringJoints = [];
+  preview.visible = false;
+  document.body.classList.remove('wiring');
   if (wireTool) {
     wireTool = false;
-    wiringJoints = [];
-    preview.visible = false;
-    document.body.classList.remove('wiring');
     document.querySelector('.part-card[data-type="wire"]')?.classList.remove('active');
     previewMat.color.set(0x1e88e5);
     previewMat.emissive.set(0x1e88e5);
@@ -3772,9 +3791,9 @@ function completeWire(a, b) {
   wiringFrom = null;
   wiringJoints = [];
   preview.visible = false;
+  document.body.classList.remove('wiring');            // also for a wire begun straight from a hole, without the tool
   if (wireTool) {
     wireTool = false;
-    document.body.classList.remove('wiring');
     document.querySelector('.part-card[data-type="wire"]')?.classList.remove('active');
     previewMat.color.set(0x1e88e5);
     previewMat.emissive.set(0x1e88e5);
@@ -3800,6 +3819,8 @@ function removeJointAt(w, index) {
   save();
   blip(380, 0.05, 'sine', 0.035);
 }
+/** how much of a vertical line you can see from here: 1 from the side, 0 from straight above */
+function viewTilt() { return Math.hypot(camera.matrixWorld.elements[8], camera.matrixWorld.elements[10]); }
 function startJointPointer(hh, e) {
   const w = wires.get(hh.wireId);
   if (!w || !canEdit() || jointDrag) return;
@@ -3824,7 +3845,7 @@ function startJointPointer(hh, e) {
   const hit = ray.ray.intersectPlane(plane, new THREE.Vector3());
   jointDrag = {
     wire: w, index, inserted, moved: false,
-    startX: e.clientX, startY: e.clientY, vertical: !!e.shiftKey,
+    startX: e.clientX, startY: e.clientY, vertical: !!e.shiftKey || hh.handle === 'lift', lift: hh.handle === 'lift',
     baseY: j.y, yStart: e.clientY, offset: hit ? new THREE.Vector3(j.x - hit.x, 0, j.z - hit.z) : new THREE.Vector3(),
   };
   controls.enabled = false;
@@ -3840,9 +3861,12 @@ function moveJointPointer(e) {
   if (!jd.moved) {
     jd.moved = true;
     if (!jd.inserted) pushUndo();
+    // a new bend goes the way it is first pulled: up or down lifts it, sideways slides it over the board
+    else if (view !== 'flat' && viewTilt() > 0.4 && Math.abs(e.clientY - jd.startY) > Math.abs(e.clientX - jd.startX)) jd.lift = jd.vertical = true;
   }
-  if (e.shiftKey !== jd.vertical) {
-    jd.vertical = e.shiftKey;
+  const vertical = e.shiftKey || jd.lift;
+  if (vertical !== jd.vertical) {
+    jd.vertical = vertical;
     if (jd.vertical) { jd.baseY = j.y; jd.yStart = e.clientY; }
     else {
       const h = ray.ray.intersectPlane(new THREE.Plane(UP, -j.y), new THREE.Vector3());
@@ -3851,7 +3875,7 @@ function moveJointPointer(e) {
   }
   if (jd.vertical) {
     const dist = camera.position.distanceTo(new THREE.Vector3(j.x, j.y, j.z));
-    const upp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, renderer.domElement.clientHeight);
+    const upp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, renderer.domElement.clientHeight) / Math.max(0.35, viewTilt());
     const c = cleanJoint({ x: j.x, y: jd.baseY - (e.clientY - jd.yStart) * upp, z: j.z });
     if (c) j.y = c.y;
   } else {
@@ -3914,7 +3938,7 @@ el.addEventListener('pointerdown', e => {
     const hh = handleHit();
     if (hh) {
       if (e.button === 2) {
-        if (hh.handle === 'joint') { const w = wires.get(hh.wireId); if (w) removeJointAt(w, hh.index); }
+        if (hh.handle !== 'mid') { const w = wires.get(hh.wireId); if (w) removeJointAt(w, hh.index); }
         return;
       }
       if (e.button === 0) { e.preventDefault(); startJointPointer(hh, e); return; }
@@ -4810,6 +4834,7 @@ function animate() {
   lookTick(dt);
   controls.update();
   guideTick();
+  sizeWireHandles();
   composer.render();
   stage?.drawn();
   peers?.tick(dt, view, !!stage?.on);

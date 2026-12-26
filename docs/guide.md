@@ -89,7 +89,7 @@ Pick **Jumper Wire** in the Components palette to draw one flexible wire:
 - choose any of 12 colors before or after drawing — select a wire and click a swatch in the side panel to recolor it at any time;
 - to stop without finishing, press `Esc`, **Stop wiring**, or the Jumper Wire card again;
 - click a pin or breadboard hole to start, click empty workspace to drop route **joints** as you go, and click the far end to finish — the wire stays electrically connected wherever it is routed;
-- select a wire to show its route handles: drag the **orange joints** to bend it around parts and through tight spaces (hold **Shift** to lift them up or down), drag a **teal midpoint** to add another joint, or use **Add joint** / **Clear joints** in the inspector. Right-click a joint to remove it;
+- select a wire to show its route handles: pull a **teal point** up to lift the wire or sideways to bend it around parts, drag an **orange joint** to move it or its **arrow** to raise and lower it, or use **Add joint** / **Clear joints** in the inspector. Right-click a joint to remove it;
 - joints are stored with the wire (`joints` in the circuit file), so shared, saved, copied and exported circuits keep their shapes. Every wire, including ones drawn the usual two-click way, can be given joints and recolored.
 
 Older saves that contain the previous four-wire **Jumper Wire Set** part still load and simulate; the new palette entry replaces it with the single-wire tool.
