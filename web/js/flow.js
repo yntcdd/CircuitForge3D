@@ -52,9 +52,9 @@ export function stepFlows(items, dt, settle = false) {
   }
 }
 
-/** bead size from 0 to 1 at fraction s of a path: full along the way, nothing at the very ends */
-export function beadSize(flow, s, length, count) {
-  const edge = Math.min(0.8, length / count * 0.3);
+/** bead size from 0 to 1 at fraction s of a path: full along the way, nothing at the very ends (`ends` units are spent growing) */
+export function beadSize(flow, s, length, count, ends = 0.8) {
+  const edge = Math.min(ends, length / count * 0.3);
   const t = Math.min(1, Math.min(s, 1 - s) * length / edge);
   return flow.level * t * t * (3 - 2 * t);
 }
