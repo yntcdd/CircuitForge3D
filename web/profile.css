@@ -1,0 +1,35 @@
+/* Profile page. Loads after gallery.css, whose page, header and yellow band it shares. */
+.gal-top .prof-head { display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); padding-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(24px, 4vw, 44px); }
+.prof-head .prof-pic { width: clamp(84px, 11vw, 136px); height: clamp(84px, 11vw, 136px); border: 4px solid #17191b; font: 700 clamp(1.8rem, 3.6vw, 2.9rem)/1 var(--display); }
+.prof-who { min-width: 0; }
+.gal-top .prof-who h1 { font-size: clamp(2.1rem, 4.6vw, 3.8rem); overflow-wrap: anywhere; }
+.gal-top .prof-who p { margin: 8px 0 0; }
+.gal-top .prof-who .prof-handle { font-weight: 600; }
+.prof-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.prof-acts button, body.dark .prof-acts button { min-height: 44px; padding: 0 16px; border: 1.5px solid #17191b; border-radius: 5px; background: transparent; color: #17191b; font: 600 16px/1 var(--body); }
+.prof-acts button.main, body.dark .prof-acts button.main { background: #17191b; color: #fff; }
+.prof-main { padding-top: 36px; padding-bottom: 88px; min-height: 45vh; }
+.prof-main section + section { margin-top: 52px; }
+.prof-main h2 { margin: 0 0 18px; font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.15 var(--display); letter-spacing: -.02em; }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px; }
+.prof-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 5px; background: var(--panel); }
+.prof-card .thumb { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; padding: 14px; border: 0; border-radius: 0; object-fit: contain; background: #f7f9fc; }
+.prof-card .thumb.board { padding: 0; object-fit: cover; }
+.prof-card .thumb.empty { display: grid; place-items: center; color: #4d5357; font-size: 15px; }
+.prof-card h3 { margin: 16px 18px 0; font: 700 19px/1.25 var(--display); overflow-wrap: anywhere; }
+.prof-card p { margin: 6px 18px 18px; color: var(--muted); font-size: 15px; }
+/* the title is the link, and the whole card is its target */
+.prof-card .prof-open, body.dark .prof-card .prof-open { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.prof-card .prof-open::after { content: ""; position: absolute; inset: 0; border-radius: 5px; }
+.prof-card .prof-open:focus-visible { outline: none; }
+.prof-card .prof-open:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -3px; }
+.prof-empty p { margin: 0 0 16px; }
+.prof-start { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 5px; background: var(--blue); color: var(--on-blue); font-weight: 600; text-decoration: none; }
+.prof-wait { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.prof-main a:not(.prof-open, .prof-start) { color: inherit; }
+@media (hover: hover) {
+  .prof-card:hover { box-shadow: 0 10px 28px rgba(23, 25, 27, .14); }
+  .prof-acts button:not(.main):hover { background: rgba(23, 25, 27, .1); }
+  .prof-acts button.main:hover { background: #3a3f43; }
+}
+@media (max-width: 520px) { .gal-top .prof-head { align-items: flex-start; } .prof-head .prof-pic { width: 68px; height: 68px; border-width: 3px; font-size: 1.5rem; } }

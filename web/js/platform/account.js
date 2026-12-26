@@ -1,6 +1,7 @@
 // Sign-in and the public profile. Nothing here is needed to use the simulator:
 // circuits can be built and saved locally without an account.
 import { fb } from './firebase.js';
+import { nameFor, randomName } from './names.js';
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
@@ -88,7 +89,19 @@ export async function signInWithEmail(email, password) {
   return m.signInWithEmailAndPassword(m.auth, email, password);
 }
 
+let chosenName = '';        // typed while signing up; the profile is made before Firebase has stored it
+/** a name to offer someone who is signing up: a guest keeps the one others already know them by */
+export async function suggestName() {
+  const u = (await fb())?.auth.currentUser;
+  return u?.isAnonymous ? nameFor(u.uid) : randomName();
+}
+
 export async function createAccount(name, email, password) {
+  chosenName = name;
+  try { return await makeAccount(name, email, password); }
+  catch (err) { chosenName = ''; throw err; }
+}
+async function makeAccount(name, email, password) {
   const m = await need();
   const guest = m.auth.currentUser?.isAnonymous ? m.auth.currentUser : null;
   if (guest) {                                        // keep the circuits they shared as a guest
@@ -132,14 +145,17 @@ export async function ensureProfile(user) {
   const m = await need();
   const existing = await getProfile(user.uid);
   if (existing) return existing;
-  const from = user.providerData?.[0];                // a guest that became an account has its name only here
-  const shown = user.displayName || from?.displayName || '';
-  const base = cleanUsername(shown || user.email?.split('@')[0] || 'maker') || 'maker';
+  const from = user.providerData?.[0];                // a guest that became an account has its picture only here
+  // a made-up name unless they typed one: never the real name from Google or a piece of the email address
+  const typed = chosenName || (from?.providerId === 'password' ? user.displayName : '');
+  chosenName = '';
+  const shown = String(typed || nameFor(user.uid)).slice(0, 40);
+  const base = cleanUsername(shown) || cleanUsername(nameFor(user.uid));
   const username = `${base.slice(0, 14)}${Math.floor(1000 + Math.random() * 9000)}`;
-  const profile = { uid: user.uid, displayName: shown || base, username, photoURL: user.photoURL ?? from?.photoURL ?? '' };
+  const profile = { uid: user.uid, displayName: shown, username, photoURL: user.photoURL ?? from?.photoURL ?? '' };
   await m.setDoc(userRef(m, user.uid), { ...profile, createdAt: m.serverTimestamp() });
   try { await m.setDoc(m.doc(m.db, 'usernames', username), { uid: user.uid }); } catch { /* someone else took it in the meantime */ }
-  return profile;
+  return { ...profile, createdAt: Date.now() };
 }
 
 export async function isUsernameFree(name, uid) {

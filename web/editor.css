@@ -451,3 +451,11 @@ body.dark #btn-back3d { background: #ffc928; color: #17191b; }
   body:not(.sim) .tools .presence:not(:empty) ~ #btn-sim.sim-btn { width: 40px; padding: 0; justify-content: center; }
   body:not(.sim) .tools .presence:not(:empty) ~ #btn-sim .t-run { display: none; }
 }
+.person-card a { display: inline-block; margin-top: 10px; color: inherit; font-weight: 600; }
+
+/* signing up: the name comes ready-made, with a button for another one */
+.name-row { display: flex; gap: 8px; }
+.name-row .field { flex: 1; min-width: 0; }
+.name-row button { flex: none; white-space: nowrap; }
+.dbox .new-account { width: 100%; min-height: 40px; margin-top: 12px; }
+.gal-by a { color: inherit; text-underline-offset: .2em; }

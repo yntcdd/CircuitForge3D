@@ -4,6 +4,7 @@ import { newLocalId, getLocal, putLocal, listLocal, deleteLocal } from './local.
 import * as cloud from './cloud.js';
 import * as collab from './collab.js';
 import { ensureGuest } from './account.js';
+import { nameFor } from './names.js';
 import { normalizeState, stableStringify } from './circuit.js';
 import { thumbSvg } from '../schematic/layout.js';
 
@@ -32,8 +33,7 @@ export function createSession(app) {
   const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer', others, user, profile, me: who() });
   const notify = () => { for (const fn of listeners) fn(info()); };
   const same = (a, b) => stableStringify(a) === stableStringify(b);
-  const guestName = uid => `Guest ${1000 + [...String(uid)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 9000}`;
-  const myName = () => (user ? profile?.displayName || user.displayName || 'Someone' : guest ? guestName(guest.uid) : 'Someone');
+  const myName = () => (user ? profile?.displayName || user.displayName || 'Someone' : guest ? nameFor(guest.uid) : 'Someone');
   /** sharing and joining need an identity, not an account; throws SIGN_IN_REQUIRED if guests are switched off */
   async function identify() {
     if (!who()) guest = await ensureGuest();

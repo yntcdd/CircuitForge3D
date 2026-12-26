@@ -2,6 +2,7 @@
 // sharing, publishing to the gallery, and the profile.
 import { h, modal, confirmDialog, promptDialog, spinner, timeAgo, thumbEl, field, errorBox } from './ui.js';
 import * as account from './account.js';
+import { randomName } from './names.js';
 import * as cloud from './cloud.js';
 import * as collab from './collab.js';
 import * as gallery from './gallery.js';
@@ -20,12 +21,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fileName = title => `${String(title || 'circuit').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'circuit'}.json`;
 
 // ------------------------------------------------------------------ sign in
-export function authDialog(app, { message, onDone } = {}) {
-  let mode = 'signin';
+/** a name box with a button that makes up another one, like CoolLizard */
+const nameField = (input, hint) => field('Name', h('span', { class: 'name-row' }, input,
+  h('button', { type: 'button', onclick: e => { e.preventDefault(); input.value = randomName(); } }, 'New name')), hint);
+
+export function authDialog(app, { message, onDone, mode = 'signin' } = {}) {
   const err = errorBox();
   const email = h('input', { type: 'email', class: 'field', autocomplete: 'email', placeholder: 'you@example.com', required: true });
   const pass = h('input', { type: 'password', class: 'field', autocomplete: 'current-password', required: true });
-  const name = h('input', { type: 'text', class: 'field', maxLength: 40, placeholder: 'Your name' });
+  const name = h('input', { type: 'text', class: 'field', maxLength: 40, autocomplete: 'off', value: randomName() });
+  const offered = name.value;
+  account.suggestName().then(n => { if (name.value === offered) name.value = n; }).catch(() => {});
   const submit = h('button', { type: 'submit', class: 'primary' });
   const form = h('form', { class: 'form', onsubmit: e => { e.preventDefault(); run(); } });
 
@@ -64,10 +70,11 @@ export function authDialog(app, { message, onDone } = {}) {
   }
 
   function draw() {
+    m.setTitle(mode === 'signup' ? 'Create an account' : 'Sign in to CircuitForge');
     submit.textContent = mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in';
     pass.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     form.replaceChildren(...[
-      mode === 'signup' ? field('Name', name) : null,
+      mode === 'signup' ? nameField(name, 'We made this one up. Keep it, get another, or type your own.') : null,
       field('Email', email),
       mode === 'reset' ? null : field('Password', pass),
       err,
@@ -77,8 +84,8 @@ export function authDialog(app, { message, onDone } = {}) {
       h('button', { type: 'button', class: 'google', onclick: google }, h('span', { class: 'g' }, 'G'), 'Continue with Google'),
       h('div', { class: 'or' }, h('span', {}, mode === 'reset' ? 'reset with email' : 'or with email')),
       form,
+      mode === 'signin' ? h('button', { type: 'button', class: 'new-account', onclick: () => { mode = 'signup'; draw(); } }, 'New here? Create an account') : null,
       h('div', { class: 'links' },
-        mode === 'signin' ? h('button', { type: 'button', class: 'link', onclick: () => { mode = 'signup'; draw(); } }, 'Create an account') : null,
         mode === 'signin' ? h('button', { type: 'button', class: 'link', onclick: () => { mode = 'reset'; draw(); } }, 'Forgot your password?') : null,
         mode !== 'signin' ? h('button', { type: 'button', class: 'link', onclick: () => { mode = 'signin'; draw(); } }, 'Back to sign in') : null),
     );
@@ -471,7 +478,7 @@ export function profileDialog(app, session) {
   const m = modal({
     title: 'Your account',
     body: h('div', { class: 'form' },
-      field('Display name', name, 'Shown on your circuits and in the gallery'),
+      nameField(name, 'Shown on your circuits and in the gallery'),
       field('Username', uname, 'Letters, numbers and underscores'),
       user.email ? field('Email', h('input', { class: 'field', value: user.email, readonly: true })) : null,
       emailUser ? h('div', { class: 'saved-group' }, 'Change password') : null,

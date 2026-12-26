@@ -4,7 +4,7 @@
 import { h, modal, confirmDialog, spinner, timeAgo, thumbEl, avatar } from './platform/ui.js';
 import * as gallery from './platform/gallery.js';
 import * as cloud from './platform/cloud.js';
-import { watchAuth, ensureProfile, getProfile, signOutNow } from './platform/account.js';
+import { watchAuth, ensureProfile, getProfile } from './platform/account.js';
 import { authDialog } from './platform/panels.js';
 import { cloudEnabled } from './platform/firebase.js';
 import { putLocal, newLocalId } from './platform/local.js';
@@ -61,7 +61,8 @@ const likeCountOf = c => (c.builtin ? (localLikes.counts[c.id] ?? c.likeCount ??
 const openHref = c => (c.builtin ? `app.html?example=${encodeURIComponent(c.id)}` : `app.html?c=${encodeURIComponent(c.id)}`);
 // each piece is its own text node, so it translates on its own; empty pieces are left out
 const dotted = (...bits) => bits.filter(Boolean).flatMap((b, i) => i ? [' · ', b] : [b]);
-const byline = c => dotted(c.builtin ? (c.arduino ? 'Arduino example' : 'Built-in example') : `by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt));
+const byline = c => dotted(c.builtin ? (c.arduino ? 'Arduino example' : 'Built-in example')
+  : h('a', { href: `profile.html?u=${encodeURIComponent(c.ownerId)}` }, `by ${authorOf(c)}`), c.category || 'Uncategorised', timeAgo(c.publishedAt));
 
 const isArduino = c => c.builtin ? c.arduino : /arduino/i.test(`${c.title} ${c.description ?? ''}`);
 
@@ -332,16 +333,7 @@ searchEl.addEventListener('input', draw);
 sortEl.addEventListener('change', draw);
 accountBtn.addEventListener('click', () => {
   if (!user) { authDialog(app, { onDone: () => {} }); return; }
-  const name = profile?.displayName || user.displayName || user.email;
-  const m = modal({
-    title: 'Your account',
-    body: h('p', { class: 'sub' }, `Signed in as ${name}.`),
-    actions: [
-      h('span', { style: { flex: '1' } }),
-      h('button', { type: 'button', onclick: () => m.close() }, 'Close'),
-      h('button', { type: 'button', class: 'primary', onclick: async () => { await signOutNow().catch(e => toast(e.message ?? String(e), 'warn')); m.close(); } }, 'Sign out'),
-    ],
-  });
+  location.href = 'profile.html';
 });
 
 drawCategories();

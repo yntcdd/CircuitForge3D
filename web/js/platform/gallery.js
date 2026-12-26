@@ -28,6 +28,13 @@ export async function listPublished(max = 200) {
   return (await m.getDocs(q)).docs.map(metaOf);
 }
 
+/** what one person has published, newest first */
+export async function listPublishedBy(uid) {
+  const m = await need();
+  const q = m.query(m.collection(m.db, 'circuits'), m.where('published', '==', true), m.where('ownerId', '==', uid), m.limit(200));
+  return (await m.getDocs(q)).docs.map(metaOf).sort((a, b) => b.publishedAt - a.publishedAt);
+}
+
 export async function publishCircuit(cid, { category, description }) {
   const m = await need();
   await updateCircuitMeta(cid, {

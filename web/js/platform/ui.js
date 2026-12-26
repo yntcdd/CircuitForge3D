@@ -46,6 +46,7 @@ export function modal({ title, sub, body, actions = [], onClose, wide = false })
   const api = {
     el: back, body: content, foot,
     close() { back.remove(); modalCount--; onClose?.(); },
+    setTitle(text) { box.querySelector('h2').textContent = text; },
     setBusy(on) { back.classList.toggle('busy', on); },
     setBody(...kids) { content.replaceChildren(...kids.flat(3).filter(Boolean)); },
   };

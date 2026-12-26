@@ -41,12 +41,14 @@ export function createShell(app, session) {
       items.push(h('div', { class: 'menu-head' },
         avatar(name, info.profile?.photoURL || info.user.photoURL),
         h('div', {}, h('b', {}, name), h('span', {}, info.user.email || `@${info.profile?.username ?? ''}`))));
-      items.push(h('button', { type: 'button', onclick: () => { closeMenu(); profileDialog(app, session); } }, 'Profile and settings'));
+      items.push(h('a', { class: 'menu-link', href: 'profile.html' }, 'My profile'));
+      items.push(h('button', { type: 'button', onclick: () => { closeMenu(); profileDialog(app, session); } }, 'Account settings'));
       items.push(h('button', { type: 'button', onclick: () => { closeMenu(); libraryDialog(app, session, { tab: 'cloud' }); } }, 'My circuits'));
       items.push(h('button', { type: 'button', onclick: () => { closeMenu(); app.signOut(); } }, 'Sign out'));
     } else {
       items.push(h('p', { class: 'menu-note' }, 'Building, sharing and editing need no account. Sign in to keep your circuits on every device and publish to the gallery.'));
       items.push(h('button', { type: 'button', class: 'primary', onclick: () => { closeMenu(); authDialog(app, { onDone: () => {} }); } }, 'Sign in'));
+      items.push(h('button', { type: 'button', onclick: () => { closeMenu(); authDialog(app, { mode: 'signup' }); } }, 'Create an account'));
     }
     menu = h('div', { class: 'menu' }, items);
     document.body.append(menu);

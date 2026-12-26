@@ -131,7 +131,7 @@
         all = [...published, ...own]; draw();
         if (offline) { $('#galNote').textContent = 'The public gallery could not be reached, so these are the built-in examples.'; return; }
         const { watchAuth } = await import('../../js/platform/account.js');
-        await watchAuth(async u => { user = u; likedCloud = u ? await cloud.myLikes(u.uid).catch(() => new Set()) : new Set(); draw(); });
+        await watchAuth(async u => { user = u; for (const a of $$('header a[href$="signin=1"], header a[href="profile.html"]')) { a.href = u ? 'profile.html' : 'app.html?signin=1'; a.textContent = u ? 'My profile' : 'Sign in'; } likedCloud = u ? await cloud.myLikes(u.uid).catch(() => new Set()) : new Set(); draw(); });
       } catch (e) { console.warn('[landing] gallery:', e); if (!all.length) { $('#count').textContent = ''; $('#grid').replaceChildren(el('div', { className: 'none' }, el('h3', { textContent: 'The gallery could not load' }), el('p', { textContent: 'Reload the page, or open the gallery on its own page.' }), el('a', { className: 'btn line small', href: 'gallery.html', textContent: 'Open the gallery' }))); } }
     }
     $('#q').oninput = e => { f.q = e.target.value; draw(); }; $('#sort').onchange = e => { f.sort = e.target.value; draw(); }; $('#onlySaved').onclick = () => { f.saved = !f.saved; draw(); };

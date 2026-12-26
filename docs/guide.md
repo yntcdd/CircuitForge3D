@@ -186,6 +186,10 @@ Press **Share**, then **Create a link**. Neither you nor the people you send it 
 
 Everyone editing sees each other's changes as they happen, and the avatars in the top bar show who is here. Edits are sent per part and per wire, so two people changing different things do not overwrite each other. **New link** makes every link handed out so far stop working, and **Stop sharing** removes everyone who joined. The permissions are enforced by the Firestore security rules, not only by the page.
 
+### Your profile
+
+A new account gets a made-up name such as **CoolLizard**; press **New name** for another or type your own. [`web/profile.html`](../web/profile.html) shows your name, your join date and every circuit you have made, online and in this browser. Other people see only the circuits you published. Open someone's profile from their name in the gallery or their icon in a shared circuit.
+
 ### Circuit gallery
 
 **Gallery** opens [`web/gallery.html`](../web/gallery.html): published circuits with a thumbnail, title, creator and description, plus built-in **Arduino board examples** (Blink, pushbutton-controlled LED, potentiometer PWM dimmer, traffic light, two-tone buzzer and Nano breathing LED, among others) and a **555 timer** circuit with a switch and two LEDs. The built-in examples live in [`web/js/gallery_examples.js`](../web/js/gallery_examples.js), appear even when the cloud is offline, and open in the simulator, the Arduino ones with their sketch editor running so the board is already blinking, dimming or beeping. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.

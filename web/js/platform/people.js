@@ -37,7 +37,8 @@ export function createPeople(host, session, loadProfile = getProfile) {
         h('span', {}, prof?.username ? `@${prof.username}` : known ? 'Guest, no account' : 'Loading profile…'))),
       h('p', { class: 'person-now' }, doing ? `${doing[0].toUpperCase()}${doing.slice(1)}` : WAIT[p.view] ?? WAIT['3d']),
       ...(p.uid === ownerId ? [h('p', {}, 'Owns this circuit')] : []),
-      ...(joined ? [h('p', {}, `Joined ${joined}`)] : []));
+      ...(joined ? [h('p', {}, `Joined ${joined}`)] : []),
+      ...(prof ? [h('a', { href: `profile.html?u=${encodeURIComponent(p.uid)}`, target: '_blank', rel: 'noopener' }, 'See profile')] : []));
     card.hidden = false;
     const r = btn.getBoundingClientRect(), w = card.offsetWidth;
     card.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
