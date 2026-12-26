@@ -1,4 +1,4 @@
-// The yellow beads that show current, shared by the editor and the home page.
+// The beads that show current (white on the editor's yellow table, yellow on the home page), shared by the editor and the home page.
 //
 // Every wire holds a whole number of evenly spaced beads and moves them one bead-spacing per
 // "beat". Wires carrying the same current share the same beat, so at the moment a bead sinks

@@ -259,10 +259,10 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 labelRenderer.domElement.className = 'labels';
 host.appendChild(labelRenderer.domElement);
 
-const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xb7bcbb);
+const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xc4ad74);
 const BG_NIGHT = new THREE.Color(0x0c1018);
-// the flat view sits on a neutral slate so the pale part drawings read clearly
-const FLAT_BG_DAY = new THREE.Color(0x5d6a76);
+// the flat view is a shade deeper so the pale part drawings read clearly
+const FLAT_BG_DAY = new THREE.Color(EMBED_ANY ? 0x5d6a76 : 0xa08a50);
 const FLAT_BG_NIGHT = new THREE.Color(0x20262e);
 const scene = new THREE.Scene();
 scene.background = BG_DAY.clone();
@@ -277,8 +277,8 @@ controls.enableDamping = true;
 controls.maxPolarAngle = 1.45;
 controls.minDistance = 8;
 controls.maxDistance = 440;
-// left is for selecting, holding the wheel turns the view, right slides it; rolling the wheel zooms
-const MOUSE_3D = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
+// left picks things and slides the view (pointerdown decides which), right turns it and so does holding the wheel; rolling the wheel zooms
+const MOUSE_3D = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.ROTATE };
 const MOUSE_FLAT = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };   // seen from above there is nothing to turn
 controls.mouseButtons = { ...MOUSE_3D };
 controls.rotateSpeed = -1;   // orbit follows the mouse: drag right -> camera right, drag up -> camera up
@@ -317,17 +317,17 @@ const rimLamp = new THREE.PointLight(0xbcd4ff, 0, 0, 1.8);
 rimLamp.position.set(30, 36, 26);
 scene.add(rimLamp);
 
-// Desaturated blue-grey workplane: easy on the eyes, and it lets the parts lead.
+// The table: a soft, dim yellow with a quiet grid. Pages that embed the bench keep the blue-grey one.
 function workplaneTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#a9afae';
+  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#b59a58';
   g.fillRect(0, 0, 1024, 1024);
   const cells = 10, step = 1024 / cells;
   for (let i = 0; i <= cells; i++) {
     const major = i % 5 === 0;
-    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#949b9a' : '#a0a6a5');
+    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#9b8347' : '#a88f50');
     g.lineWidth = major ? 3 : 2;
     g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 1024); g.stroke();
     g.beginPath(); g.moveTo(0, i * step); g.lineTo(1024, i * step); g.stroke();
@@ -1104,18 +1104,18 @@ function turnLoose(part, rot) {
   part.rot = rot;
   placePart(part, to.x, to.z);
 }
-/** the next quarter turn; a part saved at an odd angle by an older version straightens up */
-const nextTurn = rot => Math.floor(rot + 0.001) + 1;
+/** the next quarter turn clockwise, seen from above (rot itself counts anticlockwise); a part saved at an odd angle by an older version straightens up */
+const nextTurn = rot => (Math.ceil(rot - 0.001) + 3) % 4;
 function rotatePart(part) {
   if (isBreadboardType(part.type)) {
-    const by = nextTurn(part.rot) - part.rot;
+    const by = nextTurn(part.rot) - part.rot + 4;
     part.rot = (part.rot + by) % 4;
     part.group.rotation.y = part.rot * Math.PI / 2;
     for (const p of parts.values()) if (p.mount === part.id) p.rot = (p.rot + by) % 4;
   } else {
     const pos = worldPos(part), r = part.rot;
-    if (part.mount) turnPlugged(part, [1, 2, 3].map(k => (r + k) % 4), { rot: r, x: pos.x, z: pos.z, mount: part.mount });      // a chip only fits across the middle, so its next turn is half way round
-    else turnLoose(part, nextTurn(r) % 4);
+    if (part.mount) turnPlugged(part, [3, 2, 1].map(k => (r + k) % 4), { rot: r, x: pos.x, z: pos.z, mount: part.mount });      // a chip only fits across the middle, so its next turn is half way round
+    else turnLoose(part, nextTurn(r));
   }
   updateAllWires();
   if (selHelper) selHelper.update();
@@ -1463,7 +1463,7 @@ function showHighlight(board, hole) {
 const MAX_DOTS = 4000;
 const FLOW_COLOR = new THREE.Color(0xffb43c);
 
-const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffc928, toneMapped: false }), MAX_DOTS);
+const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: EMBED_ANY ? 0xffc928 : 0xffffff, toneMapped: false }), MAX_DOTS);
 beads.count = 0;
 beads.frustumCulled = false;
 beads.raycast = () => {};                 // clicks go to the wire underneath
@@ -3910,12 +3910,15 @@ function finishJointPointer() {
 const el = renderer.domElement;
 el.addEventListener('contextmenu', e => e.preventDefault());
 el.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });      // no browser auto-scroll while the wheel is held
-let rightPress = null;            // a right click puts down what you are holding, a right drag only slides the view
+let rightPress = null;            // a right click puts down what you are holding or removes a wire's joint, a right drag only turns the view
+let panning = false;              // the left button is sliding the view
 /**
  * Keep the camera still while something is being pressed or dragged. With a finger the camera only
  * loses its one-finger turn: it still has to see the touch, or a second finger could not pinch.
  */
 function holdCamera(e) { if (e.pointerType === 'touch') controls.touches.ONE = null; else controls.enabled = false; }
+/** a left drag from here slides the view; with a modifier key OrbitControls would turn it instead */
+function slideCamera(e) { if (e.pointerType !== 'touch' && !(e.shiftKey || e.ctrlKey || e.metaKey)) controls.mouseButtons.LEFT = THREE.MOUSE.PAN; }
 function freeCamera() { controls.enabled = true; controls.touches.ONE = view === 'flat' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE; }
 const extraFinger = e => e.pointerType === 'touch' && !e.isPrimary;
 let touchPlacing = false;                          // a new part is under the finger and lands when it lifts
@@ -3926,6 +3929,7 @@ function dropPress() {
   if (drag) { const p = drag.part, at = worldPos(p); drag = null; placePart(p, at.x, at.z, true); updateAllWires(); selHelper?.update(); runSim(); }
   if (press?.button) { press.button.props.pressed = false; runSim(); }
   press = null;
+  panning = false;
   touchPlacing = false;
 }
 window.addEventListener('pointercancel', e => { if (jointDrag) finishJointPointer(); dropPress(); if (!extraFinger(e)) freeCamera(); });
@@ -3935,17 +3939,18 @@ el.addEventListener('pointerdown', e => {
   aim(e);
   const box = el.getBoundingClientRect();
   turnFromTop = e.pointerType !== 'touch' && e.clientY < box.top + box.height / 2;
-  // Alt with the left button turns the view too, for touchpads that have no wheel to hold
+  panning = false;
+  // Alt with the left button turns the view too, for touchpads where a right drag is awkward
   const turning = e.altKey && e.button === 0 && e.pointerType !== 'touch';
   controls.mouseButtons.LEFT = turning ? controls.mouseButtons.MIDDLE : null;
-  if (stage?.on) { if (e.button !== 0 || turning || e.pointerType === 'touch') stage.touch(); return; }      // the Animate screen moves the same way, with nothing to pick up
+  if (stage?.on) { if (!turning) slideCamera(e); stage.touch(); return; }      // the Animate screen moves the same way, with nothing to pick up
   rightPress = e.button === 2 ? { x: e.clientX, y: e.clientY } : null;
   if (turning) { press = null; return; }
   if (!simMode && !readOnly && view !== '2d') {
     const hh = handleHit();
     if (hh) {
       if (e.button === 2) {
-        if (hh.handle !== 'mid') { const w = wires.get(hh.wireId); if (w) removeJointAt(w, hh.index); }
+        if (hh.handle !== 'mid') rightPress.joint = hh;
         return;
       }
       if (e.button === 0) { e.preventDefault(); startJointPointer(hh, e); return; }
@@ -3962,14 +3967,14 @@ el.addEventListener('pointerdown', e => {
   if (placing) { finishPlacing(); controls.enabled = false; return; }
   const hit = pick();
   if (readOnly && !simMode) {                        // may look at anything, change nothing
-    press = { hit, x: e.clientX, y: e.clientY };
-    if (hit) holdCamera(e);
+    press = { hit, x: e.clientX, y: e.clientY, pan: e.pointerType !== 'touch' };
+    if (e.pointerType !== 'touch') slideCamera(e); else if (hit) holdCamera(e);
     return;
   }
-  if (simMode) {                                     // only switches, levers and buttons respond; everything else orbits the camera
+  if (simMode) {                                     // only switches, levers and buttons respond; a drag anywhere else moves the camera
     const p = hit?.kind === 'part' ? parts.get(hit.id) : hit?.kind === 'pin' ? parts.get(hit.ref.part) : null;
     const boardPin = hit?.kind === 'pin' && isBoard(p?.type);
-    if (!p || !(SIM_CLICKABLE.has(p.type) || boardPin)) return;
+    if (!p || !(SIM_CLICKABLE.has(p.type) || boardPin)) { slideCamera(e); panning = e.pointerType !== 'touch'; return; }
     press = { hit: boardPin ? hit : { ...hit, kind: 'part', id: p.id }, x: e.clientX, y: e.clientY, sim: true };
     holdCamera(e);
     if (p.type === 'pushbutton') { p.props.pressed = true; press.button = p; blip(300, 0.04, 'square', 0.04); runSim(); }
@@ -3978,7 +3983,8 @@ el.addEventListener('pointerdown', e => {
   press = { hit, x: e.clientX, y: e.clientY };
   if (e.pointerType !== 'touch') {
     press.add = (e.shiftKey || e.ctrlKey || e.metaKey) && !wiringFrom && !wireTool;
-    holdCamera(e);
+    press.pan = !press.add && (!hit || (hit.kind === 'wire' && !inGroup('wire', hit.id)));       // nothing here to drag along
+    if (press.pan) slideCamera(e); else holdCamera(e);
     return;
   }
   // on a phone the board fills the screen, so a finger on it turns the camera unless the board was picked first
@@ -3991,6 +3997,8 @@ window.addEventListener('pointermove', e => {
   if (stage?.on || extraFinger(e)) return;
   aim(e);
   if (jointDrag) { moveJointPointer(e); return; }
+  if (press?.pan && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) { press = null; panning = true; }      // sliding the view, not clicking
+  if (panning) { tipEl.classList.add('hidden'); hl.count = 0; return; }
   if (placing) {
     if (e.pointerType === 'touch' && !touchPlacing) return;
     const g = cursorPoint();
@@ -4004,8 +4012,8 @@ window.addEventListener('pointermove', e => {
   if (groupDrag) { moveGroup(false); return; }
   if (press && e.pointerType !== 'touch' && !drag && !wiringFrom && !wireTool && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) {
     const h = press.hit, over = h && { kind: h.kind === 'wire' ? 'wire' : 'part', id: h.kind === 'pin' ? h.ref.part : h.kind === 'hole' ? h.board : h.id };
-    if (press.add || !h || (h.kind === 'wire' && !inGroup('wire', h.id))) {
-      area = { x0: press.x, y0: press.y, add: press.add };
+    if (press.add) {
+      area = { x0: press.x, y0: press.y, add: true };
       el.setPointerCapture?.(e.pointerId);
       tipEl.classList.add('hidden');
       hl.count = 0;
@@ -4093,9 +4101,13 @@ function hover(e) {
 
 window.addEventListener('pointerup', e => {
   if (stage?.on || extraFinger(e)) return;
+  if (panning) { panning = false; freeCamera(); return; }
   aim(e);
   if (jointDrag) { finishJointPointer(); press = null; return; }
-  if (rightPress && Math.hypot(e.clientX - rightPress.x, e.clientY - rightPress.y) < 6 && (wiringFrom || placing || wireTool)) { cancelModes(); renderInspector(); }
+  if (rightPress && Math.hypot(e.clientX - rightPress.x, e.clientY - rightPress.y) < 6) {
+    if (rightPress.joint) removeJointAt(wires.get(rightPress.joint.wireId), rightPress.joint.index);
+    else if (wiringFrom || placing || wireTool) { cancelModes(); renderInspector(); }
+  }
   rightPress = null;
   if (area || groupDrag) {
     if (area) finishArea(); else endGroupDrag();
@@ -4182,12 +4194,12 @@ let zoomCursor = 0;
 function showCursor(e) {
   if (e.pointerType === 'touch') return;
   const held = e.target === el || el.hasPointerCapture?.(e.pointerId) ? e.buttons : 0;
-  let c = 'default';                                                // empty bench: drag to select an area
-  if (stage?.on) c = held & 2 ? 'move' : held & 4 || (held & 1 && e.altKey) ? 'grabbing' : 'default';
+  let c = 'default';                                                // empty bench: drag to slide the view
+  if (stage?.on) c = held & 6 || (held & 1 && e.altKey) ? 'grabbing' : held & 1 ? 'move' : 'default';
   else if (drag || jointDrag || groupDrag) c = 'grabbing';
   else if (placing) c = 'copy';
-  else if (held & 2) c = 'move';                                    // right button: slide the view
-  else if ((held & 4) || ((held & 1) && controls.mouseButtons.LEFT != null)) c = view === 'flat' ? 'move' : 'grabbing';      // wheel held: turn the view
+  else if ((held & 6) || ((held & 1) && controls.mouseButtons.LEFT === THREE.MOUSE.ROTATE)) c = view === 'flat' ? 'move' : 'grabbing';      // right button or the wheel: turn the view
+  else if ((held & 1) && panning) c = 'move';                       // left button: slide the view
   else if (area) c = 'crosshair';
   else if (wireTool || wiringFrom) c = 'crosshair';
   else if (simMode) c = document.body.classList.contains('hovering') ? 'pointer' : 'default';
@@ -4234,7 +4246,7 @@ window.addEventListener('keydown', e => {
   }
   if (k === 'r') {
     if (view === '2d') schematic.rotateSelected();
-    else if (placing) { placing.rot = (placing.rot + 1) % 4; const pos = worldPos(placing); placePart(placing, pos.x, pos.z, false); }
+    else if (placing) { placing.rot = nextTurn(placing.rot); const pos = worldPos(placing); placePart(placing, pos.x, pos.z, false); }
     else if (selected?.kind === 'part') { pushUndo(); rotatePart(parts.get(selected.id)); runSim(); }
   }
   if (k === 'f') {
@@ -4820,7 +4832,7 @@ function animate() {
   scene.background.lerpColors(BG_DAY, BG_NIGHT, lightNow.bg);
   if (view === 'flat') scene.background.lerpColors(FLAT_BG_DAY, FLAT_BG_NIGHT, lightNow.bg);
   // in the flat view the grid stays visible but is toned down so the pale part drawings read clearly
-  if (view === 'flat') ground.material.color.setScalar(lightNow.bg > 0.5 ? 0.38 : 0.58);
+  if (view === 'flat') ground.material.color.setScalar(lightNow.bg > 0.5 ? 0.38 : EMBED_ANY ? 0.58 : 0.85);
   else ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
   ground.visible = !stage?.on;
   stageFloor.visible = !!stage?.on;

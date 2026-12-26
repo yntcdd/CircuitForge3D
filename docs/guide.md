@@ -15,7 +15,7 @@
 
 - Click a part in the list, then click the workplane or the breadboard to drop it. Legs snap into the holes.
 - Drag parts to move them (dragging a breadboard moves everything plugged into it).
-- **Rotating:** click a part and a **⟳** button appears above it. Click it for a quarter turn, or drag it round. Parts always turn in 90° steps, so they stay lined up with the breadboard. `R` also turns the selected part a quarter turn. On a breadboard the part settles into the nearest holes that fit; a part that cannot fit that way round, such as a chip, skips to the next turn that does. If there is no room it stays as it was.
+- **Rotating:** click a part and a **⟳** button appears above it. Click it for a quarter turn clockwise, or drag it round. Parts always turn in 90° steps, so they stay lined up with the breadboard. `R` also turns the selected part a quarter turn. On a breadboard the part settles into the nearest holes that fit; a part that cannot fit that way round, such as a chip, skips to the next turn that does. If there is no room it stays as it was.
 - **On a phone:** tap a part in the list, then touch the bench, slide it into place and lift your finger. One finger turns the camera, two fingers pinch and pan. To move a breadboard, tap it first.
 - **Wires:** click a hole, a leg or a terminal, then click another one. Select a wire to change its colour.
 - Hover a breadboard hole to see, in green, every hole it is connected to — and its voltage.
@@ -23,9 +23,9 @@
 - Select a part to change it in the side panel: LED colour, resistor value, supply voltage, potentiometer knob, and so on.
 - **Any resistance:** a resistor (or a potentiometer's total) has a number box and a unit picker — type `4.7` and choose `kΩ`, or `2` and choose `GΩ`. The quick-value buttons are still there.
 - `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
-- **Selecting:** left-click a part or wire. Drag from empty space to draw a box around several. A breadboard counts only when all of it is inside the box. Hold `Shift` and drag to start a box on top of a breadboard, and `Shift`+click to add or remove one thing. `Ctrl+A` selects everything.
+- **Selecting:** left-click a part or wire. `Shift`+click adds or removes one more, and `Shift`+drag draws a box around several. A breadboard counts only when all of it is inside the box. `Ctrl+A` selects everything.
 - With several things selected, drag any of them to move them all, or press `Delete` to remove them.
-- **Camera:** hold the scroll wheel and drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), right-drag to move around, and roll the wheel to zoom. From the keyboard, hold **W A S D** to move and **Q** or **E** to turn. The same keys work in 2D and on the Animate screen, and W A S D slide the schematic. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
+- **Camera:** right-drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), drag empty space with the left button to move around, and roll the wheel to zoom. Holding the scroll wheel turns the view too. From the keyboard, hold **W A S D** to move and **Q** or **E** to turn. The same keys work in 2D and on the Animate screen, and W A S D slide the schematic. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
 The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, **Tidy wires**, undo and redo. **Tidy wires** lays every wire again in straight runs with square corners, around the parts; an end may move to another hole of the same strip, so the connections stay the same, and Undo brings the old wires back ([`rewire.js`](../web/js/rewire.js)). The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
 
@@ -44,7 +44,7 @@ Click **■ Stop simulation** or press `Esc` to go back to building.
 
 Press **Animate** in the top bar to see your circuit on its own, with its pieces falling into place: breadboards first, then components, then wires. It lights up once the last one lands.
 
-- Move around it exactly as in the editor: hold the scroll wheel and drag to turn, right-drag to move, scroll to zoom, or use **W A S D** and **Q** / **E**. On a touch screen, drag with one finger to turn and two to move.
+- Move around it exactly as in the editor: right-drag to turn, drag to move, scroll to zoom, or use **W A S D** and **Q** / **E**. On a touch screen, drag with one finger to turn and two to move.
 - **Download video** records the pieces falling and one turn around the circuit, usually 12 to 17 seconds. You can turn it yourself while it records. Keep the tab open until it finishes. The file is MP4 or WebM, depending on your browser.
 - **Download picture** saves what you see as a PNG.
 - **Done** or `Esc` goes back to the editor. Animate never changes your circuit.
