@@ -52,7 +52,7 @@
     const { T, OrbitControls, RoundedBox, Room, flowing: { newFlow, beadCount, stepFlows, beadSize } } = await load();
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opts.capture });
     renderer.setPixelRatio(opts.capture ? 1 : Math.min(devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 5, 400);
     const pm = new T.PMREMGenerator(renderer), room = new Room(); scene.environment = pm.fromScene(room, .04).texture; scene.environmentIntensity = .38; pm.dispose();
@@ -185,12 +185,12 @@
     // A 555 switches its branches on and off with every flash, and beads that copied that would shake and stall. So the
     // current is worked out once over one whole flash and the beads run steadily on that. The capacitor's wires carry as
     // much back as they carry in; theirs run the way the current goes while it charges.
-    let steady = null;
+    let steady = null, preview = false;     // preview: show the path the current takes even while the battery is off
     function findSteady() {
       steady = null;
-      const timer = parts.find(p => p.type === 'timer');
-      if (!timer || !parts.some(p => p.type === 'battery' && !p.off)) return;
-      const trial = new CF.Sim(parts), DT = .008, sum = {}, size = {}, up = {}; let was = true, rises = 0, steps = 0, ups = 0;
+      const timer = parts.find(p => p.type === 'timer'), bat = parts.find(p => p.type === 'battery');
+      if (!timer || !bat || (bat.off && !preview)) return;
+      const trial = new CF.Sim(bat.off ? parts.map(p => p === bat ? { ...p, off: false } : p) : parts), DT = .008, sum = {}, size = {}, up = {}; let was = true, rises = 0, steps = 0, ups = 0;
       const clear = () => { steps = ups = 0; parts.forEach(p => { sum[p.id] = size[p.id] = up[p.id] = 0; }); };
       clear();
       for (let t = 0; t < 16; t += DT) {
@@ -206,6 +206,29 @@
     }
     // a short wire with a single bead stands empty while that bead dips into its hole, and looks stalled: give it two
     const count = len => Math.max(len > 2.5 ? 2 : 1, beadCount(len));
+    // A bead climbing the far side of an arched wire hardly moves on screen, then races down the near side: from most
+    // angles that reads as a pause. So beads are spaced and paced by the distance they cover as seen from the camera.
+    const SEGS = 48, right = v3(0, 0, 0), upward = v3(0, 0, 0);
+    function look(b) {
+      const runs = b.path.runs || 1;
+      if (!b.runs) {
+        b.g.updateMatrixWorld(true);
+        b.runs = Array.from({ length: runs }, (_, r) => ({ at: Array.from({ length: SEGS + 1 }, (_, i) => b.path.getPointAt((r + Math.min(i / SEGS, .9999)) / runs, v3(0, 0, 0)).clone()), sum: new Float32Array(SEGS + 1) }));
+      }
+      const q = cam.quaternion;
+      if (b.seenFrom && Math.abs(b.seenFrom.dot(q)) > 1 - 1e-9) return;
+      (b.seenFrom ||= q.clone()).copy(q); right.set(1, 0, 0).applyQuaternion(q); upward.set(0, 1, 0).applyQuaternion(q);
+      b.runs.forEach(R => {
+        for (let i = 1; i <= SEGS; i++) { tmp.subVectors(R.at[i], R.at[i - 1]); R.sum[i] = R.sum[i - 1] + Math.hypot(tmp.dot(right), tmp.dot(upward), tmp.length() * .1); }
+      });
+      b.shown = Math.max(b.runs.reduce((t, R) => t + R.sum[SEGS], 0) / runs, b.len / runs * .5);
+    }
+    // where a bead is after the fraction s of a run, as seen; returns the fraction of the real wire it has covered
+    function placeBead(R, s, out) {
+      const want = s * R.sum[SEGS]; let lo = 0, hi = SEGS;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (R.sum[m] <= want) lo = m; else hi = m; }
+      const k = (want - R.sum[lo]) / (R.sum[hi] - R.sum[lo] || 1); out.lerpVectors(R.at[lo], R.at[hi], k); return (lo + k) / SEGS;
+    }
     function drawBeads(dt, settle) {
       const items = []; let n = 0;
       built.forEach((b, id) => {
@@ -214,16 +237,17 @@
         const live = flow && Math.abs(i) >= (steady ? 1e-6 : 5e-5), len = b.len / (b.path.runs || 1);
         // in a flashing circuit every wire keeps one pace: its branches differ from flash to flash, not in how fast they run
         const pace = steady ? steady.supply : Math.abs(i);
-        items.push({ flow: b.flow, b, amps: i, speed: live ? 1.2 + Math.min(1, pace / .03) * 4 : 0, gap: len / count(len) });
+        items.push({ flow: b.flow, b, amps: i, speed: live ? 1.2 + Math.min(1, pace / .03) * 4 : 0, gap: (live ? (look(b), b.shown) : len) / count(len) });
       });
       stepFlows(items, dt, settle);
       for (const { b, flow: f } of items) {
-        if (!f.level) continue;
+        if (!f.level || !b.path) continue;
+        look(b);
         // a part such as the battery has two separate stretches, one each side of its body
-        const runs = b.path.runs || 1, len = b.len / runs, k = count(len);
-        for (let r = 0; r < runs; r++) for (let j = 0; j < k && n < 420; j++) {
-          const s = (j + f.phase) / k, z = beadSize(f, s, len, k, .3); if (z < .01) continue;
-          b.path.getPointAt((r + s) / runs, tmp); beads.setMatrixAt(n++, mat4.makeScale(z, z, z).setPosition(tmp));
+        const len = b.len / b.runs.length, k = count(len);
+        for (const R of b.runs) for (let j = 0; j < k && n < 420; j++) {
+          const u = placeBead(R, (j + f.phase) / k, tmp), z = beadSize(f, u, len, k, .3); if (z < .01) continue;
+          beads.setMatrixAt(n++, mat4.makeScale(z, z, z).setPosition(tmp));
         }
       }
       beads.count = n; beads.instanceMatrix.needsUpdate = true; return n;
@@ -339,6 +363,7 @@
       const steps = Math.min(12, Math.max(1, Math.round(dt / .004))); for (let i = 0; i < steps; i++) sim.step(dt / steps || .004);
       let busy = dirty; dirty = false; built.forEach(b => { if (b.update?.()) busy = true; });
       const n = drawBeads(calm.matches ? 0 : Math.min(.12, gone), calm.matches);   // keeps its pace on a slow machine
+      if (busy) renderer.shadowMap.needsUpdate = true;                                // beads cast none, so they alone never need it
       if (busy || n || sim.parts.some(p => p.type === 'timer' || p.type === 'buzzer')) renderer.render(scene, cam);
       if (opts.onTick && now - tick > 90) { tick = now; opts.onTick(sim); }
       raf = requestAnimationFrame(frame);
@@ -349,10 +374,12 @@
     const api = {
       sim, setParts, setView, mark, select, dropIn, endIntro,
       refresh() { sim.load(parts); findSteady(); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
-      setFlow(f) { flow = f; dirty = true; },
+      setFlow(f, whileOff = false) { flow = f; dirty = true; if (preview !== whileOff) { preview = whileOff; findSteady(); } },
       get view() { return view; },
       get beads() { return [...built].filter(([, b]) => b.path).map(([id, b]) => ({ id, len: b.len / (b.path.runs || 1), count: count(b.len / (b.path.runs || 1)), ...b.flow })); },
-      snapshot() { resize(true); sim.run(1.2); built.forEach(b => { b.flow.phase = .3; b.update?.(true); }); drawBeads(0, true); renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
+      // where every bead is on screen (-1 to 1), by part and bead: lets a test see what a visitor sees
+      get spots() { const o = []; built.forEach((b, id) => { if (b.runs && b.flow.level) b.runs.forEach((R, r) => { const k = count(b.len / b.runs.length); for (let j = 0; j < k; j++) { placeBead(R, (j + b.flow.phase) / k, tmp); const q = tmp.clone().project(cam); o.push([id + '.' + r, j, q.x, q.y]); } }); }); return o; },
+      snapshot() { resize(true); sim.run(1.2); built.forEach(b => { b.flow.phase = .3; b.update?.(true); }); drawBeads(0, true); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return canvas.toDataURL('image/webp', .86); },
       dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ctl.dispose(); room.dispose?.(); renderer.dispose(); renderer.forceContextLoss(); }
     };
     setParts(opts.parts); resize(true); ro.observe(canvas); io.observe(canvas);

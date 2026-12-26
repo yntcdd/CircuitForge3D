@@ -247,12 +247,12 @@ export async function importDialog(app, session) {
     m.close();
     app.toast(`Added “${esc(title)}” beside your circuit. ${res.state.parts.some(p => p.props?.sketch) ? 'Open Arduino code to run its sketch.' : 'Undo takes it out again.'}`, 'good');
   }
-  const arduino = () => GALLERY_EXAMPLES.map(e => ({ ...e, by: 'Arduino example', get: async () => e.state, thumb: e.thumb || thumbSvg(e.state) }));
+  const builtin = () => GALLERY_EXAMPLES.map(e => ({ ...e, by: e.arduino ? 'Arduino example' : 'Built-in example', get: async () => e.state, thumb: e.thumb || thumbSvg(e.state) }));
   const sources = {
-    arduino: async () => arduino().sort((a, b) => b.publishedAt - a.publishedAt),
+    arduino: async () => builtin().filter(e => e.arduino).sort((a, b) => b.publishedAt - a.publishedAt),
     gallery: async () => {
       const published = await gallery.listPublished().catch(() => []);
-      return [...published.map(c => ({ ...c, by: `by ${c.ownerName ?? 'someone'}`, get: async () => (await gallery.openPublished(c.id)).state })), ...arduino()];
+      return [...published.map(c => ({ ...c, by: `by ${c.ownerName ?? 'someone'}`, get: async () => (await gallery.openPublished(c.id)).state })), ...builtin()];
     },
     local: async () => (await listLocal()).map(c => ({ ...c, get: async () => (await getLocal(c.id))?.state })),
     cloud: async () => (await cloud.listMyCircuits(me.uid)).map(c => ({ ...c, get: async () => (await cloud.getCircuit(c.id)).state })),

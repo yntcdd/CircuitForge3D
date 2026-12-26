@@ -133,7 +133,7 @@ export function createShell(app, session) {
   }
 
   const BOARD_TYPES = new Set(['arduino', 'm2560', 'nano', 'leonardo', 'esp32', 'esp8266', 'pico']);
-  /** ?example=<id> opens one of the built-in Arduino gallery examples, sketch editor and all */
+  /** ?example=<id> opens one of the built-in gallery examples; an Arduino one brings its sketch editor */
   async function openExampleLink() {
     const eid = new URLSearchParams(location.search).get('example');
     if (!eid) return false;
@@ -149,7 +149,7 @@ export function createShell(app, session) {
         app.frameAll?.();      // again, now that the code editor has taken its space
         setTimeout(() => { if (!app.isReadOnly?.()) app.runCode?.(); }, 140);
       }
-      app.toast(`Opened “${ex.title}” — the Arduino sketch is running. Edit it and press Run sketch.`, 'good', 6500);
+      app.toast(!board ? `Opened “${ex.title}”.` : `Opened “${ex.title}” — the Arduino sketch is running. Edit it and press Run sketch.`, 'good', 6500);
     } catch (e) { app.toast(e.message ?? String(e), 'warn'); }
     return true;
   }

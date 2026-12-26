@@ -26,7 +26,7 @@ const grid = $('gal-grid'), searchEl = $('gal-search'), sortEl = $('gal-sort'), 
 
 document.body.classList.toggle('dark', localStorage.getItem('circuitforge3d.dark') === '1');
 
-// the built-in Arduino examples, each with its schematic thumbnail generated from the real circuit
+// the built-in examples, each with its schematic thumbnail generated from the real circuit
 const BUILTINS = GALLERY_EXAMPLES.map(e => ({ ...e, thumb: thumbSvg(e.state) }));
 const LIKE_KEY = 'circuitforge3d.galleryLikes';
 let localLikes = { ids: [], counts: {} };
@@ -61,14 +61,14 @@ const likeCountOf = c => (c.builtin ? (localLikes.counts[c.id] ?? c.likeCount ??
 const openHref = c => (c.builtin ? `app.html?example=${encodeURIComponent(c.id)}` : `app.html?c=${encodeURIComponent(c.id)}`);
 // each piece is its own text node, so it translates on its own; empty pieces are left out
 const dotted = (...bits) => bits.filter(Boolean).flatMap((b, i) => i ? [' · ', b] : [b]);
-const byline = c => dotted(c.builtin ? 'Arduino example' : `by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt));
+const byline = c => dotted(c.builtin ? (c.arduino ? 'Arduino example' : 'Built-in example') : `by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt));
 
-const isArduino = c => c.builtin || /arduino/i.test(`${c.title} ${c.description ?? ''}`);
+const isArduino = c => c.builtin ? c.arduino : /arduino/i.test(`${c.title} ${c.description ?? ''}`);
 
 function visible() {
   const q = searchEl.value.trim().toLowerCase();
   const list = all.filter(c => (category === 'All' || c.category === category || (category === 'Arduino' && isArduino(c)))
-    && (!q || `${c.title} ${c.description ?? ''} ${c.ownerName ?? ''} ${authorOf(c)} ${c.builtin ? 'arduino example sketch' : ''}`.toLowerCase().includes(q)));
+    && (!q || `${c.title} ${c.description ?? ''} ${c.ownerName ?? ''} ${authorOf(c)} ${c.arduino ? 'arduino example sketch' : ''}`.toLowerCase().includes(q)));
   if (sortEl.value === 'popular') list.sort((a, b) => likeCountOf(b) - likeCountOf(a) || b.publishedAt - a.publishedAt);
   else if (sortEl.value === 'trending') list.sort((a, b) => (b.builtin ? 0 : trend(b)) - (a.builtin ? 0 : trend(a)) || b.publishedAt - a.publishedAt);
   else list.sort((a, b) => b.publishedAt - a.publishedAt);
@@ -152,7 +152,7 @@ function details(c) {
   const m = modal({
     title: c.title,
     sub: c.builtin
-      ? `by ${authorOf(c)} · Arduino example · ${c.category || 'Beginner'} · published ${timeAgo(c.publishedAt)}`
+      ? `by ${authorOf(c)} · ${c.arduino ? 'Arduino example' : 'Built-in example'} · ${c.category || 'Beginner'} · published ${timeAgo(c.publishedAt)}`
       : dotted(`by ${authorOf(c)}`, c.category || 'Uncategorised', timeAgo(c.publishedAt) && `published ${timeAgo(c.publishedAt)}`).join(''),
     wide: true,
     body: [preview, h('p', { class: 'sub' }, c.description || 'The creator did not write a description.'),
@@ -324,7 +324,7 @@ async function load() {
     draw();
   } catch (e) {
     showBuiltins();
-    toast('Showing the built-in Arduino examples — the public gallery could not be reached.', 'warn', 5000);
+    toast('Showing the built-in examples — the public gallery could not be reached.', 'warn', 5000);
   }
 }
 

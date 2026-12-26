@@ -1,6 +1,6 @@
-// Built-in Arduino example circuits shown in the public gallery. They live in
+// Built-in example circuits shown in the public gallery: Arduino boards and a 555 timer. They live in
 // the app itself, so anyone can open, simulate, edit and copy them even when
-// the cloud is offline. Every example carries a real sketch in the board's
+// the cloud is offline. Every Arduino example carries a real sketch in the board's
 // props: opening it from the gallery launches the sketch editor and runs it.
 
 const RED = '#e53935', DARK = '#222222', GREEN = '#2e9e44', BLUE = '#1e6fd9', ORANGE = '#ff7f00';
@@ -33,10 +33,10 @@ function mount(id, type, col, row, rot = 0, props = {}) {
   return { id, type, x: +(hx - px).toFixed(3), z: +(hz - pz).toFixed(3), rot, props };
 }
 /** resolve a part pin on the breadboard (board id 1) to its hole key; off-board pins stay pins */
-function makeState({ board, boardProps = {}, parts, wires }) {
+function makeState({ board = null, boardProps = {}, parts, wires }) {
   const allParts = [
     { id: 1, type: 'breadboard', x: 0, z: 0, rot: 0, props: {} },
-    { id: 2, ...board, props: { modes: {}, ...boardProps } },
+    ...(board ? [{ id: 2, ...board, props: { modes: {}, ...boardProps } }] : []),
     ...parts,
   ];
   const byId = new Map(allParts.map(p => [p.id, p]));
@@ -353,6 +353,7 @@ function example({ id, title, description, category, board, boardProps, parts, w
     ownerId: 'circuitforge-examples',
     ownerName: 'CircuitForge team',
     builtin: true,
+    arduino: !!board,
     published: true,
     likeCount: 0,
     lastLikedAt: 0,
@@ -647,6 +648,39 @@ export const GALLERY_EXAMPLES = [
       { a: [2, 'd8'], b: 'f24', color: GREEN },
     ],
     publishedAt: ADDED_AT - 5 * 3600000,
+  }),
+  example({
+    id: 'timer-555-two-leds',
+    title: '555 timer: one switch, two LEDs',
+    description: 'A real 555 timer chip on a breadboard. Flip the switch: when the trigger goes low the output goes high and the red LED lights, and when the trigger goes high again the output drops and the blue LED takes over.',
+    category: 'Beginner',
+    parts: [
+      { id: 2, type: 'supply', x: -45, z: 0, rot: 0, props: { volts: 5 } },
+      { id: 3, type: 'timer555', x: 0, z: 0, rot: 0, props: {} },             // pins 1-4 in e29-e32, pins 8-5 in f29-f32
+      { id: 4, type: 'switch', x: -15.5, z: 3.5, rot: 0, props: { slide: 'left' } }, // c14, c15, c16
+      mount(5, 'resistor', 36, 'c', 0, { ohms: 330 }),
+      mount(6, 'led', 40, 'b', 2, { color: 'red' }),
+      mount(7, 'resistor', 50, 'h', 2, { ohms: 330 }),
+      mount(8, 'led', 46, 'g', 0, { color: 'blue' }),
+    ],
+    wires: [
+      { a: [2, 'pos'], b: 'Fp1', color: RED },
+      { a: [2, 'neg'], b: 'Fn2', color: DARK },
+      { a: 'Fp4', b: 'Np4', color: RED },          // power to both sides of the board
+      { a: 'Fn5', b: 'Nn5', color: DARK },
+      { a: 'j29', b: 'Fp29', color: RED },         // pin 8, VCC
+      { a: 'a29', b: 'Nn29', color: DARK },        // pin 1, GND
+      { a: 'a32', b: 'Np32', color: RED },         // pin 4, RESET held high
+      { a: 'a14', b: 'Nn14', color: DARK },
+      { a: 'a16', b: 'Np16', color: RED },
+      { a: 'a15', b: 'a30', color: BLUE },         // switch to pin 2, TRIGGER
+      { a: 'b30', b: 'g31', color: BLUE },         // and to pin 6, THRESHOLD
+      { a: 'b31', b: 'b36', color: GREEN },        // pin 3, OUTPUT, to the red LED
+      { a: 'a41', b: 'Nn41', color: DARK },
+      { a: 'd31', b: 'j45', color: GREEN },        // and to the blue LED, which lights when the output is low
+      { a: 'Fp50', b: 'j50', color: RED },
+    ],
+    publishedAt: Date.UTC(2026, 11, 26, 0, 0, 0),
   }),
 ];
 
