@@ -5,7 +5,7 @@ import { fb, randomKey, toMillis } from './firebase.js';
 import { updateCircuitMeta } from './cloud.js';
 
 /** what each role may do; 'removed' keeps someone out even though they still have the link */
-export const ROLES = { editor: 'can edit', commenter: 'can chat and talk', viewer: 'can only look' };
+export const ROLES = { editor: 'can edit', commenter: 'can comment, chat and talk', viewer: 'can only look' };
 export const linkRole = role => (role in ROLES ? role : 'editor');
 /** may this person write in the chat and be heard */
 export const mayTalk = (ownerId, members, uid) => {
@@ -120,6 +120,25 @@ export async function deleteMessage(cid, mid) {
 export async function subscribeChat(cid, onList) {
   const m = await need();
   const q = m.query(m.collection(m.db, 'circuits', cid, 'chat'), m.orderBy('at', 'desc'), m.limit(100));
+  return m.onSnapshot(q, snap => onList(snap.docs.map(d => {
+    const v = d.data({ serverTimestamps: 'estimate' });
+    return { ...v, id: d.id, at: toMillis(v.at) };
+  }).reverse()), () => {});
+}
+
+// ------------------------------------------------------------------ comments on single parts
+export async function sendComment(cid, { uid, name, guest, text, part, type }) {
+  const m = await need();
+  await m.addDoc(m.collection(m.db, 'circuits', cid, 'comments'), { uid, name: String(name).slice(0, 60), guest: !!guest, text: text.slice(0, MAX_MESSAGE), part, type, at: m.serverTimestamp() });
+}
+export async function deleteComment(cid, id) {
+  const m = await need();
+  await m.deleteDoc(m.doc(m.db, 'circuits', cid, 'comments', id));
+}
+/** the last 300 comments, oldest first */
+export async function subscribeComments(cid, onList) {
+  const m = await need();
+  const q = m.query(m.collection(m.db, 'circuits', cid, 'comments'), m.orderBy('at', 'desc'), m.limit(300));
   return m.onSnapshot(q, snap => onList(snap.docs.map(d => {
     const v = d.data({ serverTimestamps: 'estimate' });
     return { ...v, id: d.id, at: toMillis(v.at) };

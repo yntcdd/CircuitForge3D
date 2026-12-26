@@ -11,6 +11,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SPECS, LED_COLORS, solveNetwork, resistorBands, BAND_HEX, GOLD_HEX, fmtOhms, CHIPS, CHIP_TITLES } from './sim.js';
 import { autobuild, SAMPLE_7SEG } from './autobuild.js';
+import { tidyWires } from './rewire.js';
 import { createSession } from './platform/session.js';
 import { createShell } from './platform/shell.js';
 import { readCircuitFile } from './platform/circuit.js';
@@ -23,6 +24,7 @@ import { TUTORIAL_TEXT } from './tutorial-text.js';
 import { createCodePanel } from './code-panel.js';
 import { createAnimate } from './animate.js';
 import { createPeers } from './peers.js';
+import { createComments } from './comments.js';
 
 startI18n();
 
@@ -582,6 +584,7 @@ let selected = null;        // {kind:'part'|'wire', id}
 const metersVisible = p => selected?.kind === 'part' && selected.id === p.id;
 let selHelper = null;
 let peers = null;           // the other people in a shared circuit
+let comments = null;        // what people wrote about single parts
 let group = [];             // two or more things selected together; `selected` is null while this is in use
 let groupHelpers = [];
 const inGroup = (kind, id) => group.some(g => g.kind === kind && g.id === id);
@@ -1271,8 +1274,8 @@ function liftOver(p0, p3) {
     if (isBreadboardType(part.type) || (part.type === 'resistor' && part.mount)) continue;
     const b = templates[part.type]?.box;
     if (!b) continue;
-    part.model.updateWorldMatrix(true, false);
-    const m = part.model.matrixWorld;
+    part.group.updateWorldMatrix(true, false);         // the box already has the model's own scale in it
+    const m = part.group.matrixWorld;
     let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity, y = -Infinity;
     for (const [x, z] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]]) {
       const v = new THREE.Vector3(x, b.max.y, z).applyMatrix4(m);
@@ -3348,6 +3351,7 @@ function renderInspector() {
     } else if (isExtraType(p.type) || isBreadboardType(p.type)) {
       html += isExtraType(p.type) ? extraInspector(p, r, row) : boardNote(p);
     }
+    if (comments) { const n = comments.count(p.id); html += `<div class="btns"><button type="button" data-act="comment">${n ? `Comments (${n})` : 'Comment'}</button></div>`; }
     html += `<div class="btns"><button data-act="rotate"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg> Rotate</button><button data-act="flip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M7 4v16M17 4v16"/><path d="M3 8l4-4 4 4M21 16l-4 4-4-4"/></svg> Flip</button><button data-act="delete" class="danger">Delete</button></div>`;
   } else {
     const w = wires.get(selected.id);
@@ -3361,6 +3365,7 @@ function renderInspector() {
 }
 
 inspectorEl.addEventListener('click', e => {
+  if (e.target.closest('[data-act="comment"]') && selected?.kind === 'part') { comments?.open(selected.id); return; }      // also for people who may only look
   if (readOnly) return;
   const t = e.target.closest('[data-act],[data-color],[data-newcolor],[data-led],[data-ohms],[data-volts],[data-chip],[data-common],[data-segcolor],[data-amps],[data-uf],[data-potohms],[data-apin],[data-dip],[data-zvolts],[data-famps],[data-cuf],[data-mh],[data-vset],[data-boolprop],[data-key],[data-rot],[data-enc],[data-s4common],[data-s4color],[data-mxcolor],[data-neocolor],[data-apin-dummy]');
   if (!t) return;
@@ -4443,6 +4448,56 @@ document.getElementById('btn-example').onclick = editOnly(() => { pushUndo(); lo
 
 document.getElementById('btn-undo').onclick = editOnly(undo);
 document.getElementById('btn-redo').onclick = editOnly(redo);
+// ---- tidy wires: every wire again in straight runs, around the parts. The connections stay exactly the same
+function boxOnBench(part) {
+  const b = templates[part.type].box, v = new THREE.Vector3(), out = { x1: Infinity, x2: -Infinity, z1: Infinity, z2: -Infinity, top: -Infinity };
+  part.group.updateWorldMatrix(true, false);
+  for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) {
+    v.set(x, b.max.y, z).applyMatrix4(part.group.matrixWorld);
+    out.x1 = Math.min(out.x1, v.x); out.x2 = Math.max(out.x2, v.x); out.z1 = Math.min(out.z1, v.z); out.z2 = Math.max(out.z2, v.z); out.top = Math.max(out.top, v.y);
+  }
+  return out;
+}
+function tidyAllWires() {
+  cancelModes();
+  if (!wires.size) { toast('There are no wires to tidy yet.'); return; }
+  const live = [...parts.values()].filter(p => p !== placing);
+  const legs = [];
+  for (const p of live) if (p.mount) for (const n of Object.keys(p.pins)) { const h = holeAtWorld(parts.get(p.mount), pinWorld(p, n)); if (h) legs.push(`${p.mount}|${h.key}`); }
+  const strip = ep => `${ep.board}|${holeByKey.get(ep.hole).group}`;
+  const spot = (board, h) => { const p = holeWorld(board, h); return { x: p.x, y: p.y, z: p.z, key: `${board.id}|${h.key}`, hole: h.key }; };
+  const end = (ep, stay) => {
+    if (ep.kind === 'pin') { const p = pinWorld(parts.get(ep.part), ep.pin); return { spots: [{ x: p.x, y: p.y, z: p.z, part: ep.part }], now: 0 }; }
+    const board = parts.get(ep.board), mine = holeByKey.get(ep.hole);
+    const list = stay ? [mine] : holesForBoard(board).filter(h => h.group === mine.group);
+    return { spots: list.map(h => spot(board, h)), now: list.indexOf(mine) };
+  };
+  const plan = tidyWires({
+    topY: layout.topY, legs,
+    boards: live.filter(p => isBreadboardType(p.type)).map(boxOnBench),
+    parts: live.filter(p => !isBreadboardType(p.type)).map(p => ({ id: p.id, onBoard: p.mount != null, ...boxOnBench(p) })),
+    wires: [...wires.values()].map(w => {
+      const loop = w.a.kind === 'hole' && w.b.kind === 'hole' && strip(w.a) === strip(w.b);      // both ends in one strip: leave them be
+      return { id: w.id, a: end(w.a, loop), b: end(w.b, loop) };
+    }),
+  });
+  const moved = [];
+  for (const w of wires.values()) {
+    const r = plan.get(w.id);
+    if (!r) continue;
+    const at = (ep, k) => (ep.kind === 'pin' ? ep : { kind: 'hole', board: ep.board, hole: k.hole });
+    const next = { a: at(w.a, r.a), b: at(w.b, r.b), joints: cleanJoints(r.joints) };
+    if (!sameEp(next.a, w.a) || !sameEp(next.b, w.b) || JSON.stringify(next.joints) !== JSON.stringify(cleanJoints(w.joints))) moved.push([w, next]);
+  }
+  if (!moved.length) { toast('Your wires are already tidy.', 'good'); return; }
+  pushUndo();
+  select(null);
+  for (const [w, next] of moved) Object.assign(w, next);
+  updateAllWires();
+  runSim();
+  toast('Wires tidied. The connections are the same. Undo brings the old ones back.', 'good');
+}
+document.getElementById('btn-tidy').onclick = editOnly(tidyAllWires);
 document.getElementById('btn-clear').onclick = editOnly(() => { if (!parts.size) return; pushUndo(); clearAll(); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); });
 const SIM_CLICKABLE = new Set(['switch', 'toggle', 'rotary', 'dipswitch', 'dipswitch8', 'pushbutton']);
 let flowBeforeSim = true;
@@ -4840,6 +4895,7 @@ function animate() {
   composer.render();
   stage?.drawn();
   peers?.tick(dt, view, !!stage?.on);
+  comments?.tick();
   labelRenderer.render(scene, camera);
   placeRotateBtn();
   requestAnimationFrame(animate);
@@ -5091,6 +5147,10 @@ app.onView(v => schematic.setOthers(session.others));
 // ---- the other people in a shared circuit
 peers = createPeers({ scene, parts, wires, host, sheetPoint: p => schematic.toScreen(p) });
 session.onPeers(list => { peers.set(list); schematic.setOthers(list); });
+if (!EMBED_ANY) comments = createComments(app, session, {
+  scene, camera, parts, titleOf: partTitle, refresh: () => renderInspector(),
+  topOf(p) { const v = worldPos(p).clone(); return v.setY(v.y + templates[p.type].box.max.y + (SOURCES.has(p.type) ? 1.5 : 1.2)); },
+});
 function doingNow() {
   if (placing) return 'placing a part';
   if (wiringFrom) return 'adding a wire';
@@ -5115,7 +5175,7 @@ window.addEventListener('pagehide', () => session.flush());
 window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
 
 // handy for testing from the browser console
-window.circuitforge = { tutorialState: () => guide, parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode, get peers() { return peers; },
+window.circuitforge = { tutorialState: () => guide, parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode, get peers() { return peers; }, get comments() { return comments; },
   hero: { summary: heroSummary, toggle: heroToggleSwitch, setSim: heroSetSim, resetView: frameHeroView, reset: resetHeroCircuit },
   gallery: { snapshot: snapshotGalleryState } };
 

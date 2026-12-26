@@ -74,67 +74,28 @@
     mount($('#buildCanvas'), { parts: copyParts('dimmer'), view: cams.desk, interactive: true }, b => { bench = b; wait(); });
   }
 
-  /* ---- gallery: the same published circuits, examples and likes as gallery.html ---- */
+  /* ---- gallery: four circuits to look at; searching, sorting and likes are on gallery.html ---- */
   {
-    const small = matchMedia('(max-width:760px)'); small.addEventListener('change', () => all.length && draw()); // a phone gets just two circuits
-    const LIKE_KEY = 'circuitforge3d.galleryLikes'; // shared with gallery-page.js
-    const f = { cat: 'All', q: '', sort: 'feat', saved: false };
-    let all = [], still = {}, cloud = null, user = null, likedCloud = new Set(), local = { ids: [], counts: {} };
-    const readLocal = () => { try { const v = JSON.parse(localStorage.getItem(LIKE_KEY)) || {}; local = { ids: Array.isArray(v.ids) ? v.ids : [], counts: v.counts && typeof v.counts === 'object' ? v.counts : {} }; } catch { } };
-    const isLiked = c => c.builtin ? local.ids.includes(c.id) : likedCloud.has(c.id);
-    const likes = c => (c.builtin ? local.counts[c.id] ?? c.likeCount : c.likeCount) || 0;
+    const small = matchMedia('(max-width:760px)');                // a phone gets just two
+    let all = [], still = {};
     const href = c => `app.html?${c.builtin ? 'example' : 'c'}=${encodeURIComponent(c.id)}`;
-    const by = c => c.builtin ? 'Built-in example' : c.ownerName || 'Community circuit';
-    async function like(c) {
-      if (c.builtin) {
-        const on = !isLiked(c); local.counts[c.id] = Math.max(0, likes(c) + (on ? 1 : -1)); local.ids = on ? [...local.ids, c.id] : local.ids.filter(x => x !== c.id);
-        try { localStorage.setItem(LIKE_KEY, JSON.stringify(local)); } catch { } return draw();
-      }
-      if (!user) return toast('Sign in to like circuits people have published.', { text: 'Sign in', href: 'app.html?signin=1' });
-      const on = !isLiked(c);
-      try { await (on ? cloud.likeCircuit : cloud.unlikeCircuit)(c.id, user.uid); on ? likedCloud.add(c.id) : likedCloud.delete(c.id); c.likeCount = Math.max(0, likes(c) + (on ? 1 : -1)); draw(); }
-      catch { toast('That like could not be saved. Try again in a moment.'); }
-    }
-    function card(c, big) {
+    function card(c) {
       const src = still[c.id] || (c.thumb ? (/^\s*</.test(c.thumb) ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(c.thumb) : c.thumb) : '');
       const pic = el('a', { className: 'pic' + (still[c.id] ? '' : ' diagram'), href: href(c), tabIndex: -1 }, src ? el('img', { src, alt: '', loading: 'lazy' }) : null); pic.setAttribute('aria-hidden', 'true');
-      const kept = me.saved.includes(c.id);
-      const l = el('button', { className: 'act like', onclick: () => like(c) }, icon('heart'), el('span', { className: 'num', textContent: likes(c) })); l.setAttribute('aria-pressed', isLiked(c)); l.setAttribute('aria-label', `Like ${c.title}, ${likes(c)} so far`); l.dataset.k = 'l' + c.id;
-      const m = el('button', { className: 'act end', onclick() { me.saved = kept ? me.saved.filter(x => x !== c.id) : [...me.saved, c.id]; save(); toast(kept ? 'Removed from Saved.' : 'Saved in this browser. Find it under Saved.'); draw(); } }, icon('mark')); m.setAttribute('aria-pressed', kept); m.setAttribute('aria-label', (kept ? 'Remove from saved: ' : 'Save ') + c.title); m.dataset.k = 'm' + c.id;
-      return el('article', { className: 'card' + (big ? ' big' : '') }, pic,
-        el('div', { className: 'txt' }, el('h3', {}, el('a', { textContent: c.title, href: href(c) })), el('p', { className: 'by', textContent: [by(c), c.category].filter(Boolean).join(' · ') }), big && c.description ? el('p', { className: 'say', textContent: c.description }) : null),
-        el('footer', {}, l, m));
+      return el('article', { className: 'card' }, pic, el('div', { className: 'txt' }, el('h3', {}, el('a', { textContent: c.title, href: href(c) }))));
     }
-    function draw() {
-      const key = document.activeElement?.dataset?.k, words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
-      const hit = all.filter(c => (f.cat === 'All' || c.category === f.cat) && (!f.saved || me.saved.includes(c.id)) && words.every(w => `${c.title} ${c.description || ''} ${by(c)} ${c.category || ''}`.toLowerCase().includes(w)));
-      hit.sort((a, b) => f.sort === 'likes' ? likes(b) - likes(a) || b.publishedAt - a.publishedAt : f.sort === 'name' ? a.title.localeCompare(b.title) : (f.sort === 'feat' && !!still[b.id] - !!still[a.id]) || b.publishedAt - a.publishedAt); // featured: 3D renders first
-      const plain = f.cat === 'All' && !f.saved && !words.length;
-      const big = plain && hit.length >= 9 && !small.matches, show = hit.slice(0, small.matches ? 2 : big ? 9 : 12);
-      [...$('#cats').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === f.cat));
-      $('#onlySaved').setAttribute('aria-pressed', f.saved); $('#savedN').textContent = all.filter(c => me.saved.includes(c.id)).length;
-      $('#count').textContent = show.length < hit.length ? `Showing ${show.length} of ${hit.length} circuits` : hit.length === 1 ? '1 circuit' : hit.length + ' circuits';
-      $('#grid').replaceChildren(...show.map((c, i) => card(c, big && !i)));
-      if (!hit.length) { const none = f.saved && !me.saved.length; $('#grid').append(el('div', { className: 'none' }, el('h3', { textContent: none ? 'Nothing saved yet' : 'No circuits match' }), el('p', { textContent: none ? 'Use the bookmark on any circuit to keep it here.' : 'Try a shorter search, or clear the filters.' }),
-        el('button', { className: 'btn line small', textContent: 'Show all circuits', onclick() { Object.assign(f, { cat: 'All', q: '', saved: false }); $('#q').value = ''; draw(); $('#q').focus(); } }))); }
-      if (key) document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus();
-    }
+    const draw = () => $('#grid').replaceChildren(...[...all].sort((a, b) => !!still[b.id] - !!still[a.id] || b.publishedAt - a.publishedAt).slice(0, small.matches ? 2 : 4).map(card));      // 3D pictures first
+    small.addEventListener('change', () => all.length && draw());
     async function start() {
       try {
-        const [ex, map, cfg] = await Promise.all([import('../../js/gallery_examples.js'), import('../../js/gallery-3d-map.js'), import('../../js/platform/config.js')]);
+        const [ex, map, { thumbSvg }] = await Promise.all([import('../../js/gallery_examples.js'), import('../../js/gallery-3d-map.js'), import('../../js/schematic/layout.js')]);
         still = map.PREBUILT_3D;
-        ['All', ...cfg.GALLERY_CATEGORIES].forEach(c => { const b = el('button', { textContent: c, onclick() { f.cat = c; draw(); } }); b.dataset.cat = c; $('#cats').append(b); });
-        const { thumbSvg } = await import('../../js/schematic/layout.js');
-        const own = ex.GALLERY_EXAMPLES.map(e => ({ ...e, builtin: true, thumb: thumbSvg(e.state) })); readLocal();
-        let published = [], offline = false;
-        try { cloud = await import('../../js/platform/gallery.js'); published = await cloud.listPublished(); } catch (e) { offline = true; console.warn('[landing] gallery offline:', e); }
+        const own = ex.GALLERY_EXAMPLES.map(e => ({ ...e, builtin: true, thumb: thumbSvg(e.state) }));
+        let published = [];
+        try { published = await (await import('../../js/platform/gallery.js')).listPublished(); } catch (e) { console.warn('[landing] gallery offline:', e); }      // the built-in examples still show
         all = [...published, ...own]; draw();
-        if (offline) { $('#galNote').textContent = 'The public gallery could not be reached, so these are the built-in examples.'; return; }
-        const { watchAuth } = await import('../../js/platform/account.js');
-        await watchAuth(async u => { user = u; likedCloud = u ? await cloud.myLikes(u.uid).catch(() => new Set()) : new Set(); draw(); });
-      } catch (e) { console.warn('[landing] gallery:', e); if (!all.length) { $('#count').textContent = ''; $('#grid').replaceChildren(el('div', { className: 'none' }, el('h3', { textContent: 'The gallery could not load' }), el('p', { textContent: 'Reload the page, or open the gallery on its own page.' }), el('a', { className: 'btn line small', href: 'gallery.html', textContent: 'Open the gallery' }))); } }
+      } catch (e) { console.warn('[landing] gallery:', e); $('#explore').hidden = true; }
     }
-    $('#q').oninput = e => { f.q = e.target.value; draw(); }; $('#sort').onchange = e => { f.sort = e.target.value; draw(); }; $('#onlySaved').onclick = () => { f.saved = !f.saved; draw(); };
     const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '900px' }); io.observe($('#explore'));
   }
 
@@ -170,7 +131,6 @@
       return b;
     }));
     lb?.mark(st.hi || []); showReads();
-    $$('.les').forEach(b => { b.dataset.id === les.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
     if (focus) $('#lTitle').focus({ preventScroll: true });
   }
   const NAMES = { supply: 'from the battery', r1: 'through the resistor', led1: 'first LED', led2: 'second LED', led3: 'back LED', led4: 'front LED' };
@@ -192,22 +152,14 @@
     });
     box.replaceChildren(...out);
   }
-  function drawLessons() {
-    $('#lessons').replaceChildren(...CF.lessons.map(l => {
-      const done = me.lessons.includes(l.id), tick = done ? el('span', { className: 'done' }, icon('tick'), el('span', { className: 'vh', textContent: 'Finished' })) : el('span');
-      const b = el('button', { className: 'les', onclick() { loadLesson(l, 0, true); $('#lesson').scrollIntoView({ block: 'start' }); } }, el('div', { className: 'th' }, el('img', { src: `landing/images/lesson-${l.id}.webp`, alt: '', loading: 'lazy' })), el('div', {}, el('h3', { textContent: l.title }), el('p', { textContent: l.about }), el('p', { className: 'lv', textContent: `${l.level} · ${l.mins} min` })), tick);
-      b.dataset.id = l.id; if (l === les) b.setAttribute('aria-current', 'true'); return b;
-    }));
-  }
   $('#lBack').onclick = () => { if (step) { step--; drawStep(true); } };
   $('#lNext').onclick = () => {
     if (step < les.steps.length - 1) { step++; drawStep(true); return; }
     if (!me.lessons.includes(les.id)) { me.lessons.push(les.id); save(); }
     const n = CF.lessons[CF.lessons.indexOf(les) + 1];
     if (n) loadLesson(n, 0, true); else toast('That was the last one. The full course picks up from here.', { text: 'Open the course', href: 'course.html' });
-    drawLessons();
   };
-  drawLessons(); loadLesson(CF.lessons.find(l => !me.lessons.includes(l.id)) || CF.lessons[0]);
+  loadLesson(CF.lessons.find(l => !me.lessons.includes(l.id)) || CF.lessons[0]);
   let hov = null;
   mount($('#lessonCanvas'), { parts, view: lessonView(les), interactive: true, onTick: s => showReads(s),
     onHover: h => { const st = les.steps[step]; if (!st.probe || h === hov) return; hov = h; lb?.mark(h ? [CF.net(h)] : st.hi, h ? [h] : []); } },

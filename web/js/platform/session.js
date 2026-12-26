@@ -35,7 +35,7 @@ export function createSession(app) {
   const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer' || role === 'commenter', others, members, muted: !!mine?.muted, user, profile, me: who() });
   const notify = () => { for (const fn of listeners) fn(info()); };
   const same = (a, b) => stableStringify(a) === stableStringify(b);
-  const myName = () => (user ? profile?.displayName || user.displayName || 'Someone' : guest ? nameFor(guest.uid) : 'Someone');
+  const myName = () => (user ? profile?.displayName || nameFor(user.uid) : guest ? nameFor(guest.uid) : 'Someone');
   /** sharing and joining need an identity, not an account; throws SIGN_IN_REQUIRED if guests are switched off */
   async function identify() {
     if (!who()) guest = await ensureGuest();

@@ -1,5 +1,6 @@
 // The people in the top bar of a shared circuit: one round button each, with a small
-// profile card on hover, on a tap, or from the keyboard. A click opens their profile page.
+// card on hover, on a tap, or from the keyboard: name, username and the way to their profile. "See more"
+// opens the rest (what they are doing, when they joined, their circuits). A click opens their profile page.
 import { h, avatar, thumbEl } from './ui.js';
 import { getProfile } from './account.js';
 import { listPublishedBy } from './gallery.js';
@@ -10,7 +11,7 @@ const WAIT = { '2d': 'Looking at the circuit diagram', flat: 'Looking at the boa
 export function createPeople(host, session, loadProfile = getProfile, loadCircuits = listPublishedBy) {
   const profiles = new Map();                 // uid -> profile, or null for a guest
   const circuits = new Map();                 // uid -> what they published, newest first
-  let people = [], drawn = '', open = null, pinned = false, timer = 0, shown = '', ownerId = null;
+  let people = [], drawn = '', open = null, pinned = false, timer = 0, shown = '', ownerId = null, more = false;
   const card = h('div', { class: 'person-card', role: 'group', 'aria-label': 'Who this is', hidden: true });
   document.body.append(card);
 
@@ -20,17 +21,17 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
   };
   const buttonOf = uid => [...host.children].find(b => b.dataset.uid === uid);
 
-  /** their newest public circuits and the way to the rest; everything opens beside the shared circuit, not over it */
+  // everything opens beside the shared circuit, not over it
+  const link = (href, cls, ...kids) => h('a', { href, class: cls, target: '_blank', rel: 'noopener' }, kids);
+  /** their newest public circuits */
   function publicCircuits(uid) {
     const list = circuits.get(uid);
-    const link = (href, cls, ...kids) => h('a', { href, class: cls, target: '_blank', rel: 'noopener' }, kids);
     return [
       list?.length ? h('div', { class: 'person-circuits' }, h('b', {}, 'Public circuits'), list.slice(0, 3).map(c =>
         link(`app.html?c=${encodeURIComponent(c.id)}`, 'person-circuit',
           PREBUILT_3D[c.id] ? h('img', { class: 'thumb', src: PREBUILT_3D[c.id], alt: '' }) : thumbEl(c.thumb),
           h('span', {}, c.title || 'Untitled circuit')))) : null,
       list && !list.length ? h('p', {}, 'No public circuits yet') : null,
-      link(`profile.html?u=${encodeURIComponent(uid)}`, 'person-more', list?.length > 3 ? `See all ${list.length} circuits` : 'Visit profile'),
     ].filter(Boolean);
   }
 
@@ -41,7 +42,7 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
     const name = String(prof?.displayName || p.name || 'Someone').slice(0, 60);
     const joined = prof && when(prof.createdAt);
     const doing = String(p.doing || '').slice(0, 40);
-    const key = JSON.stringify([p.uid, name, prof?.username, known, p.guest, joined, doing, p.view, p.photoURL, p.color, ownerId, circuits.get(p.uid)?.length]);
+    const key = JSON.stringify([p.uid, name, prof?.username, known, p.guest, joined, doing, p.view, p.photoURL, p.color, ownerId, more, circuits.get(p.uid)?.length]);
     if (!card.hidden && key === shown) return;      // only their pointer moved
     shown = key;
     const pic = avatar(name, p.photoURL, p.color);
@@ -52,10 +53,14 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
       h('div', { class: 'person-top' }, pic, h('div', {},
         h('strong', { class: 'notranslate' }, name),
         h('span', {}, prof?.username ? `@${prof.username}` : known || p.guest ? 'Guest, no account' : 'Loading profile…'))),
-      h('p', { class: 'person-now' }, doing ? `${doing[0].toUpperCase()}${doing.slice(1)}` : WAIT[p.view] ?? WAIT['3d']),
-      ...(p.uid === ownerId ? [h('p', {}, 'Owns this circuit')] : []),
-      ...(joined ? [h('p', {}, `Joined ${joined}`)] : []),
-      ...(prof ? publicCircuits(p.uid) : []));
+      ...(prof ? [link(`profile.html?u=${encodeURIComponent(p.uid)}`, 'person-more', 'Visit profile')] : []),
+      ...(more ? [
+        h('p', { class: 'person-now' }, doing ? `${doing[0].toUpperCase()}${doing.slice(1)}` : WAIT[p.view] ?? WAIT['3d']),
+        p.uid === ownerId ? h('p', {}, 'Owns this circuit') : null,
+        joined ? h('p', {}, `Joined ${joined}`) : null,
+        ...(prof ? publicCircuits(p.uid) : []),
+      ].filter(Boolean) : []),
+      h('button', { type: 'button', class: 'person-see', 'aria-expanded': String(more), onclick: () => { more = !more; pinned = pinned || more; paint(); card.querySelector('.person-see')?.focus({ preventScroll: true }); } }, more ? 'See less' : 'See more'));
     card.hidden = false;
     const r = btn.getBoundingClientRect(), w = card.offsetWidth;
     card.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
@@ -64,6 +69,7 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
   }
   function show(uid, pin = false) {
     clearTimeout(timer);
+    if (uid !== open) more = false;
     open = uid; pinned = pin;
     paint();
     if (!profiles.has(uid)) {
@@ -73,7 +79,7 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
   }
   function close() {
     clearTimeout(timer);
-    open = null; pinned = false; card.hidden = true;
+    open = null; pinned = more = false; card.hidden = true;
     for (const b of host.children) b.setAttribute('aria-expanded', 'false');
   }
   const closeSoon = () => { if (!pinned) { clearTimeout(timer); timer = setTimeout(close, 180); } };

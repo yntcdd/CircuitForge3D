@@ -111,7 +111,7 @@ export async function updateCircuitMeta(cid, patch) {
 export async function deleteCircuit(cid) {
   const m = await need();
   const ops = [];
-  for (const name of ['parts', 'wires', 'members', 'presence', 'likes', 'chat', 'signals']) {
+  for (const name of ['parts', 'wires', 'members', 'presence', 'likes', 'chat', 'comments', 'signals']) {
     for (const d of (await m.getDocs(subCol(m, cid, name))).docs) ops.push(b => b.delete(d.ref));
   }
   ops.push(b => b.delete(metaRef(m, cid)));

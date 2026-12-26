@@ -36,10 +36,7 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="logo" viewBox="0 0 36 30"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></symbol>
-<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 8.8A4.7 4.7 0 0 1 12 6.200a4.700 4.700 0 0 1 8.500 2.600C20.500 15 12 20 12 20z"/></symbol>
-<symbol id="mark" viewBox="0 0 24 24"><path d="M6 3.500h12V20.500l-6-4.500-6 4.500z"/></symbol>
 <symbol id="talk" viewBox="0 0 24 24"><path d="M4 4.500h16v11.500h-9L6.500 20v-4H4z"/></symbol>
-<symbol id="search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
 <symbol id="bars" viewBox="0 0 24 24"><path d="M3.500 7h17M3.500 12h17M3.500 17h17"/></symbol>
 <symbol id="tick" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></symbol>
@@ -109,16 +106,8 @@
 
 <section class="band" id="explore" data-nav>
   <div class="wrap">
-    <div class="head"><div><h2>Circuits to open up and change</h2><p>Browse published circuits and built-in examples. Open one in the simulator, switch it on, and see what happens when you move a wire.</p></div></div>
-    <div class="tools" role="search">
-      <div class="find"><label class="vh" for="q">Search circuits or creators</label><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input type="search" id="q" placeholder="Search circuits or creators" autocomplete="off"></div>
-      <div class="chips" id="cats" role="group" aria-label="Category"></div>
-      <button class="saved" id="onlySaved" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#mark"/></svg>Saved <span class="num" id="savedN">0</span></button>
-      <label class="vh" for="sort">Sort by</label><select id="sort"><option value="feat">Featured</option><option value="recent">Newest</option><option value="likes">Most liked</option><option value="name">A to Z</option></select>
-    </div>
-    <div class="meta"><span id="count" role="status">Loading circuits…</span><span id="galNote"></span></div>
+    <div class="head"><div><h2>Circuits to open up and change</h2></div><a class="btn line" href="gallery.html">Open the full gallery</a></div>
     <div class="grid" id="grid"></div>
-    <a class="btn line more" href="gallery.html">Open the full gallery</a>
   </div>
 </section>
 
@@ -130,33 +119,13 @@
       <div class="side"><p class="where" id="lWhere"></p><h3 id="lTitle" tabindex="-1"></h3><p id="lText"></p><div class="ctl" id="lCtl"></div><div class="reads" id="lReads"></div>
         <div class="prog"><p class="num" id="lProg"></p><button class="btn line small" id="lBack">Back</button><button class="btn main small" id="lNext">Next</button></div></div>
     </div>
-    <div class="list" id="lessons"></div>
-    <nav class="guides" id="guides" aria-label="Guided builds">
-      <a href="app.html?tutorial=breadboard-basics"><b>Your first breadboard circuit</b><span>Guided build · start here · 8 min</span></a>
-      <a href="app.html?tutorial=breadboard-and"><b>An AND gate on the breadboard</b><span>Guided build · intermediate · 12 min</span></a>
-      <a href="app.html?tutorial=breadboard-display"><b>Wire a 7-segment decoder</b><span>Guided build · advanced · 18 min</span></a>
-    </nav>
-  </div>
-</section>
-
-<section class="band" id="share">
-  <div class="wrap sharegrid">
-    <div><h2>Send someone the circuit, not a photo of it</h2>
-      <p class="lead">Start from one of these and make it yours. Then share the link, or publish it when you want the whole gallery to see it.</p>
-      <p class="hint">Building and sharing need no account. Publishing to the gallery does.</p>
-      <div class="cta"><a class="btn main" href="app.html?new=1">Start an empty board</a><a class="btn line" href="app.html?signin=1">Sign in</a></div></div>
-    <ol class="remix">
-      <li><div class="pic"><img src="landing/images/circuit-first.webp" alt="A resistor and a red LED" loading="lazy"></div><div class="t"><h3>Light an LED</h3><p>A battery, a resistor and an LED.</p><a href="app.html?tutorial=first-led">Build it</a></div></li>
-      <li><div class="pic"><img src="landing/images/circuit-dimmer.webp" alt="One-knob dimmer: a potentiometer, resistor and yellow LED" loading="lazy"></div><div class="t"><h3>Add a knob</h3><p>Now it dims.</p><a href="app.html?tutorial=dimmer">Build it</a></div></li>
-      <li><div class="pic"><img src="landing/images/lesson-timer.webp" alt="A 555 timer chip driving LEDs on a breadboard" loading="lazy"></div><div class="t"><h3>Meet a chip</h3><p>Let a 555 timer do the switching.</p><a href="app.html?tutorial=course-555">Build it</a></div></li>
-    </ol>
   </div>
 </section>
 </main>
 
 <footer class="foot"><div class="wrap">
   <div><a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>CircuitForge 3D</a><p>A 3D breadboard for people who learn by building.</p><p>Open source · MIT · built by Michael Zhang</p></div>
-  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="#guides">Guided builds</a><a href="#together">Build together</a><a href="#diagram">Build from a diagram</a></nav>
+  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="course.html">Guided builds</a><a href="app.html?tutorial=breadboard-display">Wire a 7-segment decoder</a><a href="#together">Build together</a><a href="#diagram">Build from a diagram</a></nav>
   <nav aria-label="Discover"><a href="gallery.html">Gallery</a><a href="course.html">Course</a></nav>
   <nav aria-label="Project"><a href="profile.html">My profile</a><a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a></nav>
 </div></footer>

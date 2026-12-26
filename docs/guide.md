@@ -27,7 +27,7 @@
 - With several things selected, drag any of them to move them all, or press `Delete` to remove them.
 - **Camera:** hold the scroll wheel and drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), right-drag to move around, and roll the wheel to zoom. From the keyboard, hold **W A S D** to move and **Q** or **E** to turn. The same keys work in 2D and on the Animate screen, and W A S D slide the schematic. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
-The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, undo and redo. The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
+The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, **Tidy wires**, undo and redo. **Tidy wires** lays every wire again in straight runs with square corners, around the parts; an end may move to another hole of the same strip, so the connections stay the same, and Undo brings the old wires back ([`rewire.js`](../web/js/rewire.js)). The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
 
 ### Simulation mode
 
@@ -182,7 +182,7 @@ Press **Share**, then **Create a link**. Neither you nor the people you send it 
 |---|---|
 | Owner | everything, plus managing access, renaming and deleting the circuit |
 | Editor | add, remove and change parts and wires |
-| Commenter | look, simulate, chat and talk, but not change the circuit |
+| Commenter | look, simulate, comment, chat and talk, but not change the circuit |
 | Viewer | look at the circuit and simulate it, read the chat and listen |
 
 Everyone editing sees each other's changes as they happen, and the avatars in the top bar show who is here. Edits are sent per part and per wire, so two people changing different things do not overwrite each other. **New link** makes every link handed out so far stop working, and **Stop sharing** removes everyone who joined. The permissions are enforced by the Firestore security rules, not only by the page.
@@ -193,13 +193,14 @@ The **Group** button in the top bar of a shared circuit opens a panel with:
 
 - **People:** who is active now and who is not. People without an account are marked **Guest**.
 - **Chat:** the last 100 messages. You can delete your own; the organizer can delete any.
+- **Comments:** select a part and press **Comment** to write about just that part. A numbered bubble above it shows how many there are. Comments need a circuit that is saved online or shared.
 - **Voice:** **Join voice** to talk, up to 8 people at once. The sound goes straight between the browsers and is not recorded or stored. Each person's browser therefore learns the internet address of the others, and some school or office networks block it.
 
 The owner is the organizer. **Manage** next to a person changes them to editor, commenter or viewer, mutes them (no chat, no voice), or kicks them out. Someone who was kicked out cannot come back with the link until the organizer presses **Let back in**. A guest who clears their browser counts as a new person, so press **New link** as well if somebody keeps coming back.
 
 ### Your profile
 
-A new account gets a made-up name such as **CoolLizard**; press **New name** for another or type your own. [`web/profile.html`](../web/profile.html) shows your name, your join date and every circuit you have made, online and in this browser. **Change picture** offers 16 ready-made cartoons (animals, and scientists such as Albert Einstein), your initials or your Google photo. Other people see only the circuits you published. Open someone's profile from their name in the gallery or their icon in a shared circuit; hovering over the icon shows their newest public circuits.
+Everyone gets a made-up name such as **CoolLizard**. It is automatic and cannot be changed. [`web/profile.html`](../web/profile.html) shows your name, your join date and every circuit you have made, online and in this browser. **Change picture** offers 16 ready-made cartoons (animals, and scientists such as Albert Einstein), your initials or your Google photo. Other people see only the circuits you published. Open someone's profile from their name in the gallery or their icon in a shared circuit; hovering over the icon shows their newest public circuits.
 
 ### Circuit gallery
 

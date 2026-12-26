@@ -2,7 +2,6 @@
 // sharing, publishing to the gallery, and the profile.
 import { h, modal, confirmDialog, promptDialog, spinner, timeAgo, thumbEl, field, errorBox } from './ui.js';
 import * as account from './account.js';
-import { randomName } from './names.js';
 import * as cloud from './cloud.js';
 import * as collab from './collab.js';
 import * as gallery from './gallery.js';
@@ -21,17 +20,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fileName = title => `${String(title || 'circuit').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'circuit'}.json`;
 
 // ------------------------------------------------------------------ sign in
-/** a name box with a button that makes up another one, like CoolLizard */
-const nameField = (input, hint) => field('Name', h('span', { class: 'name-row' }, input,
-  h('button', { type: 'button', onclick: e => { e.preventDefault(); input.value = randomName(); } }, 'New name')), hint);
-
 export function authDialog(app, { message, onDone, mode = 'signin' } = {}) {
   const err = errorBox();
   const email = h('input', { type: 'email', class: 'field', autocomplete: 'email', placeholder: 'you@example.com', required: true });
   const pass = h('input', { type: 'password', class: 'field', autocomplete: 'current-password', required: true });
-  const name = h('input', { type: 'text', class: 'field', maxLength: 40, autocomplete: 'off', value: randomName() });
-  const offered = name.value;
-  account.suggestName().then(n => { if (name.value === offered) name.value = n; }).catch(() => {});
   const submit = h('button', { type: 'submit', class: 'primary' });
   const form = h('form', { class: 'form', onsubmit: e => { e.preventDefault(); run(); } });
 
@@ -47,7 +39,7 @@ export function authDialog(app, { message, onDone, mode = 'signin' } = {}) {
         mode = 'signin';
         draw();
       } else if (mode === 'signup') {
-        await account.createAccount(name.value.trim(), email.value.trim(), pass.value);
+        await account.createAccount(email.value.trim(), pass.value);
         m.close();
         onDone?.();
       } else {
@@ -74,7 +66,7 @@ export function authDialog(app, { message, onDone, mode = 'signin' } = {}) {
     submit.textContent = mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in';
     pass.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     form.replaceChildren(...[
-      mode === 'signup' ? nameField(name, 'We made this one up. Keep it, get another, or type your own.') : null,
+      mode === 'signup' ? h('p', { class: 'sub' }, 'You get a made-up name such as CoolLizard, so your real name stays private.') : null,
       field('Email', email),
       mode === 'reset' ? null : field('Password', pass),
       err,
@@ -471,8 +463,6 @@ export async function publishDialog(app, session) {
 export function profileDialog(app, session) {
   const { user, profile } = session.info();
   if (!user) return authDialog(app);
-  const name = h('input', { class: 'field', value: profile?.displayName ?? user.displayName ?? '', maxLength: 40 });
-  const uname = h('input', { class: 'field', value: profile?.username ?? '', maxLength: 20 });
   const oldPass = h('input', { type: 'password', class: 'field', autocomplete: 'current-password' });
   const newPass = h('input', { type: 'password', class: 'field', autocomplete: 'new-password' });
   const err = errorBox();
@@ -480,8 +470,8 @@ export function profileDialog(app, session) {
   const m = modal({
     title: 'Your account',
     body: h('div', { class: 'form' },
-      nameField(name, 'Shown on your circuits and in the gallery'),
-      field('Username', uname, 'Letters, numbers and underscores'),
+      field('Name', h('input', { class: 'field notranslate', value: profile?.displayName ?? '', readonly: true }), 'Made up for you, and shown on your circuits and in the gallery'),
+      profile?.username ? field('Username', h('input', { class: 'field notranslate', value: profile.username, readonly: true })) : null,
       user.email ? field('Email', h('input', { class: 'field', value: user.email, readonly: true })) : null,
       emailUser ? h('div', { class: 'saved-group' }, 'Change password') : null,
       emailUser ? field('Current password', oldPass) : null,
@@ -492,13 +482,9 @@ export function profileDialog(app, session) {
     err.show('');
     m.setBusy(true);
     try {
-      const p = await account.saveProfile(user, { displayName: name.value, username: uname.value });
-      session.setUser(user, { ...profile, ...p });
-      if (emailUser && newPass.value) {
-        await account.changePassword(oldPass.value, newPass.value);
-        oldPass.value = newPass.value = '';
-        app.toast('Password changed.', 'good');
-      } else app.toast('Profile saved.', 'good');
+      if (!newPass.value) throw new Error('Type a new password first.');
+      await account.changePassword(oldPass.value, newPass.value);
+      app.toast('Password changed.', 'good');
       m.close();
     } catch (e) { err.show(account.authMessage(e)); }
     m.setBusy(false);
@@ -510,7 +496,7 @@ export function profileDialog(app, session) {
       await app.signOut();
     } }, 'Sign out'),
     h('span', { style: { flex: '1' } }),
-    h('button', { type: 'button', onclick: () => m.close() }, 'Cancel'),
-    h('button', { type: 'button', class: 'primary', onclick: save }, 'Save'));
+    h('button', { type: 'button', onclick: () => m.close() }, 'Close'),
+    ...(emailUser ? [h('button', { type: 'button', class: 'primary', onclick: save }, 'Change password')] : []));
   return m;
 }

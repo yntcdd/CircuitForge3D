@@ -1,6 +1,7 @@
 // The public gallery page: browse, search, filter and sort the circuits other
 // people published, like them, look inside them, and copy them to your own
 // circuits. Reading needs no account; liking and copying to an account do.
+import { nameFor } from './platform/names.js';
 import { h, modal, confirmDialog, spinner, timeAgo, thumbEl, avatar } from './platform/ui.js';
 import { pictureOf } from './platform/pictures.js';
 import * as gallery from './platform/gallery.js';
@@ -126,9 +127,9 @@ async function copyToAccount(c) {
   if (!user) { needAccount('Sign in to copy this circuit to your account.', () => copyToAccount(c)); return; }
   try {
     if (c.builtin) {
-      await cloud.createCircuit({ uid: user.uid, name: profile?.displayName || user.displayName, title: `${c.title} (copy)`, state: c.state, thumb: c.thumb ?? '' });
+      await cloud.createCircuit({ uid: user.uid, name: profile?.displayName || nameFor(user.uid), title: `${c.title} (copy)`, state: c.state, thumb: c.thumb ?? '' });
     } else {
-      await cloud.duplicateCircuit(c.id, { uid: user.uid, name: profile?.displayName || user.displayName, title: `${c.title} (copy)` });
+      await cloud.duplicateCircuit(c.id, { uid: user.uid, name: profile?.displayName || nameFor(user.uid), title: `${c.title} (copy)` });
     }
     toast('Copied to the circuits in your account.', 'good');
   } catch (e) { toast(e.message ?? String(e), 'warn'); }

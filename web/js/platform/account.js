@@ -2,9 +2,8 @@
 // circuits can be built and saved locally without an account.
 import { fb } from './firebase.js';
 import { SIGNED_IN_KEY } from './config.js';
-import { nameFor, randomName } from './names.js';
+import { nameFor } from './names.js';
 
-const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
 async function need() {
   const m = await fb();
@@ -13,7 +12,6 @@ async function need() {
 }
 
 export const cleanUsername = name => String(name ?? '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
-export const usernameOk = name => USERNAME_RE.test(name);
 
 /** a readable message for the errors Firebase throws */
 export function authMessage(err) {
@@ -99,28 +97,12 @@ export async function signInWithEmail(email, password) {
   return m.signInWithEmailAndPassword(m.auth, email, password);
 }
 
-let chosenName = '';        // typed while signing up; the profile is made before Firebase has stored it
-/** a name to offer someone who is signing up: a guest keeps the one others already know them by */
-export async function suggestName() {
-  const u = (await fb())?.auth.currentUser;
-  return u?.isAnonymous ? nameFor(u.uid) : randomName();
-}
-
-export async function createAccount(name, email, password) {
-  chosenName = name;
-  try { return await makeAccount(name, email, password); }
-  catch (err) { chosenName = ''; throw err; }
-}
-async function makeAccount(name, email, password) {
+/** names are always made up here, never typed: the same account always gets the same one, and a guest keeps theirs */
+export async function createAccount(email, password) {
   const m = await need();
   const guest = m.auth.currentUser?.isAnonymous ? m.auth.currentUser : null;
-  if (guest) {                                        // keep the circuits they shared as a guest
-    if (name) await m.updateProfile(guest, { displayName: name });
-    return m.linkWithCredential(guest, m.EmailAuthProvider.credential(email, password));
-  }
-  const cred = await m.createUserWithEmailAndPassword(m.auth, email, password);
-  if (name) await m.updateProfile(cred.user, { displayName: name });
-  return cred;
+  if (guest) return m.linkWithCredential(guest, m.EmailAuthProvider.credential(email, password));      // keeps the circuits they shared as a guest
+  return m.createUserWithEmailAndPassword(m.auth, email, password);
 }
 
 export async function sendPasswordReset(email) {
@@ -156,11 +138,8 @@ export async function ensureProfile(user) {
   const existing = await getProfile(user.uid);
   if (existing) return existing;
   const from = user.providerData?.[0];                // a guest that became an account has its picture only here
-  // a made-up name unless they typed one: never the real name from Google or a piece of the email address
-  const typed = chosenName || (from?.providerId === 'password' ? user.displayName : '');
-  chosenName = '';
-  const shown = String(typed || nameFor(user.uid)).slice(0, 40);
-  const base = cleanUsername(shown) || cleanUsername(nameFor(user.uid));
+  const shown = nameFor(user.uid);                    // made up: never the real name from Google or a piece of the email address
+  const base = cleanUsername(shown);
   const username = `${base.slice(0, 14)}${Math.floor(1000 + Math.random() * 9000)}`;
   const profile = { uid: user.uid, displayName: shown, username, photoURL: user.photoURL ?? from?.photoURL ?? '' };
   await m.setDoc(userRef(m, user.uid), { ...profile, createdAt: m.serverTimestamp() });
@@ -168,35 +147,8 @@ export async function ensureProfile(user) {
   return { ...profile, createdAt: Date.now() };
 }
 
-export async function isUsernameFree(name, uid) {
-  const m = await need();
-  const snap = await m.getDoc(m.doc(m.db, 'usernames', name));
-  return !snap.exists() || snap.data().uid === uid;
-}
-
 /** the picture others see: a ready-made one, their Google photo, or '' for initials */
 export async function savePicture(user, photoURL) {
   const m = await need();
   await m.setDoc(userRef(m, user.uid), { uid: user.uid, photoURL }, { merge: true });
-}
-
-/** change the display name and, if it changed, claim the new username */
-export async function saveProfile(user, { displayName, username }) {
-  const m = await need();
-  const name = String(displayName ?? '').trim().slice(0, 40) || 'Maker';
-  const next = cleanUsername(username);
-  if (!usernameOk(next)) throw new Error('Usernames are 3–20 characters: letters, numbers and underscores.');
-  const old = await getProfile(user.uid);
-  if (old?.username !== next) {
-    await m.runTransaction(m.db, async tx => {
-      const ref = m.doc(m.db, 'usernames', next);
-      const snap = await tx.get(ref);
-      if (snap.exists() && snap.data().uid !== user.uid) throw new Error('That username is taken.');
-      tx.set(ref, { uid: user.uid });
-      if (old?.username) tx.delete(m.doc(m.db, 'usernames', old.username));
-    });
-  }
-  await m.setDoc(userRef(m, user.uid), { uid: user.uid, displayName: name, username: next, photoURL: old?.photoURL ?? user.photoURL ?? '' }, { merge: true });
-  if (user.displayName !== name) await m.updateProfile(user, { displayName: name });
-  return { displayName: name, username: next };
 }

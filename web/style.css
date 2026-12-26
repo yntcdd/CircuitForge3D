@@ -481,7 +481,7 @@ input.field:focus, select.field:focus, textarea.field:focus { outline: 2px solid
 body.view2d .labels, body.view2d .rotate-btn, body.view2d #tip { display: none !important; }
 body.readonly #palette { display: none; }
 body.readonly #btn-undo, body.readonly #btn-redo, body.readonly #btn-clear, body.readonly #btn-import, body.readonly #btn-add-circuit,
-body.readonly #btn-example, body.readonly #btn-diagram, body.readonly #doc-title { opacity: .5; }
+body.readonly #btn-example, body.readonly #btn-tidy, body.readonly #btn-diagram, body.readonly #doc-title { opacity: .5; }
 .sim .tools a.btnlink, .sim .presence { display: none !important; }
 
 /* ---- gallery page */

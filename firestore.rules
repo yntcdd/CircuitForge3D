@@ -32,8 +32,13 @@ service cloud.firestore {
     // public profile: display name, username, picture. No email is stored here.
     match /users/{uid} {
       allow read: if true;
-      allow create, update: if isSelf(uid) && request.resource.data.uid == uid;
-      allow delete: if isSelf(uid);
+      // names are made up by the app (CoolLizard); once there, neither the name nor the username can be changed
+      allow create: if isSelf(uid) && request.resource.data.uid == uid
+        && request.resource.data.displayName.matches('[A-Z][a-z]{2,11}[A-Z][a-z]{2,11}')
+        && request.resource.data.username.matches('[a-z0-9_]{3,20}');
+      allow update: if isSelf(uid) && request.resource.data.uid == uid
+        && request.resource.data.get('displayName', '') == resource.data.get('displayName', '')
+        && request.resource.data.get('username', '') == resource.data.get('username', '');
     }
 
     // one document per username, so two people cannot take the same one
@@ -122,6 +127,21 @@ service cloud.firestore {
           && request.resource.data.name is string && request.resource.data.name.size() <= 60
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+          && request.resource.data.at == request.time;
+        allow delete: if isOwner(cid) || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+
+      // comments on single parts: the same people as the chat
+      match /comments/{id} {
+        allow read: if isMemberOrOwner(cid);
+        allow create: if canTalk(cid)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'guest', 'text', 'part', 'type', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+          && request.resource.data.part is int
+          && request.resource.data.type is string && request.resource.data.type.size() <= 40
           && request.resource.data.at == request.time;
         allow delete: if isOwner(cid) || (signedIn() && resource.data.uid == request.auth.uid);
       }
