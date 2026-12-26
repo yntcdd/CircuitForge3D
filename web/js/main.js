@@ -259,10 +259,10 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 labelRenderer.domElement.className = 'labels';
 host.appendChild(labelRenderer.domElement);
 
-const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xe6c062);
+const BG_DAY = new THREE.Color(EMBED_ANY ? 0x9eafb7 : 0xcfb893);
 const BG_NIGHT = new THREE.Color(0x0c1018);
 // the flat view is a shade deeper so the pale part drawings read clearly
-const FLAT_BG_DAY = new THREE.Color(EMBED_ANY ? 0x5d6a76 : 0xc0962f);
+const FLAT_BG_DAY = new THREE.Color(EMBED_ANY ? 0x5d6a76 : 0xa58a63);
 const FLAT_BG_NIGHT = new THREE.Color(0x20262e);
 const scene = new THREE.Scene();
 scene.background = BG_DAY.clone();
@@ -317,17 +317,42 @@ const rimLamp = new THREE.PointLight(0xbcd4ff, 0, 0, 1.8);
 rimLamp.position.set(30, 36, 26);
 scene.add(rimLamp);
 
-// The table: a warm yellow with a quiet grid. Pages that embed the bench keep the blue-grey one.
+// The table: light oak boards, with a grid for those who switch it on. Pages that embed the bench keep the blue-grey one.
+/** two boards of soft wood grain, side by side; every streak ends where it began, so the tiles join up */
+function woodGrain(g) {
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, wave = Math.PI * 2 / 1024;
+  g.save();
+  g.fillStyle = 'rgba(255,238,205,.10)'; g.fillRect(0, 0, 1024, 512);
+  for (let board = 0; board < 2; board++) {
+    g.save();
+    g.beginPath(); g.rect(0, board * 512, 1024, 512); g.clip();
+    const p1 = rnd() * 6, p2 = rnd() * 6;
+    for (let i = 0; i < 150; i++) {
+      const y = board * 512 + rnd() * 512, sway = 5 + 9 * Math.sin((y - board * 512) / 512 * Math.PI);
+      g.strokeStyle = rnd() < 0.7 ? `rgba(98,66,28,${0.05 + rnd() * 0.12})` : `rgba(255,240,212,${0.05 + rnd() * 0.12})`;
+      g.lineWidth = 0.8 + rnd() * 2.6;
+      g.beginPath();
+      for (let x = 0; x <= 1024; x += 32) g.lineTo(x, y + sway * Math.sin(x * wave + p1) + sway * 0.4 * Math.sin(2 * x * wave + p2));
+      g.stroke();
+    }
+    g.restore();
+  }
+  g.restore();
+}
+const GRID_KEY = 'circuitforge3d.grid';
+let showGrid = localStorage.getItem(GRID_KEY) === '1';
 function workplaneTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#deb03f';
+  g.fillStyle = EMBED_ANY ? '#8a9ca4' : '#bfa27a';
   g.fillRect(0, 0, 1024, 1024);
+  if (!EMBED_ANY) woodGrain(g);
   const cells = 10, step = 1024 / cells;
-  for (let i = 0; i <= cells; i++) {
+  for (let i = 0; (EMBED_ANY || showGrid) && i <= cells; i++) {
     const major = i % 5 === 0;
-    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#be932d' : '#cfa236');
+    g.strokeStyle = EMBED_ANY ? (major ? '#63777f' : '#7c9098') : (major ? '#84683f' : '#a18660');
     g.lineWidth = major ? 3 : 2;
     g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 1024); g.stroke();
     g.beginPath(); g.moveTo(0, i * step); g.lineTo(1024, i * step); g.stroke();
@@ -4531,6 +4556,14 @@ document.getElementById('btn-sim').onclick = () => setSimMode(!simMode);
 document.getElementById('btn-flow').onclick = () => { showFlow = !showFlow; toggleBtn('btn-flow', showFlow); };
 document.getElementById('btn-meters').onclick = () => toggleBtn('btn-meters', !document.body.classList.toggle('hide-meters'));
 document.getElementById('btn-night').onclick = () => { night = !night; toggleBtn('btn-night', night); };
+toggleBtn('btn-grid', showGrid);
+document.getElementById('btn-grid').onclick = () => {
+  showGrid = !showGrid;
+  toggleBtn('btn-grid', showGrid);
+  localStorage.setItem(GRID_KEY, showGrid ? '1' : '0');
+  ground.material.map.dispose();
+  ground.material.map = workplaneTexture();
+};
 const DARK_KEY = 'circuitforge3d.dark';
 let dark = localStorage.getItem(DARK_KEY) === '1';
 function applyDark() {
@@ -4831,7 +4864,7 @@ function animate() {
   scene.environmentIntensity = lightNow.env;
   scene.background.lerpColors(BG_DAY, BG_NIGHT, lightNow.bg);
   if (view === 'flat') scene.background.lerpColors(FLAT_BG_DAY, FLAT_BG_NIGHT, lightNow.bg);
-  // in the flat view the grid stays visible but is toned down so the pale part drawings read clearly
+  // in the flat view the table is toned down so the pale part drawings read clearly
   if (view === 'flat') ground.material.color.setScalar(lightNow.bg > 0.5 ? 0.38 : EMBED_ANY ? 0.58 : 0.85);
   else ground.material.color.setScalar(1 - 0.75 * lightNow.bg);
   ground.visible = !stage?.on;

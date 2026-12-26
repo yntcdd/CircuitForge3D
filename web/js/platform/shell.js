@@ -84,7 +84,7 @@ export function createShell(app, session) {
       : [h('span', {}, 'Sign in')]));
     accountBtn.classList.toggle('primary', !info.user);
     $('btn-share').disabled = false;
-    $('btn-publish').hidden = !(info.kind === 'cloud' && info.role === 'owner');
+    $('btn-publish').hidden = $('menu-publish').hidden = !(info.kind === 'cloud' && info.role === 'owner');
     app.setReadOnlyUI?.(info.readOnly);
   });
 

@@ -16,7 +16,7 @@
 - Click a part in the list, then click the workplane or the breadboard to drop it. Legs snap into the holes.
 - Drag parts to move them (dragging a breadboard moves everything plugged into it).
 - **Rotating:** click a part and a **⟳** button appears above it. Click it for a quarter turn clockwise, or drag it round. Parts always turn in 90° steps, so they stay lined up with the breadboard. `R` also turns the selected part a quarter turn. On a breadboard the part settles into the nearest holes that fit; a part that cannot fit that way round, such as a chip, skips to the next turn that does. If there is no room it stays as it was.
-- **On a phone:** tap a part in the list, then touch the bench, slide it into place and lift your finger. One finger turns the camera, two fingers pinch and pan. To move a breadboard, tap it first.
+- **On a phone:** tap a part in the list, then touch the bench, slide it into place and lift your finger. One finger turns the camera, two fingers pinch and pan. To move a breadboard, tap it first. The top bar keeps only share, simulate, undo and settings, as icons; everything else is in the gear menu.
 - **Wires:** click a hole, a leg or a terminal, then click another one. Select a wire to change its colour.
 - Hover a breadboard hole to see, in green, every hole it is connected to — and its voltage.
 - Click a slide switch to flip it, or click a lever on a switch box. `Space` flips a selected slide switch.
@@ -27,7 +27,7 @@
 - With several things selected, drag any of them to move them all, or press `Delete` to remove them.
 - **Camera:** right-drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), drag empty space with the left button to move around, and roll the wheel to zoom. Holding the scroll wheel turns the view too. From the keyboard, hold **W A S D** to move and **Q** or **E** to turn. The same keys work in 2D and on the Animate screen, and W A S D slide the schematic. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
-The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, **Tidy wires**, undo and redo. **Tidy wires** lays every wire again in straight runs with square corners, around the parts; an end may move to another hole of the same strip, so the connections stay the same, and Undo brings the old wires back ([`rewire.js`](../web/js/rewire.js)). The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
+The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, **Tidy wires**, undo and redo. **Tidy wires** lays every wire again in straight runs with square corners, around the parts; an end may move to another hole of the same strip, so the connections stay the same, and Undo brings the old wires back ([`rewire.js`](../web/js/rewire.js)). The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, a grid on the table (off to begin with), dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
 
 ### Simulation mode
 

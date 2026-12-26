@@ -312,7 +312,6 @@ button.icon-btn svg { flex: none; }
 @media (max-width: 760px) {
   .tools { gap: 0; }
   .tools button.icon-btn, .tools button.gear { min-width: 0; width: 40px; }
-  .tools #btn-sim.sim-btn { width: auto; padding: 0 12px; }
 }
 
 /* shown while a jumper wire is in hand, so there is always a visible way to put it down */
@@ -448,11 +447,7 @@ body.dark #btn-back3d { background: #ffc928; color: #17191b; }
 .person-card .avatar.big { width: 48px; height: 48px; font-size: 17px; }
 .person-card p { margin: 6px 0 0; color: #5a605e; }
 .person-card .person-now { margin-top: 12px; color: #17191b; font-weight: 500; }
-@media (max-width: 480px) {      /* no room for faces and the word: Simulate keeps its play sign, the faces overlap */
-  .presence .person + .person { margin-left: -14px; }
-  body:not(.sim) .tools .presence:not(:empty) ~ #btn-sim.sim-btn { width: 40px; padding: 0; justify-content: center; }
-  body:not(.sim) .tools .presence:not(:empty) ~ #btn-sim .t-run { display: none; }
-}
+@media (max-width: 480px) { .presence .person + .person { margin-left: -14px; } }
 .person-card { max-height: calc(100dvh - 120px); overflow-y: auto; }
 .person-circuits { margin-top: 12px; padding-top: 12px; border-top: 1px solid #d5d8d7; }
 .person-circuits b { display: block; margin-bottom: 4px; }
@@ -535,9 +530,13 @@ body.group-open { --r: var(--group-w); }
 /* what the small top bar has no room for */
 #settings-menu .small-only { display: none; }
 @media (max-width: 760px) { #settings-menu .small-only { display: flex; } .sim #settings-menu .small-only.sim-hide { display: none; } }
-@media (max-width: 620px) {
+@media (max-width: 760px) {      /* phones: a few buttons, each just its icon; the rest is in the gear menu */
+  .tools #btn-redo, .tools #btn-publish { display: none; }
+  #settings-menu .small-only[hidden] { display: none; }
   body .tools #btn-sim.sim-btn { width: 44px; padding: 0; justify-content: center; }
   #btn-sim .t-run, #btn-sim .t-stop { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 620px) {
   .tools .presence:not(:empty):has(~ #btn-group:not([hidden])) { display: none; }     /* the Group button lists the same people */
 }
 
