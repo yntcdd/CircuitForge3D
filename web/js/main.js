@@ -22,6 +22,7 @@ import { TUTORIALS } from './tutorials.js';
 import { TUTORIAL_TEXT } from './tutorial-text.js';
 import { createCodePanel } from './code-panel.js';
 import { createAnimate } from './animate.js';
+import { createPeers } from './peers.js';
 
 startI18n();
 
@@ -343,6 +344,7 @@ ground.receiveShadow = true;
 scene.add(ground);
 // the Animate screen swaps the grid for one plain colour, floor and background alike, with only the shadows on it
 const STAGE_COLOR = new THREE.Color(0xffc928).multiplyScalar(1.1);     // the tone mapping takes it back down to the site's yellow
+const SNAPSHOT_COLOR = new THREE.Color(0xe3e6e5);                      // gallery pictures get the same plain floor, in pale grey
 const stageFloor = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), new THREE.ShadowMaterial({ opacity: 0.5 }));
 stageFloor.rotation.x = -Math.PI / 2;
 stageFloor.receiveShadow = true;
@@ -577,6 +579,7 @@ let selected = null;        // {kind:'part'|'wire', id}
 // readings float above a part only while it is selected, so the scene stays clean
 const metersVisible = p => selected?.kind === 'part' && selected.id === p.id;
 let selHelper = null;
+let peers = null;           // the other people in a shared circuit
 let group = [];             // two or more things selected together; `selected` is null while this is in use
 let groupHelpers = [];
 const inGroup = (kind, id) => group.some(g => g.kind === kind && g.id === id);
@@ -2835,6 +2838,7 @@ function selectMany(list) {
     groupHelpers.push(h);
   }
   renderInspector();
+  for (const fn of selectionHooks) fn(selected);
 }
 const selection = () => (group.length ? group : selected ? [selected] : []);
 function toggleInSelection(item) {
@@ -4808,6 +4812,7 @@ function animate() {
   guideTick();
   composer.render();
   stage?.drawn();
+  peers?.tick(dt, view, !!stage?.on);
   labelRenderer.render(scene, camera);
   placeRotateBtn();
   requestAnimationFrame(animate);
@@ -4997,7 +5002,7 @@ const app = {
   openCode(id) { codePanel?.open(id); },
   runCode() { return codePanel?.runSketch(); },
   runningBoard() { return codePanel?.runningId ?? null; },
-  cursorMoved(pos) { session?.setCursor(pos); },
+  cursorMoved(pos) { session?.setCursor(pos, pos ? doingNow() : ''); },
   setView(v) {
     if (v === view) return;
     if (group.length) select(null);
@@ -5053,9 +5058,28 @@ schematic = createSchematicView(app, host);
 codePanel = createCodePanel(app, { isBoard, onToast: toast });
 document.getElementById('btn-code').addEventListener('click', () => codePanel.toggle());
 app.onChange(() => { session.touch(); schematic.render(); });
-app.onSelection(sel => { session.setSelection(sel ? { kind: sel.kind, id: sel.id } : null); schematic.render(); });
+app.onSelection(sel => { session.setSelection(sel ? { kind: sel.kind, id: sel.id } : null, selection().map(g => ({ kind: g.kind, id: g.id }))); schematic.render(); });
 app.onView(v => schematic.setOthers(session.others));
-session.on(info => { if (view === '2d') schematic.setOthers(info.others); });
+
+// ---- the other people in a shared circuit
+peers = createPeers({ scene, parts, wires, host, sheetPoint: p => schematic.toScreen(p) });
+session.onPeers(list => { peers.set(list); schematic.setOthers(list); });
+function doingNow() {
+  if (placing) return 'placing a part';
+  if (wiringFrom) return 'adding a wire';
+  if (drag || groupDrag) return 'moving parts';
+  return simMode ? 'simulating' : '';
+}
+let pointerSent = 0;
+el.addEventListener('pointermove', e => {
+  if (!session.others.length || view === '2d' || stage?.on || performance.now() - pointerSent < 120) return;
+  pointerSent = performance.now();
+  aim(e);
+  const at = cursorPoint();
+  const r = v => Math.round(v * 100) / 100;
+  app.cursorMoved(at && at.length() < 390 ? { v: '3d', x: r(at.x), y: r(at.y), z: r(at.z) } : null);
+});
+el.addEventListener('pointerleave', () => app.cursorMoved(null));
 window.addEventListener('online', () => session.retryNow());
 window.addEventListener('pagehide', () => session.flush());
 // readings and the status pill are written by the simulator, so repaint them in the new language
@@ -5064,7 +5088,7 @@ window.addEventListener('pagehide', () => session.flush());
 window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
 
 // handy for testing from the browser console
-window.circuitforge = { tutorialState: () => guide, parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode,
+window.circuitforge = { tutorialState: () => guide, parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode, get peers() { return peers; },
   hero: { summary: heroSummary, toggle: heroToggleSwitch, setSim: heroSetSim, resetView: frameHeroView, reset: resetHeroCircuit },
   gallery: { snapshot: snapshotGalleryState } };
 
@@ -5211,8 +5235,10 @@ function snapshotGalleryState(state) {
     hemi.intensity = LIGHT_DAY.hemi;
     sun.intensity = LIGHT_DAY.sun;
     scene.environmentIntensity = LIGHT_DAY.env;
-    scene.background.copy(BG_DAY);
-    ground.material.color.setScalar(1);
+    // a plain pale backdrop, floor and all, so the picture sits quietly on its card
+    scene.background.copy(SNAPSHOT_COLOR);
+    ground.visible = false;
+    stageFloor.visible = true;
     bloom.strength = .15;
     bloom.threshold = 1.6;
     for (const p of parts.values()) {

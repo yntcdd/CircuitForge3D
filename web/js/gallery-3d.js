@@ -3,7 +3,7 @@
 // Jobs run one at a time and thumbnails are cached per circuit + updatedAt.
 const WIDTH = 720;
 const HEIGHT = 480;
-const PREFIX = 'circuitforge3d.gallery3d.';
+const PREFIX = 'circuitforge3d.gallery3d.2.';
 const memory = new Map();
 const waiting = new Map();
 const jobs = [];

@@ -60,17 +60,23 @@
 
   /* ---- build in 3D ---- */
   {
-    const all = copyParts('dimmer'), stage = n => all.filter(p => p.type === 'battery' ? n > 2 : p.type === 'wire' ? n > 1 : true);
     const cams = { desk: { target: [3, 0, -1], az: -.3, el: .62, w: 76, h: 39 }, top: { target: [5, 0, -.5], az: 0, el: 1.5, w: 80, h: 42 }, low: { target: [4, 1.5, -2], az: -.25, el: .22, w: 70, h: 33 } };
-    let bench, n = 3;
-    const press = (sel, on) => $$(sel).forEach(b => b.setAttribute('aria-pressed', b === on));
-    $$('[data-stage]').forEach(b => b.onclick = () => { n = +b.dataset.stage; press('[data-stage]', b); bench?.setParts(stage(n)); });
-    $$('[data-cam]').forEach(b => b.onclick = () => { press('[data-cam]', b); bench?.setView(cams[b.dataset.cam], true); });
-    mount($('#buildCanvas'), { parts: stage(3), view: cams.desk, interactive: true }, b => { bench = b; b.setParts(stage(n)); });
+    // the three views follow one another like slides; it waits while the board is held, off screen or being used from the keyboard
+    const order = Object.keys(cams), host = $('#buildCanvas').parentElement, EVERY = 5200;
+    let bench, now = order[0], timer = 0, seen = false, held = false;
+    const wait = (ms = EVERY) => { clearTimeout(timer); if (bench && seen && !held && !calm.matches) timer = setTimeout(() => show(order[(order.indexOf(now) + 1) % order.length], 2.4), ms); };
+    const show = (name, secs = 1.2) => { now = name; $$('[data-cam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cam === name)); bench?.setView(cams[name], true, secs); wait(); };
+    const calm = matchMedia('(prefers-reduced-motion:reduce)'); calm.addEventListener('change', () => wait());
+    const hold = on => { if (on === held) return; held = on; wait(EVERY * 1.5); };
+    $$('[data-cam]').forEach(b => { b.onclick = () => show(b.dataset.cam); b.onfocus = () => hold(b.matches(':focus-visible')); b.onblur = () => hold(false); });
+    host.addEventListener('pointerdown', () => { hold(true); const off = () => { hold(false); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); }; addEventListener('pointerup', off); addEventListener('pointercancel', off); });
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; wait(); }, { threshold: .4 }).observe(host);
+    mount($('#buildCanvas'), { parts: copyParts('dimmer'), view: cams.desk, interactive: true }, b => { bench = b; wait(); });
   }
 
   /* ---- gallery: the same published circuits, examples and likes as gallery.html ---- */
   {
+    const small = matchMedia('(max-width:760px)'); small.addEventListener('change', () => all.length && draw()); // a phone gets just two circuits
     const LIKE_KEY = 'circuitforge3d.galleryLikes'; // shared with gallery-page.js
     const f = { cat: 'All', q: '', sort: 'feat', saved: false };
     let all = [], still = {}, cloud = null, user = null, likedCloud = new Set(), local = { ids: [], counts: {} };
@@ -104,7 +110,7 @@
       const hit = all.filter(c => (f.cat === 'All' || c.category === f.cat) && (!f.saved || me.saved.includes(c.id)) && words.every(w => `${c.title} ${c.description || ''} ${by(c)} ${c.category || ''}`.toLowerCase().includes(w)));
       hit.sort((a, b) => f.sort === 'likes' ? likes(b) - likes(a) || b.publishedAt - a.publishedAt : f.sort === 'name' ? a.title.localeCompare(b.title) : (f.sort === 'feat' && !!still[b.id] - !!still[a.id]) || b.publishedAt - a.publishedAt); // featured: 3D renders first
       const plain = f.cat === 'All' && !f.saved && !words.length;
-      const big = plain && hit.length >= 9, show = hit.slice(0, big ? 9 : 12);
+      const big = plain && hit.length >= 9 && !small.matches, show = hit.slice(0, small.matches ? 2 : big ? 9 : 12);
       [...$('#cats').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === f.cat));
       $('#onlySaved').setAttribute('aria-pressed', f.saved); $('#savedN').textContent = all.filter(c => me.saved.includes(c.id)).length;
       $('#count').textContent = show.length < hit.length ? `Showing ${show.length} of ${hit.length} circuits` : hit.length === 1 ? '1 circuit' : hit.length + ' circuits';
@@ -133,11 +139,13 @@
   }
 
   /* ---- lessons ---- */
+  // space around the lesson circuits: a bigger ROOM makes them smaller, up to the point where board and battery both fit
+  const ROOM = 1.9, lessonView = l => { const k = Math.min(ROOM, 48 / l.view.w); return { ...l.view, w: l.view.w * k, h: l.view.h * k }; };
   let les = CF.lessons[0], step = 0, parts = [], pulled = new Set(), lb = null, lastTick = null;
   const label = (c, v) => c.unit === 'Ω' ? CF.fmtOhms(v) : c.unit === '%' ? Math.round(v * 100) + '%' : v + ' ' + c.unit;
   function apply() { if (!lb) return; lb.setParts(parts.filter(p => !pulled.has(p.id))); }
   function loadLesson(l, s = 0, focus) {
-    les = l; step = s; pulled.clear(); parts = l.circuit ? copyParts(l.circuit) : []; apply(); lb?.setView({ shift: null, ...l.view }, true); drawStep(focus);
+    les = l; step = s; pulled.clear(); parts = l.circuit ? copyParts(l.circuit) : []; apply(); lb?.setView({ shift: null, ...lessonView(l) }, true); drawStep(focus);
   }
   function drawStep(focus) {
     const st = les.steps[step], last = step === les.steps.length - 1;
@@ -201,8 +209,8 @@
   };
   drawLessons(); loadLesson(CF.lessons.find(l => !me.lessons.includes(l.id)) || CF.lessons[0]);
   let hov = null;
-  mount($('#lessonCanvas'), { parts, view: les.view, interactive: true, onTick: s => showReads(s),
+  mount($('#lessonCanvas'), { parts, view: lessonView(les), interactive: true, onTick: s => showReads(s),
     onHover: h => { const st = les.steps[step]; if (!st.probe || h === hov) return; hov = h; lb?.mark(h ? [CF.net(h)] : st.hi, h ? [h] : []); } },
-    b => { lb = b; apply(); b.setView(les.view); b.mark(les.steps[step].hi || []); });
+    b => { lb = b; apply(); b.setView(lessonView(les)); b.mark(les.steps[step].hi || []); });
 
 })(window.CF);

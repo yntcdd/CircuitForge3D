@@ -9,7 +9,9 @@ import { thumbSvg } from '../schematic/layout.js';
 
 const AUTOSAVE_MS = 700;
 const AUTOSAVE_MAX_MS = 2000;                // never wait longer than this, however busy the circuit is
-const PRESENCE_MS = 1200;
+const PRESENCE_MS = 1200;                    // alone in the circuit
+const PRESENCE_LIVE_MS = 400;                // someone is here to see the pointer move
+const PRESENCE_BEAT_MS = 25000;              // sitting still is not the same as having left
 const STALE_MS = 60000;
 const OPEN_KEY = 'circuitforge3d.open';
 
@@ -23,7 +25,8 @@ export function createSession(app) {
   let saveTimer = 0, retryTimer = 0, presenceTimer = 0, muted = false, applying = false;
   let pendingRemote = null, dirtySince = 0;
   let others = [];
-  let cursor = null, selection = null, view = '3d';
+  let cursor = null, selection = null, picked = [], doing = '', view = '3d';
+  const peerListeners = new Set();
 
   const who = () => user ?? guest;
   const info = () => ({ kind, id, title, role, meta, dirty, saving, error, readOnly: role === 'viewer', others, user, profile, me: who() });
@@ -140,34 +143,45 @@ export function createSession(app) {
 
   // ---------------------------------------------------------------- presence
   function schedulePresence() {
-    if (kind !== 'cloud' || !who()) return;
-    clearTimeout(presenceTimer);
+    if (kind !== 'cloud' || !who() || presenceTimer) return;     // one is on its way already and will take the latest along
     presenceTimer = setTimeout(() => {
+      presenceTimer = 0;
       const me = who();
       if (!me || kind !== 'cloud') return;
       collab.writePresence(id, me.uid, {
         name: myName(), color: collab.presenceColor(me.uid), photoURL: (user && (profile?.photoURL || user.photoURL)) || '',
-        cursor, selection, view,
+        cursor, selection, picked, doing, view,
       }).catch(() => {});
-    }, PRESENCE_MS);
+    }, others.length ? PRESENCE_LIVE_MS : PRESENCE_MS);
   }
+  setInterval(() => {
+    if (!others.length) return;
+    if (!document.hidden) schedulePresence();
+    setPresence(others);                       // someone who closed the lid without saying goodbye drops out
+  }, PRESENCE_BEAT_MS);
 
   function setPresence(list) {
     const now = Date.now();
-    others = list.filter(p => p.uid !== who()?.uid && now - (p.lastSeen || 0) < STALE_MS);
-    notify();
+    const before = new Set(others.map(p => p.uid)), roster = l => JSON.stringify(l.map(p => [p.uid, p.name, p.photoURL, p.color]));
+    const was = roster(others);
+    others = list.filter(p => p.uid !== who()?.uid && now - (p.lastSeen || 0) < STALE_MS)
+      .map(p => ({ ...p, color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : collab.presenceColor(p.uid) }));
+    if (others.some(p => !before.has(p.uid))) schedulePresence();        // let someone who has just arrived see us
+    for (const fn of peerListeners) fn(others);
+    if (roster(others) !== was) notify();      // a pointer that moved is no news to the rest of the page
   }
 
   // ---------------------------------------------------------------- opening and closing
   async function leave() {
     token++;
-    clearTimeout(saveTimer); clearTimeout(retryTimer); clearTimeout(presenceTimer);
+    clearTimeout(saveTimer); clearTimeout(retryTimer); clearTimeout(presenceTimer); presenceTimer = 0;
     if (kind === 'cloud' && id && who()?.uid === openedAs && openedAs) collab.clearPresence(id, openedAs).catch(() => {});
     openedAs = null;
     stopCircuit?.(); stopPresence?.();
     stopCircuit = stopPresence = null;
     kind = 'none'; id = null; meta = null; role = 'owner'; synced = null; dirty = false; error = null;
     others = []; pendingRemote = null;
+    for (const fn of peerListeners) fn(others);
     app.setReadOnly(false);
     remember();
     notify();
@@ -349,8 +363,14 @@ export function createSession(app) {
     on(fn) { listeners.add(fn); fn(info()); return () => listeners.delete(fn); },
     setGuest(g) { guest = g; },
     setUser(u, p) { user = u; profile = u ? p ?? profile : null; notify(); return identityChanged(); },
-    setCursor(c) { cursor = c; schedulePresence(); },
-    setSelection(s) { selection = s; schedulePresence(); },
+    onPeers(fn) { peerListeners.add(fn); fn(others); return () => peerListeners.delete(fn); },
+    /** where the pointer is and what it is busy with; nobody is told while nobody else is here */
+    setCursor(c, what = '') {
+      if (!c && !cursor && what === doing) return;
+      cursor = c; doing = what;
+      if (others.length) schedulePresence();
+    },
+    setSelection(s, all = s ? [s] : []) { selection = s; picked = all.slice(0, 40); schedulePresence(); },
     setView(v) { view = v; schedulePresence(); },
     retryNow: flush,
     get others() { return others; },

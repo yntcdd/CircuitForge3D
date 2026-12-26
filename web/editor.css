@@ -426,3 +426,8 @@ body.dark #btn-back3d { background: #ffc928; color: #17191b; }
 #animate-hint { flex: none; width: 0; min-width: 100%; padding-top: 2px; text-align: center; font-size: 13px; color: #4d5357; }
 #animate-bar.recording #animate-hint { display: none; }
 @media (pointer: coarse), (max-width: 560px) { #animate-hint { display: none; } }
+/* the other people in a shared circuit */
+.peer { color: var(--peer); pointer-events: none; }
+.peer svg { display: block; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
+.peer span { position: absolute; left: 16px; top: 18px; padding: 2px 8px; border-radius: 4px; background: var(--peer); color: #fff; font: 600 13px/1.4 "Hanken Grotesk", system-ui, sans-serif; white-space: nowrap; }
+.peer.on-sheet { position: absolute; left: 0; top: 0; z-index: 3; }

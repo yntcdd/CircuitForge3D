@@ -85,17 +85,7 @@
   <div class="wrap">
     <div class="head"><div><h2>Parts go where your hands would put them</h2><p>Every hole, rail and leg matches a real breadboard, so a layout that works here can be copied straight to your desk.</p></div>
       <div class="seg" role="group" aria-label="Camera"><button aria-pressed="true" data-cam="desk">Desk</button><button aria-pressed="false" data-cam="top">Top</button><button aria-pressed="false" data-cam="low">Board level</button></div></div>
-    <div class="view3"><canvas id="buildCanvas" role="img" aria-label="3D breadboard being assembled in three stages"></canvas><p class="fail">The 3D view could not load. It needs WebGL and a connection to load the 3D library.</p></div>
-    <ol class="steps">
-      <li><button aria-pressed="false" data-stage="1"><h3>Place</h3><p>Drop a potentiometer, a resistor and an LED into the board. Legs snap to the nearest hole.</p></button></li>
-      <li><button aria-pressed="false" data-stage="2"><h3>Wire</h3><p>Run jumpers to the power rails. They arch over parts, so you can follow each one by eye.</p></button></li>
-      <li><button aria-pressed="true" data-stage="3"><h3>Power</h3><p>Connect the battery. Yellow beads show where current flows, and faster beads mean more of it.</p></button></li>
-    </ol>
-    <nav class="guides" aria-label="Guided builds">
-      <a href="app.html?tutorial=breadboard-basics"><b>Your first breadboard circuit</b><span>Guided build · start here · 8 min</span></a>
-      <a href="app.html?tutorial=breadboard-and"><b>An AND gate on the breadboard</b><span>Guided build · intermediate · 12 min</span></a>
-      <a href="app.html?tutorial=breadboard-display"><b>Wire a 7-segment decoder</b><span>Guided build · advanced · 18 min</span></a>
-    </nav>
+    <div class="view3"><canvas id="buildCanvas" role="img" aria-label="A 3D breadboard circuit, shown from the desk, from above and from board level in turn"></canvas><p class="fail">The 3D view could not load. It needs WebGL and a connection to load the 3D library.</p></div>
   </div>
 </section>
 
@@ -108,10 +98,10 @@
 
 <section class="band" id="together">
   <div class="wrap">
-    <div class="head"><div><h2>Build together, double the fun</h2><p>Press Share and send the link. Everyone who opens it can place parts and run wires at the same time, and each change shows up on every screen.</p></div><a class="btn main" href="app.html?new=1">Start a board to share</a></div>
+    <div class="head"><div><h2>Build together, double the fun</h2><p>Press Share and send the link. Everyone who opens it can place parts and run wires at the same time, and you can see each other’s pointers and what everyone has selected.</p></div><a class="btn main" href="app.html?new=1">Start a board to share</a></div>
     <div class="duo">
-      <figure><img src="landing/images/together-1.webp" width="1400" height="900" loading="lazy" alt="The editor in one person’s browser, showing an Arduino traffic light circuit and the other person’s badge in the top bar."><figcaption>Your screen</figcaption></figure>
-      <figure><img src="landing/images/together-2.webp" width="1400" height="900" loading="lazy" alt="The same circuit open in a second person’s browser, seen from another angle."><figcaption>Your friend’s screen</figcaption></figure>
+      <figure><img src="landing/images/together-1.webp?v=2" width="1280" height="822" loading="lazy" alt="The editor in one person’s browser, with an Arduino traffic light circuit. A friend’s pointer, labelled Maya, is on the board and the red LED Maya selected is outlined in pink."><figcaption>Your screen</figcaption></figure>
+      <figure><img src="landing/images/together-2.webp?v=2" width="1280" height="822" loading="lazy" alt="The same circuit in the friend’s browser, seen from another angle, with the first person’s blue pointer, labelled Leo, and the resistor Leo selected."><figcaption>Your friend’s screen</figcaption></figure>
     </div>
   </div>
 </section>
@@ -140,6 +130,11 @@
         <div class="prog"><p class="num" id="lProg"></p><button class="btn line small" id="lBack">Back</button><button class="btn main small" id="lNext">Next</button></div></div>
     </div>
     <div class="list" id="lessons"></div>
+    <nav class="guides" id="guides" aria-label="Guided builds">
+      <a href="app.html?tutorial=breadboard-basics"><b>Your first breadboard circuit</b><span>Guided build · start here · 8 min</span></a>
+      <a href="app.html?tutorial=breadboard-and"><b>An AND gate on the breadboard</b><span>Guided build · intermediate · 12 min</span></a>
+      <a href="app.html?tutorial=breadboard-display"><b>Wire a 7-segment decoder</b><span>Guided build · advanced · 18 min</span></a>
+    </nav>
   </div>
 </section>
 
@@ -160,7 +155,7 @@
 
 <footer class="foot"><div class="wrap">
   <div><a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>CircuitForge 3D</a><p>A 3D breadboard for people who learn by building.</p><p>Open source · MIT · built by Michael Zhang</p></div>
-  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="#builds">Guided builds</a><a href="#together">Build together</a><a href="#diagram">Build from a diagram</a></nav>
+  <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="#guides">Guided builds</a><a href="#together">Build together</a><a href="#diagram">Build from a diagram</a></nav>
   <nav aria-label="Discover"><a href="gallery.html">Gallery</a><a href="course.html">Course</a></nav>
   <nav aria-label="Project"><a href="app.html?signin=1">Sign in</a><a href="https://github.com/yntcdd/CircuitForge3D" rel="noopener">GitHub</a></nav>
 </div></footer>

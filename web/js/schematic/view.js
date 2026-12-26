@@ -78,10 +78,11 @@ export function createSchematicView(app, host) {
       }
     }
     for (const o of others) {
-      if (o.selection?.kind !== 'part') continue;
-      const s = layout.symbols.find(x => x.id === o.selection.id);
-      if (!s) continue;
-      extra += `<rect x="${(s.box.x1 - 0.6).toFixed(2)}" y="${(s.box.y1 - 0.6).toFixed(2)}" width="${(s.box.x2 - s.box.x1 + 1.2).toFixed(2)}" height="${(s.box.y2 - s.box.y1 + 1.2).toFixed(2)}" rx="0.4" fill="none" stroke="${o.color}" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-dasharray="0.7 0.5"/>`;
+      for (const pick of Array.isArray(o.picked) ? o.picked : [o.selection]) {
+        const s = pick?.kind === 'part' && layout.symbols.find(x => x.id === pick.id);
+        if (!s) continue;
+        extra += `<rect x="${(s.box.x1 - 0.6).toFixed(2)}" y="${(s.box.y1 - 0.6).toFixed(2)}" width="${(s.box.x2 - s.box.x1 + 1.2).toFixed(2)}" height="${(s.box.y2 - s.box.y1 + 1.2).toFixed(2)}" rx="0.4" fill="none" stroke="${o.color}" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-dasharray="0.7 0.5"/>`;
+      }
     }
     svg.innerHTML = `<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${scale.toFixed(4)})">${layoutMarkup(layout, { selected: app.getSelection(), theme: th, live: app.readings() })}${extra}</g>`;
   }
@@ -139,9 +140,11 @@ export function createSchematicView(app, host) {
     pan = { x: e.clientX, y: e.clientY, tx, ty, moved: false };
   });
 
+  svg.addEventListener('pointerleave', () => app.cursorMoved(null));
   svg.addEventListener('pointermove', e => {
     if (!visible) return;
     const w = toWorld(e);
+    if (others.length) app.cursorMoved({ v: '2d', x: Math.round(w.x * 100) / 100, y: Math.round(w.y * 100) / 100 });
     if (drag) {
       if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 4) return;
       if (!drag.moved) { drag.moved = true; app.beginSchematicDrag(drag.id); }
@@ -206,7 +209,14 @@ export function createSchematicView(app, host) {
       if (on) { lastCount = null; fit(); } else { letGo(); wireFrom = null; drag = null; pan = null; }
     },
     cancel() { wireFrom = null; drag = null; pan = null; render(); },
-    setOthers(list) { others = list; render(); },
+    setOthers(list) {
+      const picks = l => JSON.stringify(l.map(o => [o.color, o.selection, o.picked]));
+      const same = picks(list) === picks(others);
+      others = list;
+      if (!same) render();                      // a pointer that only moved leaves the drawing as it is
+    },
+    /** a point of the drawing as pixels inside the view */
+    toScreen: p => ({ x: p.x * scale + tx, y: p.y * scale + ty }),
     /** turn the selected symbol a quarter turn */
     rotateSelected() {
       const sel = app.getSelection();

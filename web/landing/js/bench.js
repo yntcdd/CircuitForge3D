@@ -299,11 +299,11 @@
       ctl.minDistance = d * .35; ctl.maxDistance = d * 1.8; ctl.update(); dirty = true;
     }
     let glide = null;
-    function setView(v, animate) {
+    function setView(v, animate, secs) {   // secs: a slow move that also starts gently, for views that change by themselves
       const from = { ...view, az: Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z), el: Math.asin((cam.position.y - ctl.target.y) / cam.position.distanceTo(ctl.target)) };
       const to = { ...view, ...v }; if (animate) turn = null;
       if (!animate || calm.matches) { glide = null; view = to; resize(true); return; }
-      glide = { from, to, t: 0 };
+      glide = { from, to, t: 0, secs };
     }
     let W = 0, H = 0;
     function resize(force) {
@@ -376,7 +376,7 @@
       if (intro) stepIntro(Math.min(.12, gone));
       if (turn) { turn.t = Math.min(1, turn.t + Math.min(.12, gone) / turn.secs); place(); if (turn.t === 1) turn = null; }
       if (glide) {
-        glide.t = Math.min(1, glide.t + dt / .7); const k = 1 - (1 - glide.t) ** 4, { from: a, to: b } = glide, m = (x, y) => x + (y - x) * k;
+        glide.t = Math.min(1, glide.t + (glide.secs ? Math.min(.12, gone) / glide.secs : dt / .7)); const k = glide.secs ? glide.t ** 3 * (glide.t * (glide.t * 6 - 15) + 10) : 1 - (1 - glide.t) ** 4, { from: a, to: b } = glide, m = (x, y) => x + (y - x) * k;
         view = { ...b, az: m(a.az, b.az), el: m(a.el, b.el), w: m(a.w, b.w), h: m(a.h, b.h), target: b.target.map((y, i) => m(a.target[i], y)) }; place(); if (glide.t === 1) { glide = null; }
       } else ctl.update();
       const steps = Math.min(12, Math.max(1, Math.round(dt / .004))); for (let i = 0; i < steps; i++) sim.step(dt / steps || .004);
