@@ -2,6 +2,7 @@
 // people published, like them, look inside them, and copy them to your own
 // circuits. Reading needs no account; liking and copying to an account do.
 import { h, modal, confirmDialog, spinner, timeAgo, thumbEl, avatar } from './platform/ui.js';
+import { pictureOf } from './platform/pictures.js';
 import * as gallery from './platform/gallery.js';
 import * as cloud from './platform/cloud.js';
 import { watchAuth, ensureProfile, getProfile } from './platform/account.js';
@@ -79,7 +80,7 @@ function visible() {
 function drawAccount() {
   const name = profile?.displayName || user?.displayName;
   accountBtn.replaceChildren(...(user
-    ? [avatar(name, profile?.photoURL || user.photoURL), h('span', { class: 'acc-name' }, name || 'Account')]
+    ? [avatar(name, pictureOf(profile, user)), h('span', { class: 'acc-name' }, name || 'Account')]
     : [h('span', {}, 'Sign in')]));
   accountBtn.classList.toggle('primary', !user);
 }

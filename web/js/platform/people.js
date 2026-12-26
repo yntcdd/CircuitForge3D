@@ -44,7 +44,7 @@ export function createPeople(host, session, loadProfile = getProfile, loadCircui
     const key = JSON.stringify([p.uid, name, prof?.username, known, joined, doing, p.view, p.photoURL, p.color, ownerId, circuits.get(p.uid)?.length]);
     if (!card.hidden && key === shown) return;      // only their pointer moved
     shown = key;
-    const pic = avatar(name, prof?.photoURL || p.photoURL, p.color);
+    const pic = avatar(name, p.photoURL, p.color);
     pic.classList.add('big');
     pic.style.borderColor = p.color;
     card.style.setProperty('--who', p.color);

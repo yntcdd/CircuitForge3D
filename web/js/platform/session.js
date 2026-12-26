@@ -5,6 +5,7 @@ import * as cloud from './cloud.js';
 import * as collab from './collab.js';
 import { ensureGuest } from './account.js';
 import { nameFor } from './names.js';
+import { pictureOf } from './pictures.js';
 import { normalizeState, stableStringify } from './circuit.js';
 import { thumbSvg } from '../schematic/layout.js';
 
@@ -149,7 +150,7 @@ export function createSession(app) {
       const me = who();
       if (!me || kind !== 'cloud') return;
       collab.writePresence(id, me.uid, {
-        name: myName(), color: collab.presenceColor(me.uid), photoURL: (user && (profile?.photoURL || user.photoURL)) || '',
+        name: myName(), color: collab.presenceColor(me.uid), photoURL: user ? pictureOf(profile, user) : '',
         cursor, selection, picked, doing, view,
       }).catch(() => {});
     }, others.length ? PRESENCE_LIVE_MS : PRESENCE_MS);
@@ -362,7 +363,7 @@ export function createSession(app) {
     adopt, restore, adoptDraftTitle,
     on(fn) { listeners.add(fn); fn(info()); return () => listeners.delete(fn); },
     setGuest(g) { guest = g; },
-    setUser(u, p) { user = u; profile = u ? p ?? profile : null; notify(); return identityChanged(); },
+    setUser(u, p) { user = u; profile = u ? p ?? profile : null; notify(); schedulePresence(); return identityChanged(); },
     onPeers(fn) { peerListeners.add(fn); fn(others); return () => peerListeners.delete(fn); },
     /** where the pointer is and what it is busy with; nobody is told while nobody else is here */
     setCursor(c, what = '') {

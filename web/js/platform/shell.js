@@ -2,6 +2,7 @@
 // 2D view: the account menu, the circuit name, the save state, the people who
 // are here, and opening a shared link.
 import { h, avatar } from './ui.js';
+import { pictureOf } from './pictures.js';
 import { authDialog, importDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
 import { createPeople } from './people.js';
 import { watchAuth, ensureProfile, signOutNow } from './account.js';
@@ -39,7 +40,7 @@ export function createShell(app, session) {
     if (info.user) {
       const name = info.profile?.displayName || info.user.displayName || 'Signed in';
       items.push(h('a', { class: 'menu-head', href: 'profile.html', title: 'Open my profile' },
-        avatar(name, info.profile?.photoURL || info.user.photoURL),
+        avatar(name, pictureOf(info.profile, info.user)),
         h('div', {}, h('b', {}, name), h('span', {}, info.user.email || `@${info.profile?.username ?? ''}`))));
       items.push(h('a', { class: 'menu-link', href: 'profile.html' }, 'My profile'));
       items.push(h('button', { type: 'button', onclick: () => { closeMenu(); profileDialog(app, session); } }, 'Account settings'));
@@ -74,7 +75,7 @@ export function createShell(app, session) {
     people.set(info);
     const name = info.profile?.displayName || info.user?.displayName;
     accountBtn.replaceChildren(...(info.user
-      ? [avatar(name, info.profile?.photoURL || info.user.photoURL), h('span', { class: 'acc-name' }, name || 'Account')]
+      ? [avatar(name, pictureOf(info.profile, info.user)), h('span', { class: 'acc-name' }, name || 'Account')]
       : [h('span', {}, 'Sign in')]));
     accountBtn.classList.toggle('primary', !info.user);
     $('btn-share').disabled = false;

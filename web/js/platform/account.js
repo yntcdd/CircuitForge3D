@@ -164,6 +164,12 @@ export async function isUsernameFree(name, uid) {
   return !snap.exists() || snap.data().uid === uid;
 }
 
+/** the picture others see: a ready-made one, their Google photo, or '' for initials */
+export async function savePicture(user, photoURL) {
+  const m = await need();
+  await m.setDoc(userRef(m, user.uid), { uid: user.uid, photoURL }, { merge: true });
+}
+
 /** change the display name and, if it changed, claim the new username */
 export async function saveProfile(user, { displayName, username }) {
   const m = await need();
@@ -180,7 +186,7 @@ export async function saveProfile(user, { displayName, username }) {
       if (old?.username) tx.delete(m.doc(m.db, 'usernames', old.username));
     });
   }
-  await m.setDoc(userRef(m, user.uid), { uid: user.uid, displayName: name, username: next, photoURL: user.photoURL ?? old?.photoURL ?? '' }, { merge: true });
+  await m.setDoc(userRef(m, user.uid), { uid: user.uid, displayName: name, username: next, photoURL: old?.photoURL ?? user.photoURL ?? '' }, { merge: true });
   if (user.displayName !== name) await m.updateProfile(user, { displayName: name });
   return { displayName: name, username: next };
 }

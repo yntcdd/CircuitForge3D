@@ -1,7 +1,8 @@
 // Someone's profile: who they are and the circuits they made.
 // profile.html is your own, with everything you have; profile.html?u=<id> is what others see.
 import { h, avatar, thumbEl, timeAgo, spinner, confirmDialog } from './platform/ui.js';
-import { watchAuth, ensureProfile, getProfile, signOutNow } from './platform/account.js';
+import { pictureOf, picturePicker } from './platform/pictures.js';
+import { watchAuth, ensureProfile, getProfile, savePicture, signOutNow } from './platform/account.js';
 import { nameFor } from './platform/names.js';
 import { authDialog, profileDialog } from './platform/panels.js';
 import { listMyCircuits } from './platform/cloud.js';
@@ -18,7 +19,7 @@ document.body.classList.toggle('dark', localStorage.getItem('circuitforge3d.dark
 const $ = id => document.getElementById(id);
 const head = $('prof-head'), main = $('prof-main'), accountBtn = $('btn-account');
 const wanted = new URLSearchParams(location.search).get('u');
-let user = null, profile = null, guest = null, run = 0;
+let user = null, profile = null, guest = null, run = 0, picking = false;
 
 function toast(msg, kind = '', ms = 4000) {
   const el = h('div', { class: `toast ${kind}` }, msg);
@@ -32,16 +33,53 @@ const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 function drawAccount() {
   accountBtn.replaceChildren(...(user
-    ? [avatar(profile?.displayName, profile?.photoURL || user.photoURL), h('span', { class: 'acc-name' }, profile?.displayName || 'Account')]
+    ? [avatar(profile?.displayName, pictureOf(profile, user)), h('span', { class: 'acc-name' }, profile?.displayName || 'Account')]
     : [h('span', {}, 'Sign in')]));
 }
 
-function drawHead({ uid, name, handle, photo, facts = [], actions = [] }) {
+/** the pictures to choose from, on the page itself; a click saves at once */
+function pictureSection() {
+  let saves = 0;
+  const note = h('p', { class: 'pic-note', role: 'status' }, 'Click a picture to use it.');
+  const pick = async photoURL => {
+    const before = profile, turn = ++saves;
+    profile = { ...profile, photoURL };
+    drawAccount();
+    drawMyPicture();
+    note.textContent = 'Saving…';
+    try { await savePicture(user, photoURL); if (turn === saves) note.textContent = 'Saved. Everyone sees this picture now.'; }
+    catch (e) {
+      if (turn !== saves) return;
+      profile = before;
+      drawAccount();
+      drawMyPicture();
+      note.textContent = 'That did not save. Check your connection and try again.';
+      console.warn('[profile] picture:', e);
+    }
+  };
+  return h('section', { id: 'pictures', class: 'prof-pictures' },
+    h('div', { class: 'pic-top' }, h('h2', {}, 'Choose a picture'), h('button', { type: 'button', onclick: () => togglePictures(false) }, 'Done')), note,
+    picturePicker({ name: profile?.displayName || nameFor(user.uid), color: presenceColor(user.uid), current: pictureOf(profile, user), google: user.photoURL ?? '' }, pick));
+}
+function togglePictures(on = !picking) {
+  picking = on;
+  $('pictures')?.remove();
+  if (on) main.prepend(pictureSection());
+  const btn = $('pic-button');
+  btn?.setAttribute('aria-expanded', String(on));
+  if (!on) btn?.focus();
+}
+function face(name, photo, uid) {
   const pic = avatar(name, photo, uid ? presenceColor(uid) : '#17191b');
   pic.classList.add('prof-pic');
   pic.removeAttribute('title');
   if (pic.tagName === 'IMG') pic.alt = '';
-  head.replaceChildren(pic, h('div', { class: 'prof-who' },
+  return pic;
+}
+const drawMyPicture = () => head.querySelector('.prof-pic')?.replaceWith(face(profile?.displayName || nameFor(user.uid), pictureOf(profile, user), user.uid));
+
+function drawHead({ uid, name, handle, photo, facts = [], actions = [] }) {
+  head.replaceChildren(face(name, photo, uid), h('div', { class: 'prof-who' },
     h('h1', { class: 'notranslate' }, name),
     handle ? h('p', { class: 'prof-handle' }, handle) : null,
     facts.length ? h('p', { class: 'prof-facts' }, facts.join(' · ')) : null,
@@ -103,10 +141,11 @@ async function showMine(mine) {
   const total = count(online.length + local.length, 'circuit');
   if (user) {
     const name = profile?.displayName || nameFor(user.uid);
-    drawHead({ uid: user.uid, name, handle: profile?.username ? `@${profile.username}` : null, photo: profile?.photoURL || user.photoURL,
+    drawHead({ uid: user.uid, name, handle: profile?.username ? `@${profile.username}` : null, photo: pictureOf(profile, user),
       facts: [total, `${published.length} in the gallery`, count(likes, 'like'), joined(profile)].filter(Boolean),
       actions: [
         h('button', { type: 'button', class: 'main', onclick: () => profileDialog(app, session) }, 'Edit profile'),
+        h('button', { type: 'button', id: 'pic-button', 'aria-expanded': String(picking), 'aria-controls': 'pictures', onclick: () => togglePictures() }, 'Change picture'),
         copyLink(user.uid),
         h('button', { type: 'button', onclick: async () => {
           if (await confirmDialog('Sign out of CircuitForge? Circuits saved in this browser stay here.', { ok: 'Sign out', danger: false })) await app.signOut();
@@ -119,6 +158,7 @@ async function showMine(mine) {
   }
   const start = h('a', { class: 'prof-start', href: 'app.html?new=1' }, 'Start an empty board');
   main.replaceChildren(...[
+    user && picking ? pictureSection() : null,
     me ? group(user ? 'In your account' : 'Shared online', online, { own: true },
       offline ? h('p', {}, 'Your online circuits could not be loaded. Check your connection and reload the page.') : [h('p', {}, 'Nothing here yet. Build a circuit and save it to your account.'), start]) : null,
     local.length || !me ? group('Saved in this browser', local, { local: true }, [h('p', {}, 'Nothing here yet. Circuits you save in this browser show up here.'), start]) : null,
