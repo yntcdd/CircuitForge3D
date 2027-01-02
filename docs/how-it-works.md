@@ -18,6 +18,7 @@ This page explains what happens inside the project: what it is built with, how t
 12. [What it leaves out](#what-it-leaves-out)
 13. [Where to find things in the code](#where-to-find-things-in-the-code)
 14. [Words used here](#words-used-here)
+15. [Changes](#changes)
 
 ## The short version
 
@@ -297,6 +298,20 @@ The schematic is made from the same parts and wires. [`layout.js`](../web/js/sch
 
 The database code is kept in `web/js/platform/`, apart from the simulator. The simulator also works with no account and no cloud.
 
+### The admin page
+
+`admin.html` is for the people who run the site. It lists everyone with an account, every circuit saved online and the gallery comments. Under **People** each person has three buttons:
+
+| Button | What it stops | When it ends |
+|---|---|---|
+| **Mute** | Comments, chat and voice | When an admin clicks Unmute |
+| **Time out** | The same, and also liking, publishing, joining and saving online | By itself, after 10 minutes, 1 hour, 1 day, 1 week or 30 days |
+| **Ban** | The same as a time-out | When an admin clicks Unban |
+
+Each one is a document in the `restrictions` collection, named after the person's user ID. `firestore.rules` checks it on every write, so changing the page in the browser does not get around it. Only admins can write there, and an admin cannot be muted or banned.
+
+The person sees a message with the reason (`web/js/platform/standing.js`). They can still look around, build, save files on their own computer and delete their own things. A ban is for one account: somebody can still make a new account, or open a share link as a guest.
+
 ## Diagrams and the robot
 
 **A picture of a diagram** is sent to `server.py`. Python code finds the lines, symbols and words, and returns a *netlist*: a list of parts and which pins are joined. [`autobuild.js`](../web/js/autobuild.js) then places the parts on breadboards and adds the wires. By default this uses image processing, not AI.
@@ -349,6 +364,9 @@ Check a circuit against the datasheets before you build it for real.
 | Xbox and PlayStation controllers | `web/js/gamepad.js` |
 | Saving and sharing | `web/js/platform/` |
 | Who may do what online | `firestore.rules` |
+| The admin page | `web/js/admin-page.js`, and `web/js/platform/admin.js` for its database code |
+| The message a muted or banned person sees | `web/js/platform/standing.js` |
+| The header and its menu button | `web/site.css` and `web/js/site-menu.js`; on the home page `web/landing/css/style.css` and `web/landing/js/main.js` |
 | 3D models | `blender/remodel_parts.py` |
 | The home page | `web/index.html` and `web/landing/` |
 
@@ -367,3 +385,22 @@ Check a circuit against the datasheets before you build it for real.
 | **Kirchhoff's current law** | The current into a point equals the current out of it |
 | **Frame** | One picture of the animation |
 | **Netlist** | A list of parts and which pins are joined |
+
+## Changes
+
+Newest first. Every change to the project gets a line here, and the section above it that describes the same thing is corrected at the same time.
+
+### 2 January 2027
+
+- **Menu button:** the page links, the GitHub link and the language are behind one button with three lines, on every page and at every window size.
+- **Mute, time out and ban** on the admin page, with new database rules and a message for the person.
+- **Header:** the Launch Editor button is no longer cut off in narrow windows.
+
+### Earlier
+
+- **Admin page** with the number of accounts, all circuits and all gallery comments.
+- **Robot:** you can chat with it, and it can use an optional AI that runs in your own browser. Clicking the robot swaps it for the drone.
+- **Xbox and PlayStation controllers** drive the car and the drone, by USB or Bluetooth.
+- **9 V battery:** smaller rings on the terminals, and smaller plus and minus signs.
+- **Learning notice:** moves to the top while the on-screen sticks show.
+- **New name:** Circuit Dynamix, at circuitdynamix.com.

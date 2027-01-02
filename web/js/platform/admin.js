@@ -26,6 +26,22 @@ export async function listPeople() {
   return { total: n, list: snap.docs.map(d => ({ ...d.data(), uid: d.id, createdAt: toMillis(d.data().createdAt) })) };
 }
 
+/** who is muted, timed out or banned right now: Map of user ID -> { kind, until (0: no end), reason } */
+export async function listHeld() {
+  const m = await need(), snap = await m.getDocs(m.collection(m.db, 'restrictions'));
+  return new Map(snap.docs.map(d => [d.id, { ...d.data(), until: toMillis(d.data().until) }]).filter(([, x]) => !x.until || x.until > Date.now()));
+}
+/** kind: 'mute', 'timeout' or 'ban'; minutes only for a timeout */
+export async function holdPerson(uid, { kind, minutes, reason }) {
+  const m = await need(), until = kind === 'timeout' ? Date.now() + minutes * 60000 : 0, why = String(reason ?? '').trim().slice(0, 200);
+  await m.setDoc(m.doc(m.db, 'restrictions', uid), { kind, until: until ? m.Timestamp.fromMillis(until) : null, reason: why, by: m.auth.currentUser.uid, at: m.serverTimestamp() });
+  return { kind, until, reason: why };
+}
+export async function releasePerson(uid) {
+  const m = await need();
+  await m.deleteDoc(m.doc(m.db, 'restrictions', uid));
+}
+
 /** every circuit saved online, last changed first: { total, published, list } */
 export async function listCircuits() {
   const m = await need(), all = m.collection(m.db, 'circuits');

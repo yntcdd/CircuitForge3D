@@ -1,17 +1,17 @@
 // The admin page: who has an account, every circuit saved online, and the gallery comments.
 // It is in English only: nobody but the people who run the site opens it. Who that is, the database decides (firestore.rules);
 // for anyone else this page stays empty, because the database does not answer.
-import { h, avatar, timeAgo, spinner, confirmDialog } from './platform/ui.js';
+import { h, avatar, timeAgo, spinner, confirmDialog, modal } from './platform/ui.js';
 import { watchAuth, ensureProfile, signOutNow } from './platform/account.js';
 import { pictureOf } from './platform/pictures.js';
 import { nameFor } from './platform/names.js';
 import { authDialog } from './platform/panels.js';
-import { isAdmin, listPeople, listCircuits, listComments, unpublishCircuit, deleteCircuit, deleteTalk } from './platform/admin.js';
+import { isAdmin, listHeld, holdPerson, releasePerson, listPeople, listCircuits, listComments, unpublishCircuit, deleteCircuit, deleteTalk } from './platform/admin.js';
 
 const $ = id => document.getElementById(id);
 const main = $('adm-main'), sub = $('adm-sub'), stats = $('adm-stats'), accountBtn = $('btn-account');
 const WEEK = 7 * 864e5;
-let user = null, run = 0, people = null, circuits = null, comments = null, tab = 'people', find = '';
+let user = null, run = 0, people = null, circuits = null, comments = null, held = new Map(), tab = 'people', find = '';
 
 function toast(msg, kind = '', ms = 4000) {
   const el = h('div', { class: `toast ${kind}` }, msg);
@@ -53,14 +53,53 @@ async function change(button, work, done) {
   drawList();
 }
 
+// ---- muting, timing out and banning. firestore.rules is what really stops people
+const HOLDS = {
+  mute: { button: 'Mute', title: 'Mute', ok: 'Mute', end: 'Unmute', text: 'They cannot write comments, chat or talk until you unmute them. They can still build, save and share.' },
+  timeout: { button: 'Time out', title: 'Time out', ok: 'Time out', end: 'End time-out', text: 'They cannot comment, chat, like, publish or save online for this long. It ends by itself.' },
+  ban: { button: 'Ban', title: 'Ban', ok: 'Ban', end: 'Unban', text: 'They cannot comment, chat, like, publish or save online until you unban them. Their circuits stay where they are: take them out of the gallery or delete them under Circuits.' },
+};
+const LENGTHS = [[10, '10 minutes'], [60, '1 hour'], [1440, '1 day'], [10080, '1 week'], [43200, '30 days']];
+const holdOf = uid => { const x = held.get(uid); return x && (!x.until || x.until > Date.now()) ? x : null; };
+function status(uid) {
+  const x = holdOf(uid);
+  if (!x) return 'Active';
+  const end = x.until ? new Date(x.until).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  return h('div', { class: 'adm-held' }, h('b', {}, { mute: 'Muted', timeout: `Timed out until ${end}`, ban: 'Banned' }[x.kind]), x.reason ? h('small', {}, x.reason) : null);
+}
+function askHold(kind, name) {
+  return new Promise(resolve => {
+    const k = HOLDS[kind], reason = h('input', { type: 'text', class: 'field', maxLength: 200 });
+    const long = kind === 'timeout' ? h('select', { class: 'field' }, LENGTHS.map(([n, text]) => h('option', { value: n }, text))) : null;
+    let answer = null;
+    const go = () => { answer = { kind, minutes: Number(long?.value), reason: reason.value }; m.close(); };
+    reason.onkeydown = e => { if (e.key === 'Enter') go(); };
+    const m = modal({
+      title: `${k.title} ${name}?`, sub: k.text, onClose: () => resolve(answer),
+      body: h('div', {}, long ? h('label', { class: 'field-label' }, 'For how long', long) : null, h('label', { class: 'field-label' }, 'Reason (they will see it)', reason)),
+      actions: [h('span', { style: { flex: '1' } }), btn('Cancel', () => m.close()), btn(k.ok, go, kind === 'mute' ? 'primary' : 'primary danger')],
+    });
+    (long ?? reason).focus();
+  });
+}
+function holdButtons(p, name) {
+  if (p.uid === user.uid) return h('small', {}, 'This is you');
+  const now = holdOf(p.uid);
+  if (now) return h('div', { class: 'adm-acts' }, btn(HOLDS[now.kind].end, e => change(e.currentTarget, async () => { await releasePerson(p.uid); held.delete(p.uid); }, `${name} can take part again.`)));
+  return h('div', { class: 'adm-acts' }, Object.entries(HOLDS).map(([kind, k]) => btn(k.button, async e => {
+    const b = e.currentTarget, want = await askHold(kind, name);
+    if (want) change(b, async () => { held.set(p.uid, await holdPerson(p.uid, want)); }, { mute: `${name} is muted.`, timeout: `${name} is timed out.`, ban: `${name} is banned.` }[kind]);
+  }, kind === 'ban' ? 'danger' : '')));
+}
+
 const TABS = {
   people: {
-    label: 'People', heads: ['Name', 'Joined', 'Circuits', 'In the gallery'], empty: 'Nobody has an account yet.',
+    label: 'People', heads: ['Name', 'Joined', 'Circuits', 'In the gallery', 'Status', ''], empty: 'Nobody has an account yet.',
     rows: () => people.list, text: p => `${p.displayName} ${p.username}`,
     cells: p => {
       const own = circuits.list.filter(c => c.ownerId === p.uid), name = p.displayName || nameFor(p.uid);
       return [h('div', { class: 'adm-who' }, avatar(name, p.photoURL), h('div', {}, profileLink(p.uid, name), h('small', {}, `@${p.username ?? ''}`))),
-        day(p.createdAt), String(own.length), String(own.filter(c => c.published).length)];
+        day(p.createdAt), String(own.length), String(own.filter(c => c.published).length), status(p.uid), holdButtons(p, name)];
     },
   },
   circuits: {
@@ -154,9 +193,9 @@ async function show() {
       plain('This account is not an admin.', 'Sign in with an admin account to manage the site.', btn('Sign out', () => signOutNow().catch(() => toast('You could not be signed out. Try again.', 'warn'))));
       return;
     }
-    const got = await Promise.all([listPeople(), listCircuits()]);
+    const got = await Promise.all([listPeople(), listCircuits(), listHeld()]);
     if (mine !== run) return;
-    [people, circuits] = got;
+    [people, circuits, held] = got;
     drawStats();
     drawTabs();
   } catch (e) {

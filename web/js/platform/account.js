@@ -50,6 +50,7 @@ export async function watchAuth(onUser, onGuest) {
     if (key === last) return;
     last = key;
     remember(u && !u.isAnonymous ? u.uid : '');
+    import('./standing.js').then(s => s.watchStanding(u && !u.isAnonymous ? u : null)).catch(() => {});
     onGuest?.(u?.isAnonymous ? u : null);
     return onUser(u && !u.isAnonymous ? u : null);
   });

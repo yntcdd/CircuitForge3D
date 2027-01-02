@@ -44,7 +44,7 @@ Without step 1 the simulator, the 2D view and saving in the browser all still wo
 
 ### The admin page
 
-`admin.html` shows how many people have an account, every circuit saved online and the gallery comments. An admin can take a circuit out of the gallery, and delete circuits and comments. The database decides who is an admin, in `firestore.rules`: whoever has a document in the `admins` collection. Nobody can add themselves from the website.
+`admin.html` shows how many people have an account, every circuit saved online and the gallery comments. An admin can take a circuit out of the gallery, delete circuits and comments, and mute, time out or ban people (see [how it works](how-it-works.md#the-admin-page)). The database decides who is an admin, in `firestore.rules`: whoever has a document in the `admins` collection. Nobody can add themselves from the website.
 
 To add someone: sign in on the site once, copy the user ID from **Authentication > Users** in the Firebase console, then under **Firestore** make a collection `admins` with an empty document whose ID is that user ID. Delete the document to take the right away. Admins see an **Admin page** button on their own profile.
 

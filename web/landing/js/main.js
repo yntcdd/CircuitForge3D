@@ -29,6 +29,7 @@
   const setMenu = o => { links.classList.toggle('open', o); menu.setAttribute('aria-expanded', o); };
   menu.onclick = () => setMenu(!links.classList.contains('open'));
   links.addEventListener('click', e => e.target.closest('a') && setMenu(false));
+  addEventListener('click', e => { if (!e.target.closest('#top')) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); menu.focus(); } });
   const navSections = $$('[data-nav]');
   const onScroll = () => {

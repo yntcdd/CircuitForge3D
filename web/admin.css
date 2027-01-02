@@ -20,6 +20,8 @@
 .adm-main a { color: inherit; font-weight: 600; }
 .adm-who { display: flex; align-items: center; gap: 12px; }
 .adm-who .avatar { flex: none; width: 40px; height: 40px; }
+.adm-held b { color: var(--danger); }
+.adm-held small { display: block; max-width: 30ch; color: var(--muted); font-size: 14px; }
 .adm-who small { display: block; color: var(--muted); font-size: 14px; }
 .adm-text { margin: 0; max-width: 60ch; white-space: pre-line; }
 .adm-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
