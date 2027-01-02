@@ -1,7 +1,7 @@
 // Working without internet. The editor saves all its files in this browser by itself, a while after it has opened; the big 3D backgrounds
 // only when somebody asks for them in Settings. offline.json (written by tools/stamp.mjs) lists every file with a fingerprint, so a later
 // visit only fetches what has changed. sw.js hands the saved files over when there is no internet.
-const FILES = 'circuitforge-files', LIST = new URL('offline.json', document.baseURI), KEPT = new URL('offline-saved.json', document.baseURI), AT_ONCE = 6;
+const FILES = 'circuitdynamix-files', LIST = new URL('offline.json', document.baseURI), KEPT = new URL('offline-saved.json', document.baseURI), AT_ONCE = 6;
 
 const supported = () => 'serviceWorker' in navigator && 'caches' in window && window.isSecureContext;
 const isPlace = path => path.startsWith('assets/backdrops/') && !/\/(office|workshop|forest|fantasy)\.webp$/.test(path);

@@ -15,7 +15,7 @@ const PRESENCE_MS = 1200;                    // alone in the circuit
 const PRESENCE_LIVE_MS = 400;                // someone is here to see the pointer move
 const PRESENCE_BEAT_MS = 25000;              // sitting still is not the same as having left
 const STALE_MS = 60000;
-const OPEN_KEY = 'circuitforge3d.open';
+const OPEN_KEY = 'circuitdynamix.open';
 
 export function createSession(app) {
   const listeners = new Set();

@@ -36,6 +36,31 @@ The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram*
 
 The gear menu has **Graphics**: Low, Medium or High. Low is the default and runs fastest; High has the sharpest picture and shadows, and lights that glow.
 
+### Xbox, PlayStation and other controllers
+
+Connect the controller by cable or Bluetooth, open the editor and press any button. A yellow pointer appears that does everything the mouse does. Move the mouse to get the normal pointer back.
+
+| To do this | Xbox | PlayStation |
+|---|---|---|
+| Move the pointer | Left stick | Left stick |
+| Click, or hold to drag | A | ✕ |
+| Cancel or close | B | ○ |
+| Delete | X | □ |
+| Turn a part | Y | △ |
+| Turn the camera, or scroll a list | Right stick | Right stick |
+| Move the camera | Direction pad | Direction pad |
+| Zoom out and in | LT, RT | L2, R2 |
+| Undo and redo | LB, RB | L1, R1 |
+| Simulate or stop | Menu | Options |
+| Home view | Press the right stick | Press the right stick |
+| Show the list of buttons | View | Create or Share |
+
+To place a part, press **A** (or **✕**) on it in the list, move to its place and press again. To add a wire, press on one hole and then on another.
+
+While a car or a drone with an RC receiver is simulated, the controller is its remote control. The left stick steers the car, and **RT** and **LT** (**R2** and **L2**) drive it forwards and backwards. For the drone, the left stick goes up, down and turns, and the right stick flies it forwards, back and sideways. The direction pad then moves the pointer.
+
+Text, such as Arduino code, still needs a keyboard, and a browser may refuse to open a file when a controller presses the button. **Game controller** in the gear menu shows the list of buttons.
+
 ### Simulation mode
 
 The power is off while you build. Click **▶ Simulate** to switch it on:
@@ -54,7 +79,7 @@ Press **Animate** in the top bar to see your circuit on its own, with its pieces
 
 Press **Robot**, then the button for your own circuit, to watch a robot build it instead. It takes each part from a rack with its hands, puts it in place and draws the wires with wire pens, one colour at a time. This takes at most about half a minute, however large the circuit is.
 
-- Click the robot, or the button beside it, to change between the yellow robot and a white drone. Both work the same way, and your choice is remembered.
+- Choose **Robot** or **Drone** in that window, or click the robot while it works to change it into a white drone and back. Both work the same way, your choice is remembered, and a click on the robot of the home page does the same.
 - Move around it exactly as in the editor: right-drag to turn, drag to move, scroll to zoom, or use **W A S D** and **Q** / **E**. On a touch screen, drag with one finger to turn and two to move.
 - **Download video** records the pieces falling and one turn around the circuit, usually 12 to 17 seconds. You can turn it yourself while it records. Keep the tab open until it finishes. The file is MP4 or WebM, depending on your browser.
 - **Download picture** saves what you see as a PNG.
@@ -66,6 +91,22 @@ Press **Robot**, then the button for your own circuit, to watch a robot build it
 ### Let the robot make a circuit
 
 Press **Robot** and say what you want, such as "a night light" or "a fan that starts when it is hot". The robot picks the parts, wires them, writes the Arduino code and builds it next to what is already on the table. One Undo takes it away again. It knows common sensors, buttons and knobs, and LEDs, buzzers, servos, fans and screens; it understands English, French and Chinese words. It works from fixed rules inside the browser ([`robot-builder.js`](../web/js/robot-builder.js)), so nothing you type is sent anywhere, and it says so when it does not understand or cannot use a part.
+
+It also follows how things should behave: "blink a red LED 3 times, then wait 2 seconds", "a light that stays on for 5 seconds after I press the button", "beep when something is closer than 10 cm", "a screen that says hello", "play a song", a clock, a countdown, a counter or a dice. For what it cannot put together by itself, such as a remote-controlled car, a drone, a keypad lock or an RFID door, it builds the gallery project that fits best.
+
+You can also just name a thing: "christmas lights", "police car", "candle", "campfire", "lightning", "heartbeat", "lighthouse", "halloween pumpkin", "disco", "burglar alarm", "parking sensor", "automatic trash can", "theremin", "magic 8 ball" or "SOS in morse code". The lights twinkle, flicker, fade, chase or take turns, and it knows eight songs, such as "jingle bells" and "happy birthday". Add more to say how: "christmas lights with music when it is dark". Small spelling mistakes are fine, and "surprise me" picks an idea for you. These ideas are in [`web/js/robot-words.js`](../web/js/robot-words.js).
+
+**Chat with the robot** is for building step by step. Say what you want, then what to change: "make it faster", "only blue", "add a buzzer", "only when I press a button", "undo". It switches the power on so you can try it, and it tells you which parts it used. It changes only the circuit it made itself; what you built stays as it is. Type "it does not work" and it looks for mistakes in the wiring.
+
+The chat can use a small AI, if you choose **Download the AI**:
+
+- It understands sentences the fixed rules do not know, such as "help my grandma remember her medicine", and it answers questions about electronics.
+- It runs on your own computer, so nothing you type is sent away. It is free and needs no account.
+- It is a single download of about 1.1 GB, from Hugging Face, and then works without internet. **Cancel** or **Remove the AI** deletes it again.
+- It needs a recent browser with WebGPU and a graphics chip with about 2 GB of free memory. Most phones cannot run it. Everyone else has the same chat with the fixed rules.
+- An answer takes about 3 to 8 seconds on a laptop with an RTX 4050. It is a small AI: it can pick an odd part or be wrong about a fact, so check what matters. The AI only chooses the idea; the fixed rules place the parts, the wires and the code.
+
+**Write code for mine** writes the code for a circuit you wired yourself. The robot looks at what is connected to your Arduino Uno, Nano, Leonardo or Mega, writes code that does what you typed, and runs it. With nothing typed, it lets the sensor or button work everything else. It tells you when something you asked for is not wired yet, and one Undo brings your old code back. The rules are in [`robot-code.js`](../web/js/robot-code.js).
 
 ## Dark mode
 
@@ -314,6 +355,8 @@ The parts list has more than 90 parts, including sensors, displays, relays, regu
 | <img src="../web/assets/thumbs/sevenseg.png" width="110" alt="7-segment display"> | **7-Segment Display** | Common anode or cathode. Shows which digit is lit. |
 
 ## How the simulation works
+
+This is what each part does. How the current is calculated and drawn is explained in [How Circuit Dynamix works](how-it-works.md).
 
 The simulator uses nodal analysis, the same core method real circuit simulators (SPICE) use. The breadboard's internal strips and rails join holes into connected groups called "nets".
 

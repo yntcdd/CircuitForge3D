@@ -41,6 +41,8 @@ This is the [mini weather station](https://circuitdynamix.com/app.html?example=w
 
 ![A small robot carries the parts of an Arduino traffic light from a shelf, draws the wires, and waves when the LEDs light up](docs/screenshots/robot.webp)
 
+Or chat with it: "christmas lights", "make it faster", "only when I press a button". It works from fixed rules, and can use a small free AI that runs on your own computer if you choose to download it.
+
 Press **Robot** in the top bar, then **Download video** to keep it, wide or tall, in up to 4K.
 
 ## Build together
@@ -81,6 +83,7 @@ To read diagrams from pictures, also run `pip install opencv-python-headless pil
 ## More
 
 - [Using Circuit Dynamix](docs/guide.md): controls, wiring, Arduino code, sharing, every common part and how each one is simulated
+- [How it works](docs/how-it-works.md): the framework, how the current is calculated and drawn, the modes and views, Arduino code and saving
 - [Running and changing it](docs/development.md): requirements, Firebase and Cloud Run setup, rebuilding the 3D models, project layout, troubleshooting
 - [How to make each part](docs/making-parts.md): modeling style, pinouts, and a reference for every part
 

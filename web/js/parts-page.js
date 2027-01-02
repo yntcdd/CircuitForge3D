@@ -64,7 +64,7 @@ const showPartsCount = () => { partsCount.textContent = done.size === 1 ? t('1 p
 showPartsCount();
 
 draw();
-addEventListener('circuitforge:lang', () => { draw(); showPartsCount(); });
+addEventListener('circuitdynamix:lang', () => { draw(); showPartsCount(); });
 
 const fit = () => { fold.open = !small.matches; };
 small.addEventListener('change', fit); fit();

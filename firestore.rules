@@ -13,6 +13,20 @@ service cloud.firestore {
     function oneMore(now, was) { return now == was + 1; }
     function oneLess(now, was) { return now == was - 1 || (now == 0 && was <= 0); }
 
+    // the people who run the site (admin.html). Nobody can put themselves on this list: the app can only look up whether you
+    // are on it. docs/development.md says how to add someone
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    match /admins/{uid} {
+      allow get: if isSelf(uid);
+    }
+    // an admin sees the list of every circuit, can take one out of the gallery, and can delete circuits and gallery comments
+    match /circuits/{path=**} {
+      allow read, delete: if isAdmin();
+    }
+    match /gallery/{pid}/comments/{id} {
+      allow read, delete: if isAdmin();
+    }
+
     // who may look at a circuit and everything inside it (published circuits are public)
     function canRead(cid) {
       return get(circuitRef(cid)).data.published == true
@@ -128,8 +142,13 @@ service cloud.firestore {
       // only the owner changes the circuit itself (title, sharing, publishing);
       // editors may only refresh the counts, the preview and the time it was last saved;
       // anyone signed in who can see it may move the like counter by one, together with their own like. Not even the owner can set it
-      allow update: if ownerChange() || editorMetaChange() || likeChange();
+      allow update: if ownerChange() || editorMetaChange() || likeChange() || adminUnpublish();
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      function adminUnpublish() {
+        return isAdmin() && request.resource.data.published == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['published']);
+      }
 
       function ownerChange() {
         return signedIn() && resource.data.ownerId == request.auth.uid

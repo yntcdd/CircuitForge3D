@@ -42,6 +42,16 @@ Accounts, cloud saving, sharing and the gallery use the Firebase project `circui
 
 Without step 1 the simulator, the 2D view and saving in the browser all still work; only sign-in is unavailable.
 
+### The admin page
+
+`admin.html` shows how many people have an account, every circuit saved online and the gallery comments. An admin can take a circuit out of the gallery, and delete circuits and comments. The database decides who is an admin, in `firestore.rules`: whoever has a document in the `admins` collection. Nobody can add themselves from the website.
+
+To add someone: sign in on the site once, copy the user ID from **Authentication > Users** in the Firebase console, then under **Firestore** make a collection `admins` with an empty document whose ID is that user ID. Delete the document to take the right away. Admins see an **Admin page** button on their own profile.
+
+"Accounts" counts profiles, so a login deleted in the Firebase console still counts until its document in `users` is deleted too. Email addresses are not in the database, so the page does not show them.
+
+The page is plain HTML and JavaScript and works on any web host. All its database code is in `web/js/platform/admin.js`: rewrite that file if the site moves to another database.
+
 ## Put it online (Google Cloud Run)
 The repo has a [`Dockerfile`](../Dockerfile), so Google Cloud Run can run the server and give it a public web address.
 1. Make a Google Cloud project at https://console.cloud.google.com (needs a payment method; a small project normally stays in the free tier).
@@ -99,6 +109,8 @@ Units: 1 Blender unit = 2.54 mm, the spacing between breadboard holes. That's wh
 
 ## Project layout
 
+How these pieces work together is explained in [How Circuit Dynamix works](how-it-works.md).
+
 ```
 circuitsimulation/
 ├─ start.bat                  start the server and open the app
@@ -139,6 +151,7 @@ circuitsimulation/
 │  ├─ assets/models/          *.glb models and parts.json
 │  ├─ assets/thumbs/          part thumbnails
 │  ├─ vendor/three/           three.js r170 (bundled)
+│  ├─ vendor/webllm/          the engine of the robot's AI (Apache 2.0, built by tools/webllm-bundle; not in offline.json)
 │  └─ vendor/firebase/        the Firebase SDK functions the app uses (bundled)
 ├─ firestore.rules            who may read and write each circuit
 ├─ firestore.indexes.json     the indexes the gallery and sharing queries need

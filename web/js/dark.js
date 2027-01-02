@@ -1,7 +1,7 @@
 // Dark mode for every page except the editor, which has its own button in Settings; both share one choice, kept in this browser.
 // A plain script in <head>, so the page is dark before anything is drawn.
 (function () {
-  var KEY = 'circuitforge3d.dark', root = document.documentElement;
+  var KEY = 'circuitdynamix.dark', root = document.documentElement;
   function saved() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
   function show(on) {
     root.classList.toggle('dark', on);

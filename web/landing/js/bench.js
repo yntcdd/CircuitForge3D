@@ -11,7 +11,7 @@
   const MODELS = { timer: 'timer555', pot: 'pot', switch: 'switch', capacitor: 'capacitor', resistor: 'resistor', battery: 'battery' };
   let stock;
   const loadModels = (T, Loader, art) => stock || (stock = (async () => {
-    const loader = new Loader(), get = f => loader.loadAsync(`assets/models/${f}.glb?v=28`), out = {};
+    const loader = new Loader(), get = f => loader.loadAsync(`assets/models/${f}.glb?v=30`), out = {};
     await Promise.all(Object.entries(MODELS).map(async ([type, file]) => {
       const { scene } = await get(file).catch(() => new Promise(r => setTimeout(r, 600)).then(() => get(file)));
       if (type === 'timer') scene.scale.z = 1.5 / 1.35;                             // its legs stand a little off the holes
@@ -537,7 +537,7 @@
       if (x <= front[0].x) return front[0].y; const i = front.findIndex(p => p.x >= x); if (i < 0) return front.at(-1).y;
       const a = front[i - 1], b = front[i]; return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x);
     }
-    function robotShow(createRobot, { nameOf, pace, longest, onBuilt }) {
+    function robotShow(createRobot, { nameOf, pace, longest, onBuilt, kind }) {
       const LIFT = -TABLE, holder = new T.Group(), bat = parts.find(p => p.type === 'battery'), glow = [], list = new Map([['board', { type: 'breadboard', model: board }]]), wires = new Map(), leads = new Map();
       holder.position.y = -LIFT; scene.position.y = LIFT; scene.add(holder);
       const wire = (id, curve, mesh, color) => wires.set(id, { mesh, color, length: curve.getLength(), ends: [new T.Object3D(), new T.Object3D()], curve: { getPointAt(u) { const p = curve.getPointAt(u).clone(); p.y += LIFT; return p; } } });
@@ -554,7 +554,7 @@
       dark(true); scene.updateMatrixWorld(true);
       let flick = null;
       if (sw) { const lev = built.get(sw.id).g.getObjectByName('lever'), at = x => lev.parent.localToWorld(v3(x, lev.position.y + .3, 0)), k = lev.userData.way / 2; flick = { from: at(-k), to: at(k) }; }
-      const robot = createRobot({ scene: holder, sun, parts: list, wires, isBoard: t => t === 'breadboard', leadOf: w => { const id = [...leads.keys()].find(k => wires.get(k) === w); return id === undefined ? null : { p: list.get(leads.get(id)), end: 0 }; }, nameOf, pace, longest, flick });
+      const robot = createRobot({ scene: holder, sun, parts: list, wires, isBoard: t => t === 'breadboard', leadOf: w => { const id = [...leads.keys()].find(k => wires.get(k) === w); return id === undefined ? null : { p: list.get(leads.get(id)), end: 0 }; }, nameOf, pace, longest, flick, kind });
       const night = () => { robot.night(document.documentElement.classList.contains('dark')); dirty = true; wake(); };
       night(); new MutationObserver(night).observe(document.documentElement, { attributeFilter: ['class'] });
       let shots = [], w = 0, h = 0, done = false, lit = false, clock = 0, act = null, next = null, wait = 0, swing = null;
@@ -589,6 +589,7 @@
         },
         /** where the robot stands inside the canvas (where it begins, or where it was last), and how tall it is there, in pixels */
         spot(tall) { stage.step(0); cam.updateMatrixWorld(); const p = robot.duck.position, a = pixels(p), b = pixels(p.clone().setY(p.y + tall)); return { ...a, h: a.y - b.y }; },
+        become(k) { const seen = robot.duck.visible; robot.become(k); robot.duck.visible = seen; robot.pose(stage.t, clock); dirty = true; wake(); },
         visible(yes) { robot.duck.visible = yes; robot.away = !yes; robot.pose(stage.t, clock); dirty = true; wake(); },
         start(az) { if (lit) dark(true); done = lit = false; act = next = null; stage.t = 0; face(az); stage.on = true; dirty = true; wake(); },
         finish() { face(); stage.on = true; stage.t = robot.end + 3; stage.step(0); stage.on = false; dirty = true; wake(); },

@@ -55,7 +55,7 @@ for (const page of readdirSync(WEB).filter(f => f.endsWith('.html'))) {
 }
 // offline.json: every file of the site with a fingerprint and its size, for js/offline.js, which saves them in the browser
 {
-  const files = {}, skip = /^(offline\.json|sw\.js|robots\.txt|google[^/]*\.html)$|(^|\/)(\.|LICENSE)|\/og\.png$/, text = /\.(html|js|css|json|svg|webmanifest)$/;
+  const files = {}, skip = /^(offline\.json|sw\.js|robots\.txt|google[^/]*\.html)$|(^|\/)(\.|LICENSE)|^vendor\/webllm\/|\/og\.png$/, text = /\.(html|js|css|json|svg|webmanifest)$/;
   const walk = dir => { for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = join(dir, e.name); if (e.isDirectory()) walk(f); else if (!skip.test(rel(f))) { const data = text.test(f) ? Buffer.from(read(f)) : readFileSync(f); files[rel(f)] = [createHash('sha256').update(data).digest('hex').slice(0, 8), data.length]; } } };
   walk(WEB);
   const file = join(WEB, 'offline.json'), now = `{"files":{\n${Object.entries(files).map(([p, v]) => `${JSON.stringify(p)}:${JSON.stringify(v)}`).join(',\n')}\n}}\n`;

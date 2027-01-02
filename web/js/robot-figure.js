@@ -58,10 +58,23 @@ export function createFigure(kind = 'robot') {
   const tones = keep(new THREE.DataTexture(new Uint8Array([186, 232, 255]), 3, 1, THREE.RedFormat)); tones.needsUpdate = true;
   const toon = color => keep(new THREE.MeshToonMaterial({ color, gradientMap: tones })), flat = color => keep(new THREE.MeshBasicMaterial({ color, toneMapped: false }));
   const M = { white: toon('#ffffff'), blue: toon('#2f86ff'), yellow: toon('#ffcf33'), ink: toon('#2b3036'), face: flat('#16202e'), live: flat('#7fe9ff'), cheek: flat('#ff8296'), blur: keep(new THREE.MeshBasicMaterial({ color: '#6fb1ff', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })) };
+  // the logo of the site glows on a dark plate: the sign itself in full colour, and a soft light around it
+  const glowDots = new Uint8Array(64 * 64 * 4); for (let i = 0; i < 4096; i++) { const d = Math.hypot((i % 64) - 31.5, (i >> 6) - 31.5) / 31.5; glowDots.set([255, 255, 255, 255 * Math.max(0, 1 - d) ** 1.7], i * 4); }
+  const glowMap = keep(new THREE.DataTexture(glowDots, 64, 64)); glowMap.magFilter = THREE.LinearFilter; glowMap.needsUpdate = true;
+  M.logo = flat('#ffe169'); M.glow = keep(new THREE.MeshBasicMaterial({ color: '#ffb300', map: glowMap, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false }));
   M.white.emissive.set('#26262a'); M.yellow.emissive.set('#2a1c00');
   const skin = drone ? M.white : M.yellow, dot = drone ? M.yellow : M.white;             // the robot is yellow, the drone white
   const line = flat('#15181c'); line.side = THREE.BackSide;
   const add = (parent, mat, ...shapes) => shapes.forEach(s => parent.add(new THREE.Mesh(s, mat)));
+
+  /** the logo, an arch on two feet, w wide, on a plate that faces z (or the other way: back) */
+  function badge(parent, w, x, y, z, back = false) {
+    const k = w / 32, turn = g => (back ? g.rotateY(Math.PI) : g).translate(x, y, z), rect = (cx, cy, rw, rh) => new THREE.PlaneGeometry(rw * k, rh * k).translate(cx * k, cy * k, 0);
+    const arch = new THREE.RingGeometry(7.5 * k, 12.5 * k, 32, 1, 0, Math.PI).translate(0, 2 * k, 0);
+    add(parent, M.face, turn(plate(w * 1.34, w * 1.16, w * 0.3, 0.3, 0, 0, 0, 0.05)));
+    add(parent, M.glow, turn(new THREE.PlaneGeometry(w * 1.9, w * 1.75).translate(0, 0, 0.03)));
+    add(parent, M.logo, ...[arch, rect(-10, -1.75, 5, 7.5), rect(10, -1.75, 5, 7.5), rect(-10, -7.5, 12, 9), rect(10, -7.5, 12, 9)].map(g => turn(g.translate(0, 0, 0.06))));
+  }
 
   const duck = new THREE.Group(); duck.scale.setScalar(S);
   const body = node(duck), head = node(duck), neck = node(duck);
@@ -77,6 +90,8 @@ export function createFigure(kind = 'robot') {
       add(r, M.blur, new THREE.CircleGeometry(3.05, 36).rotateX(-Math.PI / 2));
       rotors.push({ r, way: sx * sz });
     }
+    // the logo hangs under its face and looks forward; another one is on its back
+    add(body, skin, box(3, 2.3, 1.7, 0, -0.55, 0.75, 0.6)); badge(body, 1.5, 0, -0.6, 1.66); badge(head, 1.9, 0, 2.4, -2.5, true);
     for (const side of [-1, 1]) {
       add(body, M.ink, new THREE.CapsuleGeometry(0.28, 4.4, 6, 14).rotateX(Math.PI / 2).translate(side * 2, -1.5, -0.2));
       add(body, M.blue, ...[-1.4, 1].map(z => rod(0.22, 1.7, side * 2, -0.7, z)), ball(0.8, side * 2.5, 0.4, 0.5));
@@ -84,8 +99,8 @@ export function createFigure(kind = 'robot') {
   } else {
     add(body, M.blue, box(3.3, 1.7, 2.6, 0, 0.35, 0, 0.8));
     add(body, skin, box(4.5, 3.8, 3.5, 0, 2.45, 0, 1.45));
-    add(body, M.ink, rod(0.86, 0.3, 0, 2.5, 1.72, 'z')); add(body, dot, rod(0.64, 0.4, 0, 2.5, 1.74, 'z'));
-    add(body, M.blue, box(2.8, 2.5, 1.2, 0, 2.6, -1.95, 0.5)); add(body, dot, box(2, 0.45, 1.26, 0, 3.1, -1.98, 0.2));
+    badge(body, 1.75, 0, 2.45, 1.84);
+    add(body, M.blue, box(2.8, 2.5, 1.2, 0, 2.6, -1.95, 0.5)); badge(body, 1.5, 0, 2.65, -2.62, true);
     for (const side of [-1, 1]) add(body, M.blue, ball(0.88, side * 2.45, 3.45, 0));
   }
 
@@ -141,7 +156,7 @@ export function createFigure(kind = 'robot') {
   // what moves together and looks the same is drawn as one
   const joints = []; duck.traverse(o => { if (o.isGroup) joints.push(o); });
   for (const g of joints) {
-    const by = new Map(), solid = [], light = m => [M.live, M.cheek, M.blur].includes(m);
+    const by = new Map(), solid = [], light = m => [M.live, M.cheek, M.blur, M.logo, M.glow].includes(m);
     for (const c of g.children) if (c.isMesh) { if (!by.has(c.material)) by.set(c.material, []); by.get(c.material).push(c.geometry.index ? c.geometry.toNonIndexed() : c.geometry); }
     g.remove(...g.children.filter(c => c.isMesh));
     for (const [mat, list] of by) {
@@ -236,6 +251,7 @@ export function createFigure(kind = 'robot') {
     head.rotation.set(down * 0.8 + 0.45 * tuck + 0.06 * run - 0.1 * Math.max(fun, wave * 0.5), 0, fun * 0.12 * Math.sin(real * 5) + wave * 0.1 + sideways * 0.6 + flail * 0.16 * Math.sin(real * 13));
     if (drone) head.rotation.set(lean + down * 0.25, 0, roll);
     neckB.copy(head.position); neck.position.lerpVectors(neckA, neckB, 0.4); neck.rotation.x = lean * 0.6;
+    M.glow.opacity = 0.62 + 0.25 * Math.sin(real * 2.4);                            // the logo glows softly brighter and dimmer
     // it blinks now and then, and its eyes smile when it is glad
     const beat = (real + 0.7) % 3.4, happy = fun > 0.5, scared = flail > 0.4 && !happy;
     eyes.visible = !happy; glad.visible = happy; shout.visible = scared; mouth.visible = !scared;

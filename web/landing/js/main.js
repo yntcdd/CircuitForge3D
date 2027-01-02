@@ -19,7 +19,7 @@
   rise($$('.sync figure, .can li')); rise($$('.lesson'), 60);
 
   /* ---- what this browser remembers ---- */
-  const KEY = 'circuitforge3d.landing';
+  const KEY = 'circuitdynamix.landing';
   let me = { saved: [], lessons: [] };
   try { const m = JSON.parse(localStorage.getItem(KEY)); if (m) for (const k in me) if (Array.isArray(m[k])) me[k] = m[k]; } catch { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { } };
@@ -174,13 +174,13 @@
     again.onclick = () => begin(true);
     mount(canvas, { parts: copyParts('switched'), view: { target: [9, 0, -1], w: 70, h: 40, az: -.34, el: .56 }, interactive: false, bleed: { top: .06, bottom: .1 } }, async b => {
       try {
-        const [{ createRobot }, { TALL }, { INFO }, { t }] = await Promise.all([import('../../js/robot.js'), import('../../js/robot-figure.js'), import('../../js/parts-catalog.js'), import('../../js/i18n.js')]);
-        tall = TALL; stage = b.robotShow(createRobot, { nameOf: type => t(INFO[type]?.name ?? type), pace: 1.7, longest: 21, onBuilt: () => { again.disabled = !here; } });
+        const [{ createRobot }, { TALL }, { INFO }, { t }, { savedKind }] = await Promise.all([import('../../js/robot.js'), import('../../js/robot-figure.js'), import('../../js/parts-catalog.js'), import('../../js/i18n.js'), import('./walker.js')]);
+        tall = TALL; stage = b.robotShow(createRobot, { kind: savedKind(), nameOf: type => t(INFO[type]?.name ?? type), pace: 1.7, longest: 21, onBuilt: () => { again.disabled = !here; } });
         stage.visible(here); walker?.plan(); begin();
       } catch (e) { console.warn('[landing] robot:', e); again.hidden = true; }
     });
     if (still.matches) robotIsHere(null); else import('./walker.js').then(({ createWalker }) => {
-      walker = createWalker({ main, turner, title: $('#title'), sections: ['#home', '#diagram', '#together', '#robot'].map(s => $(s)), stage: view, spot, busy: () => !!stage?.busy,
+      walker = createWalker({ main, turner, title: $('#title'), sections: ['#home', '#diagram', '#together', '#robot'].map(s => $(s)), stage: view, spot, busy: () => !!stage?.busy, onKind: k => stage?.become?.(k),
         onArrive(az) { here = true; begin(false, az); }, onLeave() { here = false; again.disabled = true; const was = { ...spot(), az: stage?.facing ?? 0 }; stage?.pause(); stage?.visible(false); return was; } });
       robotIsHere(walker);
     }).catch(e => { robotIsHere(null); console.warn('[landing] walking robot:', e); here = true; begin(); });
@@ -222,7 +222,7 @@
       if (!file) return;
       try {
         await new Promise((ok, no) => {
-          const q = indexedDB.open('circuitforge-handoff', 1);
+          const q = indexedDB.open('circuitdynamix-handoff', 1);
           q.onupgradeneeded = () => q.result.createObjectStore('files'); q.onerror = () => no(q.error);
           q.onsuccess = () => { const t = q.result.transaction('files', 'readwrite'); t.objectStore('files').put(file, 'diagram'); t.oncomplete = () => { q.result.close(); ok(); }; t.onerror = () => no(t.error); };
         });

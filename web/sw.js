@@ -1,14 +1,14 @@
 // Lets the app open without internet. js/offline.js saves every file of the app in this browser; this worker hands the saved copy over when
 // the network does not answer. With internet the network always goes first, so nobody is left with an old version.
-const FILES = 'circuitforge-files', FONTS = 'circuitforge-fonts', PATIENCE = 6000;      // ms before a saved copy steps in on a dead connection
+const AI = 'circuitdynamix-ai', FILES = 'circuitdynamix-files', FONTS = 'circuitdynamix-fonts', PATIENCE = 6000;      // ms before a saved copy steps in on a dead connection
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => /^circuit/.test(n) && n !== FILES && n !== FONTS && n !== AI).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 
 /** the saved copy of a file, whatever version stands behind its name */
 async function saved(url) {
   const path = url.origin + (url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname);
-  return (await caches.open(FILES)).match(path);
+  return (await (await caches.open(FILES)).match(path)) ?? (await caches.open(AI)).match(path);          // AI: the engine of the robot's AI, saved by js/robot-brain.js. Its model is in the caches of WebLLM, which stay
 }
 async function answer(request, url) {
   if (!self.navigator.onLine) { const copy = await saved(url); if (copy) return copy; }

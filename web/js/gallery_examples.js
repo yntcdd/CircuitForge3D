@@ -349,7 +349,7 @@ const BUILT_AT = Date.UTC(2026, 11, 19, 18, 0, 0), ADDED_AT = Date.UTC(2026, 11,
 function entry({ id, title, brief, description, category, arduino, state, publishedAt }) {
   return {
     id, title, brief, description, category,
-    ownerId: 'circuitforge-examples',
+    ownerId: 'circuitdynamix-examples',
     ownerName: 'Circuit Dynamix team',
     builtin: true,
     arduino,

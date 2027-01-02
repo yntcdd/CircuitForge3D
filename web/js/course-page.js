@@ -384,7 +384,7 @@ const LESSONS = [
   },
 ];
 
-const STORE = 'circuitforge3d.course.v1';
+const STORE = 'circuitdynamix.course.v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
 const state = {

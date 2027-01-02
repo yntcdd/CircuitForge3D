@@ -1,0 +1,16 @@
+{
+  "name": "circuitdynamix-webllm-bundle",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds web/vendor/webllm/web-llm.js: the engine that runs the robot's small AI model in the browser (WebGPU).",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --format=esm --minify --target=es2022 --external:url --external:fs --external:path --external:crypto --external:ws --outfile=../../web/vendor/webllm/web-llm.js"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "0.2.89"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

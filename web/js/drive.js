@@ -220,5 +220,9 @@ export function createRemote({ parts, wires, runSim, slider }) {
     /** what is saved: the values from before the sticks were touched */
     saved: p => (p === rx ? { ...p.props, ...before } : p.props),
     get on() { return !!rx; },
+    /** how many sticks it has: a car has one, a drone two */
+    get sticks() { return !rx || parts.get(rx.id) !== rx ? 0 : both ? 2 : 1; },
+    /** from a game controller: every channel from -1 to 1, 0 is the middle */
+    steer(ch) { for (const pin in ch) set(pin, Math.round(50 + 50 * Math.max(-1, Math.min(1, ch[pin])))); },
   };
 }

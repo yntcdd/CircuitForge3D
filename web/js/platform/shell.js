@@ -32,7 +32,7 @@ export function createShell(app, session) {
     if (document.activeElement !== titleEl) titleEl.value = shownTitle(info);
     document.title = `${shownTitle(info)} · Circuit Dynamix`;
   };
-  window.addEventListener('circuitforge:lang', () => paintTitle(session.info()));
+  window.addEventListener('circuitdynamix:lang', () => paintTitle(session.info()));
 
   const closeMenu = () => { menu?.remove(); menu = null; };
   window.addEventListener('pointerdown', e => {

@@ -43,6 +43,7 @@ write down the exact change they need in main.js and hand it to editor-ui.
 
 ## Hard rules for everyone
 - Diagram reading is plain code (OpenCV / OCR). No AI services, no API keys, no tokens.
+- The robot chat may use one optional AI model that runs in the visitor's browser (`web/js/robot-brain.js`). What people type must never be sent to a server, and everything must also work without the model.
 - Don't break saved circuits: the save format is `version: 3`; old files must still open.
 - Don't edit files another agent owns. Don't commit or push unless the user asks.
 
@@ -50,6 +51,6 @@ write down the exact change they need in main.js and hand it to editor-ui.
 There is no automated test suite. Do all that apply:
 1. `node --check <file>` on every JavaScript file you changed.
 2. Start `python server.py`, open http://localhost:8000, confirm no errors in the browser console.
-3. Layout / simulation changes: in the console, `circuitforge.buildFromNetlist(...)` a sample circuit and confirm
-   `circuitforge.verifyBuild(...)` reports no problems, and the readings are what a hand calculation gives.
+3. Layout / simulation changes: in the console, `circuitdynamix.buildFromNetlist(...)` a sample circuit and confirm
+   `circuitdynamix.verifyBuild(...)` reports no problems, and the readings are what a hand calculation gives.
 4. 3D model changes: run `build_models.bat` and look at the new thumbnails in `web/assets/thumbs/`.

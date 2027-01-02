@@ -7,7 +7,7 @@ import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { h, confirmDialog } from './platform/ui.js';
 import { cleanTutorial, stableStringify, TUTORIAL_MAX } from './platform/circuit.js';
 
-const YELLOW = new THREE.Color(0xffc928), SEEN_KEY = 'circuitforge3d.tutorialsSeen';
+const YELLOW = new THREE.Color(0xffc928), SEEN_KEY = 'circuitdynamix.tutorialsSeen';
 const svg = (d, n = 16) => { const s = document.createElement('template'); s.innerHTML = `<svg width="${n}" height="${n}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return s.content.firstChild; };
 const CROSS = '<path d="M3 3l10 10M13 3L3 13"/>', UP = '<path d="M8 13V3M4 7l4-4 4 4"/>', DOWN = '<path d="M8 3v10M4 9l4 4 4-4"/>';
 const sameRef = (a, b) => (a.part != null ? a.part === b.part : a.wire === b.wire && b.wire != null);

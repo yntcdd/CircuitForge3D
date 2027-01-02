@@ -30,7 +30,9 @@ import { TUTORIAL_TEXT } from './tutorial-text.js';
 import { createCodePanel } from './code-panel.js';
 import { createAnimate } from './animate.js';
 import { startOffline } from './offline.js';
-import { understand, compose, IDEAS } from './robot-builder.js';
+import { galleryExampleById } from './gallery_examples.js';
+import { understand, compose, projectFor, codeFor, codeOf, rules, surprise, IDEAS } from './robot-builder.js';
+import { createChat } from './robot-chat.js';
 import { Frame, WireFrame } from './frame.js';
 import { createPeers } from './peers.js';
 import { createComments } from './comments.js';
@@ -38,6 +40,7 @@ import { createDebug } from './debug.js';
 import { createProjectTutorial } from './project-tutorial.js';
 import { INFO, PART_GROUPS, SUB_PARTS } from './parts-catalog.js';
 import { createDrive, createRemote } from './drive.js';
+import { createGamepad } from './gamepad.js';
 import { opamp, MORE, MORE_TYPES, MORE_SOURCES, MORE_CHIPS, CLOCKED, isPot, flips, presses, elementsOf, readerOf } from './more-parts.js';
 
 startI18n();
@@ -144,7 +147,7 @@ function pinLabel(part, pin) {
   return PIN_LABEL[pin] ?? pin;
 }
 const partTitle = p => `${INFO[p.type].name}${p.props.label ? ` ${p.props.label.split(' ')[0]}` : ''}`;
-const STORAGE_KEY = 'circuitforge3d.v2';
+const STORAGE_KEY = 'circuitdynamix.v2';
 const EMBED_KIND = new URLSearchParams(location.search).get('embed') || '';
 const EMBED_MODE = EMBED_KIND === 'hero';
 const SNAPSHOT_MODE = EMBED_KIND === 'snapshot';
@@ -168,7 +171,7 @@ const GRAPHICS = {
   medium: { ratio: 1.5, samples: 4, shadow: 2048, glow: true },
   high: { ratio: 2, samples: 4, shadow: 4096, glow: true },
 };
-const GRAPHICS_KEY = 'circuitforge3d.graphics';
+const GRAPHICS_KEY = 'circuitdynamix.graphics';
 let graphics = 'low';
 try { const kept = localStorage.getItem(GRAPHICS_KEY); if (Object.hasOwn(GRAPHICS, kept)) graphics = kept; } catch { /* private window */ }
 if (EMBED_ANY) graphics = 'high';        // the home page and the gallery pictures have no setting
@@ -259,7 +262,7 @@ rimLamp.position.set(30, 36, 26);
 scene.add(rimLamp);
 
 // The table: long oak boards, with a grid for those who switch it on. Pages that embed the bench keep the blue-grey one.
-const GRID_KEY = 'circuitforge3d.grid';
+const GRID_KEY = 'circuitdynamix.grid';
 let showGrid = localStorage.getItem(GRID_KEY) === '1';
 const TILE = WOOD ? 60 : 40, GROUND = 960;      // bench units covered by one copy of the picture, and by the whole table
 const EDGE = GROUND / 2 - 1;                         // how far from its middle things may stand
@@ -352,14 +355,14 @@ function resizeView() {
 window.addEventListener('resize', resizeView);
 
 // the parts list and the code editor are docked over the sides, so slide the picture into the space between them
-let viewShift = 0;
+let viewShift = 0, viewLift = 0;       // the lens moves aside for the panels, and up for the chat on a phone
 let debug = null;                 // the Debug panel, made once everything it needs exists
 let ownTutorial = null;           // the tutorial people write about their own circuit, made once everything it needs exists
 let guide = null;                 // the guided build that is running, see "guided tutorials" below
 let stage = null;                 // the Animate screen, made once everything it needs exists
 const codeWidth = () => (!stage?.on && document.body.classList.contains('code-open') && window.innerWidth > 760
   ? document.getElementById('code-panel').offsetWidth
-  : !stage?.on && document.body.classList.contains('debug-open') && window.innerWidth > 760 ? document.getElementById('debug-panel').offsetWidth
+  : !stage?.on && document.body.matches('.debug-open, .chat-open') && window.innerWidth > 760 ? 340
   : !stage?.on && document.body.classList.contains('tutor-open') && window.innerWidth > 760 ? document.getElementById('tutor-panel').offsetWidth
   : !stage?.on && document.body.classList.contains('group-open') && window.innerWidth > 760 ? document.getElementById('group-panel').offsetWidth : 0);
 const partsWidth = () => (EMBED_ANY || stage?.on || window.innerWidth <= 760 ? 0
@@ -394,11 +397,13 @@ function layPanes() {
 }
 function fitView(force = false, dt = 1) {
   if (split.on && !force && !stage?.on && split.key !== [window.innerWidth, window.innerHeight, partsWidth(), codeWidth(), topbar.offsetHeight, splitDir(), split.sheetFirst, split.at].join()) { resizeView(); return; }      // a panel opened or closed
-  if (stage?.on) { viewShift = 0; if (camera.view?.enabled) camera.clearViewOffset(); return; }
+  if (stage?.on) { viewShift = viewLift = 0; if (camera.view?.enabled) camera.clearViewOffset(); return; }
   const want = (codeInset() - partsInset()) / 2;
-  if (!force && viewShift === want) return;
-  viewShift = Math.abs(want - viewShift) < 0.5 ? want : viewShift + (want - viewShift) * Math.min(1, dt * 10);
-  if (viewShift) camera.setViewOffset(pane.w, pane.h, viewShift, 0, pane.w, pane.h);
+  const lift = !split.on && window.innerWidth <= 760 && document.body.classList.contains('chat-open') ? document.getElementById('chat-panel').offsetHeight / 2 : 0;
+  if (!force && viewShift === want && viewLift === lift) return;
+  const near = (now, to) => (Math.abs(to - now) < 0.5 ? to : now + (to - now) * Math.min(1, dt * 10));
+  viewShift = near(viewShift, want); viewLift = near(viewLift, lift);
+  if (viewShift || viewLift) camera.setViewOffset(pane.w, pane.h, viewShift, viewLift, pane.w, pane.h);
   else if (camera.view) camera.clearViewOffset();
 }
 
@@ -4634,7 +4639,7 @@ function pickFromList(type) {
   if (view === '2d') { const c = schematic.center(); app.placeNew2d(type, c.x, c.y); return; }
   startPlacing(type);
 }
-const FAV_KEY = 'circuitforge3d.favparts';
+const FAV_KEY = 'circuitdynamix.favparts';
 let favs = [];
 try { const list = JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]'); if (Array.isArray(list)) favs = list.filter((k, i) => INFO[k] && list.indexOf(k) === i); } catch { /* nothing kept yet */ }
 const STAR = '<svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>';
@@ -4643,7 +4648,7 @@ function makeCard(type) {
   const card = document.createElement('div');
   card.className = 'part-card';
   card.dataset.type = type;
-  card.innerHTML = `<img src="assets/thumbs/${type}.png?v=28" alt="" loading="lazy"><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div><button type="button" class="fav">${STAR}</button>`;
+  card.innerHTML = `<img src="assets/thumbs/${type}.png?v=29" alt="" loading="lazy"><div><div class="name">${INFO[type].name}</div><div class="spec">${INFO[type].spec}</div></div><button type="button" class="fav">${STAR}</button>`;
   const activate = () => pickFromList(type), star = card.querySelector('.fav');
   card.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' || star.contains(e.target)) return;       // a finger may only be scrolling the list: wait for the tap
@@ -4816,7 +4821,7 @@ function listMine(tokens = searchWords()) {
   const cables = [...wires.values()].filter(w => !groupDrag?.lines?.some(l => l.w === w && groupDrag.carried)).map(w => ({ kind: 'wire', id: w.id, color: w.color, name: 'Wire', no: ++k, spec: [epLabel(w.a), epLabel(w.b)] }));
   const match = l => { const hay = plain([l.name, t(l.name), l.no, ...l.spec, ...l.spec.map(s => t(s)), l.type ?? 'jumper'].join(' ')); return tokens.every(tok => hay.includes(tok)); }, show = lines.filter(match), wired = cables.filter(match);
   const html = [[show, 'Parts'], [wired, 'Wires']].filter(([l]) => l.length).map(([l, title]) => `<div class="part-group">${title} (${l.length})</div>` + l.map(i => `<button type="button" class="mine-row" data-kind="${i.kind}" data-id="${i.id}">${
-    i.kind === 'wire' ? `<i style="background:${esc(i.color)}"></i>` : `<img src="assets/thumbs/${i.type}.png?v=28" alt="">`}<span><b><span${i.own ? ' class="notranslate"' : ''}>${esc(i.name)}</span>${i.no ? ` ${i.no}` : ''}</b><small>${i.spec.map(s => `<span>${esc(s)}</span>`).join(i.kind === 'wire' ? ' → ' : ' · ')}</small></span></button>`).join('')).join('');
+    i.kind === 'wire' ? `<i style="background:${esc(i.color)}"></i>` : `<img src="assets/thumbs/${i.type}.png?v=29" alt="">`}<span><b><span${i.own ? ' class="notranslate"' : ''}>${esc(i.name)}</span>${i.no ? ` ${i.no}` : ''}</b><small>${i.spec.map(s => `<span>${esc(s)}</span>`).join(i.kind === 'wire' ? ' → ' : ' · ')}</small></span></button>`).join('')).join('');
   if (html !== mineLook) {
     const at = mineEl.contains(document.activeElement) ? document.activeElement.dataset : null, back = at && { ...at };
     mineLook = mineEl.innerHTML = html;
@@ -5904,14 +5909,15 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { lookHeld.delete(e.code); if (e.key === 'Meta' || e.key === 'Control') lookHeld.clear(); });
 window.addEventListener('blur', () => lookHeld.clear());
 document.addEventListener('focusin', e => { if (typing(e.target)) lookHeld.clear(); });
-const lookSpeed = { x: 0, z: 0, turn: 0 };
+const lookSpeed = { x: 0, z: 0, turn: 0, tilt: 0, zoom: 0 };
 function lookTick(dt) {
   const on = c => (lookHeld.has(c) ? 1 : 0), ease = 1 - Math.exp(-dt * 14);
-  const want = { x: on('KeyD') - on('KeyA'), z: on('KeyS') - on('KeyW'), turn: on('KeyQ') - on('KeyE') };
+  const pad = gamepad?.look ?? { x: 0, z: 0, turn: 0, tilt: 0, zoom: 0 };
+  const want = { x: on('KeyD') - on('KeyA') + pad.x, z: on('KeyS') - on('KeyW') + pad.z, turn: on('KeyQ') - on('KeyE') + pad.turn, tilt: pad.tilt, zoom: pad.zoom };
   const far = Math.hypot(want.x, want.z);
   if (far > 1) { want.x /= far; want.z /= far; }                       // two keys at once are not faster than one
   for (const k in want) { lookSpeed[k] += (want[k] - lookSpeed[k]) * ease; if (Math.abs(lookSpeed[k]) < 0.004) lookSpeed[k] = 0; }
-  if (!lookSpeed.x && !lookSpeed.z && !lookSpeed.turn) return;
+  if (!Object.values(lookSpeed).some(Boolean)) return;
   if (onSheet()) { schematic.slide(-lookSpeed.x * dt * 700, -lookSpeed.z * dt * 700); return; }
   camTween = null;
   if (stage?.on) stage.touch();
@@ -5919,6 +5925,12 @@ function lookTick(dt) {
   if (lookSpeed.turn && view !== 'flat') {
     arm.applyAxisAngle(UP, lookSpeed.turn * dt * 1.6);
     camera.position.copy(controls.target).add(arm);
+  }
+  if ((lookSpeed.tilt && view !== 'flat') || lookSpeed.zoom) {
+    const ball = new THREE.Spherical().setFromVector3(arm);
+    if (view !== 'flat') ball.phi = Math.max(0.05, Math.min(controls.maxPolarAngle, ball.phi - lookSpeed.tilt * dt * 1.1));
+    ball.radius = Math.max(controls.minDistance, Math.min(controls.maxDistance, ball.radius * Math.exp(-lookSpeed.zoom * dt * 1.5)));
+    camera.position.copy(controls.target).add(arm.setFromSpherical(ball));
   }
   // the same share of the screen each second however far out the view is
   const pace = arm.length() * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.3 * dt;
@@ -6253,6 +6265,14 @@ const SIM_CLICKABLE = new Set([...HANDS, 'dipswitch', 'dipswitch6', 'dipswitch8'
 /** cars drive and drones fly while simulating; an RC receiver gets a remote control on the screen */
 const drive = createDrive({ THREE, parts, wires, camera, controls, toast, edge: EDGE, layoutOf: isDeck, boxOf: p => templates[p.type].box });
 const remote = createRemote({ parts, wires, runSim: () => runSim(), slider: p => { if (selected?.kind === 'part' && selected.id === p.id) renderInspector(); } });
+/** an Xbox, PlayStation or other game controller; the pages that only show a circuit leave it alone */
+const gamepad = EMBED_ANY ? null : createGamepad({
+  canvas: el, remote, toast, t,
+  state: () => ({ sim: simMode, stage: !!stage?.on, flat: view === 'flat', sheet: onSheet() }),
+  home() { for (const k in lookSpeed) lookSpeed[k] = 0; document.getElementById('btn-view').click(); }, deselect: () => select(null),
+  zoomSheet: (x, y, by) => schematic.el.dispatchEvent(new WheelEvent('wheel', { clientX: x, clientY: y, deltaY: -by, cancelable: true })),
+});
+document.getElementById('btn-gamepad').onclick = () => gamepad?.help();
 function setSimMode(on) {
   if (on === simMode) return;
   if (on) { cancelModes(); closeDiagram(); ownTutorial?.close(); select(null); tipEl.classList.add('hidden'); hl.count = 0; }
@@ -6282,7 +6302,7 @@ document.getElementById('btn-grid').onclick = () => {
   localStorage.setItem(GRID_KEY, showGrid ? '1' : '0');
   redrawTable();
 };
-const DARK_KEY = 'circuitforge3d.dark';
+const DARK_KEY = 'circuitdynamix.dark';
 let dark = localStorage.getItem(DARK_KEY) === '1';
 function applyDark() {
   document.body.classList.toggle('dark', dark);
@@ -6305,7 +6325,7 @@ graphicsSelect.addEventListener('change', () => {
 });
 
 // Theme selector
-const THEME_KEY = 'circuitforge3d.theme';
+const THEME_KEY = 'circuitdynamix.theme';
 const themeSelect = document.getElementById('theme-select');
 const savedTheme = localStorage.getItem(THEME_KEY) || '';
 if (savedTheme) {
@@ -6478,7 +6498,7 @@ function showFound(netlist, from, picture) {
   found = { netlist, from };
   document.getElementById('diagram-found-parts').replaceChildren(...list.map(p => {
     const li = document.createElement('li'), img = document.createElement('img'), id = document.createElement('div'), val = document.createElement('div');
-    img.src = `assets/thumbs/${p.type}.png?v=28`; img.alt = '';
+    img.src = `assets/thumbs/${p.type}.png?v=29`; img.alt = '';
     id.className = 'id'; id.textContent = p.props.label;
     val.className = 'val'; val.textContent = foundValue(p);
     li.append(img, id, val);
@@ -6651,7 +6671,7 @@ dlgBuild.onclick = sendDiagram;
 
 /** a picture chosen on the home page waits in this browser until the editor is open: take it, and leave nothing behind */
 const takeHandoff = () => new Promise((ok, no) => {
-  const q = indexedDB.open('circuitforge-handoff', 1);
+  const q = indexedDB.open('circuitdynamix-handoff', 1);
   q.onupgradeneeded = () => q.result.createObjectStore('files');
   q.onerror = () => no(q.error);
   q.onsuccess = () => {
@@ -6721,23 +6741,143 @@ stage = createAnimate({
   function buildWish(text) {
     if (!canEdit()) { say(VIEW_ONLY); return; }
     if (!text.trim()) { say('Write what you want first, or choose one of the ideas.'); wishIn.focus(); return; }
-    const wish = understand(text);
+    text = surprise(text);
+    const wish = understand(text), project = projectFor(text, wish);
+    if (project) { buildProject(project); return; }
     if (!wish) { say('I found no part I can build with in that. Name what it should use, like a button, a knob, a light sensor, LEDs, a buzzer, a servo, a fan or a screen.'); return; }
     const made = compose(wish, layout);
     if (!made) { say('That is too much for one breadboard. Ask for fewer parts.'); return; }
+    const code = made.types.includes('arduino') ? ` ${t('It also wrote the code: open Code to read it.')}` : '';
+    onBench(made.state, `${t(made.tip)}${code}`, () => tidyAllWires(true));
+    const lit = made.types.filter(x => x === 'led').length;
+    if (wish.asked > lit) toast(t('There is room for {0} LEDs on the breadboard, so I used {0}.').replaceAll('{0}', lit), 'warn', 10000);
+    if (wish.left.length) toast(`${t('Left out, because I cannot build with it yet:')} ${esc(wish.left.map(x => t(x)).join(', '))}`, 'warn', 10000);
+  }
+  /** a finished project from the gallery, for what the robot cannot put together by itself */
+  function buildProject(id) {
+    const made = galleryExampleById(id);
+    onBench(structuredClone(made.state), `${t('This is the project that fits best:')} ${t(made.title)}. ${t(made.brief ?? made.description ?? '')}`);
+  }
+  function onBench(state, tip, tidy) {
     select(null);
     const beside = parts.size > 0;
-    addCircuit(made.state);
-    tidyAllWires(true);
+    addCircuit(state);
+    tidy?.();
     dlg.classList.add('hidden');
     frameAll(); if (camTween) { camera.position.copy(camTween.to.pos); controls.target.copy(camTween.to.target); camTween = null; }
     stage.open(true);
-    toast(`${t('The robot is building it. Press Done to use the circuit yourself.')}<br>${esc(t(made.tip))}`, 'good', 12000);
+    toast(`${t('The robot is building it. Press Done to use the circuit yourself.')}<br>${esc(tip)}`, 'good', 12000);
     if (beside) toast('It is beside what you already had. Undo takes it out again.', '', 7000);
-    if (wish.left.length) toast(`${t('Left out, because I cannot build with it yet:')} ${esc(wish.left.map(x => t(x)).join(', '))}`, 'warn', 10000);
   }
+
+  // ---- code for the circuit that is on the bench: what is wired to which pin decides what the code can use
+  const CODED = new Set(['arduino', 'nano', 'leonardo', 'm2560']), LEG = { tmp36: ['out'], soil: ['out'], sound: ['out'], mq2: ['ao'], pot: ['wiper'], pir: ['out'], hcsr501: ['out'], captouch: ['out'], ir: ['out'] }, ANALOG = new Set(['tmp36', 'soil', 'sound', 'mq2', 'pot', 'ldr']);
+  const SCREENS = { lcd1602: 'lcd', lcd2004: 'lcd', oled096: 'oled' }, GATES = { mosfet: 'g', npn: 'b', relay: 'in' };
+  /** the board to write for: the selected one, or the first */
+  const boardToCode = () => { const p = selected?.kind === 'part' ? parts.get(selected.id) : null; return p && CODED.has(p.type) ? p : [...parts.values()].find(p => CODED.has(p.type)); };
+  function wiredTo(board) {
+    const at = (pin, types) => app.attachedTo(board.id, pin, types), found = { leds: [], sensors: {}, buzzer: null, motor: null, servo: null, screen: null };
+    const onRail = (rail, part, leg) => at(rail, [part.type]).some(x => x.part === part && x.pin === leg);
+    const pins = [...Array.from({ length: 14 }, (_, i) => `d${i}`), ...Array.from({ length: 6 }, (_, i) => `a${i}`)];
+    for (const pin of pins) {
+      for (const { part, pin: leg } of at(pin, [...Object.keys(LEG), 'ldr', 'pushbutton', 'hcsr04', 'led', 'buzzer', 'abuzzer', 'servo', ...Object.keys(GATES), ...(pin === 'a4' ? Object.keys(SCREENS) : [])])) {
+        const k = part.type, S = found.sensors;
+        if (SCREENS[k]) { if (leg === 'sda') found.screen = SCREENS[k]; }
+        else if (k === 'led') { if (!found.leds.some(l => l.pin === pin)) { if (leg === 'anode') found.leds.push({ pin, color: part.props.color ?? 'red', low: false }); else if (onRail('5v', part, 'anode')) found.leds.push({ pin, color: part.props.color ?? 'red', low: true }); } }
+        else if (k === 'pushbutton') { if (!S.pushbutton) { const other = leg[0] === '1' ? '2a' : '1a'; S.pushbutton = { button: pin, high: onRail('5v', part, other) && !onRail('gnd', part, other) }; } }
+        else if (k === 'hcsr04') { S.hcsr04 ??= {}; if (leg === 'trig') S.hcsr04.trig = pin; if (leg === 'echo') S.hcsr04.echo = pin; }
+        else if (k === 'ldr') { if (pin[0] === 'a') S.ldr ??= { sensor: pin, flip: onRail('gnd', part, leg === 'p1' ? 'p2' : 'p1') }; }
+        else if (LEG[k]) { if (LEG[k].includes(leg) && (pin[0] === 'a') === ANALOG.has(k)) S[k === 'hcsr501' ? 'pir' : k] ??= { sensor: pin }; }
+        else if (k === 'servo') { if (leg === 'sig') found.servo ??= pin; }
+        else if (GATES[k]) { if (leg === GATES[k]) found.motor ??= pin; }
+        else if (leg === 'pos') found.buzzer ??= pin;
+      }
+    }
+    if (found.sensors.hcsr04 && !(found.sensors.hcsr04.trig && found.sensors.hcsr04.echo)) delete found.sensors.hcsr04;
+    return found;
+  }
+  function codeMine() {
+    if (!canEdit()) { say(VIEW_ONLY); return; }
+    const board = boardToCode(), found = wiredTo(board);
+    if (!found.leds.length && !found.buzzer && !found.motor && !found.servo && !found.screen) { say('I found nothing on your board that code could switch on. Wire an LED, a buzzer, a servo, a motor or a screen to its pins first.'); return; }
+    const made = codeFor(wishIn.value, found);
+    if (made.missing) { say(`${t('This is not wired to your board yet:')} ${made.missing.map(x => t(x)).join(', ')}`); return; }
+    dlg.classList.add('hidden');
+    if (simMode) setSimMode(false);
+    pushUndo();
+    board.props.sketch = made.sketch;
+    save();
+    setSimMode(true);
+    app.openCode(board.id);
+    document.getElementById('toasts').replaceChildren();          // one message is enough
+    toast(`${t('The robot wrote this code for your circuit, and it is running.')}<br>${esc(t(made.tip))}`, 'good', 10000);
+  }
+  // ---- the chat: the same skills, one sentence after another, with the AI when this computer has it
+  let last = null;                                     // the circuit the chat built: its parts and how they were, to change it or leave it alone
+  const shape = ids => JSON.stringify([...parts.values()].filter(p => ids.has(p.id)).map(p => { const at = worldPos(p); return [p.id, p.type, Math.round(at.x), Math.round(at.z), p.rot, p.props.color, p.props.ohms, p.props.sketch]; }))
+    + JSON.stringify([...wires.values()].filter(w => [w.a, w.b].some(e => ids.has(e.part ?? e.board))).map(w => [w.a, w.b]));
+  const made = [];                                     // every circuit of this chat; after an Undo an earlier one is there again
+  const still = () => { if (!drive.away) last = made.findLast(m => shape(m.ids) === m.shape) ?? null; return last; };
+  const counted = list => Object.entries(list.reduce((n, p) => { const k = p.type === 'led' ? t(`${LED_COLORS[p.props.color]?.label ?? 'Red'} LED`) : t(INFO[p.type].name); n[k] = (n[k] ?? 0) + 1; return n; }, {})).map(([k, n]) => (n > 1 ? `${n} × ${k}` : k));
+  const quiet = () => { if (simMode) setSimMode(false); cancelModes(); select(null); };
+  const powerUp = () => { setSimMode(true); document.getElementById('toasts').replaceChildren(); };
+  const bench = {
+    look() { const n = {}; for (const p of parts.values()) n[INFO[p.type].name] = (n[INFO[p.type].name] ?? 0) + 1; const list = Object.entries(n).slice(0, 14).map(([k, v]) => `${v} ${k}`); return list.length ? `${list.join(', ')}; power ${simMode ? 'on' : 'off'}` : 'nothing'; },
+    mine: () => still()?.key ?? 0, theirs: () => !still() && !!boardToCode(),
+    build(wish, instead) {
+      const built = compose(wish, layout);
+      if (!built) return { ok: false, lines: ['That is too much for one breadboard. Ask for fewer parts.'], note: 'It does not fit on one breadboard.' };
+      quiet();
+      const was = instead && still() ? last : null, steps = undoStack.length, before = JSON.stringify(serialize());
+      const kinds = list => list.map(p => `${p.type} ${p.props?.color ?? ''}`).sort().join(), code = list => list.find(p => p.props?.sketch);
+      const old = was && [...was.ids].map(id => parts.get(id));
+      if (old && kinds(old) === kinds(built.state.parts) && code(old)) { pushUndo(); code(old).props.sketch = code(built.state.parts).props.sketch; last = { ids: was.ids }; }       // the same parts: only the code is new
+      else {
+        if (old) for (const p of old.sort((a, b) => isBreadboardType(a.type) - isBreadboardType(b.type))) removePart(p);
+        const ids = addCircuit(built.state);
+        if (!ids) return { ok: false, note: 'Nothing was built.' };
+        undoStack.length = Math.min(undoStack.length, steps); undoStack.push(before);                     // one Undo takes back the whole change
+        last = { ids: new Set(ids.values()) };
+        tidyAllWires(true);
+      }
+      last.shape = shape(last.ids); last.key = made.push(last);
+      save(); powerUp();
+      return { ok: true, key: last.key, tip: built.tip, parts: counted([...last.ids].map(id => parts.get(id)).filter(p => !isBreadboardType(p.type) && p.type !== 'resistor' && !isBoard(p.type))) };
+    },
+    code(wish) {
+      const board = boardToCode(), made = board && codeOf(wish, wiredTo(board));
+      if (!made) return { ok: false, lines: ['There is no Arduino on the bench.'], note: 'There is no Arduino on the bench.' };
+      if (made.missing) return { ok: false, lines: [`${t('This is not wired to your board yet:')} ${made.missing.map(x => t(x)).join(', ')}`], note: `Not wired to the board: ${made.missing.join(', ')}` };
+      quiet(); pushUndo(); board.props.sketch = made.sketch; save(); powerUp();
+      return { ok: true, tip: made.tip };
+    },
+    project(id) {
+      const made = galleryExampleById(id);
+      if (!made) return { ok: false, note: 'That project does not exist.' };
+      quiet(); last = null; addCircuit(structuredClone(made.state)); powerUp();
+      return { ok: true, title: made.title, brief: made.brief ?? made.description ?? '' };
+    },
+    simulate(on) { if (on !== simMode) setSimMode(on); document.getElementById('toasts').replaceChildren(); return { ok: true }; },
+    undo() { if (!undoStack.length) return { ok: false, lines: ['Nothing to undo'], note: 'Nothing to undo' }; quiet(); undo(); return { ok: true }; },
+    check() {
+      if (!parts.size) return { ok: false, lines: ['There is nothing to check yet. Add some parts first.'], note: 'The bench is empty.' };
+      const bad = debug.problems().filter(f => f.level === 'bad').slice(0, 4), tell = f => `${f.kind === 'part' ? (p => (p.type === 'led' ? `${LED_COLORS[p.props.color]?.label ?? 'Red'} LED` : INFO[p.type].name))(parts.get(f.id)) : 'Wire'}: ${f.text} ${f.pins.join(', ')} ${f.tip}`.replace(/\s+/g, ' ');
+      return bad.length ? { ok: false, note: bad.map(tell).join(' | '), lines: bad.map(f => { const p = f.kind === 'part' ? parts.get(f.id) : null; return `${p ? t(INFO[p.type].name) : t('Wire')}: ${t(f.text)} ${f.pins.join(', ')} ${f.tip ? t(f.tip) : ''}`; }) } : { ok: true, note: 'No mistakes in the wiring.' };
+    },
+  };
+  const chat = EMBED_ANY ? null : createChat({
+    bench, rules: text => rules(surprise(text)), t, mayEdit: () => canEdit(),
+    told: r => (r.do === 'project' ? [`${t('This is the project that fits best:')} ${t(r.title)}. ${t(r.brief)}`] : [r.parts?.length ? `${t('I used:')} ${r.parts.join(', ')}` : '', r.tip ? t(r.tip === 'Press Simulate to start it.' ? '' : r.tip.replace(/^Press Simulate, then h/, 'H')) : ''].filter(Boolean)),
+    onOpen() { debug?.close(); ownTutorial?.close(); if (codePanel?.isOpen?.()) codePanel.close(); stage?.close?.(); }, onClose() {},
+  });
+  window.circuitdynamixChat = chat;
+  document.getElementById('robot-chat-go').onclick = () => { const text = wishIn.value; dlg.classList.add('hidden'); wishIn.value = ''; chat.open(text); };
+  document.getElementById('robot-code-go').onclick = codeMine;
+  const kinds = [...document.querySelectorAll('#robot-kind button')], showKind = () => kinds.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === stage.kind)));
+  for (const b of kinds) b.onclick = () => { stage.kind = b.dataset.kind; showKind(); };
   document.getElementById('btn-robot').onclick = () => {
-    say(); mine.hidden = !parts.size;
+    say(); mine.hidden = !parts.size; showKind();
+    document.getElementById('robot-code-go').hidden = !boardToCode();
     closeSettings();
     dlg.classList.remove('hidden');
     if (matchMedia('(pointer: fine)').matches) wishIn.focus();
@@ -6876,6 +7016,7 @@ function animate() {
   updateFlow(time);
   updateFx(dt);
   stage?.tick(dt);
+  gamepad?.tick(dt);
   lookTick(dt);
   controls.update();
   if (!stage?.robot && !stage?.light) sunOver(controls.target.x, controls.target.z);      // the robot and the places of Animate set their own light
@@ -7004,7 +7145,7 @@ function setSplit(on, frame = true) {
   if (on && frame) frameAll();
   for (const fn of viewHooks) fn(view);
 }
-const SPLIT_KEY = 'circuitforge3d.split';
+const SPLIT_KEY = 'circuitdynamix.split';
 function keepSplit() { try { localStorage.setItem(SPLIT_KEY, JSON.stringify({ dir: split.dir, sheetFirst: split.sheetFirst, at: split.at })); } catch { /* private window */ } }
 try {
   const was = JSON.parse(localStorage.getItem(SPLIT_KEY) ?? '{}');
@@ -7368,10 +7509,10 @@ window.addEventListener('pagehide', () => session.flush());
 // readings and the status pill are written by the simulator, so repaint them in the new language
 // a language switch repaints readings, but never before boot: an early runSim
 // would save an empty board over the draft that is about to be restored
-window.addEventListener('circuitforge:lang', () => { if (booted) runSim(); });
+window.addEventListener('circuitdynamix:lang', () => { if (booted) runSim(); });
 
 // handy for testing from the browser console
-window.circuitforge = { get stage() { return stage; }, get hushed() { return hushed; }, get buzzing() { return !!buzzOsc; }, tutorialState: () => guide, parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode, get peers() { return peers; }, get comments() { return comments; }, get ownTutorial() { return ownTutorial; },
+window.circuitdynamix = { get stage() { return stage; }, get hushed() { return hushed; }, get buzzing() { return !!buzzOsc; }, tutorialState: () => guide, parts, wires, runSim, loadState, serialize, buildFromNetlist, verifyBuild, select, camera, controls, SAMPLE_7SEG, TUTORIALS, frameAll, app, session, codePanel, setSimMode, get peers() { return peers; }, get comments() { return comments; }, get ownTutorial() { return ownTutorial; },
   hero: { summary: heroSummary, toggle: heroToggleSwitch, setSim: heroSetSim, resetView: frameHeroView, reset: resetHeroCircuit },
   gallery: { snapshot: snapshotGalleryState } };
 
@@ -7457,7 +7598,7 @@ function enterHeroEmbed() {
   heroSetSim(true);
   ensureHeroSwitchTag();
   frameHeroView();
-  window.parent.postMessage({ source: 'circuitforge-embed', type: 'ready', summary: heroSummary() }, location.origin);
+  window.parent.postMessage({ source: 'circuitdynamix-embed', type: 'ready', summary: heroSummary() }, location.origin);
   document.documentElement.dataset.heroReady = '1';
 }
 
@@ -8203,7 +8344,7 @@ async function boot() {
   const loader = new GLTFLoader();
   let arrived = 0;
   await Promise.all(TYPES.map(async type => {
-    const gltf = await loadPart(loader, `assets/models/${type}.glb?v=28`);
+    const gltf = await loadPart(loader, `assets/models/${type}.glb?v=29`);
     loadProgress(++arrived / TYPES.length);
     if (HOLE_FIT[type]) fitToHoles(type, gltf.scene);
     gltf.scene.updateMatrixWorld(true);
@@ -8276,7 +8417,7 @@ boot().catch(err => {
   msg.querySelector('button').onclick = () => location.reload();
 });
 { // once in every browser: what works here may not work on a real bench
-  const note = document.getElementById('real-life'), KEY = 'circuitforge.realLife';
+  const note = document.getElementById('real-life'), KEY = 'circuitdynamix.realLife';
   let seen = EMBED_ANY;
   try { seen ||= localStorage.getItem(KEY) === '1'; } catch { /* private window */ }
   note.hidden = seen;

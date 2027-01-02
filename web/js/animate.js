@@ -31,13 +31,13 @@ export function createAnimate({ parts, wires, camera, controls, canvas, render, 
   $('animate-video').hidden = !type;
 
   // ---- the picture on screen has the shape of the video, and is all that the video shows
-  const SHAPES = { '16:9': 16 / 9, '9:16': 9 / 16 }, KEEP = 'circuitforge.videoShape', shapes = [...$('animate-shape').querySelectorAll('button')];
+  const SHAPES = { '16:9': 16 / 9, '9:16': 9 / 16 }, KEEP = 'circuitdynamix.videoShape', shapes = [...$('animate-shape').querySelectorAll('button')];
   let shape = window.innerHeight > window.innerWidth ? '9:16' : '16:9', sharp = false;
   try { if (SHAPES[localStorage.getItem(KEEP)]) shape = localStorage.getItem(KEEP); } catch { /* private window */ }
   const markShape = () => shapes.forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === shape));
   markShape();
   // how many pixels a video and a saved picture have: the length of the short side
-  const SIDES = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' }, KEEP_SIDE = 'circuitforge.videoSide', pick = $('animate-size');
+  const SIDES = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' }, KEEP_SIDE = 'circuitdynamix.videoSide', pick = $('animate-size');
   let side = 1080;
   try { if (SIDES[localStorage.getItem(KEEP_SIDE)]) side = +localStorage.getItem(KEEP_SIDE); } catch { /* private window */ }
   const pixels = (s = side) => { const long = s * 16 / 9; return SHAPES[shape] > 1 ? [long, s] : [s, long]; };
@@ -45,13 +45,13 @@ export function createAnimate({ parts, wires, camera, controls, canvas, render, 
   listSizes();
   pick.onchange = () => { side = +pick.value; try { localStorage.setItem(KEEP_SIDE, side); } catch { /* private window */ } };
   // how carefully a video and a saved picture are drawn, whatever the screen is set to
-  const KEEP_LEVEL = 'circuitforge.videoGraphics', pickLevel = $('animate-graphics');
+  const KEEP_LEVEL = 'circuitdynamix.videoGraphics', pickLevel = $('animate-graphics');
   let level = 'high';
   try { const kept = localStorage.getItem(KEEP_LEVEL); if ([...pickLevel.options].some(o => o.value === kept)) level = kept; } catch { /* private window */ }
   pickLevel.value = level;
   pickLevel.onchange = () => { level = pickLevel.value; if (level === 'high') toast('High graphics can make a video stutter on slower computers. If it does, choose Medium or Low.', 'warn', 8000); try { localStorage.setItem(KEEP_LEVEL, level); } catch { /* private window */ } };
   // ---- what stands behind the circuit: a colour or a place
-  const KEEP_LOOK = 'circuitforge.videoBackground', backdrop = createBackdrop({ scene, sun, camera, pmrem }), looks = $('animate-looks'), lookButton = $('animate-back'), ownColor = $('animate-color');
+  const KEEP_LOOK = 'circuitdynamix.videoBackground', backdrop = createBackdrop({ scene, sun, camera, pmrem }), looks = $('animate-looks'), lookButton = $('animate-back'), ownColor = $('animate-color');
   const FARTHEST = controls.maxDistance, SWAY = 0.5;      // in a place the camera swings to both sides, so that the best part of it stays in the picture
   try { const kept = localStorage.getItem(KEEP_LOOK); if (isLook(kept)) backdrop.look = kept; } catch { /* private window */ }
   const swatch = (look, name) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.look = look; b.title = name; b.setAttribute('aria-label', name); return b; };
@@ -225,20 +225,20 @@ export function createAnimate({ parts, wires, camera, controls, canvas, render, 
   function lightBack() { sun.position.copy(lit.pos); sun.target.position.copy(lit.aim); sun.target.updateMatrixWorld(); for (const [k, x] of lit.cam) sun.shadow.camera[k] = x; sun.shadow.camera.updateProjectionMatrix(); }
 
   // ---- which robot builds: the one on legs or the one that flies. A click on it, or the button, changes it, also while it works
-  const KEEP_KIND = 'circuitforge.robot', kindButton = $('animate-kind'), HINT = $('animate-hint').textContent;
+  const KEEP_KIND = 'circuitdynamix.robot', kindButton = $('animate-kind'), HINT = $('animate-hint').textContent;
   let kind = 'robot', down = null;
   try { if (KINDS[localStorage.getItem(KEEP_KIND)]) kind = localStorage.getItem(KEEP_KIND); } catch { /* private window */ }
   const otherKind = () => Object.keys(KINDS).find(k => k !== kind);
   function showKind() {
     kindButton.hidden = !robot;
     kindButton.textContent = kind === 'robot' ? 'Switch to the drone' : 'Switch to the robot';
-    $('animate-hint').textContent = robot ? 'Click the robot to change it. Right-drag to turn, drag to move, scroll to zoom' : HINT;
+    $('animate-hint').textContent = robot ? kind === 'robot' ? 'Click the robot to turn it into a drone. Right-drag to turn, drag to move, scroll to zoom' : 'Click the drone to turn it into a robot. Right-drag to turn, drag to move, scroll to zoom' : HINT;
   }
   function swapKind() {
     if (!robot) return;
-    kind = otherKind(); robot.become(kind); pose(); showKind();
-    try { localStorage.setItem(KEEP_KIND, kind); } catch { /* private window */ }
+    kind = otherKind(); robot.become(kind); pose(); showKind(); keepKind();
   }
+  function keepKind() { try { localStorage.setItem(KEEP_KIND, kind); } catch { /* private window */ } }
   kindButton.onclick = swapKind;
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
   /** is the robot under the pointer? A finger needs more room than its thin arms and legs give, so its whole box counts */
@@ -353,6 +353,9 @@ export function createAnimate({ parts, wires, camera, controls, canvas, render, 
     get color() { return backdrop.place ? null : backdrop.color; },
     get light() { return backdrop.light; },
     open, close, size, overRobot,
+    /** which of them builds: 'robot' or 'drone'. Remembered for next time */
+    get kind() { return kind; },
+    set kind(k) { if (k === kind || !KINDS[k]) return; if (robot) swapKind(); else { kind = k; keepKind(); } },
     touch() { touched = true; },
     /** before the picture is drawn */
     tick(dt) {

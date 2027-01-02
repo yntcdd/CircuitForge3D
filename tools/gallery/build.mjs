@@ -105,7 +105,7 @@ function layOut(p, PINS) {
   return { state: { version: 3, parts, wires }, ids, problems };
 }
 
-const APP = 'window.circuitforge?.parts && (!document.getElementById("loading") || getComputedStyle(document.getElementById("loading")).display === "none" || document.getElementById("load-pct").textContent === "100%")';
+const APP = 'window.circuitdynamix?.parts && (!document.getElementById("loading") || getComputedStyle(document.getElementById("loading")).display === "none" || document.getElementById("load-pct").textContent === "100%")';
 const results = new Map();
 let failed = 0;
 async function worker(port, jobs) {
@@ -113,14 +113,14 @@ async function worker(port, jobs) {
   try {
     await pg.go(`${BASE}/app.html?new=1`, APP);
     await wait(1500);
-    await pg.run("localStorage.setItem('circuitforge.lang', 'en')");
+    await pg.run("localStorage.setItem('circuitdynamix.lang', 'en')");
     const types = [...new Set(PROJECTS.flatMap(p => [...(p.on ?? []), ...(p.off ?? [])].map(x => x[1])))];
-    const PINS = await pg.run(`const q = window.circuitforge; q.loadState({ version: 3, parts: ${JSON.stringify(types)}.map((type, i) => ({ id: i + 1, type, x: (i % 8) * 70, z: 300 + Math.floor(i / 8) * 70, rot: 0, props: { pinout: 2 } })), wires: [] });
+    const PINS = await pg.run(`const q = window.circuitdynamix; q.loadState({ version: 3, parts: ${JSON.stringify(types)}.map((type, i) => ({ id: i + 1, type, x: (i % 8) * 70, z: 300 + Math.floor(i / 8) * 70, rot: 0, props: { pinout: 2 } })), wires: [] });
       return Object.fromEntries([...q.parts.values()].map(p => { p.group.updateMatrixWorld(true); const g = p.group.position; return [p.type, Object.fromEntries(Object.entries(p.pins).map(([n, o]) => { const v = o.getWorldPosition(g.clone()); return [n, [+(v.x - g.x).toFixed(2), +(v.z - g.z).toFixed(2)]]; }))]; }))`);
     for (let p; (p = jobs.shift());) {
       const { state, ids, problems } = layOut(p, PINS);
       pg.errors.length = 0;
-      const got = await pg.run(`const q = window.circuitforge, st = ${JSON.stringify(state)}, names = ${JSON.stringify([...ids])};
+      const got = await pg.run(`const q = window.circuitdynamix, st = ${JSON.stringify(state)}, names = ${JSON.stringify([...ids])};
         const wait = ms => new Promise(r => setTimeout(r, ms));
         document.getElementById('toasts').replaceChildren();
         q.loadState(structuredClone(st));
@@ -154,7 +154,7 @@ async function worker(port, jobs) {
     }
     // the older examples only need pictures, taken while their sketches run
     for (let e; (e = older.shift());) {
-      const live = await pg.run(`const q = window.circuitforge; q.loadState(${JSON.stringify(e.state)});
+      const live = await pg.run(`const q = window.circuitdynamix; q.loadState(${JSON.stringify(e.state)});
         if (${e.arduino}) { document.getElementById('btn-tidy').click(); await new Promise(r => setTimeout(r, 300)); }
         const board = [...q.parts.values()].find(x => x.props.sketch);
         q.setSimMode(true);
@@ -167,7 +167,7 @@ async function worker(port, jobs) {
     }
     // pictures, through the same renderer the gallery uses
     await pg.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
-    await pg.go(`${BASE}/app.html?embed=snapshot`, 'document.documentElement.dataset.snapshotReady === "1" && window.circuitforge?.gallery');
+    await pg.go(`${BASE}/app.html?embed=snapshot`, 'document.documentElement.dataset.snapshotReady === "1" && window.circuitdynamix?.gallery');
     await wait(500);
     return pg;
   } catch (e) { pg.close(); throw e; }
@@ -193,7 +193,7 @@ const out = join(ROOT, 'web/assets/gallery');
 mkdirSync(out, { recursive: true });
 await Promise.all(pages.map(async pg => {
   for (let p; (p = shots.shift());) {
-    const d = await pg.run(`return await window.circuitforge.gallery.snapshot(${compact(results.get(p.id))})`);
+    const d = await pg.run(`return await window.circuitdynamix.gallery.snapshot(${compact(results.get(p.id))})`);
     if (!d?.startsWith('data:image/webp')) { console.log('no picture of', p.id); failed++; continue; }
     writeFileSync(join(out, `${p.id}.webp`), Buffer.from(d.split(',')[1], 'base64'));
   }

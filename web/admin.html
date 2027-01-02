@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffc928">
+  <title>Admin · Circuit Dynamix</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="landing/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=82ff691c">
+  <link rel="stylesheet" href="editor.css?v=e75f6cd2">
+  <link rel="stylesheet" href="site.css?v=9289cf39">
+  <link rel="stylesheet" href="gallery.css?v=4984c21c">
+  <link rel="stylesheet" href="admin.css?v=9032f7dc">
+  <link rel="stylesheet" href="dark.css?v=e6563ba2">
+  <script src="js/dark.js?v=322e474e"></script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/","./js/gallery_examples.js":"./js/gallery_examples.js?v=62e7c61e","./js/gallery_projects.js":"./js/gallery_projects.js?v=e33ab590","./js/more-parts.js":"./js/more-parts.js?v=e2565e7a","./js/platform/account.js":"./js/platform/account.js?v=bc53a1a0","./js/platform/admin.js":"./js/platform/admin.js?v=fe23475b","./js/platform/circuit.js":"./js/platform/circuit.js?v=75dfc713","./js/platform/cloud.js":"./js/platform/cloud.js?v=c456c962","./js/platform/collab.js":"./js/platform/collab.js?v=3e1c44e8","./js/platform/config.js":"./js/platform/config.js?v=4ca4909c","./js/platform/firebase.js":"./js/platform/firebase.js?v=12917963","./js/platform/gallery.js":"./js/platform/gallery.js?v=af7e6da9","./js/platform/local.js":"./js/platform/local.js?v=04570cfc","./js/platform/names.js":"./js/platform/names.js?v=45989561","./js/platform/panels.js":"./js/platform/panels.js?v=de3fee22","./js/platform/pictures.js":"./js/platform/pictures.js?v=2eb919aa","./js/platform/ui.js":"./js/platform/ui.js?v=e8c694a6","./js/schematic/diagram.js":"./js/schematic/diagram.js?v=914e8365","./js/schematic/geom-data.js":"./js/schematic/geom-data.js?v=f0391333","./js/schematic/geom.js":"./js/schematic/geom.js?v=eaf95a7d","./js/schematic/layout.js":"./js/schematic/layout.js?v=fd205287","./js/schematic/symbols.js":"./js/schematic/symbols.js?v=d01e99cc","./js/sim.js":"./js/sim.js?v=9e1c7540","./vendor/firebase/firebase-bundle.js":"./vendor/firebase/firebase-bundle.js?v=77ce833d"}}</script>
+</head>
+<body class="gallery-page">
+
+  <header class="sh">
+    <div class="sh-in">
+      <a class="sh-brand" href="index.html"><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></svg>Circuit Dynamix</a>
+      <nav class="sh-nav" id="sh-links" aria-label="Main"><a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="course.html">Learn</a><a href="parts.html">Parts</a><a href="docs.html">Documentation</a><a class="star-nav" href="https://github.com/yntcdd/CircuitDynamix" target="_blank" rel="noopener">Star us on GitHub</a><a class="only" href="app.html?new=1">Launch Editor</a></nav>
+      <div class="sh-acts"><a class="star" href="https://github.com/yntcdd/CircuitDynamix" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Star us on GitHub</span></a><button type="button" class="dark-switch" title="Dark mode" aria-label="Dark mode" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg></button><button id="btn-account" class="primary" title="Account">Sign in</button><a class="go" href="app.html?new=1">Launch Editor</a><button type="button" class="sh-menu" aria-expanded="false" aria-controls="sh-links" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="shut" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="gal-top"><div class="gal-in adm-head"><h1>Admin</h1><p id="adm-sub">Loading…</p><dl id="adm-stats"></dl></div></div>
+    <div id="adm-main" class="gal-in adm-main"></div>
+  </main>
+
+  <footer class="sf"><div class="sf-in">
+    <div class="foot-row"><a class="sh-brand" href="index.html"><svg viewBox="0 0 36 30" aria-hidden="true"><path d="M8 22V13a10 10 0 0 1 20 0v9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M2 20h12v9H2zM22 20h12v9H22z" fill="currentColor"/></svg>Circuit Dynamix</a><nav aria-label="Footer"><a href="app.html?new=1">Launch Editor</a><a href="gallery.html">Gallery</a><a href="course.html">Learn</a><a href="parts.html">Parts</a><a href="docs.html">Documentation</a><a href="profile.html" data-me hidden>My profile</a><a href="https://github.com/yntcdd/CircuitDynamix" rel="noopener">GitHub</a></nav></div>
+    <div class="foot-note"><p>For learning and experiments. A circuit that works here may not work in real life.</p><p>Open source · MIT · built by Michael Zhang</p></div>
+  </div></footer>
+
+  <div id="toasts"></div>
+  <script type="module" src="js/site-menu.js?v=ec93df0a"></script>
+  <script type="module" src="js/loose-wires.js?v=6551d263"></script>
+  <script type="module" src="js/admin-page.js?v=213204ca"></script>
+</body>
+</html>

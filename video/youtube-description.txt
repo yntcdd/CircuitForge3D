@@ -1,9 +1,9 @@
 10 best circuit simulators you can use in your browser, ranked from 10 to 1. I ran real circuits on every one of them.
 
-Full disclosure: I made CircuitForge 3D (number 1), so the ranking is my own opinion.
+Full disclosure: I made Circuit Dynamix (number 1, called CircuitForge 3D in the video), so the ranking is my own opinion.
 
 LINKS TO EVERY PROJECT
-#1 CircuitForge 3D (not indexed by search engines yet, so use this link): https://circuitforge-3d.web.app
+#1 Circuit Dynamix (not indexed by search engines yet, so use this link): https://circuitdynamix.com
      Source code: https://github.com/yntcdd/CircuitDynamix
 #2 Wokwi: https://wokwi.com
 #3 Tinkercad Circuits: https://www.tinkercad.com/circuits
@@ -32,7 +32,7 @@ CHAPTERS
 7:08 #3 Tinkercad Circuits
 8:03 #2 Wokwi
 9:00 Honourable mentions
-9:30 #1 CircuitForge 3D
+9:30 #1 Circuit Dynamix
 12:37 Which one should you choose?
 Prices and features were checked on December 31, 2026 and may change.
 The voice in this video is computer generated.

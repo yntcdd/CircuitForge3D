@@ -130,7 +130,7 @@ if (bench) {
     if (frameReady) return;
     const win = frame.contentWindow;
     if (!win) return;
-    const api = win.circuitforge;
+    const api = win.circuitdynamix;
     if (!api || !api.hero || !win.document.documentElement.dataset.heroReady) return;
     cf = api;
     frameReady = true;
