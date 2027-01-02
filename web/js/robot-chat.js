@@ -18,7 +18,9 @@ export function createChat({ bench, rules, told, t, mayEdit, onOpen, onClose }) 
   const log = h('div', { id: 'chat-log', role: 'log', 'aria-live': 'polite', tabIndex: 0 }), box = h('textarea', { id: 'chat-in', rows: 2, maxLength: 400, 'aria-label': 'What should the robot do?', placeholder: 'What should I build?' });
   const send = h('button', { type: 'submit', class: 'primary' }, 'Send'), ai = h('div', { id: 'chat-ai' }), close = h('button', { type: 'button', id: 'chat-close', title: 'Close', 'aria-label': 'Close', onclick: () => shut() });
   close.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
-  const form = h('form', { id: 'chat-form' }, box, send), panel = h('aside', { id: 'chat-panel', 'aria-labelledby': 'chat-title', hidden: true }, h('header', {}, h('h2', { id: 'chat-title' }, 'Robot'), close), ai, log, form);
+  const about = h('p', { id: 'chat-about' }, 'It follows written rules. Its optional AI is Qwen3.5-2B, a small open model that runs on this computer, so what you type is not sent away.'), fine = h('div', { id: 'chat-fine' }, h('p', {}, h('b', {}, 'The robot can make mistakes. Check a circuit before you build it for real.')), about);
+  const form = h('form', { id: 'chat-form' }, box, send), panel = h('aside', { id: 'chat-panel', 'aria-labelledby': 'chat-title', hidden: true }, h('header', {}, h('h2', { id: 'chat-title' }, 'Robot'), close), ai, log, form,
+    fine);
   document.body.append(panel);
   const agent = createAgent({ think: () => (isOn() ? think : null), rules, bench });
   let busy = false, state = '', run = 0;
@@ -107,6 +109,7 @@ export function createChat({ bench, rules, told, t, mayEdit, onOpen, onClose }) 
       said('robot', h('p', {}, LINES.help));
       log.append(h('div', { class: 'try' }, TRY.map(x => h('button', { type: 'button', class: 'chip', onclick: e => ask(e.currentTarget.textContent) }, x))));
     }
+    if (matchMedia('(max-width: 760px)').matches) log.prepend(about); else fine.append(about);      // on a phone it scrolls with the talk
     prepare().catch(err => { console.warn('[robot AI]', err); show('none'); });
     if (matchMedia('(pointer: fine)').matches) box.focus();
     if (text.trim()) ask(text);

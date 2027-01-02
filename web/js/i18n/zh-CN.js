@@ -4043,6 +4043,8 @@ export default {
  "You are banned: you cannot comment, chat, like, publish or save online.": "您已被封禁：不能评论、聊天、点赞、发布或在线保存。",
  "Reason:": "原因：",
  "To keep a circuit, use Save file in the editor.": "要保留电路，请在编辑器中使用“保存文件”。",
+ "The robot can make mistakes. Check a circuit before you build it for real.": "机器人可能会出错。动手搭建真实电路之前，请先检查。",
+ "It follows written rules. Its optional AI is Qwen3.5-2B, a small open model that runs on this computer, so what you type is not sent away.": "它按照写好的规则工作。可选的 AI 是 Qwen3.5-2B，这是一个在本机运行的小型开放模型，所以您输入的内容不会被发送出去。",
  "What should the robot build?": "要让机器人搭建什么？",
  "Say what you want in your own words. The robot chooses the parts, plugs them in, draws the wires and writes the Arduino code.": "用你自己的话说出想要的电路。机器人会挑选元件、插好元件、连接导线并编写 Arduino 代码。",
  "Your circuit": "你的电路",

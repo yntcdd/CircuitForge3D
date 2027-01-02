@@ -12,13 +12,14 @@ This page explains what happens inside the project: what it is built with, how t
 6. [How the 3D picture is drawn](#how-the-3d-picture-is-drawn)
 7. [How Arduino code runs](#how-arduino-code-runs)
 8. [Modes and views](#modes-and-views)
-9. [Saving, accounts and working together](#saving-accounts-and-working-together)
-10. [Diagrams and the robot](#diagrams-and-the-robot)
-11. [How it gets online](#how-it-gets-online)
-12. [What it leaves out](#what-it-leaves-out)
-13. [Where to find things in the code](#where-to-find-things-in-the-code)
-14. [Words used here](#words-used-here)
-15. [Changes](#changes)
+9. [Game controllers](#game-controllers)
+10. [Saving, accounts and working together](#saving-accounts-and-working-together)
+11. [Diagrams and the robot](#diagrams-and-the-robot)
+12. [How it gets online](#how-it-gets-online)
+13. [What it leaves out](#what-it-leaves-out)
+14. [Where to find things in the code](#where-to-find-things-in-the-code)
+15. [Words used here](#words-used-here)
+16. [Changes](#changes)
 
 ## The short version
 
@@ -286,6 +287,36 @@ The schematic is made from the same parts and wires. [`layout.js`](../web/js/sch
 | **Dark mode** | Changes the colors and dims the room. Kept in this browser. | `applyDark()`, `dark.js` |
 | **Debug** | Looks for loose wires and parts that cannot work, and says why. | `debug.js` |
 
+## Game controllers
+
+An Xbox or PlayStation controller works by USB or Bluetooth. Windows connects it, and the browser hands it to the page through its built-in Gamepad API. There is nothing to install, and nothing to add to the Arduino code.
+
+[`gamepad.js`](../web/js/gamepad.js) reads the sticks and buttons once per frame. The browser only shows a controller to the page after you press a button on it. What the sticks do then depends on the circuit:
+
+- **Building:** the left stick moves a yellow pointer that sends the same events as a mouse, so it can click and drag everything. The right stick turns the camera.
+- **Simulating with an RC receiver that is wired up:** the sticks become the remote control of the car or drone.
+
+### From the stick to the wheels
+
+| Step | What happens | Where |
+|---|---|---|
+| 1 | The browser gives each stick as a number from -1 to 1. Very small movements are ignored. | `readPad()` in `gamepad.js` |
+| 2 | The number becomes a channel from 0 to 100 %, with 50 % as the middle. | `steer()` in `drive.js` |
+| 3 | The RC receiver part puts that on its channel pin as 0 to 5 V, so the middle is 2.5 V. | `rcreceiver` in `more-parts.js` |
+| 4 | A wire carries the voltage to an analog pin of the Arduino. | the circuit solver |
+| 5 | The sketch reads it with `analogRead()`, from 0 to 1023 with about 512 as the middle, and sets the motors. | your Arduino code |
+
+So the sketch never knows there is a controller. It only sees a voltage, and the on-screen sticks and the keyboard work the same way. Without an RC receiver wired to the Arduino, or without a sketch that reads it, the controller cannot drive anything.
+
+| Channel | Car | Drone |
+|---|---|---|
+| `CH1` | Left stick, sideways: steer | Right stick, sideways |
+| `CH2` | Right and left trigger: forwards and backwards | Right stick, forwards and back |
+| `CH3` | Not used | Left stick, up and down |
+| `CH4` | Not used | Left stick, sideways: turn |
+
+This is a simplification. A real receiver usually sends pulses of 1 to 2 milliseconds, which a sketch reads with `pulseIn()`, and a real controller would not reach the Arduino through the browser.
+
 ## Saving, accounts and working together
 
 - **Undo:** before each change, the app stores the whole circuit as text. Undo loads the last one. It keeps 80 steps.
@@ -317,6 +348,8 @@ The person sees a message with the reason (`web/js/platform/standing.js`). They 
 **A picture of a diagram** is sent to `server.py`. Python code finds the lines, symbols and words, and returns a *netlist*: a list of parts and which pins are joined. [`autobuild.js`](../web/js/autobuild.js) then places the parts on breadboards and adds the wires. By default this uses image processing, not AI.
 
 **The robot** follows written rules. [`robot-words.js`](../web/js/robot-words.js) mends spelling and turns everyday ideas, such as "christmas lights", into parts, colors and a light pattern. [`robot-builder.js`](../web/js/robot-builder.js) looks for words it knows, such as "button", "red LED" or "hotter than 25", chooses the parts, and uses the same `autobuild.js` to lay them out. [`robot-code.js`](../web/js/robot-code.js) writes the Arduino code. For something too big to put together, it picks the closest gallery project.
+
+The fine print under the message box says that the robot can make mistakes, which AI it uses, and that what you type stays on the computer. On a phone only the warning stays under the box; the rest scrolls with the chat. If the model ever changes, change that text too (`about` in `robot-chat.js`, and both files in `web/js/i18n`).
 
 **The chat with the robot** adds an optional small AI, Qwen3.5-2B, which runs in the browser on the graphics chip. It never draws a wire or writes code. It only fills in a short form, and the same written rules build from that form:
 
@@ -392,6 +425,9 @@ Newest first. Every change to the project gets a line here, and the section abov
 
 ### 2 January 2027
 
+- **Robot chat:** fine print under the message box: the robot can make mistakes, and its optional AI is Qwen3.5-2B, running on your own computer.
+- **Arduino code button:** pointing at it while a sketch runs no longer covers the icon with a green blob. The small green dot means the code is running (`web/editor.css`).
+- **This document** now explains how game controllers work.
 - **Menu button:** the page links, the GitHub link and the language are behind one button with three lines, on every page and at every window size.
 - **Mute, time out and ban** on the admin page, with new database rules and a message for the person.
 - **Header:** the Launch Editor button is no longer cut off in narrow windows.

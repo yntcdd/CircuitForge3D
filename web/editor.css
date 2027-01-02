@@ -242,7 +242,7 @@ body:has(:is(#guide, #walk):not(.hidden)) #empty { display: none !important; }
 .serial-form button { height: 34px; padding: 0 14px; border: 1px solid #565d61; border-radius: 4px; background: transparent; color: #fff; font: 500 13px/1 var(--body); cursor: pointer; }
 .serial-form button:hover { background: #2a2f32; }
 #btn-code { position: relative; }
-#btn-code.live::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #35c274; }
+#btn-code.live::before { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #35c274; }
 .serial-out:empty::before, .code-editor::placeholder { color: #98a0a4; }
 .code-foot { padding: 10px 16px 12px; background: #17191b; border-color: #2f3437; color: #b3babd; font-size: 13px; }
 .code-foot kbd { background: #2f3437; border-color: #565d61; color: #fff; font: 500 12px/1.3 var(--body); }
@@ -916,7 +916,8 @@ html.pad .pad-over { outline: 3px solid #1e88e5; outline-offset: 1px; }
 #chat-log .try { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; } #chat-log .try .chip { min-height: 36px; padding: 6px 12px; font-size: 14px; text-align: left; white-space: normal; }
 #chat-log .dots { display: flex; gap: 5px; padding: 6px 0; } #chat-log .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: chat-dot 1s infinite alternate; } #chat-log .dots i:nth-child(2) { animation-delay: .25s; } #chat-log .dots i:nth-child(3) { animation-delay: .5s; }
 @keyframes chat-dot { from { opacity: .25; } } @media (prefers-reduced-motion: reduce) { #chat-log .dots i { animation: none; } }
-#chat-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 16px max(14px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); }
+#chat-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 16px 8px; border-top: 1px solid var(--border); }
+#chat-fine { padding: 0 16px max(12px, env(safe-area-inset-bottom, 0px)); } #chat-fine p, #chat-about { margin: 0; flex: none; font-size: 12px; line-height: 1.4; color: var(--muted); } #chat-fine b { font-weight: 600; }
 #chat-in { flex: 1; min-width: 0; padding: 8px 10px; resize: none; font: 400 16px/1.35 var(--body); color: inherit; background: transparent; border: 1px solid #8b9295; border-radius: 5px; }
 #chat-form button { min-height: 44px; }
 body.chat-open { --r: 340px; }

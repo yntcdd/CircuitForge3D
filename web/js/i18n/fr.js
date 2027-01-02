@@ -4038,6 +4038,8 @@ export default {
  "You are banned: you cannot comment, chat, like, publish or save online.": "Vous êtes banni : vous ne pouvez pas commenter, discuter, aimer, publier ni enregistrer en ligne.",
  "Reason:": "Raison :",
  "To keep a circuit, use Save file in the editor.": "Pour garder un circuit, utilisez Enregistrer le fichier dans l'éditeur.",
+ "The robot can make mistakes. Check a circuit before you build it for real.": "Le robot peut se tromper. Vérifiez un circuit avant de le construire pour de vrai.",
+ "It follows written rules. Its optional AI is Qwen3.5-2B, a small open model that runs on this computer, so what you type is not sent away.": "Il suit des règles écrites. Son IA facultative est Qwen3.5-2B, un petit modèle ouvert qui fonctionne sur cet ordinateur : ce que vous tapez n'est pas envoyé ailleurs.",
  "What should the robot build?": "Que doit construire le robot ?",
  "Say what you want in your own words. The robot chooses the parts, plugs them in, draws the wires and writes the Arduino code.": "Dites ce que vous voulez avec vos propres mots. Le robot choisit les composants, les branche, trace les fils et écrit le code Arduino.",
  "Your circuit": "Votre circuit",
