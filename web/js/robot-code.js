@@ -14,7 +14,8 @@ const millis = (n, unit) => Math.round(Math.min(600000, Math.max(20, number(n) *
 const COLOR = /\b(red|green|blue|yellow|white|orange|purple|violet|pink|cyan)\b/g;
 
 export function readHow(text) {
-  const raw = ` ${String(text).normalize('NFC')} `, how = {};
+  // the first quote mark after a number means inches: 1.3" screen
+  const raw = ` ${String(text).normalize('NFC').replace(/^([^"“«]*\d)["”]/, '$1 inch')} `, how = {};
   // what a screen should say comes first, so that its words are not taken for orders
   const quote = raw.match(/["“«]\s*([^"”»]{1,64}?)\s*["”»]|(?<![\p{L}\d])'([^']{1,64})'(?![\p{L}])/u)
     ?? raw.match(/\b(?:says?|saying|(?:shows?|displays?|prints?|writes?) the (?:words?|text|message)|qui dit|écrit)\s+(.{1,64}?)(?=\s+(?:when|if|while|on (?:the |a |an )?(?:lcd|oled|screen|display)|quand)\b|[.!?]?\s*$)/i);
@@ -124,8 +125,11 @@ export function sketchFor(wish, io, S) {
     top.push(`const int TRIG = ${num(io.trig)};`, `const int ECHO = ${num(io.echo)};`); setup.push('pinMode(TRIG, OUTPUT);', 'pinMode(ECHO, INPUT);');
     read.push('digitalWrite(TRIG, HIGH);', 'delayMicroseconds(10);', 'digitalWrite(TRIG, LOW);', 'int value = pulseIn(ECHO, HIGH) / 58;       // centimetres');
   } else if (input) {
-    top.push(`const int SENSOR = ${num(io.sensor)};`);
-    if (!level) setup.push('pinMode(SENSOR, INPUT);');
+    if (io.sensor) top.push(`const int SENSOR = ${num(io.sensor)};`);
+    if (S.code) { inc.push(...S.code.inc.map(x => `#include <${x}>`)); top.push(...S.code.top); setup.push(...S.code.start); read.push(...S.code.take); }
+    else if (S.take) read.push(S.take);
+    else if (S.raw) read.push(`int value = constrain(map(analogRead(SENSOR), ${S.raw[0]}, ${S.raw[1]}, 0, 100), 0, 100);       // 0 to 100 %`);
+    else if (!level) setup.push('pinMode(SENSOR, INPUT);');
     else if (input === 'tmp36') read.push('int value = (analogRead(SENSOR) * 5.0 / 1023 - 0.5) * 100;   // degrees Celsius');
     else { const scale = `constrain(map(analogRead(SENSOR), ${{ pot: '0, 1023', mq2: '20, 920', ldr: '0, 614' }[input] ?? '0, 675'}, 0, 100), 0, 100)`; read.push(`int value = ${io.flip ? `100 - ${scale}` : scale};`); }
   }
@@ -156,9 +160,9 @@ export function sketchFor(wish, io, S) {
   if (screen) {
     const lcd = screen === 'lcd', d = lcd ? 'lcd' : 'display', wide = lcd ? 16 : 10;
     inc.push('#include <Wire.h>', ...(lcd ? ['#include <LiquidCrystal_I2C.h>'] : ['#include <Adafruit_GFX.h>', '#include <Adafruit_SSD1306.h>']));
-    top.unshift(lcd ? 'LiquidCrystal_I2C lcd(0x27, 16, 2);' : 'Adafruit_SSD1306 display(128, 64, &Wire, -1);');
+    top.unshift(lcd ? 'LiquidCrystal_I2C lcd(0x27, 16, 2);' : `Adafruit_SSD1306 display(128, ${io.low ? 32 : 64}, &Wire, -1);`);
     setup.push(...(lcd ? ['lcd.init();', 'lcd.backlight();'] : ['display.begin(SSD1306_SWITCHCAPVCC, 0x3C);', 'display.setTextSize(2);', 'display.setTextColor(SSD1306_WHITE);']));
-    const clear = lcd ? ['lcd.clear();'] : ['display.clearDisplay();', 'display.setCursor(0, 0);'], show = lcd ? [] : ['display.display();'], line2 = lcd ? 'lcd.setCursor(0, 1);' : 'display.setCursor(0, 24);', put = x => `${d}.print(${x});`;
+    const clear = lcd ? ['lcd.clear();'] : ['display.clearDisplay();', 'display.setCursor(0, 0);'], show = lcd ? [] : ['display.display();'], line2 = lcd ? 'lcd.setCursor(0, 1);' : `display.setCursor(0, ${io.low ? 16 : 24});`, put = x => `${d}.print(${x});`;
     /** words on one or two lines, broken between words */
     const words = t => { if (t.length <= wide) return [put(`"${t}"`)]; const cut = t.lastIndexOf(' ', wide), at = cut > 0 ? cut : wide; return [put(`"${t.slice(0, at)}"`), line2, put(`"${t.slice(at).trim().slice(0, wide)}"`)]; };
     if (wish.pick && S) {

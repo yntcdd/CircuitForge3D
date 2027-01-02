@@ -3,13 +3,15 @@
 //
 //   somebody types  ->  think(): { do, plan, reply }  ->  the bench does it  ->  what came of it goes back to the AI when it has to explain
 
+import { SENSE, partsIn } from './robot-parts.js';
+
 const SENSORS = { button: 'pushbutton', knob: 'pot', light: 'ldr', distance: 'hcsr04', temperature: 'tmp36', motion: 'pir', sound: 'sound', touch: 'captouch', soil: 'soil', gas: 'mq2', infrared: 'ir' };
 const OUTPUTS = { led: 'led', buzzer: 'buzzer', servo: 'servo', fan: 'fan', motor: 'motor', screen: 'lcd1602', oled: 'oled096' };
 const COLORS = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'violet', 'pink', 'white', 'warmwhite'];
 const LIGHTS = ['steady', 'blink', 'twinkle', 'flicker', 'fade', 'alternate', 'chase', 'fill', 'strobe', 'lightning', 'heartbeat', 'morse', 'traffic_light'];
 const SOUNDS = ['beep', 'siren', 'twinkle', 'jingle', 'birthday', 'joy', 'lullaby', 'mary', 'jacques', 'dingdong', 'follow_sensor'];
 const SCREENS = ['reading', 'text', 'clock', 'countdown', 'counter', 'dice', 'coin', 'magic8ball'];
-export const PROJECTS = ['quadcopter', 'radio-car', 'robot-car', 'keypad-lock', 'card-door', 'bluetooth-mood-light', 'joystick-oled', 'stepper-turntable', 'touch-lamp', 'arduino-rgb-mixer', 'led-matrix-pulse', 'four-digit-runner', 'arduino-digit-counter', 'timer-555-flasher', 'four-bit-adder', 'mini-voltmeter', 'mini-ammeter', 'plant-waterer', 'reaction-timer'];
+export const PROJECTS = ['quadcopter', 'radio-car', 'robot-car', 'keypad-lock', 'card-door', 'bluetooth-mood-light', 'joystick-oled', 'stepper-turntable', 'touch-lamp', 'arduino-rgb-mixer', 'led-matrix-pulse', 'four-digit-runner', 'arduino-digit-counter', 'timer-555-flasher', 'four-bit-adder', 'gate-not', 'gate-and', 'gate-or', 'gate-nand', 'gate-nor', 'gate-xor', 'half-adder', 'full-adder', 'adder-8-bit', 'add-subtract-8-bit', 'alu-4-bit', 'cpu-4-bit', 'cpu-8-bit', 'calculator', 'mini-voltmeter', 'mini-ammeter', 'plant-waterer', 'reaction-timer'];
 const one = list => ({ type: 'string', enum: list }), int = { type: 'integer' }, yes = { type: 'boolean' }, some = list => ({ type: 'array', items: one(list), minItems: 1, maxItems: 4 });
 const form = (properties, required = Object.keys(properties)) => ({ type: 'object', properties, required, additionalProperties: false });
 // only what matters is written down: a small model does best with a short answer
@@ -90,6 +92,7 @@ function grounded(p, w, said, change) {
   if (w.told && lit) { const both = (p.colors ?? []).filter(c => q.colors?.includes(c)); p.colors = both.length ? both : q.colors; }
   if (w.asked && lit) p.leds = Math.min(8, w.asked);
   if (w.pattern && lit && !p.lights) p.lights = w.pattern;
+  if (w.real && Object.keys(w.real).length) { p.real = w.real; if (!change) p.parts = [...new Set([...(p.parts ?? []), ...q.parts])]; }       // a part named from the catalogue
   if (w.song && !p.sound && (change ? w.outputs.includes('buzzer') : p.parts?.includes('buzzer'))) p.sound = w.song;
   return p;
 }
@@ -102,6 +105,8 @@ export function changed(was, c) {
   for (const k of Object.keys(FIELDS)) if (k !== 'parts' && c[k] != null) p[k] = c[k];
   if (c.sensor && (c.sensor !== was.sensor || c.anew)) { for (const k of ['above', 'below']) if (c[k] == null) delete p[k]; }
   if (c.above != null) delete p.below; else if (c.below != null) delete p.above;
+  if (c.sensor && (c.sensor !== was.sensor || c.anew)) p.real = { ...was.real, pushbutton: undefined, pot: undefined, hcsr04: undefined };
+  if (c.real) p.real = { ...p.real, ...c.real };
   for (const o of c.add ?? []) had.add(o);
   if (c.lights || (c.leds > 0 && !has('led'))) had.add('led');
   if (c.sound) had.add('buzzer');
@@ -126,9 +131,9 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0
 const words = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/["\\]/g, '').trim().slice(0, 32);
 export function wishOf(raw) {
   const p = plan(raw && typeof raw === 'object' ? raw : {}), list = v => (Array.isArray(v) ? v : []), how = {}, traffic = p.lights === 'traffic_light', text = words(p.text);
-  let input = SENSORS[p.sensor] ?? null;
+  let input = SENSORS[p.sensor] ?? (Object.hasOwn(SENSE, p.sensor ?? '') ? p.sensor : null);
   const outputs = [...new Set(list(p.parts).map(k => OUTPUTS[k]).filter(Boolean))], need = o => { if (!outputs.includes(o)) outputs.push(o); };
-  const song = SOUNDS.slice(2, 10).includes(p.sound) ? p.sound : undefined, level = ['pot', 'ldr', 'hcsr04', 'tmp36', 'sound', 'soil', 'mq2'].includes(input);
+  const song = SOUNDS.slice(2, 10).includes(p.sound) ? p.sound : undefined, level = ['pot', 'ldr', 'hcsr04', 'tmp36', 'sound', 'soil', 'mq2'].includes(input) || !!SENSE[input]?.max;
   const shows = SCREENS.includes(p.screen) && p.screen !== 'reading' && !(p.screen === 'text' && !text) ? p.screen : null;
   if (LIGHTS.includes(p.lights) || p.leds > 0) need('led');
   if (SOUNDS.includes(p.sound)) need('buzzer');
@@ -150,7 +155,7 @@ export function wishOf(raw) {
   if (['dice', 'coin', 'magic8ball'].includes(shows)) how.dice = true;
   const morse = p.lights === 'morse', pattern = ['none', 'steady', 'blink', 'traffic_light'].includes(p.lights) ? undefined : LIGHTS.includes(p.lights) ? p.lights : undefined;
   return {
-    input, outputs, leds, asked: 0, traffic, how, left: [], named: outputs.length, said: '', pattern, song, siren: p.sound === 'siren' || undefined, pitch: p.sound === 'follow_sensor' || undefined,
+    input, outputs, leds, asked: 0, traffic, how, left: [], real: Object.fromEntries(Object.entries(p.real ?? {}).filter(([, v]) => v)), named: outputs.length, said: '', pattern, song, siren: p.sound === 'siren' || undefined, pitch: p.sound === 'follow_sensor' || undefined,
     plain: p.battery === true && (!input || input === 'pushbutton') && outputs.every(o => o === 'led' || o === 'buzzer'),
     pick: { coin: ['Coin', 'Heads', 'Tails'], magic8ball: ['Answer', 'Yes', 'No', 'Maybe', 'Ask again'] }[shows], morse: morse ? text || 'SOS' : undefined,
     colors: traffic ? ['red', 'yellow', 'green'] : colors.length ? colors : leds > 1 ? ['red', 'yellow', 'green', 'blue'] : ['red'], fade: p.lights === 'fade', chase: false, toggle: p.toggle === true && !!input && !level,
@@ -161,7 +166,7 @@ export function wishOf(raw) {
 export function planOf(w) {
   const back = (map, v) => Object.keys(map).find(k => map[k] === v), h = w.how, limit = /value ([<>]) (\d+)/.exec(h.limit ?? '');
   const p = {
-    sensor: back(SENSORS, w.input), parts: w.outputs.map(o => back(OUTPUTS, o)), leds: w.leds, colors: w.leds ? [...new Set(w.colors)].filter(c => COLORS.includes(c)) : [],
+    sensor: back(SENSORS, w.input) ?? w.input ?? undefined, real: w.real && Object.values(w.real).some(Boolean) ? w.real : undefined, parts: w.outputs.map(o => back(OUTPUTS, o)), leds: w.leds, colors: w.leds ? [...new Set(w.colors)].filter(c => COLORS.includes(c)) : [],
     lights: w.traffic ? 'traffic_light' : w.pattern ?? (h.blink ? 'blink' : h.steady ? 'steady' : undefined), sound: w.siren && w.outputs.includes('buzzer') ? 'siren' : h.tune ? w.song ?? 'twinkle' : w.pitch ? 'follow_sensor' : undefined,
     screen: w.pick ? (w.pick[0] === 'Coin' ? 'coin' : w.pick[0] === 'Answer' ? 'magic8ball' : 'dice') : h.dice ? 'dice' : h.text && !w.morse ? 'text' : h.clock ? 'clock' : h.down ? 'countdown' : h.count ? 'counter' : undefined,
     text: h.text, cycle_ms: h.period, stay_ms: h.down ? h.from : h.hold, times: h.times, toggle: w.toggle || undefined, opposite: h.invert || undefined, battery: w.plain || undefined,
@@ -196,6 +201,7 @@ function clause(said, w) {
       if (q.sensor) { c.sensor = q.sensor; c.anew = true; }
       const named = w.outputs.filter(o => o !== 'led' || /\b(leds?|lights?|lamps?|lumières?)\b|灯/i.test(said)).map(o => Object.keys(OUTPUTS).find(k => OUTPUTS[k] === o));
       if (named.length && /\b(add|also|too|and|with|plus|another|ajoute|aussi|avec)\b|加|也/i.test(said)) c.add = named;
+      if (q.real) c.real = q.real;
       if (w.told) c.colors = q.colors;
       if (w.asked) c.leds = Math.min(8, w.asked);
       if (w.pattern) c.lights = w.pattern;
@@ -206,6 +212,9 @@ function clause(said, w) {
   return Object.keys(c).length ? c : null;
 }
 const LESS = /\b(no|not|without|remove|delete|take|only|just|instead|lose|stop|don'?t|off|less|fewer|replace|swap|sans|enlève|seulement|plus de)\b|去掉|不要|只|换/i, LOUDER = /\b(make it |be )?(a (bit|little) |much |even )?louder\b(?= please|,| and |\W*$)/i;
+/** a question about one part: the facts of the parts list answer it, better than a small AI can */
+const ABOUT = /^\s*(what('?s| is| are| does| do)\b|explain\b|tell me (more )?about\b|describe\b|how (do|does|can|should|to|would)\b.*\b(use|wire|connect|work|works|hook|attach|plug|need)\b|(do|can) you (know|have|use)\b|have you (got )?|what.{0,20}\b(for|do)\W*$|(c'est|qu'est[- ]ce) |à quoi sert|comment (utiliser|brancher|connecter|marche|fonctionne)|connais-tu)|什么是|是什么|怎么(用|接|连)|有什么用|做什么/i;
+const PARTS = /\b(what|which|how many|list|all)\b.{0,20}\b(parts|components)\b|quel(le)?s (pièces|composants)|(哪些|多少).{0,4}(零件|元件)/i;
 /** a question about the world, not a request */
 const WONDER = /^\s*(why|who|how (many|much|do|does|did|is|are|can|big|strong|far|long|fast)|what (is|are|does|do|happens)|is|are|does|do|did|can (a|an|the|my|it)|could (a|an|the|it)|pourquoi|combien|est-ce que)\b|为什么|多少/i, MAKE_IT = /\b(make|build|create|want|need|show|tell|wire|construi|fai[st]|veux)\b|做|搭|想要/i;
 /** how somebody starts to speak of something new */
@@ -227,19 +236,24 @@ export function createAgent({ think, rules, bench }) {
     const over = afresh && /my mind|start over|forget (it|that)|instead|重新/i.test(said);               // then its last circuit makes room for the new one
     const order = ORDERS.find(([, say]) => say.test(said))?.[0];
     if (order === 'help') return { do: order, ok: true };
+    const about = (ABOUT.test(said) || /^.{1,40}[?？]\s*$/.test(said)) && !/\b(when|if|why|burn|too|my|blink|faster)\b/i.test(said) ? partsIn(said) : [];
+    if (about.length) return { do: 'about', ok: true, types: [...new Set(about.map(x => x.type))].filter((x, _, all) => all.length < 2 || !/^(wire|cable|breadboard|arduino)$/.test(x)).slice(0, 2) };
+    if (PARTS.test(said) && !/\b(build|make|with|circuit)\b/i.test(said)) return { do: 'parts', ok: true };
     if (order === 'undo') { onBench = null; return { do: order, ...bench.undo() }; }
     if (order === 'simulate' || order === 'stop') return { do: order, ...bench.simulate(order === 'simulate') };
     if (order === 'check' && !ai) return { do: order, ...bench.check() };
     if (!ai && mine && !afresh && (TWEAKS.test(said) || known.wish?.named === 0)) { const c = byRules(plain, rules); if (c) { const p = changed(onBench, c), wish = wishOf(p); if (wish) return same(p) ? { do: 'same', ok: true } : put(wish, p, true); } }
     // what the rules know by heart needs no thinking
     if (known.project && !question && !tweak) return load(known.project);
-    if (known.wish && !question && (!ai || (known.sure && (!mine || afresh)))) { const p = planOf(known.wish), r = put(known.wish, p, over, over); keep(said, { do: 'build', ...p }); return r; }
+    if (known.wish && !question && (!ai || known.wish.demo || (known.sure && (!mine || afresh)))) { const p = known.wish.demo ? null : planOf(known.wish), r = put(known.wish, p, over, over); keep(said, { do: 'build', ...p }); return r; }
     if (!ai) return { do: question ? 'ask' : 'lost', ok: false };
 
     const now = `On the bench: ${bench.look()}.${mine && !afresh ? ` You built it: ${JSON.stringify(onBench)}` : ''}`, user = q => ({ role: 'user', content: q }), robot = a => ({ role: 'assistant', content: JSON.stringify(a) });
     const messages = [{ role: 'system', content: SYSTEM }, ...[...SHOTS, ...(mine ? CHANGES : [])].flatMap(([q, a]) => [user(q), robot(a)]), ...past, user(`(${now})\n${said}`)];
     const a = await ai(messages, ANSWER);
     if (!a) return null;
+    // a small model thinks it lacks a part that the parts list has
+    if (a.do === 'talk' && known.wish?.parts && !question) { const p = planOf(known.wish), r = put(known.wish, p, false); keep(said, { do: 'build', ...p }); return r; }
     // what makes no sense now becomes what does: a small model mixes these up
     if (a.do === 'change' && (!mine || afresh)) { a.do = 'build'; a.parts ??= a.add; } else if (a.do === 'build' && tweak) { a.do = 'change'; a.add ??= a.parts; }
     if (a.do === 'code' && !bench.theirs()) a.do = mine && !afresh ? 'change' : 'build';

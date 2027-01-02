@@ -10,7 +10,56 @@
 // brief   a shorter text for the card on the home page (the first three show there)
 // check   what must be true after it has run for a while; P is each part's reading by name
 
+import { LOGIC_PROJECTS } from './logic.mjs';      // adders, subtractors, ALUs, processors and a calculator, on as many breadboards as they need
+
 const LEFT = [-31, 0, 3];              // an Uno left of a half-size board, digital pins facing it
+
+// ---- logic gates from single transistors. Inputs A and B are slide switches: right is HIGH, left is LOW.
+// A transistor stands at column c (E, B, C); its base resistor bridges the middle gap, so the input arrives in the upper half.
+const input = (name, c, high = true) => [name, 'switch', 'c', c, 0, { slide: high ? 'right' : 'left' }];
+const stage = (n, c) => [['rb' + n, 'resistor', 'e', c + 1, 1, { ohms: 10000 }], ['q' + n, 'npn', 'b', c, 0]];
+const lamp = (n, c, color) => [['r' + n, 'resistor', 'e', c, 1, { ohms: 330 }], [n, 'led', 'c', c + 3, 2, { color }]];
+const levels = (...names) => names.flatMap(n => [`${n}.right +`, `${n}.left -`]);
+/** the light hangs between + and the transistors: it is on when they conduct */
+const above = n => [`r${n}.p2 +`, `r${n}.p1 ${n}.anode`];
+/** the light stands beside the transistors: they take its current away when they conduct */
+const beside = n => [`r${n}.p2 +`, `r${n}.p1 ${n}.anode`, `${n}.cathode -`];
+const gate = (id, title, about, on, wires, check, base = 'halfboard') => ({
+  id, title, category: 'Digital Logic', about, base, off: [['psu', 'supply', base === 'halfboard' ? -30 : -44, 0, 0, { volts: 5 }]], on, feed: ['psu.pos', 'psu.neg'], wires, check,
+});
+const GATES = [
+  gate('gate-not', 'NOT gate from one transistor',
+    'The simplest gate: the output is the opposite of the input. While the switch is at the left, the transistor is off and the LED is on. Move the switch to the right: the transistor conducts, takes the current away from the LED, and the light goes out. No logic chip is needed.',
+    [input('a', 18, false), ...stage(1, 26), ...lamp('led', 34, 'green')],
+    [...levels('a'), 'a.common rb1.p2', 'q1.e -', 'q1.c rled.p1', ...beside('led')], P => P.led.on && !P.q1.on),
+  gate('gate-and', 'AND gate from two transistors',
+    'Two transistors in a row, like two gates on one path: current only gets through when both are open. The LED is on only when switch A and switch B are both at the right. Click a switch to change it.',
+    [input('a', 17), input('b', 22), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'green')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e q2.c', 'q2.e -', ...above('led'), 'led.cathode q1.c'], P => P.led.on && P.q1.on && P.q2.on),
+  gate('gate-or', 'OR gate from two transistors',
+    'Two transistors side by side give the current two ways to the ground. One is enough, so the LED is on when switch A, switch B or both are at the right. Click a switch to change it.',
+    [input('a', 17), input('b', 22, false), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'green')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', ...above('led'), 'led.cathode q2.c'], P => P.led.on && P.q1.on && !P.q2.on),
+  gate('gate-nand', 'NAND gate from two transistors',
+    'An AND gate turned around. The LED is on until both switches are at the right: then the two transistors in a row conduct and take its current away. Every other gate, and a whole computer, can be made from NAND gates alone.',
+    [input('a', 17), input('b', 22, false), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'yellow')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e q2.c', 'q2.e -', 'q1.c rled.p1', ...beside('led')], P => P.led.on && !P.q2.on),
+  gate('gate-nor', 'NOR gate from two transistors',
+    'An OR gate turned around. The LED is on only while both switches are at the left. As soon as one transistor conducts, it takes the current away from the LED. The computer that flew Apollo to the Moon was built from NOR gates.',
+    [input('a', 17, false), input('b', 22, false), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'yellow')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', 'q2.c rled.p1', ...beside('led')], P => P.led.on && !P.q1.on && !P.q2.on),
+  gate('gate-xor', 'XOR gate from five transistors',
+    'The LED is on when the two switches are different. Two transistors side by side check that at least one input is HIGH. Two in a row notice when both are, and then switch the fifth transistor off, which breaks the path to the LED.',
+    [input('a', 3), input('b', 9, false), ...stage(1, 16), ...stage(2, 21), ...stage(3, 27), ...stage(4, 33), ...stage(5, 38), ['pull', 'resistor', 'e', 43, 1, { ohms: 1000 }], ...lamp('led', 49, 'blue')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'rb1.p2 rb4.p2', 'rb2.p2 rb5.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', 'q2.c q3.e', 'q4.e q5.c', 'q5.e -', 'pull.p2 +', 'pull.p1 q4.c', 'q4.c rb3.p2', ...above('led'), 'led.cathode q3.c'],
+    P => P.led.on && P.q3.on && !P.q2.on, 'breadboard'),
+  gate('half-adder', 'Adding machine from seven transistors',
+    'This circuit adds two numbers of one bit, as the processor in every computer does. The blue LED is the sum (an XOR gate) and the red LED is the carry (an AND gate). With both switches at the right only the red one is on: 1 + 1 = 10 in binary.',
+    [input('a', 2), input('b', 7), ...stage(1, 12), ...stage(2, 16), ...stage(3, 20), ...stage(4, 24), ...stage(5, 28), ['pull', 'resistor', 'e', 32, 1, { ohms: 1000 }], ...lamp('sum', 35, 'blue'), ...stage(6, 43), ...stage(7, 47), ...lamp('carry', 52, 'red')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'rb1.p2 rb4.p2', 'rb2.p2 rb5.p2', 'rb4.p2 rb6.p2', 'rb5.p2 rb7.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', 'q2.c q3.e', 'q4.e q5.c', 'q5.e -', 'pull.p2 +', 'pull.p1 q4.c', 'q4.c rb3.p2', ...above('sum'), 'sum.cathode q3.c',
+      'q6.e q7.c', 'q7.e -', ...above('carry'), 'carry.cathode q6.c'],
+    P => P.carry.on && !P.sum.on, 'breadboard'),
+];
 
 export const PROJECTS = [
   {
@@ -104,7 +153,7 @@ void loop() {
   {
     id: 'radio-car', title: 'Radio-controlled car', category: 'Advanced',
     brief: 'A four-wheel car you steer by radio. It brakes by itself before it hits a wall.',
-    about: 'An Arduino Nano reads a radio receiver and drives four wheels through an L298N motor driver. Press Simulate and drive with the arrow keys or the stick on the screen. The distance sensor makes it brake by itself 15 cm before a wall or the end of the table.',
+    about: 'An Arduino Nano reads a radio receiver and drives four wheels through an L298N motor driver. Press Simulate and drive with the arrow keys or the stick on the screen. The distance sensor makes it brake by itself 15 cm before a wall. At the border of the table a red wall stops it.',
     base: null,
     off: [['car', 'carchassis', 0, 0, 0], ['bat', 'lipo2s', -9.5, -0.5, 0], ['drv', 'l298n', -9.5, 3.5, 0], ['rx', 'rcreceiver', 1, -3, 0, { ch1: 50, ch2: 50 }], ['nano', 'nano', 3.5, 4, 0], ['eye', 'hcsr04', 14, 0, 1, { distance: 120 }]],
     wires: ['bat.pos drv.vcc', 'bat.neg drv.gnd', 'bat.pos nano.vin', 'drv.gnd nano.gnd', 'nano.5v rx.vcc', 'nano.gnd rx.gnd', 'nano.5v eye.vcc', 'nano.gnd eye.gnd', 'rx.ch1 nano.a0', 'rx.ch2 nano.a1', 'eye.trig nano.d2', 'eye.echo nano.d3',
@@ -897,4 +946,6 @@ void loop() {
     wires: ['pir.vcc +', 'pir.gnd -', 'pir.out r.p1', 'r.p2 t.b', 't.e -', 't.c buzz.neg', 'buzz.pos +', 'r2.p1 +', 'led.cathode buzz.neg'],
     check: P => P.buzz.on && P.led.on && P.t.on,
   },
+  ...GATES,
+  ...LOGIC_PROJECTS,
 ];

@@ -11,7 +11,14 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      { "source": "/admin", "destination": "/admin.html", "type": 302 }
+    ],
     "headers": [
+      {
+        "source": "/admin.html",
+        "headers": [{ "key": "X-Frame-Options", "value": "DENY" }, { "key": "X-Robots-Tag", "value": "noindex" }]
+      },
       {
         "source": "/",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]

@@ -8,9 +8,9 @@ const WANTED = 'circuitdynamix.ai', TRY = ['Christmas lights', 'Something that s
 const LINES = {
   build: 'I built it, and the power is on.', change: 'I changed it, and the power is on.', code: 'I wrote the code, and it is running.', simulate: 'The power is on.', stop: 'The power is off.', undo: 'I took the last change back.',
   wall: 'I cannot help with power from the wall: it can kill. Everything here runs on a battery or a USB cable.', fine: 'I found no mistakes in the wiring.', broken: 'Something went wrong with the AI. I will use my own rules for now.',
-  ask: 'I can only answer questions like that with the AI. Without it I build and change circuits.',
+  ask: 'I can only answer questions like that with the AI. Without it I build circuits, change them and explain parts.',
   same: 'That changes nothing here. Say it in another way.', help: 'Hi! Tell me what you want, then tell me what to change: faster, another color, a buzzer too. You can also ask why something does not work.',
-  lost: 'I did not understand that. Name what it should use, like a button, a light sensor, LEDs, a buzzer, a servo, a fan or a screen.',
+  lost: 'I did not understand that. Say it in a short sentence and name the parts it should use, like a button, a flame sensor, LEDs, a buzzer or a pump.',
 };
 
 /** bench: see robot-agent.js; told(result) -> lines about what was built; t translates; onOpen and onClose make room */
@@ -18,7 +18,7 @@ export function createChat({ bench, rules, told, t, mayEdit, onOpen, onClose }) 
   const log = h('div', { id: 'chat-log', role: 'log', 'aria-live': 'polite', tabIndex: 0 }), box = h('textarea', { id: 'chat-in', rows: 2, maxLength: 400, 'aria-label': 'What should the robot do?', placeholder: 'What should I build?' });
   const send = h('button', { type: 'submit', class: 'primary' }, 'Send'), ai = h('div', { id: 'chat-ai' }), close = h('button', { type: 'button', id: 'chat-close', title: 'Close', 'aria-label': 'Close', onclick: () => shut() });
   close.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
-  const about = h('p', { id: 'chat-about' }, 'It follows written rules. Its optional AI is Qwen3.5-2B, a small open model that runs on this computer, so what you type is not sent away.'), fine = h('div', { id: 'chat-fine' }, h('p', {}, h('b', {}, 'The robot can make mistakes. Check a circuit before you build it for real.')), about);
+  const about = h('p', { id: 'chat-about' }, 'It follows written rules. Its optional AI is Qwen3.5-2B, a small open model that runs on this computer, so what you type is not sent away.'), fine = h('div', { id: 'chat-fine' }, h('p', {}, h('b', {}, 'This robot only understands some things. If you ask for something complicated, it will make mistakes. Check a circuit before you build it for real.')), about);
   const form = h('form', { id: 'chat-form' }, box, send), panel = h('aside', { id: 'chat-panel', 'aria-labelledby': 'chat-title', hidden: true }, h('header', {}, h('h2', { id: 'chat-title' }, 'Robot'), close), ai, log, form,
     fine);
   document.body.append(panel);
@@ -95,6 +95,7 @@ export function createChat({ bench, rules, told, t, mayEdit, onOpen, onClose }) 
     else if (r.do === 'check' && good) lines.push(h('p', {}, LINES.fine));
     else if (!good && r.lines) lines.push(...r.lines.map(x => h('p', {}, x)));
     else if (!good && LINES[r.do] && !['lost', 'ask', 'wall', 'broken'].includes(r.do)) lines.push(h('p', {}, LINES.lost));
+    else if (r.do === 'build' && r.placed) lines.push(h('p', {}, 'I put it on the table.'));
     else if (LINES[r.do]) lines.push(h('p', {}, LINES[r.do]));
     if (good) lines.push(...told(r).map(x => h('p', { class: 'small' }, x)));
     if (r.reply) lines.push(h('p', { class: 'small' }, 'AI can be wrong. Check important things.'));

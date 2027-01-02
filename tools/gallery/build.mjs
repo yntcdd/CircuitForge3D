@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS } from './projects.mjs';
+import { layBoards } from './boards.mjs';
 import { reordered, hasHole, hasRails, HALF_RAILS, RAILS_NOW } from '../../web/js/schematic/geom.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -114,17 +115,18 @@ async function worker(port, jobs) {
     await pg.go(`${BASE}/app.html?new=1`, APP);
     await wait(1500);
     await pg.run("localStorage.setItem('circuitdynamix.lang', 'en')");
-    const types = [...new Set(PROJECTS.flatMap(p => [...(p.on ?? []), ...(p.off ?? [])].map(x => x[1])))];
+    const types = [...new Set(PROJECTS.filter(p => !p.circuit).flatMap(p => [...(p.on ?? []), ...(p.off ?? [])].map(x => x[1])))];
     const PINS = await pg.run(`const q = window.circuitdynamix; q.loadState({ version: 3, parts: ${JSON.stringify(types)}.map((type, i) => ({ id: i + 1, type, x: (i % 8) * 70, z: 300 + Math.floor(i / 8) * 70, rot: 0, props: { pinout: 2 } })), wires: [] });
       return Object.fromEntries([...q.parts.values()].map(p => { p.group.updateMatrixWorld(true); const g = p.group.position; return [p.type, Object.fromEntries(Object.entries(p.pins).map(([n, o]) => { const v = o.getWorldPosition(g.clone()); return [n, [+(v.x - g.x).toFixed(2), +(v.z - g.z).toFixed(2)]]; }))]; }))`);
     for (let p; (p = jobs.shift());) {
-      const { state, ids, problems } = layOut(p, PINS);
+      const { state, ids, problems } = p.circuit ? layBoards(p.circuit, p) : layOut(p, PINS);
+      const seated = p.circuit ? p.circuit.parts.filter(q => q.name && !p.off?.[q.name]).map(q => q.name) : (p.on ?? []).map(o => o[0]);
       pg.errors.length = 0;
       const got = await pg.run(`const q = window.circuitdynamix, st = ${JSON.stringify(state)}, names = ${JSON.stringify([...ids])};
         const wait = ms => new Promise(r => setTimeout(r, ms));
         document.getElementById('toasts').replaceChildren();
         q.loadState(structuredClone(st));
-        const loose = names.filter(([n, id]) => ${JSON.stringify((p.on ?? []).map(o => o[0]))}.includes(n) && !q.parts.get(id)?.mount).map(n => n[0]);
+        const loose = names.filter(([n, id]) => ${JSON.stringify(seated)}.includes(n) && !q.parts.get(id)?.mount).map(n => n[0]);
         const moved = st.parts.filter(s => { const g = q.parts.get(s.id).group; const v = g.getWorldPosition(g.position.clone()); return Math.hypot(v.x - s.x, v.z - s.z) > 0.35; }).map(s => s.type);
         document.getElementById('btn-tidy').click();
         await wait(300);

@@ -87,7 +87,7 @@ export function findProblems(d) {
       continue;
     }
     if (d.power() && power && r.powered === false) { add('bad', item, 'No power, or too little of it.', 'Check these legs. One goes to + and the other to −:', power.map(x => d.pinName(p, x))); continue; }
-    if (r.hot) { add('bad', item, 'Overheating: too much power for this resistor.', 'Use a bigger resistance.'); continue; }
+    if (r.hot === true) { add('bad', item, 'Overheating: too much power for this resistor.', 'Use a bigger resistance.'); continue; }
     const quiet = r.on === false || (r.on === undefined && Math.abs(r.current ?? 0) < 1e-5);
     if (d.power() && SHOWS.has(p.type) && quiet && !coded && !d.blinking()) add('off', item, 'Connected, but off right now.', 'Check for an open switch, too low a voltage, or a transistor or chip that is off.');
   }

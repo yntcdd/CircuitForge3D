@@ -9,7 +9,7 @@ import { listLocal, getLocal, renameLocal, duplicateLocal, deleteLocal } from '.
 import { GALLERY_CATEGORIES } from './config.js';
 import { normalizeState, readCircuitFile } from './circuit.js';
 import { GALLERY_EXAMPLES } from '../gallery_examples.js';
-import { thumbSvg } from '../schematic/layout.js';
+import { PREBUILT_3D } from '../gallery-3d-map.js';
 
 const download = (name, data) => {
   const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), download: name });
@@ -252,7 +252,7 @@ export async function importDialog(app, session) {
     m.close();
     app.toast(`Added “${esc(title)}” beside your circuit. ${res.state.parts.some(p => p.props?.sketch) ? 'Open Arduino code to run its sketch.' : 'Undo takes it out again.'}`, 'good');
   }
-  const builtin = () => GALLERY_EXAMPLES.map(e => ({ ...e, by: e.arduino ? 'Arduino example' : 'Built-in example', get: async () => e.state, thumb: e.thumb || thumbSvg(e.state) }));
+  const builtin = () => GALLERY_EXAMPLES.map(e => ({ ...e, by: e.arduino ? 'Arduino example' : 'Built-in example', get: async () => e.state, picture: PREBUILT_3D[e.id] }));
   const sources = {
     arduino: async () => builtin().filter(e => e.arduino).sort((a, b) => b.publishedAt - a.publishedAt),
     gallery: async () => {
@@ -268,7 +268,7 @@ export async function importDialog(app, session) {
     const q = search.value.trim().toLowerCase();
     const items = (cache[active] ?? []).filter(c => !q || `${c.title} ${c.by ?? ''} ${c.description ?? ''}`.toLowerCase().includes(q));
     list.replaceChildren(...(items.length ? items.map(c => h('div', { class: 'lib-item' },
-      thumbEl(c.thumb),
+      c.picture ? h('img', { class: 'thumb', src: c.picture, alt: '', loading: 'lazy' }) : thumbEl(c.thumb),
       h('div', { class: 'lib-meta' }, h('b', {}, c.title || 'Untitled circuit'), c.by ? h('span', {}, c.by) : null),
       h('div', { class: 'lib-actions' }, h('button', { type: 'button', class: 'primary', 'aria-label': `Import ${c.title || 'Untitled circuit'}`, onclick: async () => {
         m.setBusy(true);

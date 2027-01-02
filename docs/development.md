@@ -35,6 +35,7 @@ The port can be changed by setting `PORT` before starting, for example `set PORT
 Accounts, cloud saving, sharing and the gallery use the Firebase project `circuitforge-3d-517302`.
 
 1. In the [Firebase console](https://console.firebase.google.com) open the project, go to **Authentication → Get started**, and enable **Email/Password**, **Google** and **Anonymous** (Anonymous is what lets people share and edit without an account; without it, Share asks them to sign in). Add `circuitdynamix.com`, `www.circuitdynamix.com`, `circuitforge-3d.web.app` (and `localhost`) under **Settings → Authorized domains**.
+   Google sign-in opens on `circuitdynamix.com` (`authDomain` in `web/js/platform/config.js`). For that, the web client in the Google Cloud console (**Google Auth Platform > Clients**) needs `https://circuitdynamix.com/__/auth/handler` as a redirect URI. If the domain changes, add the new one there first, or Google refuses with `redirect_uri_mismatch`.
 2. Publish the security rules and indexes:
    ```
    firebase deploy --only firestore:rules,firestore:indexes
@@ -44,7 +45,7 @@ Without step 1 the simulator, the 2D view and saving in the browser all still wo
 
 ### The admin page
 
-`admin.html` shows how many people have an account, every circuit saved online and the gallery comments. An admin can take a circuit out of the gallery, delete circuits and comments, and mute, time out or ban people (see [how it works](how-it-works.md#the-admin-page)). The database decides who is an admin, in `firestore.rules`: whoever has a document in the `admins` collection. Nobody can add themselves from the website.
+`admin.html` sends everyone who is not an admin to the home page. For admins it shows how many people have an account, every circuit saved online and the gallery comments. An admin can take a circuit out of the gallery, delete circuits and comments, and mute, time out or ban people (see [how it works](how-it-works.md#the-admin-page)). The database decides who is an admin, in `firestore.rules`: whoever has a document in the `admins` collection. Nobody can add themselves from the website.
 
 To add someone: sign in on the site once, copy the user ID from **Authentication > Users** in the Firebase console, then under **Firestore** make a collection `admins` with an empty document whose ID is that user ID. Delete the document to take the right away. Admins see an **Admin page** button on their own profile.
 

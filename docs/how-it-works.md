@@ -130,20 +130,36 @@ The values are in `SPECS`, at the top of `sim.js`.
 
 Kirchhoff's current law says the current flowing into a net equals the current flowing out. That gives one equation per net, with the net's voltage as the unknown. The app puts them in a table (a matrix) and solves it with **Gaussian elimination**, the same way you solve simultaneous equations by hand: remove one unknown at a time, then work backwards.
 
+In a large circuit almost every place in that table is empty, because a net only touches a few others. The app keeps only the filled places, and removes the nets with the fewest neighbours first. It remembers that order for the next time. This is what lets a circuit with hundreds of transistors answer within a few hundredths of a second.
+
 Each net also gets an extremely small leak (0.000000001 siemens), so pieces that are not connected to anything still have an answer.
 
 ### Step 4: decide which LEDs conduct
 
-An LED or diode lets current through one way only, and only above its turn-on voltage. The solver starts with all of them off. After each solution it checks:
+An LED or diode lets current through one way only, and only above its turn-on voltage. The solver starts from what conducted the last time, or with all of them off. After each solution it checks:
 
 - Is current being pushed backwards through one that is on? Turn it off.
-- Is there enough voltage across one that is off? Turn on the one with the most, then solve again.
+- Is there enough voltage across one that is off? Turn it on, then solve again.
 
-It stops when nothing changes.
+At first it switches all of them that are wrong at once. If that does not settle, it goes on one at a time. It stops when nothing changes.
 
 ### Step 5: chips and transistors
 
-A chip's output depends on its inputs, and its output may change those inputs. So the app solves, lets every chip, transistor, relay and sensor look at its pins, and solves again if any of them switched. It tries at most 16 times. Counting chips that react to a pulse look once everything else has settled.
+A chip's output depends on its inputs, and its output may change those inputs. So the app solves, lets every chip, transistor, relay and sensor look at its pins, and solves again if any of them switched. It tries at least 16 times before it gives up, and more often in a circuit with many transistors or chips, because a change goes through one of them per try. Chips that react to a pulse, such as counters and memory chips, all look at the same moment, once everything else has settled.
+
+Transistors and logic chips go on from the state they had. That is how two transistors that hold each other can remember something, as in the calculator.
+
+### The machines that count
+
+The gallery has adders and subtractors from one to eight bits, three ALUs (the part of a processor that calculates) and a calculator, all from single transistors, and two small processors from chips.
+
+- [`logic.mjs`](../tools/gallery/logic.mjs) describes each circuit as a list of parts and the nets they join.
+- [`boards.mjs`](../tools/gallery/boards.mjs) places the parts on as many breadboards as needed and adds the wires. It then follows the metal to check that it is the circuit that was asked for.
+- `node tools/gallery/build.mjs` tidies the wires in the app, checks each circuit and takes its picture.
+
+**The calculator** has 206 transistors. A key joins a row to a column of the keypad. Transistors turn that into a number, and pairs of transistors remember it. To subtract, every bit of the second number is turned around. If the answer is below zero, it is turned back and the minus lights. From ten on, a 1 lights in front.
+
+**The processors** do one step in two halves of a clock pulse. When the clock goes up, the instruction register takes the switches of the current step. When it goes down, the adder's answer goes into the accumulator and the step counter moves on.
 
 ### A worked example
 
@@ -296,6 +312,10 @@ An Xbox or PlayStation controller works by USB or Bluetooth. Windows connects it
 - **Building:** the left stick moves a yellow pointer that sends the same events as a mouse, so it can click and drag everything. The right stick turns the camera.
 - **Simulating with an RC receiver that is wired up:** the sticks become the remote control of the car or drone.
 
+### The border of the table
+
+A car or drone cannot leave the table. Near the edge a red wall of hexagons begins to glow. At the edge the vehicle stops, a ring runs over the wall and the screen gets a red rim. A drone bounces off a little, and has the same limit above it, 70 units high. The rim goes away when you stop pushing. The distance sensors of the car do not see the wall, because it is only light. All of this is in `web/js/drive.js`.
+
 ### From the stick to the wheels
 
 | Step | What happens | Where |
@@ -329,7 +349,18 @@ This is a simplification. A real receiver usually sends pulses of 1 to 2 millise
 
 The database code is kept in `web/js/platform/`, apart from the simulator. The simulator also works with no account and no cloud.
 
+### Signing in with Google
+
+Google's sign-in window says "to continue to circuitdynamix.com". That name comes from `authDomain` in `web/js/platform/config.js`. The address must also be allowed in the Google Cloud console, under **Google Auth Platform > Clients**. Google shows the name "Circuit Dynamix" there only after it has verified the site; until then it shows the address. [`privacy.html`](../web/privacy.html) tells visitors what is saved about them, and Google requires that page.
+
 ### The admin page
+
+Anyone can type the address of this page, so the address is not what protects it. Two things do:
+
+1. **The database** is the real lock. `firestore.rules` gives the admin data only to accounts in the `admins` collection, and nobody can add themselves to it. Somebody who downloads the page gets an empty form and no data.
+2. **The page stays blank** until the database has said that the visitor is an admin. Everyone else is sent to the home page straight away (`web/js/admin-page.js`).
+
+`/admin` leads to the same page. Search engines are told to leave it out, and other sites cannot show it inside a frame (`firebase.json`). The weakest point left is the admin's own Google account, so that account should use 2-step verification.
 
 `admin.html` is for the people who run the site. It lists everyone with an account, every circuit saved online and the gallery comments. Under **People** each person has three buttons:
 
@@ -347,9 +378,22 @@ The person sees a message with the reason (`web/js/platform/standing.js`). They 
 
 **A picture of a diagram** is sent to `server.py`. Python code finds the lines, symbols and words, and returns a *netlist*: a list of parts and which pins are joined. [`autobuild.js`](../web/js/autobuild.js) then places the parts on breadboards and adds the wires. By default this uses image processing, not AI.
 
+**The look of the robot:** in light mode the robot and the drone are silver with yellow. In dark mode the robot is yellow and the drone is white (`web/js/robot-figure.js`).
+
 **The robot** follows written rules. [`robot-words.js`](../web/js/robot-words.js) mends spelling and turns everyday ideas, such as "christmas lights", into parts, colors and a light pattern. [`robot-builder.js`](../web/js/robot-builder.js) looks for words it knows, such as "button", "red LED" or "hotter than 25", chooses the parts, and uses the same `autobuild.js` to lay them out. [`robot-code.js`](../web/js/robot-code.js) writes the Arduino code. For something too big to put together, it picks the closest gallery project.
 
-The fine print under the message box says that the robot can make mistakes, which AI it uses, and that what you type stays on the computer. On a phone only the warning stays under the box; the rest scrolls with the chat. If the model ever changes, change that text too (`about` in `robot-chat.js`, and both files in `web/js/i18n`).
+**Every part in the parts list** is in [`robot-parts.js`](../web/js/robot-parts.js), with the names people use for it. Each part is used in one of these ways:
+
+| In `robot-parts.js` | What the robot does with it |
+|---|---|
+| `SENSE` | Sensors. The robot wires one to the Arduino and writes code that reads it, so it can control LEDs, a buzzer, a servo, a pump or a screen. |
+| `STANDIN` | Parts that do the job of a basic one, such as a tilt switch for a button, a pump for a motor, or an ESP32 for the Arduino. |
+| `SIMPLE`, `SKETCH` | Parts shown in a small circuit of their own, such as a logic chip or a motor driver. They cannot be combined with other parts of the sentence, and the robot says so. |
+| The rest | Modules that are only powered, and boards that are only put on the table. |
+
+Asked "what is a relay?", the robot answers with the texts from [`parts-guide.js`](../web/js/parts-guide.js). When you add a part to the parts list, add it to `robot-parts.js` too.
+
+The fine print under the message box says that the robot only understands some things, that it makes mistakes when you ask for something complicated, which AI it uses, and that what you type stays on the computer. On a phone only the warning stays under the box; the rest scrolls with the chat. If the model ever changes, change that text too (`about` in `robot-chat.js`, and both files in `web/js/i18n`).
 
 **The chat with the robot** adds an optional small AI, Qwen3.5-2B, which runs in the browser on the graphics chip. It never draws a wire or writes code. It only fills in a short form, and the same written rules build from that form:
 
@@ -399,6 +443,7 @@ Check a circuit against the datasheets before you build it for real.
 | Who may do what online | `firestore.rules` |
 | The admin page | `web/js/admin-page.js`, and `web/js/platform/admin.js` for its database code |
 | The message a muted or banned person sees | `web/js/platform/standing.js` |
+| The counting machines of the gallery | `tools/gallery/logic.mjs` and `tools/gallery/boards.mjs` |
 | The header and its menu button | `web/site.css` and `web/js/site-menu.js`; on the home page `web/landing/css/style.css` and `web/landing/js/main.js` |
 | 3D models | `blender/remodel_parts.py` |
 | The home page | `web/index.html` and `web/landing/` |
@@ -425,6 +470,23 @@ Newest first. Every change to the project gets a line here, and the section abov
 
 ### 2 January 2027
 
+- **23 new projects:** a full adder, adders from 2 to 8 bits, a half and a full subtractor, add and subtract machines from 2 to 8 bits, ALUs of 1, 4 and 8 bits, processors of 4 and 8 bits, and a calculator with a keypad, two displays and 206 transistors. The gallery now has 66 ready-made projects (`tools/gallery/logic.mjs`, `tools/gallery/boards.mjs`). The robot opens them when you ask for one.
+- **Faster simulation:** a new way to solve the equations, and no repeated work on positions. The largest circuit opens in under a second instead of more than three, and a key press takes about 0.01 to 0.02 seconds instead of 0.1 (`web/js/sim.js`, `web/js/main.js`).
+- **Chips no longer get false pulses.** Logic chips used to forget their state at every calculation, so a counter behind a gate could count too far. Two memory chips on one clock now look at the same moment (74HC574 and 74HC165 in `web/js/more-parts.js`).
+- **Transistors** open again when the current would run backwards through them.
+- **4×4 keypad:** the panel shows the keys as they are printed, 1 to D. During a simulation a key is down for as long as you hold it.
+- **Opening view:** the camera comes closer to circuits with several breadboards.
+- **Gallery:** circuit diagrams are drawn when you look at one, not all at once. The largest circuits only have a 3D picture.
+- **Border for cars and drones:** a red wall and a red screen rim stop them at the edge of the table. Before, they just stopped (`web/js/drive.js`, `web/editor.css`).
+- **Robot and drone** are silver and yellow in light mode.
+- **Seven new projects** build logic gates from transistors, without chips: NOT, AND, OR, NAND, NOR, XOR and a half adder. That made 43 ready-made projects. They are made by `tools/gallery/projects.mjs`, and the robot builds them when you ask for a gate.
+- **Admin page:** visitors who are not admins are sent to the home page and see nothing of it.
+- **Google sign-in** uses circuitdynamix.com instead of the old Firebase address. The project, and the sender of password emails, are now called Circuit Dynamix.
+- **Privacy page** (`web/privacy.html`), linked at the bottom of every page.
+- **GitHub page** rewritten, with new videos and pictures in `docs/screenshots/`.
+- **Robot and parts:** the robot knows every part in the parts list by name. It builds with it, shows it in a small circuit, or explains it (new file `web/js/robot-parts.js`). Before, it only knew the basic parts.
+- **Robot chat:** the fine print now says that the robot only understands some things and makes mistakes with complicated requests.
+- **Mistake checker:** thermal cameras and the Peltier cooler are no longer reported as overheating resistors (`web/js/debug.js`).
 - **Robot chat:** fine print under the message box: the robot can make mistakes, and its optional AI is Qwen3.5-2B, running on your own computer.
 - **Arduino code button:** pointing at it while a sketch runs no longer covers the icon with a green blob. The small green dot means the code is running (`web/editor.css`).
 - **This document** now explains how game controllers work.

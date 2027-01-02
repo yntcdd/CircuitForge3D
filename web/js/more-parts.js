@@ -1553,11 +1553,17 @@ export const MORE = {
     live: (p, s) => (s.on ? [['q', '9', '8', 200, (s.reg & 128) ? s.vcc : 0.05], ['qb', '7', '8', 200, (s.reg & 128) ? 0.05 : s.vcc]] : []),
     next: (p, s, m) => {
       const n = supplyState(s, m, 2, '16'); if (!n.on) return { ...n, reg: s.reg, prevClk: false };
-      const clk = m.v('2') > n.vcc / 2, shld = m.v('1') > n.vcc / 2, inh = m.v('15') > n.vcc / 2, ser = m.v('10') > n.vcc / 2 ? 1 : 0;
+      const shld = m.v('1') > n.vcc / 2;
       let reg = s.reg;
       if (!shld) reg = ['11', '12', '13', '14', '3', '4', '5', '6'].reduce((v, pin, k) => v | ((m.v(pin) > n.vcc / 2 ? 1 : 0) << k), 0);
-      else if (clk && !s.prevClk && !inh) reg = ((reg << 1) | ser) & 255;
-      return { ...n, reg, prevClk: clk };
+      return { ...n, reg, prevClk: s.prevClk };
+    },
+    // every chip that waits for a pulse looks at the same moment, before any of them changes: two on one clock do not overtake each other
+    clock(p, m) {
+      const s = p.state, hi = pin => m.v(pin) > s.vcc / 2, clk = s.on && hi('2');
+      const reg = clk && !s.prevClk && hi('1') && !hi('15') ? ((s.reg << 1) | (hi('10') ? 1 : 0)) & 255 : s.reg;
+      p.state = { ...s, reg, prevClk: clk };
+      return reg !== s.reg;
     },
     read: (p, r, m) => { r.powered = p.state.on; r.voltage = m.v('16'); r.reg = p.state.reg; r.qh = m.v('9'); },
     panel: (p, r, u) => u.supply(r) + u.row('Shift register', '0x' + (r.reg ?? 0).toString(16).padStart(2, '0').toUpperCase()) + u.row('QH', (r.reg & 128) ? 'HIGH' : 'LOW') + note('An 8-bit parallel-in serial-out shift register. Pull SH/LD (pin 1) LOW to load A-H (pins 11-14 and 3-6), then hold it HIGH and give CLK (pin 2) rising edges with CLK INH (pin 15) LOW. QH is pin 9, QH-bar is pin 7 and SER is pin 10 for chaining.'),
@@ -2320,9 +2326,13 @@ export const MORE = {
     next: (p, s, m) => {
       const v = m.d('20', '10'), on = v > 2;
       if (!on) return !s.on ? s : { on: false, vcc: 5, en: false, prevClk: false, q: Array(8).fill(false) };
-      const clk = m.d('11', '10') > v / 2, q = s.q.slice();
-      if (clk && !s.prevClk) for (let k = 0; k < 8; k++) q[k] = m.d(String(2 + k), '10') > v / 2;
-      return { on, vcc: v, en: m.d('1', '10') < v / 2, prevClk: clk, q: same100(s.q, q) };
+      return { on, vcc: v, en: m.d('1', '10') < v / 2, prevClk: s.prevClk, q: s.q };
+    },
+    clock(p, m) {
+      const s = p.state, clk = s.on && m.d('11', '10') > s.vcc / 2;
+      const q = clk && !s.prevClk ? s.q.map((_, k) => m.d(String(2 + k), '10') > s.vcc / 2) : s.q, same = q.every((x, k) => x === s.q[k]);
+      p.state = { ...s, prevClk: clk, q: same ? s.q : q };
+      return !same;
     },
     read: (p, r, m) => {
       r.powered = p.state.on; r.voltage = m.d('20', '10'); r.en = p.state.en; r.q = p.state.q.slice();

@@ -1,11 +1,10 @@
 // The admin page: who has an account, every circuit saved online, and the gallery comments.
 // It is in English only: nobody but the people who run the site opens it. Who that is, the database decides (firestore.rules);
-// for anyone else this page stays empty, because the database does not answer.
+// anyone else is sent to the home page before this page shows anything, and the database would not answer them anyway.
 import { h, avatar, timeAgo, spinner, confirmDialog, modal } from './platform/ui.js';
-import { watchAuth, ensureProfile, signOutNow } from './platform/account.js';
+import { watchAuth, ensureProfile } from './platform/account.js';
 import { pictureOf } from './platform/pictures.js';
 import { nameFor } from './platform/names.js';
-import { authDialog } from './platform/panels.js';
 import { isAdmin, listHeld, holdPerson, releasePerson, listPeople, listCircuits, listComments, unpublishCircuit, deleteCircuit, deleteTalk } from './platform/admin.js';
 
 const $ = id => document.getElementById(id);
@@ -19,12 +18,14 @@ function toast(msg, kind = '', ms = 4000) {
   setTimeout(() => el.classList.add('fade'), ms);
   setTimeout(() => el.remove(), ms + 500);
 }
-const app = { toast };
 const btn = (text, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, text);
 const day = ms => (ms ? new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const person = uid => people.list.find(p => p.uid === uid);
 const nameOf = (uid, fallback) => person(uid)?.displayName || fallback || nameFor(uid);
 const profileLink = (uid, name) => h('a', { href: `profile.html?u=${encodeURIComponent(uid)}` }, name);
+
+/** to the home page, without a way back to this one */
+function leave() { document.documentElement.classList.remove('admin-ok'); location.replace('./'); }
 
 /** nothing to manage: a line of text and maybe a button */
 function plain(title, text, ...more) {
@@ -181,18 +182,14 @@ function drawTabs() {
 async function show() {
   const mine = ++run;
   people = circuits = comments = null;
-  if (!user) {
-    plain('Sign in to continue.', 'This page is for the people who run Circuit Dynamix.', btn('Sign in', () => authDialog(app), 'primary'));
-    return;
-  }
+  // not signed in, not on the list, or no answer: the page was never here
+  const ok = !!user && await isAdmin(user.uid).catch(() => false);
+  if (mine !== run) return;
+  if (!ok) return leave();
+  document.title = 'Admin · Circuit Dynamix';
+  document.documentElement.classList.add('admin-ok');
   plain('Loading…', '');
   try {
-    const ok = await isAdmin(user.uid);
-    if (mine !== run) return;
-    if (!ok) {
-      plain('This account is not an admin.', 'Sign in with an admin account to manage the site.', btn('Sign out', () => signOutNow().catch(() => toast('You could not be signed out. Try again.', 'warn'))));
-      return;
-    }
     const got = await Promise.all([listPeople(), listCircuits(), listHeld()]);
     if (mine !== run) return;
     [people, circuits, held] = got;
@@ -205,10 +202,10 @@ async function show() {
   }
 }
 
-accountBtn.addEventListener('click', () => { if (user) location.href = 'profile.html'; else authDialog(app); });
+accountBtn.addEventListener('click', () => { location.href = 'profile.html'; });
 watchAuth(async u => {
   const p = u ? await ensureProfile(u).catch(() => null) : null;
   user = u;
   accountBtn.replaceChildren(...(u ? [avatar(p?.displayName, pictureOf(p, u)), h('span', { class: 'acc-name' }, p?.displayName || 'Account')] : [h('span', {}, 'Sign in')]));
   show();
-}).catch(() => plain('The page could not be loaded.', 'Check your connection and reload the page.'));
+}).catch(leave);

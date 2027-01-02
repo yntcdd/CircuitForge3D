@@ -3,7 +3,7 @@
 // identifies the project, and every read and write is checked by firestore.rules.
 export const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyBP8kigCo_CCD7YZFfx40WdyFhVjgrlNHo',
-  authDomain: 'circuitforge-3d-517302.firebaseapp.com',
+  authDomain: 'circuitdynamix.com',          // Google's sign-in window names this address, and Firebase Hosting answers /__/auth/ on it
   projectId: 'circuitforge-3d-517302',
   storageBucket: 'circuitforge-3d-517302.firebasestorage.app',
   messagingSenderId: '292461025845',

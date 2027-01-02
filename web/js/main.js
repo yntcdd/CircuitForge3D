@@ -31,7 +31,9 @@ import { createCodePanel } from './code-panel.js';
 import { createAnimate } from './animate.js';
 import { startOffline } from './offline.js';
 import { galleryExampleById } from './gallery_examples.js';
-import { understand, compose, projectFor, codeFor, codeOf, rules, surprise, IDEAS } from './robot-builder.js';
+import { compose, codeFor, codeOf, rules, surprise, learnShapes, IDEAS } from './robot-builder.js';
+import { SENSE, learnNames } from './robot-parts.js';
+import { PART_ABOUT, PART_USE } from './parts-guide.js';
 import { createChat } from './robot-chat.js';
 import { Frame, WireFrame } from './frame.js';
 import { createPeers } from './peers.js';
@@ -61,6 +63,7 @@ const DIP_LEVERS = { dipswitch: 4, dipswitch6: 6, dipswitch8: 8 };          // s
 const isDip = t => t in DIP_LEVERS;
 const isTransistor = t => t === 'npn' || t === 'pnp';
 const SOURCES = new Set(['battery', 'aabattery', 'usbpower', 'supply', 'isource', ...MORE_SOURCES]);
+const KEYPAD = '123A456B789C*0#D';                                        // what is printed on the keys of the 4×4 keypad
 const SEGS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
 const GATE_CHIPS = ['7400', '7402', '7404', '7408', '7432', '7486'];
 const SUPPLY_VOLTS = [3.3, 5, 6, 9, 12, 20, 24];
@@ -671,13 +674,12 @@ function boardHasHole(board, key) {
   return holesForBoardCache.get(board.type ?? 'breadboard').keys.has(key);
 }
 const boards = () => [...parts.values()].filter(p => isBreadboardType(p.type) && !p.leaving);
-const pinWorld = (part, pin) => { part.group.updateMatrixWorld(true); return part.pins[pin].getWorldPosition(new THREE.Vector3()); };
+// three.js brings the one matrix that is asked for up to date itself: the other pieces of the part are left alone, which counts with hundreds of parts
+const pinWorld = (part, pin) => part.pins[pin].getWorldPosition(new THREE.Vector3());
 function holeWorld(board, hole, dy = 0) {
-  board.group.updateMatrixWorld(true);
   return board.group.localToWorld(new THREE.Vector3(hole.x, layout.topY + dy, hole.z));
 }
 function holeAtWorld(board, p, tol = 0.3) {
-  board.group.updateMatrixWorld(true);
   const l = board.group.worldToLocal(p.clone());
   // the holes of a rail stand between the columns
   const row = Math.floor(l.z) + 0.5, h = holeByCoord.get(coordKey(Math.floor(l.x) + 0.5, row)) ?? holeByCoord.get(coordKey(Math.round(l.x), row));
@@ -703,8 +705,9 @@ function holesAround(l, reach) {
 }
 
 // picking lists
-let pinHits = [], partMeshes = [], boardMeshes = [], wireMeshes = [];
+let pinHits = [], partMeshes = [], boardMeshes = [], wireMeshes = [], inBulk = false;      // inBulk: a whole circuit is coming in, the lists are made once at the end
 function refreshPickLists() {
+  if (inBulk) return;
   pinHits = []; partMeshes = []; boardMeshes = []; wireMeshes = [];
   for (const p of parts.values()) {
     if (p === placing) continue;
@@ -2689,9 +2692,10 @@ function runSim(quick) {
   const timers = live.filter(p => p.type === 'timer555');
   for (const p of timers) if (!caps.length || !p.state) p.state = { on: false, q: false, vcc: 5 };   // mid-blink, a 555 remembers its output
   const flops = live.filter(p => p.type === 'dff7474');
-  for (const p of flops) p.state = { pwr: false, q1: false, q2: false, vcc: 5 };
+  // what a chip did a moment ago is where it goes on from: starting afresh gives false pulses, and then a counter behind it counts too far
+  for (const p of flops) p.state ??= { pwr: false, q1: false, q2: false, vcc: 5 };
   const adders = live.filter(p => p.type === 'adder7483');
-  for (const p of adders) p.state = { pwr: false, outs: null, vcc: 5 };
+  for (const p of adders) p.state ??= { pwr: false, outs: null, vcc: 5 };
   const drivers = live.filter(p => p.type === 'l293d' || p.type === 'l298n');
   // the nodes a board's PWM pin is wired to -> the part of the time they are HIGH
   const pwmOn = new Map();
@@ -2704,14 +2708,15 @@ function runSim(quick) {
     }
   }
   for (const p of drivers) p.state = { outs: [null, null, null, null] };
-  for (const p of chips) p.logic = { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
+  for (const p of chips) p.logic ??= { powered: true, out: CHIPS[p.props.chip].evaluate(() => true) };
   const more = live.filter(p => MORE[p.type]?.next), clocked = live.filter(p => CLOCKED.has(p.type));
   for (const p of more) p.state ??= MORE[p.type].state0();
   let els = base, res, passed = 0;                                   // passed: seconds since the last look, 0 right after a change
   const settle = h => {
   for (const { p, el } of caps) { el.G = Math.max(1e-12, (p.props.uf ?? 1) * 1e-6 / h); el.E = p.vc ?? 0; }
   for (let round = 0; round < 12; round++) {
-  for (let pass = 0; pass < 16; pass++) {
+  // a change goes through one transistor per pass, so a long row of them needs more passes
+  for (let pass = 0; pass < 16 + chips.length + (transistors.length > 8 ? transistors.length : 0); pass++) {
     els = base.slice();
     for (const p of more) els.push(...elementsOf(p, MORE[p.type].live(p, p.state), pin => pn(p, pin)));
     for (const p of chips) {
@@ -2726,9 +2731,8 @@ function runSim(quick) {
       }
     }
     for (const p of transistors) {
-      if (!p.state?.on) continue;
       const pnp = p.type === 'pnp';
-      els.push({ id: `t${p.id}`, a: pn(p, pnp ? 'e' : 'c'), b: pn(p, pnp ? 'c' : 'e'), G: 1 / SPECS.transistor.rOn, E: SPECS.transistor.vceSat });
+      els.push({ id: `t${p.id}`, a: pn(p, pnp ? 'e' : 'c'), b: pn(p, pnp ? 'c' : 'e'), G: p.state?.on ? 1 / SPECS.transistor.rOn : 0, E: SPECS.transistor.vceSat });
     }
     for (const p of mosfets) {
       if (p.state?.on) els.push({ id: `m${p.id}`, a: pn(p, 'd'), b: pn(p, 's'), G: 1 / SPECS.mosfet.rdsOn, E: 0 });
@@ -2800,9 +2804,11 @@ function runSim(quick) {
         els.push({ id: `oa${p.id}_2`, a: pn(p, '7'), b: pn(p, '4'), G: 1 / SPECS.lm358.rOut, E: p.state.out2 });
       }
     }
-    res = solveNetwork(index.size, els);
+    res = solveNetwork(index.size, els, res?.lit);
     simNodes = { find, epKey, index };
-    let changed = false;
+    let changed = false, turned = 0;
+    // no two gates or transistors are quite alike: of a pair that waits for each other, one is faster
+    const late = () => pass > 9 && pass % 2 && turned++ % 2;
     for (const p of more) {
       const now = MORE[p.type].next(p, p.state, readerOf(p, res, pin => pn(p, pin)));
       if (Object.keys(now).some(key => now[key] !== p.state[key])) changed = true;
@@ -2814,6 +2820,7 @@ function runSim(quick) {
       const levels = new Map();
       const out = def.evaluate(pin => { const hi = res.V[pn(p, String(pin))] - vg > SPECS.chip.vThreshold; levels.set(pin, hi); return hi; });
       if (powered !== p.logic.powered || [...out].some(([k, v]) => p.logic.out.get(k) !== v)) changed = true;
+      for (const [k, v] of out) { const was = p.logic.out.get(k); if (was !== undefined && was !== v && late()) out.set(k, was); }
       p.logic = { powered, out, levels };
     }
     for (const p of transistors) {
@@ -2821,8 +2828,13 @@ function runSim(quick) {
       const vc = res.V[pn(p, 'c')] - res.V[pn(p, 'e')];
       const pnp = p.type === 'pnp';
       // it only closes the right way round: collector above emitter for an NPN, the other way for a PNP
-      const on = (res.on.get(`p${p.id}_be`) ?? false) && ib > SPECS.transistor.ibMin && (pnp ? vc < -0.05 : vc > 0.05);
-      if (on !== !!p.state?.on) changed = true;
+      // and it opens again when the current would run backwards through it
+      const along = p.state?.on ? (res.current.get(`t${p.id}`) ?? 0) > -1e-6 : (pnp ? -vc : vc) > SPECS.transistor.vceSat;
+      const on = (res.on.get(`p${p.id}_be`) ?? false) && ib > SPECS.transistor.ibMin && along;
+      if (on !== !!p.state?.on) {
+        changed = true;
+        if (late()) { p.state = { on: !!p.state?.on, ib }; continue; }
+      }
       p.state = { on, ib };
     }
     for (const p of mosfets) {
@@ -3573,7 +3585,7 @@ function updateMeter(p) {
     el.textContent = `${tag}pos ${r.position ?? 1}${Math.abs(r.current ?? 0) > 1e-4 ? ` · ${fmtI(Math.abs(r.current))}` : ''}`;
     if (Math.abs(r.current ?? 0) > 1e-4) el.classList.add('on');
   } else if (p.type === 'keypad44') {
-    if (r.pressed?.length) { el.textContent = `${tag}key ${r.pressed.map(k => k + 1).join('+')} · ${fmtI(r.current)}`; el.classList.add('on'); }
+    if (r.pressed?.length) { el.textContent = `${tag}key ${r.pressed.map(k => KEYPAD[k]).join('+')} · ${fmtI(r.current)}`; el.classList.add('on'); }
     else el.textContent = `${tag}no key`;
   } else if (isChip(p)) {
     if (!r.powered) { el.textContent = `${tag}no power`; el.classList.add('bad'); }
@@ -4173,8 +4185,8 @@ function renderInspector() {
     } else if (p.type === 'keypad44') {
       const pressed = r.pressed ?? [];
       html += `<div class="label">Keys (click to press)</div><div class="chips kp-chips">${p.props.keys.map((on, k) =>
-        `<button class="chip ${on ? 'sel' : ''}" data-key="${k}">${k + 1}</button>`).join('')}</div>`;
-      html += row('Keys held', pressed.length ? pressed.map(k => k + 1).join(', ') : 'none') + row('Current', fmtI(r.current ?? 0));
+        `<button class="chip ${on ? 'sel' : ''}" data-key="${k}" aria-pressed="${!!on}">${KEYPAD[k]}</button>`).join('')}</div>`;
+      html += row('Keys held', pressed.length ? pressed.map(k => KEYPAD[k]).join(', ') : 'none') + row('Current', fmtI(r.current ?? 0));
       html += `<p class="note">Inside a <b>4×4 membrane keypad</b> the 16 buttons sit at the crossings of 4 rows (pins <b>R1–R4</b>) and 4 columns (pins <b>C1–C4</b>). Pressing a key joins its row pin to its column pin — that lets a microcontroller find 16 keys with only 8 pins by scanning rows and columns.</p>`;
     } else if (isDip(p.type)) {
       html += `<div class="label">Switches (click one, or click a lever on the box)</div><div class="chips">${p.props.on.map((on, k) =>
@@ -4460,7 +4472,7 @@ inspectorEl.addEventListener('click', e => {
   if (t.dataset.mh) { pushUndo(); p.props.mh = +t.dataset.mh; renderInspector(); runSim(); }
   if (t.dataset.vset) { pushUndo(); p.props.volts = +t.dataset.vset; renderInspector(); runSim(); }
   if (t.dataset.boolprop) { pushUndo(); p.props[t.dataset.boolprop] = !p.props[t.dataset.boolprop]; renderInspector(); runSim(); }
-  if (t.dataset.key !== undefined) { pushUndo(); const k = +t.dataset.key; if (p.type === 'keypad44' && k >= 0 && k < 16) p.props.keys[k] = !p.props.keys[k]; renderInspector(); runSim(); }
+  if (t.dataset.key !== undefined && !(simMode && e.detail)) { pushUndo(); const k = +t.dataset.key; if (p.type === 'keypad44' && k >= 0 && k < 16) p.props.keys[k] = !p.props.keys[k]; renderInspector(); runSim(); }
   if (t.dataset.rot) { pushUndo(); p.props.position = +t.dataset.rot; renderInspector(); runSim(); }
   if (t.dataset.enc !== undefined) { pushUndo(); p.props.turn = +t.dataset.enc; renderInspector(); runSim(); }
   if (t.dataset.s4common) { pushUndo(); p.props.common = t.dataset.s4common; renderInspector(); runSim(); }
@@ -4519,6 +4531,15 @@ inspectorEl.addEventListener('change', e => {
   p.props.ohms = ohms;
   if (p.type === 'resistor') applyBands(p);
   runSim();
+});
+// while it runs, a key of the keypad in the panel is down for as long as it is held, like the real one
+inspectorEl.addEventListener('pointerdown', e => {
+  const key = simMode && e.button === 0 && e.target.closest('.kp-chips [data-key]'), p = key && selected?.kind === 'part' && parts.get(selected.id);
+  if (p?.type !== 'keypad44') return;
+  const k = +key.dataset.key, set = down => { p.props.keys[k] = down; if (!down && !parts.has(p.id)) return; runSim(); renderInspector(); };
+  set(true);
+  const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); set(false); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 inspectorEl.addEventListener('pointerdown', e => { if (!readOnly && e.target.matches('[data-turn],[data-slider],[data-dial]')) pushUndo(); });
 
@@ -5992,14 +6013,17 @@ function loadState(state) {
   const list = (state.parts ?? []).filter(p => templates[p.type]);
   // breadboards first so parts can plug into them
   list.sort((a, b) => layerOf(a.type) - layerOf(b.type));
-  for (const s of list) {
-    const p = createPart(s.type, s);
-    placePart(p, s.x, s.z, true, AS_SAVED);
-  }
-  for (const w of state.wires ?? []) {
-    const ok = ep => (ep.kind === 'hole' ? parts.has(ep.board) && holeByKey.has(ep.hole) : parts.get(ep.part)?.pins[ep.pin]);
-    if (ok(w.a) && ok(w.b)) createWire(w.a, w.b, w);
-  }
+  inBulk = true;
+  try {
+    for (const s of list) {
+      const p = createPart(s.type, s);
+      placePart(p, s.x, s.z, true, AS_SAVED);
+    }
+    for (const w of state.wires ?? []) {
+      const ok = ep => (ep.kind === 'hole' ? parts.has(ep.board) && holeByKey.has(ep.hole) : parts.get(ep.part)?.pins[ep.pin]);
+      if (ok(w.a) && ok(w.b)) createWire(w.a, w.b, w);
+    }
+  } finally { inBulk = false; }
   ownTutorial?.set(state.tutorial);
   refreshPickLists();
   runSim();
@@ -6263,7 +6287,7 @@ debug = createDebug({
 document.getElementById('btn-clear').onclick = editOnly(() => { if (!parts.size) return; pushUndo(); clearAll(); if (mayWriteTutorial()) ownTutorial?.set(null); runSim(); toast('Workplane cleared. Ctrl+Z to undo.'); });
 const SIM_CLICKABLE = new Set([...HANDS, 'dipswitch', 'dipswitch6', 'dipswitch8', 'pushbutton']);
 /** cars drive and drones fly while simulating; an RC receiver gets a remote control on the screen */
-const drive = createDrive({ THREE, parts, wires, camera, controls, toast, edge: EDGE, layoutOf: isDeck, boxOf: p => templates[p.type].box });
+const drive = createDrive({ THREE, scene, parts, wires, camera, controls, toast, edge: EDGE, layoutOf: isDeck, boxOf: p => templates[p.type].box });
 const remote = createRemote({ parts, wires, runSim: () => runSim(), slider: p => { if (selected?.kind === 'part' && selected.id === p.id) renderInspector(); } });
 /** an Xbox, PlayStation or other game controller; the pages that only show a circuit leave it alone */
 const gamepad = EMBED_ANY ? null : createGamepad({
@@ -6381,7 +6405,7 @@ function frameAll() {
   if (box.isEmpty()) return;
   const c = box.getCenter(new THREE.Vector3());
   const room = pane.w / Math.max(320, pane.w - codeInset() - partsInset());   // step back when the panels take space
-  let k = Math.max(1, (box.max.x - box.min.x) / 52, (box.max.z - box.min.z) / 30) * Math.min(room, 2.2) * Math.max(1, 1.25 * pane.h / pane.w);      // an upright phone sees far less from side to side
+  let k = Math.max(1, (box.max.x - box.min.x) / 52, 0.6 + (box.max.z - box.min.z) / 75) * Math.min(room, 2.2) * Math.max(1, 1.25 * pane.h / pane.w);      // an upright phone sees far less from side to side
   if (split.on) {      // a half or a third of the window has a shape of its own: come as close as the circuit allows
     const b = box.getSize(new THREE.Vector3()), high = 2 * Math.tan(THREE.MathUtils.degToRad(LENS_3D.fov / 2));
     k = Math.max(30, b.x * 1.3 / high / (pane.w / pane.h) + b.z * 0.4, (b.z * 0.65 + b.y * 0.8) * 1.5 / high) / 76;
@@ -6738,19 +6762,30 @@ stage = createAnimate({
     b.onclick = () => { wishIn.value = b.textContent; say(); buildWish(idea); };
     return b;
   }));
+  // the robot builds with every part of the catalogue: it asks here how big one is, and what it is called in the language of the page
+  learnShapes(type => {
+    const legs = geom?.pins[type], box = templates[type]?.box;
+    return legs && box ? { pins: Object.fromEntries(Object.entries(legs).map(([n, at]) => [n, [at.x, at.z]])), box: [box.min.x, box.min.z, box.max.x, box.max.z], plugs: LEGGED.has(type) && !isBoard(type) } : null;
+  });
+  let named = '';
+  function madeOf(text) {
+    const lang = document.documentElement.lang;
+    if (lang !== named) { named = lang; learnNames(Object.fromEntries(Object.entries(INFO).map(([type, { name }]) => [type, t(name)]))); }
+    return rules(surprise(text));
+  }
   function buildWish(text) {
     if (!canEdit()) { say(VIEW_ONLY); return; }
     if (!text.trim()) { say('Write what you want first, or choose one of the ideas.'); wishIn.focus(); return; }
     text = surprise(text);
-    const wish = understand(text), project = projectFor(text, wish);
+    const { wish, project } = madeOf(text);
     if (project) { buildProject(project); return; }
     if (!wish) { say('I found no part I can build with in that. Name what it should use, like a button, a knob, a light sensor, LEDs, a buzzer, a servo, a fan or a screen.'); return; }
     const made = compose(wish, layout);
     if (!made) { say('That is too much for one breadboard. Ask for fewer parts.'); return; }
     const code = made.types.includes('arduino') ? ` ${t('It also wrote the code: open Code to read it.')}` : '';
-    onBench(made.state, `${t(made.tip)}${code}`, () => tidyAllWires(true));
+    onBench(made.state, `${made.tip ? t(made.tip) : ''}${code}`, () => tidyAllWires(true));
     const lit = made.types.filter(x => x === 'led').length;
-    if (wish.asked > lit) toast(t('There is room for {0} LEDs on the breadboard, so I used {0}.').replaceAll('{0}', lit), 'warn', 10000);
+    if (wish.asked > lit && !wish.demo) toast(t('There is room for {0} LEDs on the breadboard, so I used {0}.').replaceAll('{0}', lit), 'warn', 10000);
     if (wish.left.length) toast(`${t('Left out, because I cannot build with it yet:')} ${esc(wish.left.map(x => t(x)).join(', '))}`, 'warn', 10000);
   }
   /** a finished project from the gallery, for what the robot cannot put together by itself */
@@ -6772,6 +6807,7 @@ stage = createAnimate({
 
   // ---- code for the circuit that is on the bench: what is wired to which pin decides what the code can use
   const CODED = new Set(['arduino', 'nano', 'leonardo', 'm2560']), LEG = { tmp36: ['out'], soil: ['out'], sound: ['out'], mq2: ['ao'], pot: ['wiper'], pir: ['out'], hcsr501: ['out'], captouch: ['out'], ir: ['out'] }, ANALOG = new Set(['tmp36', 'soil', 'sound', 'mq2', 'pot', 'ldr']);
+  for (const [type, S] of Object.entries(SENSE)) if (!LEG[type] && !S.top && !S.bus) { LEG[type] = [S.pin]; if (S.max && !S.digital) ANALOG.add(type); }
   const SCREENS = { lcd1602: 'lcd', lcd2004: 'lcd', oled096: 'oled' }, GATES = { mosfet: 'g', npn: 'b', relay: 'in' };
   /** the board to write for: the selected one, or the first */
   const boardToCode = () => { const p = selected?.kind === 'part' ? parts.get(selected.id) : null; return p && CODED.has(p.type) ? p : [...parts.values()].find(p => CODED.has(p.type)); };
@@ -6842,7 +6878,7 @@ stage = createAnimate({
       }
       last.shape = shape(last.ids); last.key = made.push(last);
       save(); powerUp();
-      return { ok: true, key: last.key, tip: built.tip, parts: counted([...last.ids].map(id => parts.get(id)).filter(p => !isBreadboardType(p.type) && p.type !== 'resistor' && !isBoard(p.type))) };
+      return { ok: true, key: last.key, tip: built.tip, placed: !built.state.wires.length, parts: counted([...last.ids].map(id => parts.get(id)).filter(p => !isBreadboardType(p.type) && p.type !== 'resistor' && !isBoard(p.type))) };
     },
     code(wish) {
       const board = boardToCode(), made = board && codeOf(wish, wiredTo(board));
@@ -6866,8 +6902,11 @@ stage = createAnimate({
     },
   };
   const chat = EMBED_ANY ? null : createChat({
-    bench, rules: text => rules(surprise(text)), t, mayEdit: () => canEdit(),
-    told: r => (r.do === 'project' ? [`${t('This is the project that fits best:')} ${t(r.title)}. ${t(r.brief)}`] : [r.parts?.length ? `${t('I used:')} ${r.parts.join(', ')}` : '', r.tip ? t(r.tip === 'Press Simulate to start it.' ? '' : r.tip.replace(/^Press Simulate, then h/, 'H')) : ''].filter(Boolean)),
+    bench, rules: madeOf, t, mayEdit: () => canEdit(),
+    told: r => (r.do === 'about' ? r.types.flatMap(type => [r.types.length > 1 ? `${t(INFO[type].name)}:` : '', t(PART_ABOUT[type]), t(PART_USE[type])]).filter(Boolean)
+      : r.do === 'parts' ? [t('I know all {0} parts in the parts list. Name one, and I build something with it or tell you how it works.').replace('{0}', Object.keys(INFO).length)]
+      : r.do === 'project' ? [`${t('This is the project that fits best:')} ${t(r.title)}. ${t(r.brief)}`] : [r.parts?.length ? `${t('I used:')} ${r.parts.join(', ')}` : '', r.tip ? t(r.tip === 'Press Simulate to start it.' ? '' : r.tip.replace(/^Press Simulate, then h/, 'H')) : '', ...(r.wish?.parts?.length === 1 || r.wish?.demo ? [t(PART_ABOUT[r.wish.demo ?? r.wish.parts[0]])] : []),
+        r.wish?.demo && r.wish.alone ? t('I can only show this part by itself. I cannot make it work together with the rest of your sentence.') : '', r.wish?.left?.length ? `${t('Left out, because I cannot build with it yet:')} ${r.wish.left.map(x => t(x)).join(', ')}` : ''].filter(Boolean)),
     onOpen() { debug?.close(); ownTutorial?.close(); if (codePanel?.isOpen?.()) codePanel.close(); stage?.close?.(); }, onClose() {},
   });
   window.circuitdynamixChat = chat;
@@ -6959,10 +6998,10 @@ function animate() {
       const tx = p.sliderBaseX + (p.props.slide === 'left' ? -0.42 : 0.42);
       p.slider.position.x += (tx - p.slider.position.x) * Math.min(1, dt * 16);
     } else if (p.type === 'resistor') {
-      p.heat += ((r?.hot ? 1 : 0) - p.heat) * Math.min(1, dt * 1.5);
+      p.heat += ((r?.hot === true ? 1 : 0) - p.heat) * Math.min(1, dt * 1.5);
       p.bodyMat.emissive?.setRGB(1, 0.25, 0.02);
       p.bodyMat.emissiveIntensity = p.heat * (0.6 + 0.3 * Math.sin(time * 6));
-      if (r?.hot && puff) smoke(p.group.localToWorld(new THREE.Vector3(0, 1.8, 0)), 1);
+      if (r?.hot === true && puff) smoke(p.group.localToWorld(new THREE.Vector3(0, 1.8, 0)), 1);
     } else if (p.type === 'sevenseg') {
       for (const s of SEGS) {
         const target = !p.burnt && r?.segs ? Math.min(1.4, (r.segs[s] ?? 0) / SPECS.led.iFull * 1.6) : 0;
@@ -7718,7 +7757,7 @@ function snapshotGalleryState(state) {
       } else if (p.knob || p.stick || p.tumbler || p.keys) {
         poseLoose(p, 1);
       } else if (p.type === 'resistor') {
-        p.heat = r?.hot ? 1 : 0;
+        p.heat = r?.hot === true ? 1 : 0;
         p.bodyMat.emissiveIntensity = p.heat * (0.6 + 0.3 * Math.sin(time * 6));
       }
     }
