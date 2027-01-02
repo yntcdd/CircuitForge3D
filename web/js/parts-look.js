@@ -21,6 +21,21 @@ export function roundedBoxGeometry(T, w, h, d, seg, r) {
 // =================================================================== breadboard
 export const RAIL_RED = '#cf3a28', RAIL_BLUE = '#2b5bbd';
 
+/** what is printed on a breadboard w by d: its holes [{ key, x, z }], the letters of its rows, the numbers of its columns, and the rails. mid: the x of its middle */
+export function boardPrint({ w, d, mid = 0, holes }) {
+  const inner = holes.filter(h => Math.abs(h.z) < 7), xs = [...new Set(inner.map(h => h.x - mid))].sort((a, b) => a - b), end = xs.at(-1) + .92;
+  const print = { w: w - .4, d: d - .4, holes: holes.map(h => [h.x - mid, h.z]), letters: [...new Map(inner.map(h => [h.key[0], h.z]))].flatMap(([r, z]) => [[r, -end, z], [r, end, z]]) };
+  if (inner.length === holes.length) return print;                                   // a mini board has no rails
+  const count = xs.length;                                                           // a half board has every number, a full one every fifth, as real ones do
+  print.numbers = xs.map((x, i) => [i + 1, x]).filter(([n]) => count <= 30 || n === 1 || n % 5 === 0).flatMap(([n, x]) => [[n, x, -6.2], [n, x, 6.2]]);
+  print.grooves = [-6.68, 6.68];
+  // from the front to the back: +, -, a to e, f to j, +, -. Each line runs on the outside of its pair of rails
+  const rails = [['+', 8.5, 9.07], ['−', 7.5, 6.95], ['+', -7.5, -6.95], ['−', -8.5, -9.07]].map(([sign, z, line]) => [sign, z, line, sign === '+' ? RAIL_RED : RAIL_BLUE]);
+  print.lines = rails.map(([, , line, color]) => [line, color, end - .62]);
+  print.letters.push(...rails.flatMap(([sign, z, line, color]) => [-end, end].map(x => [sign, x, z + (line - z) * .4, color])));
+  return print;
+}
+
 /**
  * The printed top of a breadboard, w by d units, its middle at 0,0.
  * holes: [x, z] · numbers and letters: [text, x, z] · lines: [z, color, half length] · grooves: z
@@ -41,8 +56,15 @@ export function boardTexture(T, { w, d, holes, numbers = [], letters = [], lines
     g.fillStyle = '#2c2d2d'; g.fillRect(l, t, s, s);
     g.fillStyle = '#0f1010'; g.fillRect(l, t, s, s * .4);
   }
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${.52 * U}px sans-serif`;
-  for (const [text, x, z, color = '#7b7d7a'] of [...numbers, ...letters]) { g.fillStyle = color; g.fillText(text, X(x), Y(z)); }
+  // everything is printed a quarter turn round, to be read with column 1 at the top
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [text, x, z, color = '#5d5f5d'] of [...numbers, ...letters]) {
+    g.save(); g.translate(X(x), Y(z)); g.rotate(-Math.PI / 2); g.fillStyle = color;
+    const l = .62 * U, t = .13 * U;                                                 // the signs of the rails are thick bars, so they can be read from far away
+    if (text === '+' || text === '−') { g.fillRect(-l / 2, -t / 2, l, t); if (text === '+') g.fillRect(-t / 2, -l / 2, t, l); }
+    else { g.font = `500 ${(typeof text === 'number' ? .5 : .62) * U}px sans-serif`; g.fillText(text, 0, .03 * U); }
+    g.restore();
+  }
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16;
   return t;
@@ -56,6 +78,25 @@ export function boardMeshes(T, { w, d, top = 0, map }) {
   face.position.y = top;
   body.castShadow = body.receiveShadow = face.receiveShadow = true;
   return [body, face];
+}
+/**
+ * The connectors around a breadboard: tabs in front and on the right, and behind and on the left the slots that the tabs of the next board slide into.
+ * They stand outside the w by d of the block, so boards still lie edge to edge. Returns [tabs, slots]
+ */
+export function boardEdges(T, { w, d, top = 0 }) {
+  const long = w > 24 ? [-.31, 0, .31] : [-.25, .25], short = d > 15 ? [-.25, .25] : [0], bottom = top - BOARD_THICK;
+  // a: along the edge, o: out of it
+  const cut = (points, turn) => new T.Shape(points.map(([a, o]) => new T.Vector2(...turn(a, o))));
+  const make = (points, front, side, low, high, look) => {
+    const shapes = [...long.map(k => cut(points, (a, o) => front(k * w + a, d / 2 + o))), ...short.map(k => cut(points, (a, o) => side(k * d + a, w / 2 + o)))];
+    const m = new T.Mesh(new T.ExtrudeGeometry(shapes, { depth: high - low, bevelEnabled: false }).rotateX(-Math.PI / 2), new T.MeshStandardMaterial(look));
+    m.position.y = bottom + low; m.receiveShadow = true;
+    return m;
+  };
+  const tabs = make([[-.36, -.1], [.36, -.1], [.36, 0], [.6, .34], [-.6, .34], [-.36, 0]], (a, o) => [a, -o], (a, o) => [o, -a], .05, 2.35, { color: '#f7f7f4', roughness: .6 });
+  const slots = make([[-.46, -.2], [.46, -.2], [.46, .006], [-.46, .006]], (a, o) => [a, o], (a, o) => [-o, -a], .25, 2.45, { color: '#55554f', roughness: .9 });
+  tabs.castShadow = true;
+  return [tabs, slots];
 }
 
 // =================================================================== LED
@@ -105,6 +146,32 @@ export function wireLegs(type, pins, loose) {
   }
   return LED_LEGS[type] = legs;
 }
+/** below: how far the model reaches under the board. Give a part with wire legs a leg of its own for every pin, in place of the ones drawn in the model */
+export function drawLegs(T, type, scene, below = 0) {
+  const pins = {}, v = new T.Vector3();
+  let steel = null;
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (o.userData.pin) pins[o.userData.pin] = +o.getWorldPosition(v).x.toFixed(2); });
+  scene.traverse(o => {
+    if (!o.isMesh || o.material.name !== 'Tin') return;
+    steel = o.material;
+    // the pieces of this metal that reach down to the pins are the old legs
+    const g = o.geometry, pos = g.attributes.position, idx = g.index ? [...g.index.array] : [...Array(pos.count).keys()], up = new Map(), at = [];
+    const find = a => { while (up.get(a) !== a) a = up.get(a); return a; };
+    for (let i = 0; i < pos.count; i++) { at[i] = [pos.getX(i), pos.getY(i), pos.getZ(i)].map(n => n.toFixed(3)).join(); if (!up.has(at[i])) up.set(at[i], at[i]); }
+    for (let i = 0; i < idx.length; i += 3) for (const k of [1, 2]) { const a = find(at[idx[i]]), z = find(at[idx[i + k]]); if (a !== z) up.set(a, z); }
+    const low = new Map();
+    for (let i = 0; i < pos.count; i++) { const k = find(at[i]); low.set(k, Math.min(low.get(k) ?? Infinity, v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).y)); }
+    const keep = [];
+    for (let i = 0; i < idx.length; i += 3) if (low.get(find(at[idx[i]])) > 0.05) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+    g.setIndex(keep);
+  });
+  for (const [pin, leg] of Object.entries(wireLegs(type, pins, -below))) {
+    const m = new T.Mesh(legGeometry(T, legPoints(leg, { inBoard: false })), steel);
+    m.userData.leg = pin;
+    scene.add(m);
+  }
+}
 const KNEE = .45, DEEP = -.6;                                  // where a leg turns straight down above its hole, and how far it goes in
 const measure = pts => { let n = 0; for (let i = 1; i < pts.length; i++) n += Math.hypot(...pts[i].map((v, k) => v - pts[i - 1][k])); return n; };
 const baseOf = leg => leg.y ?? LED_BASE, kneeOf = leg => (baseOf(leg) >= 1 ? KNEE : Math.max(.1, baseOf(leg) * .45));
@@ -148,4 +215,40 @@ export function legGeometry(T, points) {
   }
   path.add(new T.LineCurve3(cur, pts[pts.length - 1]));
   return new T.TubeGeometry(path, pts.length > 2 ? 64 : 1, .09, 8, false);
+}
+
+/**
+ * The red and the black lead of the 9 V battery: root is where each comes out of the cap, tip where it ends when nobody has moved it.
+ * All in the battery's own space; the cap is at x 0 and the battery itself lies behind it, on the side of the lower x.
+ */
+export const LEADS = { pos: { root: [.5, 5.45, 3.9], tip: [4.507, 7.549, -5.75], metal: 'Lead_Red' }, neg: { root: [.5, 5.45, 6.1], tip: [4.507, 7.549, -3.85], metal: 'Lead_Black' } };
+const LEAD_LONG = 18, LEAD_WAY = [.9594, .2822], LEAD_LOW = .35;      // how far a tip can reach, the way it points when it is not moved, and its height on the table
+/** the closest place to [x, y, z] that a lead can reach without going through the battery */
+export function leadReach({ root }, [x, y, z]) {
+  if (x < 1 && x > -19 && z > -1 && z < 11) y = Math.max(y, 7.4);
+  const d = [x - root[0], y - root[1], z - root[2]], far = Math.hypot(...d), k = far > LEAD_LONG ? LEAD_LONG / far : 1;
+  return d.map((v, i) => +(root[i] + v * k).toFixed(2));
+}
+/** the curve of a lead that ends at `tip`: { curve, way }, way being the direction it points in there */
+export function leadCurve(T, { root, tip: home }, tip = home) {
+  const a = new T.Vector3(...root), d = new T.Vector3(...tip), h = new T.Vector3(...home), moved = Math.min(1, d.distanceTo(h) / 2);
+  // it turns along with the tip, as seen from above; right above the cap there is no way to turn
+  const flat = Math.hypot(d.x - a.x, d.z - a.z), turn = flat < .5 ? 0 : Math.atan2(d.z - a.z, d.x - a.x) - Math.atan2(h.z - a.z, h.x - a.x);
+  const spin = v => v.applyAxisAngle(new T.Vector3(0, 1, 0), -turn), k = T.MathUtils.clamp(d.distanceTo(a) / h.distanceTo(a), .35, 1.3);
+  const way = spin(new T.Vector3(LEAD_WAY[0], LEAD_WAY[1], 0));
+  const b = a.clone().add(new T.Vector3(0, 4.6 * (moved ? Math.max(k, .5) : 1), 0)).add(spin(new T.Vector3(0, 0, -1.2)));
+  const c = d.clone().addScaledVector(way, -4.2 * k).add(spin(new T.Vector3(0, 0, 1.5 * k))); c.y = Math.max(c.y + .9, LEAD_LOW);
+  if (d.x < 0) { const over = Math.min(1, -d.x / 3); b.y += 3 * over; c.y = Math.max(c.y, 7.4 + 3 * over); }      // over the battery, not through it
+  return { curve: new T.CubicBezierCurve3(a, b, c, d), way };
+}
+/** a lead with a closed end */
+export function leadGeometry(T, curve) {
+  const R = 12, g = new T.TubeGeometry(curve, 40, .24, R, false), pos = [...g.attributes.position.array], nor = [...g.attributes.normal.array], uv = [...g.attributes.uv.array], idx = [...g.index.array];
+  const end = curve.getPoint(1), out = curve.getTangent(1), mid = pos.length / 3, last = mid - R - 1;
+  for (const p of [end, ...Array.from({ length: R + 1 }, (_, i) => new T.Vector3().fromBufferAttribute(g.attributes.position, last + i))]) { pos.push(p.x, p.y, p.z); nor.push(out.x, out.y, out.z); uv.push(0, 0); }
+  for (let i = 0; i < R; i++) idx.push(mid, mid + 1 + i, mid + 2 + i, mid, mid + 2 + i, mid + 1 + i);      // both ways round, so it shows from either side
+  const made = new T.BufferGeometry();
+  made.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); made.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); made.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); made.setIndex(idx);
+  g.dispose();
+  return made;
 }

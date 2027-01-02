@@ -86,10 +86,10 @@ export function findProblems(d) {
       else add('bad', item, source ? 'Nothing leads from its + back to its −.' : 'Not part of a complete loop from + back to −.', 'Follow the wires from + to − and close the gap.');
       continue;
     }
-    if (power && r.powered === false) { add('bad', item, 'No power, or too little of it.', 'Check these legs. One goes to + and the other to −:', power.map(x => d.pinName(p, x))); continue; }
-    if (r.hot) { add('bad', item, 'Overheating: too much power for this resistor.', 'Use a bigger resistance.'); continue; }
+    if (d.power() && power && r.powered === false) { add('bad', item, 'No power, or too little of it.', 'Check these legs. One goes to + and the other to −:', power.map(x => d.pinName(p, x))); continue; }
+    if (r.hot === true) { add('bad', item, 'Overheating: too much power for this resistor.', 'Use a bigger resistance.'); continue; }
     const quiet = r.on === false || (r.on === undefined && Math.abs(r.current ?? 0) < 1e-5);
-    if (SHOWS.has(p.type) && quiet && !coded && !d.blinking()) add('off', item, 'Connected, but off right now.', 'Check for an open switch, too low a voltage, or a transistor or chip that is off.');
+    if (d.power() && SHOWS.has(p.type) && quiet && !coded && !d.blinking()) add('off', item, 'Connected, but off right now.', 'Check for an open switch, too low a voltage, or a transistor or chip that is off.');
   }
   return out;
 }
@@ -103,11 +103,11 @@ export function createDebug(d) {
 
   function refresh() {
     if (panel.hidden) return;
-    const found = findProblems(d), mark = JSON.stringify([found, found.map(f => f.kind === 'part' ? d.holeOf(d.parts.get(f.id)) + d.partName(d.parts.get(f.id)) + d.partNote(d.parts.get(f.id)) : d.wires.get(f.id).color), d.live().length > 0]);
+    const found = findProblems(d), mark = JSON.stringify([found, found.map(f => f.kind === 'part' ? d.holeOf(d.parts.get(f.id)) + d.partName(d.parts.get(f.id)) + d.partNote(d.parts.get(f.id)) : d.wires.get(f.id).color), d.live().length > 0, d.power()]);
     if (mark === drawn) return;
     drawn = mark;
     const bad = found.filter(f => f.level === 'bad'), any = d.live().some(p => !d.isBreadboard(p)) || d.wires.size > 0;
-    sum.textContent = !any ? 'There is nothing to check yet. Add some parts first.' : bad.length ? 'Click a line to see it on the table. The list updates as you fix things.' : 'No loose wires, and every part is connected.';
+    sum.textContent = !any ? 'There is nothing to check yet. Add some parts first.' : bad.length ? 'Click a line to see it on the table. The list updates as you fix things.' : d.power() ? 'No loose wires, and every part is connected.' : 'No loose wires, and every part is connected. Press Simulate to check it with the power on.';
     sum.className = any && !bad.length ? 'good' : '';
     const loose = found.filter(f => f.loose).length;
     fix.hidden = !loose; fix.querySelector('.n').textContent = loose;

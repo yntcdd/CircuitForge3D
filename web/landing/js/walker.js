@@ -2,7 +2,10 @@
 // along the edge, to the board where it then builds a circuit (see "robot" in main.js). The reader can pick it up, carry it
 // about and drop it: see "toss".
 import * as THREE from 'three';
-import { createFigure, S, TALL } from '../../js/robot-figure.js';
+import { createFigure, KINDS, S, TALL } from '../../js/robot-figure.js';
+
+const KIND_KEY = 'circuitdynamix.robot';                                // robot or drone, the same choice as in the editor
+export const savedKind = () => { try { const k = localStorage.getItem(KIND_KEY); return KINDS[k] ? k : 'robot'; } catch { return 'robot'; } };
 
 const { clamp, lerp } = THREE.MathUtils, EL = 0.42;                     // how far the camera looks down on it
 
@@ -10,18 +13,22 @@ const { clamp, lerp } = THREE.MathUtils, EL = 0.42;                     // how f
  * sections: the sections it passes, in order, the last one being where it works; spot(): { x, y, h } its place there, in pixels from the
  * top left of the page's <main>, once that is known; onArrive(az), onLeave(): it hands over to the robot of that section and back, with the way it looks; busy(): that robot is at work;
  * turner: { grip(atRest): { x, y, az } the corner of the first circuit that it pushes (now, or when the circuit does not turn), or null, turn(angle): turns that circuit, whirl(): lets it spin on by itself,
- *   settle(): parts that are still falling are in place at once, start: once its parts are in place: { waiting: it has not been switched on yet, lever(): where its switch is, on(): switches it on } }
+ *   table(x): how far down the page the table is there, in front of the circuit: it lands on that when it is dropped,
+ *   settle(): parts that are still falling are in place at once, start: once its parts are in place: { waiting: it has not been switched on yet, lever(): where its switch is, on(): switches it on, around(): [{ x, y, near }] the way from the switch round the back and the left of the board to the corner it pushes } }
+ * onKind(kind): a click changed it into a drone or back
  * title: the heading it sits on until the reader scrolls, or until the circuit has been ready for 2 seconds
  */
-export function createWalker({ main, sections, stage, spot, onArrive, onLeave, busy, turner, title }) {
+export function createWalker({ main, sections, stage, spot, onArrive, onLeave, onKind, busy, turner, title }) {
   const layer = document.createElement('div'), canvas = document.createElement('canvas');
   layer.className = 'walker notranslate'; layer.setAttribute('aria-hidden', 'true'); layer.append(canvas); main.append(layer);
   const hit = document.createElement('div'); hit.className = 'hit'; layer.append(hit);        // where it can be taken hold of
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.NeutralToneMapping;
-  const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 200), sun = new THREE.DirectionalLight('#fff', 2.5), figure = createFigure();
+  const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 200), sun = new THREE.DirectionalLight('#fff', 2.5); let figure = createFigure(savedKind());
   sun.position.set(-10, 30, 22); cam.position.set(0, 60 * Math.sin(EL), 60 * Math.cos(EL)); cam.lookAt(0, 0, 0);
   const shade = new THREE.Mesh(new THREE.CircleGeometry(3.1, 40), new THREE.MeshBasicMaterial({ color: '#17191b', transparent: true, opacity: 0.2 })); shade.rotation.x = -Math.PI / 2; shade.scale.y = 0.8;
+  const night = () => { const on = document.documentElement.classList.contains('dark'); figure.night(on); shade.material.color.set(on ? '#000' : '#17191b'); shade.material.opacity = on ? 0.45 : 0.2; };
+  night(); new MutationObserver(night).observe(document.documentElement, { attributeFilter: ['class'] });
   scene.add(sun, new THREE.HemisphereLight('#fff', '#d9d5c8', 0.6), shade);
   const MID = TALL * 0.46, roll = new THREE.Group(), side = new THREE.Vector3(); roll.position.y = MID; scene.add(roll); const inner = new THREE.Group(); inner.position.y = -MID; roll.add(inner); inner.add(figure.duck);      // it turns over around its middle
 
@@ -102,11 +109,12 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
   }
 
   let reach = 0, tap = 0, fun = 0, seated = 0;
-  // at the top of the page: sit on the heading, flip down beside the board, land, switch it on, run to its corner, shove it, done (it watches the board spin); way: it goes along with the reader
+  // at the top of the page: sit on the heading, flip down right at the switch, land, switch it on, walk around the board, run to its corner, shove it, done (it watches the board spin); way: it goes along with the reader
   // when the page opens it falls onto the heading from above: fall is how long it has been falling, null once it sits
   const FALL = 0.62, BOUNCES = [[0.34, 0.2], [0.2, 0.06]];
   let act = scrollY < innerHeight * 0.03 ? 'sit' : 'way', fall = act === 'sit' ? 0 : null, waited = 0, passed = 0, sat = 0, actT = 0, hop = null, home = act === 'sit';
   const STAY = 15, PAUSE = 2;                                                              // seconds until it comes down by itself: at the latest, and with the circuit lying ready
+  const TOUR = 4; let trip = 0;                                                            // seconds for the walk around the board, at most, and how much of it is done, in pixels
   let ready = null;                                                                        // when that was, on the clock of `sat`
   const REST = 0.4;                                                                        // seconds on its feet between two backflips
   const PULL = 0.24, SHOVE = 0.28, turning = t => t < PULL ? -0.16 * Math.sin(t / PULL * Math.PI / 2) : -0.16 + 0.6 * ((t - PULL) / SHOVE) ** 2;      // it swings back first
@@ -124,6 +132,7 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
     // once it has left the first screen it stays away until that is well in view again, or it would run to and fro
     const H = innerHeight, up = scrollY < H * 0.03 && sat < STAY && !(ready !== null && sat - ready >= PAUSE), near = home = scrollY <= H * (home ? 0.56 : 0.4), become = a => { act = a; actT = 0; };
     actT += dt; if (act === 'sit' && fall === null && turner.start) ready ??= sat;
+    const atSwitch = () => behind(turner.start.lever(), 1.2);
     const leap = (to, then) => { hop = { from: { ...me }, to, then, t: 0, way: Math.sign(to().x - me.x) }; };
     if (hop) {
       const b = near && hop.to(); if (!b) { hop = null; become('way'); return null; }
@@ -136,13 +145,14 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
       const p = sitting(now); if (!p) { become('way'); return null; }
       if (up) { Object.assign(me, p, { y: p.y - falling(p, passed) }); return { ...me, still: true }; }
       fall = null;
-      if (near && watching()) leap(watching, 'land'); else if (!near) become('way');
+      if (near && watching()) leap(turner.start?.waiting ? atSwitch : watching, 'land'); else if (!near) become('way');
       return { ...me, still: true };
     }
     if (act === 'land') {                                                          // deep in its knees for a moment, arms up
       if (!near) { become('way'); return null; }
-      if (actT > 0.45) { turner.settle?.(); become(turner.start?.waiting ? 'switch' : 'run'); }
-      return { ...me, still: true };
+      const first = turner.start?.waiting, p = first && atSwitch(), here = p && Math.hypot(p.x - me.x, p.y - me.y) < size * 0.1;      // it came down right at the switch: its hands are on it at once
+      if (actT > (here ? 0.3 : 0.45)) { turner.settle?.(); become(first ? 'switch' : 'run'); }
+      return { ...me, still: true, ...(here && { push: true, az: p.az }) };
     }
     if (act === 'shove') {
       const over = actT >= PULL + SHOVE || !near; turner.turn(turning(Math.min(actT, PULL + SHOVE)));
@@ -154,11 +164,17 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
     const beside = watching(); if (!beside) return null;
     if ((act === 'way' || act === 'done') && turner.start?.waiting) become('switch');      // it was kept from it before: carried off, the reader was further down, or the parts came late
     if (act === 'switch') {                                                        // hands on the lever, a short push, and the power is on
-      const p = behind(turner.start.lever(), 1.2), there = Math.hypot(p.x - me.x, p.y - me.y) < size * 0.1;
+      const p = atSwitch(), there = Math.hypot(p.x - me.x, p.y - me.y) < size * 0.1;
       if (!there && turner.start.waiting) actT = 0;
       else if (turner.start.waiting) { if (actT > 0.35) { turner.start.on(); actT = 0; } }
-      else if (actT > 0.55) become('run');
+      else if (actT > 0.55) { become('around'); trip = 0; }
       return { ...p, push: true };
+    }
+    if (act === 'around') {                                                        // behind the board and down its left side, never around the battery
+      const pts = [{ ...atSwitch(), near: 1 }, ...turner.start.around()].map(p => ({ x: clamp(p.x, size * 0.3, wide - size * 0.3), y: p.y, h: size * p.near })), legs = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)), all = legs.reduce((a, b) => a + b, 0);
+      trip += Math.max(size * 2.6, all / TOUR) * dt; if (trip >= all) { become('run'); return { ...pts.at(-1) }; }
+      let i = 0, left = trip; while (left > legs[i]) left -= legs[i++];
+      const a = pts[i], b = pts[i + 1], k = left / legs[i]; return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), h: lerp(a.h, b.h, k) };
     }
     if (act === 'run') {
       const p = pushing(); if (Math.hypot(p.x - me.x, p.y - me.y) < size * 0.1) become('shove');
@@ -186,17 +202,25 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
     toss = { mode: 'held', hold: { x: clamp(g.x / me.h, -0.35, 0.35), y: clamp(g.y / me.h, -0.55, 0.5) }, x, y, vx: 0, vy: 0, ax: 0, ay: 0, angle, spin: toss?.spin ?? 0, t: 0 };
     hit.classList.add('held');
   }
+  /** the robot becomes a drone, or the drone a robot */
+  function swapKind() {
+    const next = figure.kind === 'robot' ? 'drone' : 'robot', old = figure;
+    figure = createFigure(next); inner.remove(old.duck); inner.add(figure.duck); old.dispose(); night();
+    try { localStorage.setItem(KIND_KEY, next); } catch { /* private window */ }
+    onKind?.(next);
+  }
   function letGo() {
     hit.classList.remove('held'); const on = press; press = null; if (toss?.mode !== 'held') return on;
     const v = Math.hypot(toss.vx, toss.vy), most = Math.min(1, 1700 / (v || 1));
-    Object.assign(toss, { mode: 'fall', t: 0, vx: toss.vx * most, vy: toss.vy * most, ledge: me.y - WAIST * me.h + below(toss.angle) * me.h < way[0].y });
+    Object.assign(toss, { mode: 'fall', t: 0, vx: toss.vx * most, vy: toss.vy * most, feet: me.y - WAIST * me.h + below(toss.angle) * me.h });
   }
   hit.addEventListener('pointerdown', e => { if (e.button || press) return; e.preventDefault(); hit.setPointerCapture(e.pointerId); press = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() }; });
   hit.addEventListener('pointermove', e => { if (press?.id !== e.pointerId) return; press.x = e.clientX; press.y = e.clientY; if (toss?.mode !== 'held' && Math.hypot(press.x - press.x0, press.y - press.y0) > 4) grab(); });
   hit.addEventListener('pointerup', e => {
     if (press?.id !== e.pointerId || !letGo()) return;
-    // only a click, so it is meant for what is behind the robot
-    document.elementsFromPoint(e.clientX, e.clientY).find(o => o !== hit)?.closest('a, button, label, summary, input:not([type=range])')?.click();
+    // only a click: meant for a link or a button behind the robot, or else for the robot itself
+    const behindIt = document.elementsFromPoint(e.clientX, e.clientY).find(o => o !== hit)?.closest('a, button, label, summary, input:not([type=range])');
+    if (behindIt) behindIt.click(); else swapKind();
   });
   for (const type of ['pointercancel', 'lostpointercapture']) hit.addEventListener(type, e => { if (press?.id === e.pointerId) letGo(); });
   /** one step of being carried, falling, or getting up */
@@ -212,7 +236,8 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
       T.spin += (r.x * fy + r.y * T.ax) / (r.x * r.x + r.y * r.y + 0.09 * h * h) * dt; T.spin = clamp(T.spin * Math.exp(-dt * 2.2), -13, 13); T.angle += T.spin * dt;
       const q = turnBy(-T.hold.x * h, -T.hold.y * h, T.angle); cx = x + q.x; cy = y + q.y;
     } else {
-      const ground = T.ledge && way[0].y + m.top < innerHeight ? way[0].y : Math.min(m.height, innerHeight - m.top) - 12, edge = 0.3 * h;
+      // in the first section it lands on the table: in front of the circuit, or straight below the hand where that is nearer to the reader. Anywhere else, at the bottom of the window
+      const last = Math.min(m.height, innerHeight - m.top) - 12, edge = 0.3 * h, ground = T.feet < way[0].y ? Math.min(way[0].y, last, Math.max(T.feet, turner?.table ? turner.table(cx) + h * 0.05 : way[0].y)) : last;
       if (T.mode === 'fall') {
         T.vy = Math.min(1500, T.vy + WEIGHT * dt); cx += T.vx * dt; cy += T.vy * dt; T.angle += T.spin * dt;
         if (cy + below(T.angle) * h >= ground) {
@@ -293,12 +318,12 @@ export function createWalker({ main, sections, stage, spot, onArrive, onLeave, b
       if (errand.t > (errand.tap ? 0.5 : errand.push ? 0.3 : 0.05) || errand.age > 3) errand.ok(true);
       glad = errand.cheer && errand.t > 0.2 || errand.tap && errand.t > 0.95;
     }
-    tap = ramp(tap, pressing && errand.t > 0.12, 12); fun = ramp(fun, glad || cheers || hop || flip || fall !== null || act === 'land', hop || flip || fall !== null ? 14 : 8);
+    tap = ramp(tap, pressing && errand.t > 0.12, 12); fun = ramp(fun, glad || cheers || hop || flip || fall !== null || act === 'land' && !there, hop || flip || fall !== null ? 14 : 8);
     if (there) { idle = 0; az += Math.atan2(Math.sin(to.az - az), Math.cos(to.az - az)) * Math.min(1, dt * 12); }
     else if (hop) { idle = 0; const a = hop.way * 1.15; az += Math.atan2(Math.sin(a - az), Math.cos(a - az)) * Math.min(1, dt * 9); }
     else {
       // it looks where it goes, more so the faster it is, but its face always stays towards the reader: up the page it goes backwards all the way, also where it crosses the page
-      const quick = pressing && errand.t > 0 ? 0 : THREE.MathUtils.smoothstep(pace, 0.1, 0.9), a = lerp(face, clamp(Math.atan2(rising ? -vx : vx, Math.abs(vy)), -1.15, 1.15), quick);
+      const quick = pressing && errand.t > 0 ? 0 : THREE.MathUtils.smoothstep(pace, 0.1, 0.9), a = act === 'around' ? pace > 0.1 ? Math.atan2(vx, vy) : az : lerp(face, clamp(Math.atan2(rising ? -vx : vx, Math.abs(vy)), -1.15, 1.15), quick);      // around the circuit it does look where it goes
       idle = pace > 0.12 ? 0 : idle + dt; az += clamp(Math.atan2(Math.sin(a - az), Math.cos(a - az)) * Math.min(1, dt * (face ? 14 : 8)), -5 * dt, 5 * dt);      // never quicker than a robot can step round
     }
     az = Math.atan2(Math.sin(az), Math.cos(az));

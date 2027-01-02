@@ -148,79 +148,118 @@ export const DISPLAY_COLORS = ['red', 'yellow', 'green', 'blue', 'white'];
 
 const GMIN = 1e-9; // tiny leak to ground so floating pieces still solve
 
-function solveLinear(A, b) {
-  const n = b.length;
-  for (let c = 0; c < n; c++) {
-    let piv = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
-    if (Math.abs(A[piv][c]) < 1e-18) continue;
-    [A[c], A[piv]] = [A[piv], A[c]];
-    [b[c], b[piv]] = [b[piv], b[c]];
-    for (let r = c + 1; r < n; r++) {
-      const f = A[r][c] / A[c][c];
-      if (f === 0) continue;
-      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
-      b[r] -= f * b[c];
-    }
+// The nodes are removed one by one, those with the fewest neighbours first: removing a node joins its neighbours to each other
+// (star to mesh), and at the end the voltages are filled in backwards. Every node touches only a few others, so this takes far
+// less work than a full table. Only positive numbers are added, so nothing is lost to rounding.
+// The order depends on what is joined, not on the values. It is kept as long as no new pair of nodes gets joined.
+let plan = null;
+const PAIR = 1 << 20;                                              // one number for a pair of nodes
+const pairOf = (a, b) => (a < b ? a * PAIR + b : b * PAIR + a);
+
+function makePlan(n, pairs) {
+  const near = Array.from({ length: n }, () => new Set());
+  for (const k of pairs) { const a = Math.floor(k / PAIR), b = k % PAIR; near[a].add(b); near[b].add(a); }
+  const heap = [[]], order = [], done = new Uint8Array(n), slot = new Map(), from = [0], ends = [];
+  const put = i => { const d = near[i].size; (heap[d] ??= []).push(i); return d; };
+  let low = 0;
+  for (let i = 0; i < n; i++) put(i);
+  while (order.length < n) {
+    while (!heap[low]?.length) low++;
+    const c = heap[low].pop();
+    if (done[c] || near[c].size !== low) continue;                 // it has other neighbours by now, and stands elsewhere too
+    done[c] = 1; order.push(c);
+    const list = [...near[c]];
+    for (const i of list) { slot.set(pairOf(c, i), ends.length); ends.push(i); }
+    from.push(ends.length);
+    for (const i of list) { near[i].delete(c); for (const j of list) if (j !== i) near[i].add(j); }
+    for (const i of list) low = Math.min(low, put(i));
   }
-  const x = new Array(n).fill(0);
-  for (let r = n - 1; r >= 0; r--) {
-    let s = b[r];
-    for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k];
-    x[r] = Math.abs(A[r][r]) < 1e-18 ? 0 : s / A[r][r];
-  }
-  return x;
+  // where the new joint between two neighbours of a removed node is kept
+  const mesh = [];
+  for (let k = 0; k < n; k++) for (let x = from[k]; x < from[k + 1]; x++) for (let y = x + 1; y < from[k + 1]; y++) mesh.push(slot.get(pairOf(ends[x], ends[y])));
+  return { n, pairs, order: Int32Array.from(order), slot, from: Int32Array.from(from), ends: Int32Array.from(ends), mesh: Int32Array.from(mesh) };
 }
 
-function nodal(n, elems) {
-  const A = Array.from({ length: n }, () => new Float64Array(n));
-  const rhs = new Array(n).fill(0);
-  for (let i = 0; i < n; i++) A[i][i] = GMIN;
-  for (const e of elems) {
-    if (e.a === e.b) continue;
-    A[e.a][e.a] += e.G; A[e.b][e.b] += e.G;
-    A[e.a][e.b] -= e.G; A[e.b][e.a] -= e.G;
-    rhs[e.a] += e.G * e.E; rhs[e.b] -= e.G * e.E;
-    if (e.I) { rhs[e.a] += e.I; rhs[e.b] -= e.I; }
+/** the plan for these elements, and where each element goes in it */
+function planFor(n, elems) {
+  const keys = elems.map(e => (e.a === e.b ? -1 : pairOf(e.a, e.b)));
+  if (plan?.n !== n || keys.some(k => k >= 0 && !plan.pairs.has(k))) {
+    const now = new Set(keys.filter(k => k >= 0));
+    if (plan?.n === n) { const both = new Set([...plan.pairs, ...now]); plan = makePlan(n, both.size < now.size * 1.5 ? both : now); }
+    else plan = makePlan(n, now);
   }
-  return solveLinear(A, rhs);
+  const p = plan;
+  return { p, at: keys.map(k => (k < 0 ? -1 : p.slot.get(k))) };
+}
+
+function nodal({ p, at }, elems, live) {
+  const { n, order, from, ends, mesh } = p;
+  const G = new Float64Array(ends.length), leak = new Float64Array(n).fill(GMIN), push = new Float64Array(n), sum = new Float64Array(n), V = new Float64Array(n);
+  for (let k = 0; k < elems.length; k++) {
+    if (at[k] < 0 || !live[k]) continue;
+    const e = elems[k], flow = e.G * e.E + (e.I ?? 0);
+    G[at[k]] += e.G; push[e.a] += flow; push[e.b] -= flow;
+  }
+  let m = 0;
+  for (let k = 0; k < n; k++) {
+    const c = order[k], lo = from[k], hi = from[k + 1];
+    let all = leak[c];
+    for (let x = lo; x < hi; x++) all += G[x];
+    sum[k] = all;
+    const l = leak[c] / all, r = push[c] / all;
+    for (let x = lo; x < hi; x++) {
+      const g = G[x], i = ends[x];
+      if (!g) { m += hi - x - 1; continue; }
+      leak[i] += g * l; push[i] += g * r;
+      const share = g / all;
+      for (let y = x + 1; y < hi; y++) G[mesh[m++]] += share * G[y];
+    }
+  }
+  for (let k = n - 1; k >= 0; k--) {
+    let t = push[order[k]];
+    for (let x = from[k]; x < from[k + 1]; x++) t += G[x] * V[ends[x]];
+    V[order[k]] = t / sum[k];
+  }
+  return V;
 }
 
 /**
  * n: number of nodes
  * elements: [{ id, a, b, G, E, diode? }]
- * returns { V: node voltages, current: Map(id -> current a->b), on: Map(id -> diode conducting) }
+ * before: the diodes that conducted last time (lit of an earlier answer), to start from
+ * returns { V: node voltages, current: Map(id -> current a->b), on: Map(id -> diode conducting), lit }
  */
-export function solveNetwork(n, elements) {
-  const fixed = elements.filter(e => !e.diode);
-  const diodes = elements.filter(e => e.diode).map(e => ({ ...e, on: false }));
-  let V = new Array(n).fill(0);
-  for (let iter = 0; iter < 200; iter++) {
-    V = nodal(n, fixed.concat(diodes.filter(d => d.on)));
-    // first turn off any diode pushing current backwards, otherwise turn on the
-    // most forward-biased one that is off (one at a time keeps this stable)
+export function solveNetwork(n, elements, before) {
+  const where = planFor(n, elements), live = elements.map(e => (!e.diode || !!before?.has(e.id)));
+  const diodes = elements.map((e, k) => k).filter(k => elements[k].diode);
+  const over = k => { const e = elements[k]; return V[e.a] - V[e.b] - e.E; };
+  let V;
+  for (let iter = 0; iter < 200 + 2 * diodes.length; iter++) {
+    V = nodal(where, elements, live);
+    // first turn off every diode pushing current backwards, otherwise turn on those that are forward-biased and off: all of them
+    // at first, and if that does not come to rest, one at a time. There is only one state in which everything fits.
     let changed = false;
-    for (const d of diodes) {
-      if (d.on && d.G * (V[d.a] - V[d.b] - d.E) < -1e-9) { d.on = false; changed = true; }
-    }
+    for (const k of diodes) if (live[k] && elements[k].G * over(k) < -1e-9) { live[k] = false; changed = true; }
     if (!changed) {
-      let best = null, bestOver = 1e-6;
-      for (const d of diodes) {
-        const over = V[d.a] - V[d.b] - d.E;
-        if (!d.on && d.a !== d.b && over > bestOver) { best = d; bestOver = over; }
+      let best = -1, most = 1e-6;
+      for (const k of diodes) {
+        if (live[k] || elements[k].a === elements[k].b) continue;
+        const v = over(k);
+        if (v <= 1e-6) continue;
+        if (iter < 24) { live[k] = true; changed = true; } else if (v > most) { best = k; most = v; }
       }
-      if (best) { best.on = true; changed = true; }
+      if (best >= 0) { live[best] = true; changed = true; }
     }
     if (!changed) break;
   }
-  const current = new Map(), on = new Map();
-  for (const e of fixed) current.set(e.id, e.a === e.b ? 0 : e.G * (V[e.a] - V[e.b] - e.E) - (e.I ?? 0));
-  for (const d of diodes) {
-    const i = d.on ? d.G * (V[d.a] - V[d.b] - d.E) : 0;
-    current.set(d.id, i);
-    on.set(d.id, d.on && i > 1e-5);
-  }
-  return { V, current, on };
+  const current = new Map(), on = new Map(), lit = new Set();
+  elements.forEach((e, k) => {
+    if (!e.diode) { current.set(e.id, e.a === e.b ? 0 : e.G * (V[e.a] - V[e.b] - e.E) - (e.I ?? 0)); return; }
+    const i = live[k] && e.a !== e.b ? e.G * over(k) : 0;
+    current.set(e.id, i); on.set(e.id, live[k] && i > 1e-5);
+    if (live[k]) lit.add(e.id);
+  });
+  return { V, current, on, lit };
 }
 
 /** 4-band resistor colour code: [digit1, digit2, multiplier, tolerance] as colour names */

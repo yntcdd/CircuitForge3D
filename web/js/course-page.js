@@ -135,7 +135,7 @@ const LESSONS = [
     intro: 'A breadboard lets you build and rebuild circuits in seconds. Under the holes are metal clips, and knowing how those clips connect is the single most useful skill for electronics.',
     sections: [
       { h: 'Columns and rows', p: 'The main area has columns numbered 1, 2, 3… and lettered rows a–e on one side of the centre channel and f–j on the other. The five holes in one numbered column on one side of the channel are joined together as a strip. The channel in the middle separates the two sides so chips can straddle it.' },
-      { h: 'Power rails', p: 'The long red (+) and blue/black (−) lines along the edges are power rails. Each rail runs the length of the board and is used to distribute power everywhere. Battery or power-supply leads go into the rails; parts on the board tap into them with short jumper wires.' },
+      { h: 'Power rails', p: 'The long red (+) and blue/black (−) lines along the edges are power rails. Each rail runs the length of the board and is used to distribute power everywhere. The rail holes sit between the numbered columns, so a wire from a column to a rail leans a little. Battery or power-supply leads go into the rails; parts on the board tap into them with short jumper wires.' },
       { h: 'Using it', p: 'A resistor plugs in across the centre channel so each leg lands in a different column. An LED does the same. Jumper wires then bridge columns to rails or to other columns. Hover any hole in the simulator to highlight every hole it is connected to.' },
     ],
     project: {
@@ -384,7 +384,7 @@ const LESSONS = [
   },
 ];
 
-const STORE = 'circuitforge3d.course.v1';
+const STORE = 'circuitdynamix.course.v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
 const state = {
@@ -401,6 +401,8 @@ const outlineEl = document.getElementById('course-outline');
 const lessonEl = document.getElementById('lesson');
 const prevBtn = document.getElementById('prev');
 const nextBtn = document.getElementById('next');
+
+for (const e of ['load', 'error']) lessonEl.addEventListener(e, ev => ev.target.classList.remove('ghost'), true);
 
 function currentIndex() {
   const i = LESSONS.findIndex(l => l.id === state.current);
@@ -447,7 +449,7 @@ function renderLesson(scrollToTop = false) {
   const done = isDone(l.id);
   const ans = state.answers[l.id];
   const answered = ans !== undefined;
-  const partsHtml = l.parts.map(p => `<span class="part-chip"><img src="assets/thumbs/${p.img}.png?v=7" alt="" loading="lazy"><span>${esc(p.name)}</span></span>`).join('');
+  const partsHtml = l.parts.map(p => `<span class="part-chip"><img class="ghost" src="assets/thumbs/${p.img}.png?v=28" alt="" loading="lazy"><span>${esc(p.name)}</span></span>`).join('');
   const sectionsHtml = l.sections.map(s => `<div class="lsn-section"><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p></div>`).join('');
   const q = l.quiz;
   const optionsHtml = q.options.map((opt, i) => {

@@ -36,9 +36,9 @@ function mount(id, type, col, row, rot = 0, props = {}) {
   return { id, type, x: +(hx - px).toFixed(3), z: +(hz - pz).toFixed(3), rot, props };
 }
 /** resolve a part pin on the breadboard (board id 1) to its hole key; off-board pins stay pins */
-function makeState({ board = null, boardProps = {}, parts, wires }) {
+function makeState({ base = 'breadboard', board = null, boardProps = {}, parts, wires }) {
   const allParts = [
-    { id: 1, type: 'breadboard', x: 0, z: 0, rot: 0, props: {} },
+    { id: 1, type: base, x: 0, z: 0, rot: 0, props: {} },
     ...(board ? [{ id: 2, ...board, props: { modes: {}, ...boardProps } }] : []),
     ...parts,
   ];
@@ -349,8 +349,8 @@ const BUILT_AT = Date.UTC(2026, 11, 19, 18, 0, 0), ADDED_AT = Date.UTC(2026, 11,
 function entry({ id, title, brief, description, category, arduino, state, publishedAt }) {
   return {
     id, title, brief, description, category,
-    ownerId: 'circuitforge-examples',
-    ownerName: 'CircuitForge team',
+    ownerId: 'circuitdynamix-examples',
+    ownerName: 'Circuit Dynamix team',
     builtin: true,
     arduino,
     published: true,
@@ -364,12 +364,31 @@ function entry({ id, title, brief, description, category, arduino, state, publis
     state,
   };
 }
-function example({ id, title, description, category, board, boardProps, parts, wires, publishedAt }) {
-  const state = makeState({ board, boardProps, parts, wires });
+function example({ id, title, description, category, base, board, boardProps, parts, wires, publishedAt }) {
+  const state = makeState({ base, board, boardProps, parts, wires });
   // the builder tidies the wires of the Arduino examples; it asks for the plain ones by setting RAW_EXAMPLES
   if (EXAMPLE_WIRES[id] && !globalThis.RAW_EXAMPLES) state.wires = EXAMPLE_WIRES[id];
   return entry({ id, title, description, category, arduino: !!board, state, publishedAt });
 }
+
+/** the wires of the first circuit of the home page: its colors, and the routes that page gives them (y: just above the board) */
+const flat = (...points) => points.map(([x, z]) => ({ x, y: 3.7, z }));
+const WIRES_HOME = [
+  { a: [2, 'pos'], b: 'j44', color: '#c9301f' },
+  { a: [2, 'neg'], b: 'Fn44', color: '#26282b' },
+  { a: 'Fp43', b: 'j43', color: '#c9301f' },       // from the switch to the + rail
+  { a: 'Fp16', b: 'Np16', color: '#c9301f' },      // power to both sides of the board
+  { a: 'Fn25', b: 'Nn25', color: '#26282b' },
+  { a: 'Fp28', b: 'j28', color: '#c9301f' },       // pin 8, VCC
+  { a: 'd28', b: 'Nn30', color: '#26282b', joints: flat([-2.5, 2.5], [-2.5, 3], [-1, 3], [-1, 8.5], [-0.5, 8.5]) },      // pin 1, GND
+  { a: 'a31', b: 'Np31', color: '#c9301f' },       // pin 4, RESET held high
+  { a: 'g30', b: 'd29', color: '#2358c5', joints: flat([-0.5, -2.5], [-3.5, -2.5], [-3.5, 2], [-1.5, 2], [-1.5, 2.5]) },      // pin 6, THRESHOLD, joined to pin 2, TRIGGER
+  { a: 'd27', b: 'Nn26', color: '#26282b', joints: flat([-3.5, 2.5], [-4.5, 2.5], [-4.5, 8.5]) },      // the - leg of the capacitor
+  { a: 'a38', b: 'Nn38', color: '#26282b' },       // the red LED, which lights when the output is high
+  { a: 'b30', b: 'a40', color: '#218650', joints: flat([-0.5, 4.5], [9, 4.5], [9, 5.5], [9.5, 5.5]) },      // pin 3, OUTPUT, to the blue LED, which lights when it is low
+  { a: 'i29', b: 'f34', color: '#e8701a', joints: flat([-1.5, -4.5], [2, -4.5], [2, -1.5], [3.5, -1.5]) },      // pin 7, DISCHARGE, to the knob
+  { a: 'h30', b: 'f35', color: '#dcdedc', joints: flat([-0.5, -3.5], [1.5, -3.5], [1.5, -1], [4.5, -1], [4.5, -1.5]) },      // and from the knob to pin 6
+];
 
 const WIRES_FLASHER = [
   { a: [2, 'pos'], b: 'Fp1', color: RED },
@@ -676,50 +695,40 @@ export const GALLERY_EXAMPLES = [
     ],
     publishedAt: ADDED_AT - 5 * 3600000,
   }),
+  // the first circuit of the home page (hero in web/landing/js/data.js), hole for hole and bend for bend. Column 1
+  // of that board is column 16 here. Change both together: node tools/gallery/hero.mjs tells whether they are still the same.
   example({
     id: 'timer-555-two-leds',
-    title: '555 timer: one switch, two LEDs',
-    description: 'A real 555 timer chip on a breadboard. Flip the switch: when the trigger goes low the output goes high and the red LED lights, and when the trigger goes high again the output drops and the blue LED takes over.',
+    title: '555 timer: flashing LEDs with a speed knob',
+    description: 'The circuit from the home page. A 555 timer runs by itself from a 9 V battery: a 10 µF capacitor fills through the knob until the chip empties it again, over and over, and the red and blue LEDs flash in turn. Use the slide switch to turn it on and off, and turn the knob to change the speed.',
     category: 'Beginner',
+    base: 'halfboard',
     parts: [
-      { id: 2, type: 'supply', x: -45, z: 0, rot: 0, props: { volts: 5 } },
-      { id: 3, type: 'timer555', x: 0, z: 0, rot: 0, props: {} },             // pins 1-4 in e29-e32, pins 8-5 in f29-f32
-      { id: 4, type: 'switch', x: -15.5, z: 3.5, rot: 0, props: { slide: 'left' } }, // c14, c15, c16
-      mount(5, 'resistor', 36, 'c', 0, { ohms: 330 }),
-      mount(6, 'led', 40, 'b', 2, { color: 'red' }),
-      mount(7, 'resistor', 50, 'h', 2, { ohms: 330 }),
-      mount(8, 'led', 46, 'g', 0, { color: 'blue' }),
+      { id: 2, type: 'battery', x: 23, z: 5.4, rot: 2, props: {} },
+      { id: 3, type: 'timer555', x: -1, z: 0, rot: 0, props: {} },             // pins 1-4 in e28-e31, pins 8-5 in f28-f31
+      { id: 4, type: 'switch', x: 12.5, z: -3.5, rot: 0, props: { slide: 'right' } },      // h42, h43, h44
+      { id: 5, type: 'pot', x: 4.5, z: -4.5, rot: 2, props: { ohms: 250000, turn: 0.728 } },      // j34, j35, j36
+      { id: 6, type: 'capacitor', x: -2.5, z: 4.5, rot: 0, props: { uf: 10, legs: { pos: { dx: 0.5, dz: 0 }, neg: { dx: -0.5, dz: 0 } } } },      // b29, b27
+      { id: 7, type: 'resistor', x: -1.5, z: -6.5, rot: 1, props: { ohms: 1000, legs: { p1: { dx: 1, dz: 0 }, p2: { dx: -1, dz: 0 } } } },      // + to j29, pin 7
+      { id: 8, type: 'resistor', x: 2.5, z: 2.5, rot: 0, props: { ohms: 470, legs: { p1: { dx: -1, dz: 0 }, p2: { dx: 1, dz: 0 } } } },      // d30, d36
+      { id: 9, type: 'led', x: 6.5, z: 1.5, rot: 2, props: { color: 'red', legs: { anode: { dx: 0.5, dz: 0 }, cathode: { dx: -0.5, dz: 0 } } } },      // e36, e38
+      { id: 10, type: 'led', x: 10.5, z: 3.5, rot: 0, props: { color: 'blue', legs: { anode: { dx: 0.5, dz: 0 }, cathode: { dx: -0.5, dz: 0 } } } },      // c42, c40
+      { id: 11, type: 'resistor', x: 11.5, z: 6.5, rot: 1, props: { ohms: 470, legs: { p1: { dx: 1, dz: 0 }, p2: { dx: -1, dz: 0 } } } },      // + to a42
     ],
-    wires: [
-      { a: [2, 'pos'], b: 'Fp1', color: RED },
-      { a: [2, 'neg'], b: 'Fn2', color: DARK },
-      { a: 'Fp4', b: 'Np4', color: RED },          // power to both sides of the board
-      { a: 'Fn5', b: 'Nn5', color: DARK },
-      { a: 'j29', b: 'Fp29', color: RED },         // pin 8, VCC
-      { a: 'a29', b: 'Nn29', color: DARK },        // pin 1, GND
-      { a: 'a32', b: 'Np32', color: RED },         // pin 4, RESET held high
-      { a: 'a14', b: 'Nn14', color: DARK },
-      { a: 'a16', b: 'Np16', color: RED },
-      { a: 'a15', b: 'a30', color: BLUE },         // switch to pin 2, TRIGGER
-      { a: 'b30', b: 'g31', color: BLUE },         // and to pin 6, THRESHOLD
-      { a: 'b31', b: 'b36', color: GREEN },        // pin 3, OUTPUT, to the red LED
-      { a: 'a41', b: 'Nn41', color: DARK },
-      { a: 'd31', b: 'j45', color: GREEN },        // and to the blue LED, which lights when the output is low
-      { a: 'Fp50', b: 'j50', color: RED },
-    ],
+    wires: WIRES_HOME,
     publishedAt: Date.UTC(2026, 11, 26, 0, 0, 0),
   }),
   example({
     id: 'timer-555-flasher',
-    title: '555 timer: flashing LEDs',
-    description: 'A 555 that runs by itself. A 10 µF capacitor fills through two resistors until the chip empties it again, over and over, and the red and blue LEDs take turns. Pick another capacitor or resistor to change the speed.',
+    title: '555 timer: slow flasher',
+    description: 'A slower 555 that runs by itself from a 9 V battery. A 100 µF capacitor fills through two resistors until the chip empties it again, over and over, and the red and blue LEDs take turns. Pick another capacitor or resistor to change the speed.',
     category: 'Intermediate',
     parts: [
-      { id: 2, type: 'supply', x: -45, z: 0, rot: 0, props: { volts: 5 } },
+      { id: 2, type: 'battery', x: -45, z: 0, rot: 0, props: {} },
       { id: 3, type: 'timer555', x: 0, z: 0, rot: 0, props: {} },             // pins 1-4 in e29-e32, pins 8-5 in f29-f32
-      mount(4, 'capacitor', 25, 'c', 0, { uf: 10 }),
+      mount(4, 'capacitor', 25, 'c', 0, { uf: 100 }),
       mount(5, 'resistor', 26, 'i', 0, { ohms: 1000 }),                       // + to pin 7, DISCHARGE
-      mount(6, 'resistor', 34, 'h', 0, { ohms: 68000 }),                      // pin 7 to pin 6, THRESHOLD
+      mount(6, 'resistor', 34, 'h', 0, { ohms: 33000 }),                      // pin 7 to pin 6, THRESHOLD
       mount(7, 'resistor', 38, 'c', 0, { ohms: 330 }),
       mount(8, 'led', 42, 'b', 2, { color: 'red' }),
       mount(9, 'resistor', 52, 'h', 2, { ohms: 330 }),

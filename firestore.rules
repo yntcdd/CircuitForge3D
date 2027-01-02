@@ -9,6 +9,43 @@ service cloud.firestore {
     function roleOf(cid) { return get(memberRef(cid, request.auth.uid)).data.role; }
     function isOwner(cid) { return signedIn() && get(circuitRef(cid)).data.ownerId == request.auth.uid; }
 
+    // a like counter moves by one, up or down. It never goes below zero
+    function oneMore(now, was) { return now == was + 1; }
+    function oneLess(now, was) { return now == was - 1 || (now == 0 && was <= 0); }
+
+    // the people who run the site (admin.html). Nobody can put themselves on this list: the app can only look up whether you
+    // are on it. docs/development.md says how to add someone
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    match /admins/{uid} {
+      allow get: if isSelf(uid);
+    }
+    // people an admin has muted, timed out or banned (admin.html). 'until' is when it ends by itself, or null when only an admin can end it.
+    // muted: no comments, no chat, no voice. Timed out or banned: nothing online can be written, except deleting your own things
+    function heldRef() { return /databases/$(database)/documents/restrictions/$(request.auth.uid); }
+    function silent() {
+      return exists(heldRef()) && (get(heldRef()).data.until == null || get(heldRef()).data.until > request.time);
+    }
+    function blocked() { return silent() && get(heldRef()).data.kind != 'mute'; }
+    match /restrictions/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isAdmin()
+        && !exists(/databases/$(database)/documents/admins/$(uid))
+        && request.resource.data.keys().hasOnly(['kind', 'until', 'reason', 'by', 'at'])
+        && request.resource.data.kind in ['mute', 'timeout', 'ban']
+        && (request.resource.data.kind == 'timeout' ? request.resource.data.until > request.time : request.resource.data.until == null)
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 200
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // an admin sees the list of every circuit, can take one out of the gallery, and can delete circuits and gallery comments
+    match /circuits/{path=**} {
+      allow read, delete: if isAdmin();
+    }
+    match /gallery/{pid}/comments/{id} {
+      allow read, delete: if isAdmin();
+    }
+
     // who may look at a circuit and everything inside it (published circuits are public)
     function canRead(cid) {
       return get(circuitRef(cid)).data.published == true
@@ -26,7 +63,8 @@ service cloud.firestore {
     function mayTalk(m) { return m.role in ['editor', 'commenter'] && m.get('muted', false) == false; }
     function canTalk(cid) {
       return signedIn() && (get(circuitRef(cid)).data.ownerId == request.auth.uid
-                            || mayTalk(get(memberRef(cid, request.auth.uid)).data));
+                            || mayTalk(get(memberRef(cid, request.auth.uid)).data))
+        && !silent();
     }
 
     // public profile: display name, username, picture. No email is stored here.
@@ -38,7 +76,8 @@ service cloud.firestore {
         && request.resource.data.username.matches('[a-z0-9_]{3,20}');
       allow update: if isSelf(uid) && request.resource.data.uid == uid
         && request.resource.data.get('displayName', '') == resource.data.get('displayName', '')
-        && request.resource.data.get('username', '') == resource.data.get('username', '');
+        && request.resource.data.get('username', '') == resource.data.get('username', '')
+        && !blocked();
     }
 
     // one document per username, so two people cannot take the same one
@@ -74,28 +113,32 @@ service cloud.firestore {
       function mine() { return signedIn() && get(circuitRef(pid)).data.ownerId == request.auth.uid; }
       function hasAccount() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
       function myLike() { return /databases/$(database)/documents/gallery/$(pid)/likes/$(request.auth.uid); }
+      function counter() { return /databases/$(database)/documents/gallery/$(pid); }
+      function likesBefore() { return exists(counter()) ? get(counter()).data.likeCount : 0; }
 
       // the like counter of a built-in project moves by one, together with somebody's own like
       allow read: if true;
       allow create: if hasAccount() && builtIn()
         && request.resource.data.keys().hasOnly(['likeCount']) && request.resource.data.likeCount == 1
-        && !exists(myLike()) && existsAfter(myLike());
+        && !exists(myLike()) && existsAfter(myLike()) && !blocked();
       allow update: if hasAccount() && builtIn()
         && request.resource.data.keys().hasOnly(['likeCount'])
         && ((request.resource.data.likeCount == resource.data.likeCount + 1 && !exists(myLike()) && existsAfter(myLike()))
-          || (request.resource.data.likeCount == resource.data.likeCount - 1 && exists(myLike()) && !existsAfter(myLike())));
+          || (oneLess(request.resource.data.likeCount, resource.data.likeCount) && exists(myLike()) && !existsAfter(myLike())));
 
       match /likes/{uid} {
         allow read: if true;
         allow create: if hasAccount() && builtIn() && uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid', 'at']) && request.resource.data.uid == uid;
-        allow delete: if isSelf(uid);
+          && request.resource.data.keys().hasOnly(['uid', 'at']) && request.resource.data.uid == uid
+          && oneMore(getAfter(counter()).data.likeCount, likesBefore()) && !blocked();
+        // a like cannot go without the counter, or giving it again would count twice
+        allow delete: if isSelf(uid) && oneLess(getAfter(counter()).data.likeCount, likesBefore());
       }
 
       // anyone may read them; writing takes an account. The writer and the owner of the circuit can delete one
       match /comments/{id} {
         allow read: if onShow() || mine();
-        allow create: if hasAccount() && onShow()
+        allow create: if hasAccount() && onShow() && !silent()
           && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
@@ -114,12 +157,30 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.title is string
         && request.resource.data.published == false
-        && request.resource.data.share.enabled == false;
+        && request.resource.data.share.enabled == false
+        && request.resource.data.get('likeCount', 0) == 0
+        && smallTutorial() && !blocked();
       // only the owner changes the circuit itself (title, sharing, publishing);
       // editors may only refresh the counts, the preview and the time it was last saved;
-      // anyone signed in may move the like counter by one, together with their own like
-      allow update: if (signedIn() && resource.data.ownerId == request.auth.uid) || editorMetaChange() || likeChange();
+      // anyone signed in who can see it may move the like counter by one, together with their own like. Not even the owner can set it
+      allow update: if ((ownerChange() || editorMetaChange() || likeChange()) && !blocked()) || adminUnpublish();
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      function adminUnpublish() {
+        return isAdmin() && request.resource.data.published == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['published']);
+      }
+
+      function ownerChange() {
+        return signedIn() && resource.data.ownerId == request.auth.uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['likeCount', 'lastLikedAt'])
+          && smallTutorial();
+      }
+
+      // the tutorial of the circuit is one text. The app keeps it shorter than this (TUTORIAL_MAX in web/js/platform/circuit.js)
+      function smallTutorial() {
+        return request.resource.data.get('tutorial', '') is string && request.resource.data.get('tutorial', '').size() <= 130000;
+      }
 
       function editorMetaChange() {
         return signedIn() && roleOf(cid) == 'editor'
@@ -127,22 +188,24 @@ service cloud.firestore {
                .hasOnly(['updatedAt', 'partCount', 'wireCount', 'thumb']);
       }
 
+      function myLike() { return /databases/$(database)/documents/circuits/$(cid)/likes/$(request.auth.uid); }
+
       function likeChange() {
-        return signedIn()
+        return signedIn() && canRead(cid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'lastLikedAt'])
-          && ((request.resource.data.likeCount == resource.data.likeCount + 1
-               && existsAfter(/databases/$(database)/documents/circuits/$(cid)/likes/$(request.auth.uid)))
-            || (request.resource.data.likeCount == resource.data.likeCount - 1
-               && !existsAfter(/databases/$(database)/documents/circuits/$(cid)/likes/$(request.auth.uid))));
+          && ((oneMore(request.resource.data.likeCount, resource.data.get('likeCount', 0)) && !exists(myLike()) && existsAfter(myLike()))
+            || (oneLess(request.resource.data.likeCount, resource.data.get('likeCount', 0)) && exists(myLike()) && !existsAfter(myLike())));
       }
 
       match /parts/{pid} {
         allow read: if canRead(cid);
-        allow write: if canEdit(cid);
+        allow create, update: if canEdit(cid) && !blocked();
+        allow delete: if isOwner(cid) || (canEdit(cid) && !blocked());
       }
       match /wires/{wid} {
         allow read: if canRead(cid);
-        allow write: if canEdit(cid);
+        allow create, update: if canEdit(cid) && !blocked();
+        allow delete: if isOwner(cid) || (canEdit(cid) && !blocked());
       }
 
       // people invited through a share link; the link's key proves they were invited
@@ -152,7 +215,8 @@ service cloud.firestore {
           && request.resource.data.uid == uid
           && request.resource.data.role == get(circuitRef(cid)).data.share.role
           && request.resource.data.key == get(circuitRef(cid)).data.share.key
-          && get(circuitRef(cid)).data.share.enabled == true;
+          && get(circuitRef(cid)).data.share.enabled == true
+          && !blocked();
         // the owner changes roles, mutes, and removes people by giving them the role 'removed'
         allow update: if isOwner(cid) && request.resource.data.uid == resource.data.uid
           && request.resource.data.role in ['editor', 'commenter', 'viewer', 'removed'];
@@ -198,7 +262,7 @@ service cloud.firestore {
       // how two browsers find each other for voice; only the two of them can read it
       match /signals/{sid} {
         allow read: if isOwner(cid) || (signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
-        allow create, update: if isMemberOrOwner(cid)
+        allow create, update: if isMemberOrOwner(cid) && !silent()
           && request.resource.data.from == request.auth.uid
           && sid == request.auth.uid + '_' + request.resource.data.to
           && request.resource.data.sdp.size() < 20000;
@@ -207,8 +271,12 @@ service cloud.firestore {
 
       match /likes/{uid} {
         allow read: if true;
-        allow create: if isSelf(uid) && request.resource.data.uid == uid && canRead(cid);
-        allow delete: if isSelf(uid);
+        allow create: if isSelf(uid) && request.resource.data.uid == uid && canRead(cid) && !blocked()
+          && oneMore(getAfter(circuitRef(cid)).data.likeCount, get(circuitRef(cid)).data.get('likeCount', 0));
+        // a like goes together with the counter, or giving it again would count twice. The owner deletes the circuit with
+        // its likes in one go; what is left of a circuit that is gone may be cleaned up
+        allow delete: if signedIn() && (!existsAfter(circuitRef(cid))
+          || (isSelf(uid) && oneLess(getAfter(circuitRef(cid)).data.likeCount, get(circuitRef(cid)).data.get('likeCount', 0))));
       }
     }
   }

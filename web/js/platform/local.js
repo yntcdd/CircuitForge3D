@@ -3,9 +3,9 @@
 // If IndexedDB is unavailable (private browsing, very old browsers) the same
 // records are kept in localStorage instead.
 
-const DB_NAME = 'circuitforge-local';
+const DB_NAME = 'circuitdynamix-local';
 const STORE = 'circuits';
-const FALLBACK_KEY = 'circuitforge3d.localCircuits';
+const FALLBACK_KEY = 'circuitdynamix.localCircuits';
 
 let dbPromise = null;
 

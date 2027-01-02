@@ -1,4 +1,4 @@
-# Running and changing CircuitForge 3D
+# Running and changing Circuit Dynamix
 
 [Back to the README](../README.md)
 
@@ -34,13 +34,24 @@ The port can be changed by setting `PORT` before starting, for example `set PORT
 
 Accounts, cloud saving, sharing and the gallery use the Firebase project `circuitforge-3d-517302`.
 
-1. In the [Firebase console](https://console.firebase.google.com) open the project, go to **Authentication → Get started**, and enable **Email/Password**, **Google** and **Anonymous** (Anonymous is what lets people share and edit without an account; without it, Share asks them to sign in). Add `circuitforge-3d.web.app` (and `localhost`) under **Settings → Authorized domains**.
+1. In the [Firebase console](https://console.firebase.google.com) open the project, go to **Authentication → Get started**, and enable **Email/Password**, **Google** and **Anonymous** (Anonymous is what lets people share and edit without an account; without it, Share asks them to sign in). Add `circuitdynamix.com`, `www.circuitdynamix.com`, `circuitforge-3d.web.app` (and `localhost`) under **Settings → Authorized domains**.
+   Google sign-in opens on `circuitdynamix.com` (`authDomain` in `web/js/platform/config.js`). For that, the web client in the Google Cloud console (**Google Auth Platform > Clients**) needs `https://circuitdynamix.com/__/auth/handler` as a redirect URI. If the domain changes, add the new one there first, or Google refuses with `redirect_uri_mismatch`.
 2. Publish the security rules and indexes:
    ```
    firebase deploy --only firestore:rules,firestore:indexes
    ```
 
 Without step 1 the simulator, the 2D view and saving in the browser all still work; only sign-in is unavailable.
+
+### The admin page
+
+`admin.html` sends everyone who is not an admin to the home page. For admins it shows how many people have an account, every circuit saved online and the gallery comments. An admin can take a circuit out of the gallery, delete circuits and comments, and mute, time out or ban people (see [how it works](how-it-works.md#the-admin-page)). The database decides who is an admin, in `firestore.rules`: whoever has a document in the `admins` collection. Nobody can add themselves from the website.
+
+To add someone: sign in on the site once, copy the user ID from **Authentication > Users** in the Firebase console, then under **Firestore** make a collection `admins` with an empty document whose ID is that user ID. Delete the document to take the right away. Admins see an **Admin page** button on their own profile.
+
+"Accounts" counts profiles, so a login deleted in the Firebase console still counts until its document in `users` is deleted too. Email addresses are not in the database, so the page does not show them.
+
+The page is plain HTML and JavaScript and works on any web host. All its database code is in `web/js/platform/admin.js`: rewrite that file if the site moves to another database.
 
 ## Put it online (Google Cloud Run)
 The repo has a [`Dockerfile`](../Dockerfile), so Google Cloud Run can run the server and give it a public web address.
@@ -59,35 +70,47 @@ Differences from running it on Windows:
 
 ### Short address (Firebase)
 
-`firebase.json` serves the static site in `web/` from Firebase Hosting's CDN at **https://circuitforge-3d.web.app**, and rewrites `/api/**` (the diagram reader) to Cloud Run. Deploy the web files with `firebase deploy --only hosting`; deploy the Python server with `gcloud run deploy` when its code changes.
+`firebase.json` serves the static site in `web/` from Firebase Hosting's CDN at **https://circuitdynamix.com** (and still at its first address, https://circuitforge-3d.web.app), and rewrites `/api/**` (the diagram reader) to Cloud Run. Deploy the web files with `firebase deploy --only hosting`; deploy the Python server with `gcloud run deploy` when its code changes.
 To set it up again: `firebase login`, `firebase projects:addfirebase circuitforge-3d-517302`, `firebase hosting:sites:create circuitforge-3d`, then `firebase deploy --only hosting`.
 
 ## Rebuild the 3D models in Blender
 
-Double-click **`build_models.bat`**, or run:
+Double-click **`build_models.bat`** to rebuild every part. To rebuild only some, name them:
 
 ```
-"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender\build_parts.py
+.\build_models.bat led nano
 ```
 
-The upgraded catalogue models (sensor modules, displays, development boards, transformer, inductor, motors, displays, jumpers, etc.) are built by [`blender/build_catalog_upgrade.py`](../blender/build_catalog_upgrade.py):
+It runs [`blender/remodel_parts.py`](../blender/remodel_parts.py), which you can also start yourself:
 
 ```
-"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender\build_catalog_upgrade.py
+"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender\remodel_parts.py -- led nano
 ```
 
-Add `-- --only=inductor,transformer --no-thumbs` after `--python blender\build_catalog_upgrade.py` to rebuild only chosen parts without re-rendering thumbnails.
+Add `--out=C:/some/folder` after the `--` to write there instead of `web/assets`, so you can look at the result first.
 
 This regenerates:
 
 - `web/assets/models/*.glb` (the 3D models)
-- `web/assets/models/parts.json` (where every breadboard hole is and which holes are connected)
 - `web/assets/thumbs/*.png` (Eevee renders for the parts list)
-- `blender/circuit_parts.blend` (open it to look at or tweak the parts)
+
+The pins of every part are in `blender/part_pins.json`, and the circuit boards are described in `blender/part_boards.py`. After changing a board, draw its picture again before rebuilding the model (needs `pip install pillow numpy`):
+
+```
+python blender/part_art.py nano
+```
+
+If a pin moved, start the app and run `node tools/gallery/geom.mjs`, then `node tools/check_pinouts.mjs`. The first circuit of the home page is the gallery's `timer-555-two-leds`: after changing either, run `node tools/gallery/hero.mjs`, which lists what differs.
+
+Do not run the older `build_parts.py`, `build_catalog_upgrade.py` or `build_more_parts*.py` for this: they write their old models over the current ones. `build_parts.py` is kept because it is the script that wrote `web/assets/models/parts.json` (where every breadboard hole is and which holes are connected).
+
+The style, the steps and the facts for every part are in [How to make each part](making-parts.md).
 
 Units: 1 Blender unit = 2.54 mm, the spacing between breadboard holes. That's why the legs always line up with the holes. Every pin is an empty with a `pin` property, and moving parts (switch slider, DIP levers, button plunger, knob, motor rotor, servo horn) are empties with a `role` property — the app finds them by name.
 
 ## Project layout
+
+How these pieces work together is explained in [How Circuit Dynamix works](how-it-works.md).
 
 ```
 circuitsimulation/
@@ -98,9 +121,17 @@ circuitsimulation/
 ├─ schematic_generic.py       general schematic reader
 ├─ glyph_reader.py            letter/number template matcher
 ├─ tinkercad_import.py        Tinkercad .brd importer
+├─ tools/backdrops/          the wood, earth, rock and bark textures of the Animate places, from Poly Haven (CC0)
+├─ tools/stamp.mjs           run after changing web files: version numbers, and offline.json for offline use
 ├─ tools/ocr_windows.ps1      OCR with the engine built into Windows
 ├─ blender/
-│  ├─ build_parts.py          builds every part, exports GLB + thumbnails + parts.json
+│  ├─ places.py, places_kit.py  the places behind the circuit, with their light baked in
+│  ├─ remodel_parts.py        builds every part, exports GLB + thumbnails
+│  ├─ kit.py                  the shape tools it uses
+│  ├─ part_pins.json          where the pins of every part are
+│  ├─ part_boards.py          what is on every circuit board
+│  ├─ part_art.py             draws the board pictures and labels
+│  ├─ build_parts.py          older; wrote parts.json
 │  └─ circuit_parts.blend     all the parts, laid out
 ├─ web/
 │  ├─ index.html, app.html    landing page and editor
@@ -113,6 +144,7 @@ circuitsimulation/
 │  ├─ js/photo-scan.js        squares up a photographed diagram
 │  ├─ js/autobuild.js         lays a netlist out on breadboards
 │  ├─ js/saved_circuits.js    the ready-made circuits
+│  ├─ js/project-tutorial.js  tutorials people write about their own circuit
 │  ├─ js/gallery-page.js      gallery page: search, filters, sorting, likes, copying
 │  ├─ js/gallery_examples.js  built-in Arduino gallery examples with sketches
 │  ├─ js/schematic/           the 2D schematic view (symbols, drawing, editing, thumbnails)
@@ -120,6 +152,7 @@ circuitsimulation/
 │  ├─ assets/models/          *.glb models and parts.json
 │  ├─ assets/thumbs/          part thumbnails
 │  ├─ vendor/three/           three.js r170 (bundled)
+│  ├─ vendor/webllm/          the engine of the robot's AI (Apache 2.0, built by tools/webllm-bundle; not in offline.json)
 │  └─ vendor/firebase/        the Firebase SDK functions the app uses (bundled)
 ├─ firestore.rules            who may read and write each circuit
 ├─ firestore.indexes.json     the indexes the gallery and sharing queries need

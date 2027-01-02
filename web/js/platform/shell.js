@@ -3,7 +3,7 @@
 // are here, and opening a shared link.
 import { h, avatar } from './ui.js';
 import { pictureOf } from './pictures.js';
-import { authDialog, importDialog, libraryDialog, shareDialog, publishDialog, profileDialog } from './panels.js';
+import { authDialog, importDialog, libraryDialog, shareDialog, togetherDialog, publishDialog, profileDialog } from './panels.js';
 import { createPeople } from './people.js';
 import { createGroup } from './group.js';
 import { createProjectPanel } from './project.js';
@@ -30,9 +30,9 @@ export function createShell(app, session) {
   const shownTitle = info => (info.title === DEFAULT_TITLE ? t(DEFAULT_TITLE) : info.title);
   const paintTitle = info => {
     if (document.activeElement !== titleEl) titleEl.value = shownTitle(info);
-    document.title = `${shownTitle(info)} · CircuitForge 3D`;
+    document.title = `${shownTitle(info)} · Circuit Dynamix`;
   };
-  window.addEventListener('circuitforge:lang', () => paintTitle(session.info()));
+  window.addEventListener('circuitdynamix:lang', () => paintTitle(session.info()));
 
   const closeMenu = () => { menu?.remove(); menu = null; };
   window.addEventListener('pointerdown', e => {
@@ -115,14 +115,20 @@ export function createShell(app, session) {
   for (const b of viewButtons) b.addEventListener('click', () => app.setView(b.dataset.view));
   $('btn-back3d').addEventListener('click', () => app.setView('3d'));
   app.onView(view => {
-    $('btn-back3d').hidden = view === '3d';
-    for (const b of viewButtons) b.classList.toggle('on', b.dataset.view === view);
+    $('btn-back3d').hidden = view === '3d' || app.isSplit();
+    for (const b of viewButtons) b.classList.toggle('on', b.dataset.view === (app.isSplit() ? 'split' : view));
+    $('btn-split').classList.toggle('on', app.isSplit());
+    $('btn-split').setAttribute('aria-pressed', app.isSplit());
+    $('split-bench').textContent = view === 'flat' ? '2D' : '3D';
     $('sim-hints').classList.toggle('sch', view === '2d');
   });
 
   /** sign-in state; resolves once the first answer has arrived */
   async function startAuth(onSignedIn) {
+    const together = new URLSearchParams(location.search).has('together');
+    if (together) history.replaceState(null, '', location.pathname);
     if (!cloudEnabled()) {
+      if (together) app.toast('Accounts are unavailable because the cloud could not be reached.', 'warn');
       accountBtn.disabled = true;
       accountBtn.title = 'Accounts are unavailable because the cloud could not be reached.';
       return;
@@ -149,6 +155,7 @@ export function createShell(app, session) {
       });
     });
     await ready;
+    if (together) togetherDialog(app, session);
     // the landing page's Sign in button opens this page with ?signin=1
     if (new URLSearchParams(location.search).has('signin') && !session.info().user) {
       history.replaceState(null, '', location.pathname);

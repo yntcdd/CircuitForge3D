@@ -2,7 +2,7 @@
 // Run  node tools/gallery/build.mjs  (with the local server running) to wire them up, tidy the wires, run every
 // sketch and write web/js/gallery_projects.js.
 //
-// base    the breadboard: 'breadboard' (columns 1-60), 'halfboard' (16-45), 'miniboard' (22-39) or null
+// base    the breadboard: 'breadboard' (columns 1-60), 'halfboard' (16-45), 'miniboard' (22-38) or null
 // on      [name, type, row, column, turn, props]  plugged in: column of its leftmost leg, row of its front legs
 // off     [name, type, x, z, turn, props]         lying on the table
 // wires   'name.pin' to 'name.pin', or '+' / '-' for the power rails (each end takes a free hole of its strip)
@@ -10,7 +10,56 @@
 // brief   a shorter text for the card on the home page (the first three show there)
 // check   what must be true after it has run for a while; P is each part's reading by name
 
+import { LOGIC_PROJECTS } from './logic.mjs';      // adders, subtractors, ALUs, processors and a calculator, on as many breadboards as they need
+
 const LEFT = [-31, 0, 3];              // an Uno left of a half-size board, digital pins facing it
+
+// ---- logic gates from single transistors. Inputs A and B are slide switches: right is HIGH, left is LOW.
+// A transistor stands at column c (E, B, C); its base resistor bridges the middle gap, so the input arrives in the upper half.
+const input = (name, c, high = true) => [name, 'switch', 'c', c, 0, { slide: high ? 'right' : 'left' }];
+const stage = (n, c) => [['rb' + n, 'resistor', 'e', c + 1, 1, { ohms: 10000 }], ['q' + n, 'npn', 'b', c, 0]];
+const lamp = (n, c, color) => [['r' + n, 'resistor', 'e', c, 1, { ohms: 330 }], [n, 'led', 'c', c + 3, 2, { color }]];
+const levels = (...names) => names.flatMap(n => [`${n}.right +`, `${n}.left -`]);
+/** the light hangs between + and the transistors: it is on when they conduct */
+const above = n => [`r${n}.p2 +`, `r${n}.p1 ${n}.anode`];
+/** the light stands beside the transistors: they take its current away when they conduct */
+const beside = n => [`r${n}.p2 +`, `r${n}.p1 ${n}.anode`, `${n}.cathode -`];
+const gate = (id, title, about, on, wires, check, base = 'halfboard') => ({
+  id, title, category: 'Digital Logic', about, base, off: [['psu', 'supply', base === 'halfboard' ? -30 : -44, 0, 0, { volts: 5 }]], on, feed: ['psu.pos', 'psu.neg'], wires, check,
+});
+const GATES = [
+  gate('gate-not', 'NOT gate from one transistor',
+    'The simplest gate: the output is the opposite of the input. While the switch is at the left, the transistor is off and the LED is on. Move the switch to the right: the transistor conducts, takes the current away from the LED, and the light goes out. No logic chip is needed.',
+    [input('a', 18, false), ...stage(1, 26), ...lamp('led', 34, 'green')],
+    [...levels('a'), 'a.common rb1.p2', 'q1.e -', 'q1.c rled.p1', ...beside('led')], P => P.led.on && !P.q1.on),
+  gate('gate-and', 'AND gate from two transistors',
+    'Two transistors in a row, like two gates on one path: current only gets through when both are open. The LED is on only when switch A and switch B are both at the right. Click a switch to change it.',
+    [input('a', 17), input('b', 22), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'green')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e q2.c', 'q2.e -', ...above('led'), 'led.cathode q1.c'], P => P.led.on && P.q1.on && P.q2.on),
+  gate('gate-or', 'OR gate from two transistors',
+    'Two transistors side by side give the current two ways to the ground. One is enough, so the LED is on when switch A, switch B or both are at the right. Click a switch to change it.',
+    [input('a', 17), input('b', 22, false), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'green')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', ...above('led'), 'led.cathode q2.c'], P => P.led.on && P.q1.on && !P.q2.on),
+  gate('gate-nand', 'NAND gate from two transistors',
+    'An AND gate turned around. The LED is on until both switches are at the right: then the two transistors in a row conduct and take its current away. Every other gate, and a whole computer, can be made from NAND gates alone.',
+    [input('a', 17), input('b', 22, false), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'yellow')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e q2.c', 'q2.e -', 'q1.c rled.p1', ...beside('led')], P => P.led.on && !P.q2.on),
+  gate('gate-nor', 'NOR gate from two transistors',
+    'An OR gate turned around. The LED is on only while both switches are at the left. As soon as one transistor conducts, it takes the current away from the LED. The computer that flew Apollo to the Moon was built from NOR gates.',
+    [input('a', 17, false), input('b', 22, false), ...stage(1, 28), ...stage(2, 33), ...lamp('led', 39, 'yellow')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', 'q2.c rled.p1', ...beside('led')], P => P.led.on && !P.q1.on && !P.q2.on),
+  gate('gate-xor', 'XOR gate from five transistors',
+    'The LED is on when the two switches are different. Two transistors side by side check that at least one input is HIGH. Two in a row notice when both are, and then switch the fifth transistor off, which breaks the path to the LED.',
+    [input('a', 3), input('b', 9, false), ...stage(1, 16), ...stage(2, 21), ...stage(3, 27), ...stage(4, 33), ...stage(5, 38), ['pull', 'resistor', 'e', 43, 1, { ohms: 1000 }], ...lamp('led', 49, 'blue')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'rb1.p2 rb4.p2', 'rb2.p2 rb5.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', 'q2.c q3.e', 'q4.e q5.c', 'q5.e -', 'pull.p2 +', 'pull.p1 q4.c', 'q4.c rb3.p2', ...above('led'), 'led.cathode q3.c'],
+    P => P.led.on && P.q3.on && !P.q2.on, 'breadboard'),
+  gate('half-adder', 'Adding machine from seven transistors',
+    'This circuit adds two numbers of one bit, as the processor in every computer does. The blue LED is the sum (an XOR gate) and the red LED is the carry (an AND gate). With both switches at the right only the red one is on: 1 + 1 = 10 in binary.',
+    [input('a', 2), input('b', 7), ...stage(1, 12), ...stage(2, 16), ...stage(3, 20), ...stage(4, 24), ...stage(5, 28), ['pull', 'resistor', 'e', 32, 1, { ohms: 1000 }], ...lamp('sum', 35, 'blue'), ...stage(6, 43), ...stage(7, 47), ...lamp('carry', 52, 'red')],
+    [...levels('a', 'b'), 'a.common rb1.p2', 'b.common rb2.p2', 'rb1.p2 rb4.p2', 'rb2.p2 rb5.p2', 'rb4.p2 rb6.p2', 'rb5.p2 rb7.p2', 'q1.e -', 'q2.e -', 'q1.c q2.c', 'q2.c q3.e', 'q4.e q5.c', 'q5.e -', 'pull.p2 +', 'pull.p1 q4.c', 'q4.c rb3.p2', ...above('sum'), 'sum.cathode q3.c',
+      'q6.e q7.c', 'q7.e -', ...above('carry'), 'carry.cathode q6.c'],
+    P => P.carry.on && !P.sum.on, 'breadboard'),
+];
 
 export const PROJECTS = [
   {
@@ -100,6 +149,117 @@ void loop() {
 }
 `,
     check: P => P.left.on && P.right.on && P.left.dir === P.right.dir,
+  },
+  {
+    id: 'radio-car', title: 'Radio-controlled car', category: 'Advanced',
+    brief: 'A four-wheel car you steer by radio. It brakes by itself before it hits a wall.',
+    about: 'An Arduino Nano reads a radio receiver and drives four wheels through an L298N motor driver. Press Simulate and drive with the arrow keys or the stick on the screen. The distance sensor makes it brake by itself 15 cm before a wall. At the border of the table a red wall stops it.',
+    base: null,
+    off: [['car', 'carchassis', 0, 0, 0], ['bat', 'lipo2s', -9.5, -0.5, 0], ['drv', 'l298n', -9.5, 3.5, 0], ['rx', 'rcreceiver', 1, -3, 0, { ch1: 50, ch2: 50 }], ['nano', 'nano', 3.5, 4, 0], ['eye', 'hcsr04', 14, 0, 1, { distance: 120 }]],
+    wires: ['bat.pos drv.vcc', 'bat.neg drv.gnd', 'bat.pos nano.vin', 'drv.gnd nano.gnd', 'nano.5v rx.vcc', 'nano.gnd rx.gnd', 'nano.5v eye.vcc', 'nano.gnd eye.gnd', 'rx.ch1 nano.a0', 'rx.ch2 nano.a1', 'eye.trig nano.d2', 'eye.echo nano.d3',
+      'nano.d5 drv.ena', 'nano.d7 drv.in1', 'nano.d8 drv.in2', 'nano.d6 drv.enb', 'nano.d9 drv.in3', 'nano.d10 drv.in4', 'drv.out1 car.lp', 'drv.out2 car.ln', 'drv.out3 car.rp', 'drv.out4 car.rn'],
+    sketch: `// Drive a car by radio. It brakes by itself in front of a wall.
+// Press Simulate and drive with the arrow keys.
+const int STEER = A0;                     // channel 1: 50% is straight on
+const int THROTTLE = A1;                  // channel 2: 50% stands still
+const int TRIG = 2, ECHO = 3;
+const int LEFT_SPEED = 5, LEFT_A = 7, LEFT_B = 8;
+const int RIGHT_SPEED = 6, RIGHT_A = 9, RIGHT_B = 10;
+const int TOO_CLOSE = 15;                 // centimeters
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(LEFT_SPEED, OUTPUT);
+  pinMode(LEFT_A, OUTPUT);
+  pinMode(LEFT_B, OUTPUT);
+  pinMode(RIGHT_SPEED, OUTPUT);
+  pinMode(RIGHT_A, OUTPUT);
+  pinMode(RIGHT_B, OUTPUT);
+  Serial.begin(9600);
+}
+
+// speed goes from -255 (backwards) to 255 (forwards)
+void wheels(int speedPin, int a, int b, int speed) {
+  if (abs(speed) < 40) speed = 0;         // ignore tiny movements of the stick
+  digitalWrite(a, speed > 0 ? HIGH : LOW);
+  digitalWrite(b, speed < 0 ? HIGH : LOW);
+  analogWrite(speedPin, constrain(abs(speed), 0, 255));
+}
+
+long distance() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  return pulseIn(ECHO, HIGH) / 58;        // sound takes 58 microseconds per cm, there and back
+}
+
+void loop() {
+  // In this simulator the receiver gives 0 to 5 V. A real one sends pulses: read those with pulseIn.
+  int forward = map(analogRead(THROTTLE), 0, 1023, -255, 255);
+  int turn = map(analogRead(STEER), 0, 1023, -255, 255);
+
+  if (forward > 0 && distance() < TOO_CLOSE) {
+    Serial.println("Wall! Braking");
+    forward = 0;                          // it can still turn away or back up
+  }
+  wheels(LEFT_SPEED, LEFT_A, LEFT_B, forward + turn);
+  wheels(RIGHT_SPEED, RIGHT_A, RIGHT_B, forward - turn);
+  delay(50);
+}
+`,
+    check: P => P.rx.powered && P.drv.powered && P.eye.powered && P.car.way === 'Stopped',
+  },
+  {
+    id: 'quadcopter', title: 'Quadcopter drone', category: 'Advanced',
+    brief: 'A drone you program yourself. Press Simulate, take off and fly it over the table.',
+    about: 'An Arduino Nano is the flight controller: its sketch reads a radio receiver and sets the speed of four propellers. Press Simulate and fly with W A S D and the arrow keys, or change the sketch and let the drone fly by itself.',
+    base: null,
+    off: [['frame', 'droneframe', 0, 0, 0], ['bat', 'lipo3s', -8.5, 0, 1], ['nano', 'nano', 4.5, -1.5, 0], ['rx', 'rcreceiver', 9, 3.5, 2, { ch1: 50, ch2: 50, ch3: 50, ch4: 50 }]],
+    wires: ['bat.pos frame.pos', 'bat.neg frame.neg', 'frame.pos nano.vin', 'frame.neg nano.gnd', 'nano.d3 frame.m1', 'nano.d5 frame.m2', 'nano.d6 frame.m3', 'nano.d9 frame.m4', 'nano.5v rx.vcc', 'nano.gnd rx.gnd', 'rx.ch1 nano.a0', 'rx.ch2 nano.a1', 'rx.ch3 nano.a2', 'rx.ch4 nano.a3'],
+    sketch: `// A flight controller for a quadcopter.
+// Press Simulate. W and S climb and sink, A and D turn, the arrows fly.
+const int ROLL = A0, PITCH = A1, CLIMB = A2, TURN = A3;      // the receiver
+const int REAR_LEFT = 3, REAR_RIGHT = 5, FRONT_RIGHT = 6, FRONT_LEFT = 9;
+const int HOVER = 180;                    // this speed just carries the drone
+
+void setup() {
+  pinMode(REAR_LEFT, OUTPUT);
+  pinMode(REAR_RIGHT, OUTPUT);
+  pinMode(FRONT_RIGHT, OUTPUT);
+  pinMode(FRONT_LEFT, OUTPUT);
+}
+
+// how far a stick is pushed: -30 to 30, and 0 in the middle
+int stick(int pin) {
+  int value = map(analogRead(pin), 0, 1023, -30, 30);
+  if (abs(value) < 3) return 0;
+  return value;
+}
+
+// climb: up or down. forward: ahead or back. right: sideways. turn: to the right
+void fly(int climb, int forward, int right, int turn) {
+  int power = HOVER + climb;
+  // to fly ahead the rear propellers turn faster, so the drone tips forward
+  analogWrite(REAR_LEFT, constrain(power + forward + right - turn, 0, 255));
+  analogWrite(REAR_RIGHT, constrain(power + forward - right + turn, 0, 255));
+  analogWrite(FRONT_RIGHT, constrain(power - forward - right - turn, 0, 255));
+  analogWrite(FRONT_LEFT, constrain(power - forward + right + turn, 0, 255));
+}
+
+void loop() {
+  fly(stick(CLIMB), stick(PITCH), stick(ROLL), stick(TURN));
+  delay(20);
+
+  // To fly by itself, put this in loop() instead:
+  // fly(30, 0, 0, 0);  delay(1500);      // take off
+  // fly(0, 25, 0, 0);  delay(2000);      // ahead
+  // fly(0, 0, 0, 20);  delay(1500);      // turn
+}
+`,
+    check: P => P.frame.on && P.frame.lift > 90 && P.rx.powered,
   },
   {
     id: 'led-matrix-pulse', title: '8×8 LED matrix animation', category: 'Advanced',
@@ -256,7 +416,7 @@ void loop() {
     check: P => P.oled.powered && P.led.on && Math.abs(parseFloat(/([\d.]+) mA/.exec(P.oled.shown)[1]) - P.led.current * 1000) < 0.6,
   },
   {
-    id: 'touch-lamp', title: 'NeoPixel touch lamp', category: 'Beginner',
+    id: 'touch-lamp', title: 'RGB strip touch lamp', category: 'Beginner',
     about: 'No code needed. Touch the sensor and the light strip comes on, powered from a USB adapter. Select the touch sensor to press it, or the strip to pick another colour.',
     base: 'halfboard',
     off: [['usb', 'usbpower', -24, 2, 0]],
@@ -665,7 +825,7 @@ void loop() {
   },
   {
     id: 'sound-meter', title: 'Raspberry Pi Pico sound meter', category: 'Beginner',
-    about: 'A Raspberry Pi Pico listens with a sound sensor and draws the loudness as a bar on a Nokia phone screen. Select the sensor and make some noise with the slider.',
+    about: 'A Raspberry Pi Pico listens with a sound sensor and draws the loudness as a bar on a small 84×48 screen. Select the sensor and make some noise with the slider.',
     base: 'halfboard',
     off: [['usb', 'usbpower', -24, 2, 0]],
     on: [['pico', 'pico', 'd', 17, 0], ['mic', 'sound', 'c', 34, 0, { level: 70 }], ['lcd', 'nokia5110', 'c', 41, 0, { text: 'SOUND 70%\n#######' }], ['r', 'resistor', 'h', 34, 0, { ohms: 330 }], ['led', 'led', 'f', 38, 2, { color: 'yellow' }]],
@@ -786,4 +946,6 @@ void loop() {
     wires: ['pir.vcc +', 'pir.gnd -', 'pir.out r.p1', 'r.p2 t.b', 't.e -', 't.c buzz.neg', 'buzz.pos +', 'r2.p1 +', 'led.cathode buzz.neg'],
     check: P => P.buzz.on && P.led.on && P.t.on,
   },
+  ...GATES,
+  ...LOGIC_PROJECTS,
 ];

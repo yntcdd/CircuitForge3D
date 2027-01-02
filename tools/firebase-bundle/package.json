@@ -1,5 +1,5 @@
 {
-  "name": "circuitforge-firebase-bundle",
+  "name": "circuitdynamix-firebase-bundle",
   "private": true,
   "version": "1.0.0",
   "description": "Builds web/vendor/firebase/firebase-bundle.js: only the Firebase Auth + Firestore functions the app uses, bundled so the app needs no CDN.",

@@ -118,8 +118,8 @@ export function createPeers({ scene, parts, wires, host, sheetPoint }) {
       const check = since > 0.2;
       if (check) since = 0;
       for (const p of peers.values()) {
-        const sheet = view === '2d';
-        p.obj.visible = !hidden && !sheet && !!p.cursor && !p.cursor.flat;
+        const sheet = view === '2d' || view === 'split', bench = view !== '2d';
+        p.obj.visible = !hidden && bench && !!p.cursor && !p.cursor.flat;
         p.obj.position.copy(p.pos.lerp(p.to, k));
         p.el.hidden = hidden || !sheet || !p.cursor?.flat;
         if (!p.el.hidden) {

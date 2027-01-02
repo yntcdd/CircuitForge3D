@@ -60,6 +60,17 @@ body.gallery-page.dark { --g-bg: #131517; }
 .gal-empty, .gal-loading { grid-column: 1 / -1; margin: 0; padding: 48px 0; color: var(--text); font-size: 18px; text-align: left; justify-content: flex-start; }
 .gal-render-frame { position: fixed; left: 0; bottom: 0; width: 720px; height: 480px; border: 0; opacity: 0; pointer-events: none; z-index: -100; overflow: hidden; }
 
+/* placeholder cards while the circuits load; a picture that is still on its way has the same moving grey */
+.ghost, .gal-preview:has(.gal-board.loading) { background: linear-gradient(100deg, #e6e8e4 40%, #f4f5f2 50%, #e6e8e4 60%) 100% 0 / 300% 100%; animation: ghost 1.5s linear infinite; }
+body.dark .ghost { background-image: linear-gradient(100deg, rgba(150, 160, 168, .16) 40%, rgba(150, 160, 168, .3) 50%, rgba(150, 160, 168, .16) 60%); }
+@keyframes ghost { to { background-position: 0 0; } }
+.gal-ghost { pointer-events: none; }
+.gal-ghost .gal-body { gap: 10px; }
+.gal-ghost i { display: block; height: 15px; border-radius: 4px; }
+.gal-ghost i.end { width: 84px; height: 44px; margin: 8px 0 0 auto; border-radius: 5px; }
+.gal-ghost-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gal-preview .gal-board.loading { opacity: 0; }
+
 /* details dialog */
 .gallery-page .modal { border: 0; border-radius: 0; box-shadow: none; background: rgba(23, 25, 27, .55); }
 .gallery-page .dbox .btnlink, body.dark .dbox a.btnlink { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 0; border-radius: 5px; background: var(--blue); color: var(--on-blue); font: 600 15px/1 var(--body); text-decoration: none; }
@@ -78,8 +89,9 @@ body.gallery-page.dark { --g-bg: #131517; }
   .gallery-page .tab { flex: none; }
   .gallery-page select.field { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .gal-card, .gal-board, .gal-preview .gal-diagram { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gal-card, .gal-board, .gal-preview .gal-diagram { transition: none; } .ghost, .gal-preview:has(.gal-board.loading) { animation: none; } }
 
 /* the name of a section, when the gallery is in reading order */
 .gal-section { grid-column: 1 / -1; margin: 22px 0 0; font-size: 24px; line-height: 1.25; }
 .gal-section:first-child { margin-top: 0; }
+.gal-tutorial { position: absolute; z-index: 5; left: 10px; bottom: 10px; padding: 7px 11px; border-radius: 5px; background: #ffc928; color: #17191b; font: 600 14px/1.2 var(--body); }

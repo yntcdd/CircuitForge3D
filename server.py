@@ -1,5 +1,5 @@
 """
-CircuitForge 3D local server.
+Circuit Dynamix local server.
 
   * serves the web app from ./web (same as `python -m http.server`)
   * POST /api/diagram  {data: <base64 image>, media_type: "image/jpeg"}
@@ -87,7 +87,7 @@ NETLIST_SCHEMA = {
     "additionalProperties": False,
 }
 
-SYSTEM_PROMPT = f"""You read electronic circuit diagrams (schematics) and turn them into a netlist for CircuitForge 3D, \
+SYSTEM_PROMPT = f"""You read electronic circuit diagrams (schematics) and turn them into a netlist for Circuit Dynamix, \
 a breadboard simulator used for a school science fair. The app lays the parts out on breadboards and adds the jumper \
 wires itself, so you only describe which parts exist and which pins are connected to each other.
 
@@ -450,7 +450,7 @@ def main():
     ThreadingHTTPServer.request_queue_size = 128      # a page asks for many files at once; the default of 5 turns some away
     server = ThreadingHTTPServer((HOST, PORT), handler)
     shown = "localhost" if HOST in ("127.0.0.1", "0.0.0.0") else HOST
-    print(f"CircuitForge 3D running at http://{shown}:{PORT}  (Ctrl+C to stop)", flush=True)
+    print(f"Circuit Dynamix running at http://{shown}:{PORT}  (Ctrl+C to stop)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

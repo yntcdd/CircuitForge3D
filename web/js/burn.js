@@ -6,7 +6,7 @@ import { MORE } from './more-parts.js';
 const SEGS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
 const LED_AMPS = 0.05;
 
-/** m: { V(pin), I(prefix, suffix), ohms } reads the part in the circuit that was just solved. Each rule gives what is too much, or null */
+/** m: { V(pin), I(prefix, suffix), joined(pin, pin) } reads the part in the circuit that was just solved. Each rule gives what is too much, or null */
 const amps = (got, max) => (got > max ? { kind: 'amps', got, max } : null);
 const watts = (got, max) => (got > max ? { kind: 'watts', got, max } : null);
 const volts = (got, max) => (got > max ? { kind: 'volts', got, max } : null);
@@ -53,7 +53,7 @@ const MODULE = ['vcc', 'gnd', 6.5];
 /** @param d { V(p, pin), I(id), joined(p, a, b): do both pins lead into one circuit outside the part, isBoard, isChip, chipOf(p), isModule(p), boardPins }
  *  @returns null, or { kind, got, max } */
 export function tooMuch(p, d) {
-  const m = { V: pin => d.V(p, pin), I: (prefix, suffix = '') => d.I(prefix === 'p' ? `p${p.id}${suffix}` : `${prefix}${p.id}${suffix}`) };
+  const m = { V: pin => d.V(p, pin), I: (prefix, suffix = '') => d.I(prefix === 'p' ? `p${p.id}${suffix}` : `${prefix}${p.id}${suffix}`), joined: (a, b) => d.joined(p, a, b) };
   if (d.isBoard(p)) {
     const over = (pin, max) => { const v = m.V(pin) - m.V('gnd'); return (v > max || v < -1.5) && d.joined(p, pin, 'gnd') ? (v < 0 ? { kind: 'back' } : { kind: 'volts', got: v, max }) : null; };
     let bad = over('5v', 6.5) ?? over('3v3', 4.5) ?? over('vin', 20);
@@ -64,7 +64,7 @@ export function tooMuch(p, d) {
   const fed = chip ? [String(chip.vcc), String(chip.gnd), 7] : FED[p.type] ?? (d.isModule(p) ? MODULE : null);
   if (fed) {
     const v = m.V(fed[0]) - m.V(fed[1]), bad = back(v) ?? volts(v, fed[2]);
-    return bad && d.joined(p, fed[0], fed[1]) ? bad : null;
+    if (bad && d.joined(p, fed[0], fed[1])) return bad;
   }
   return RULES[p.type]?.(m, p) ?? null;
 }

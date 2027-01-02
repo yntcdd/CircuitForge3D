@@ -6,6 +6,7 @@
 .data/
 .claude/
 docs/
+private/
 blender/
 __pycache__/
 *.pyc

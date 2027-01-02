@@ -101,7 +101,7 @@ export function createProjectPanel(app, session) {
     if (ex && cloudEnabled()) { const at = id; gallery.builtinLikes(at).then(n => { if (id === at && !busy) { likes = n; drawLike(); } }).catch(() => {}); }
     like = h('button', { type: 'button', class: 'pj-like', onclick: toggle });
     talk = createTalk(app, { pid: id, ownerId: about.ownerId, who, onCount: n => { badge.textContent = n || ''; } });
-    const bits = [ex ? h('span', {}, `by ${about.ownerName || 'CircuitForge team'}`) : h('a', { href: `profile.html?u=${encodeURIComponent(about.ownerId ?? '')}` }, `by ${about.ownerName || 'someone'}`), about.category ? h('span', {}, about.category) : null].filter(Boolean);
+    const bits = [ex ? h('span', {}, `by ${about.ownerName || 'Circuit Dynamix team'}`) : h('a', { href: `profile.html?u=${encodeURIComponent(about.ownerId ?? '')}` }, `by ${about.ownerName || 'someone'}`), about.category ? h('span', {}, about.category) : null].filter(Boolean);
     body.replaceChildren(
       h('header', {}, h('h2', {}, info.title), h('button', { type: 'button', class: 'pj-close', title: 'Hide this panel', 'aria-label': 'Hide this panel', onclick: () => { open = false; place(); show.focus({ preventScroll: true }); } }, cross())),
       h('p', { class: 'pj-meta' }, bits.flatMap((b, i) => (i ? [' · ', b] : [b]))),

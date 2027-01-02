@@ -15,14 +15,14 @@
       fit(); if (wide.addEventListener) wide.addEventListener('change', fit);
     })();
   </script>
-  <title>CircuitForge 3D — build and simulate circuits on a 3D breadboard</title>
+  <title>Circuit Dynamix — build and simulate circuits on a 3D breadboard</title>
   <meta name="description"
     content="Build and simulate electronics on an interactive 3D breadboard. Get live readings, learn with short lessons, or turn a circuit diagram into a wired breadboard.">
   <meta name="theme-color" content="#ffc928">
-  <meta property="og:title" content="CircuitForge 3D — build circuits in 3D. Switch them on.">
+  <meta property="og:title" content="Circuit Dynamix — build circuits in 3D. Switch them on.">
   <meta property="og:description"
     content="An interactive 3D breadboard with live readings, guided builds, a beginner course and diagram import.">
-  <meta property="og:image" content="https://circuitforge-3d.web.app/landing/images/og.png">
+  <meta property="og:image" content="https://circuitdynamix.com/landing/images/og.png">
   <link rel="icon" href="landing/images/logo.svg" type="image/svg+xml">
   <script>
     // Shared and gallery links (?c=..., ?k=...) go straight to the editor.
@@ -33,13 +33,48 @@
   </script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Outfit:wght@700&display=swap">
-  <link rel="stylesheet" href="landing/css/style.css?v=0d658a7f">
-  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/","./js/flow.js":"./js/flow.js?v=e3a71ede","./js/gallery-3d-map.js":"./js/gallery-3d-map.js?v=4932a393","./js/gallery_examples.js":"./js/gallery_examples.js?v=3694a1c5","./js/gallery_projects.js":"./js/gallery_projects.js?v=28e7cb69","./js/i18n.js":"./js/i18n.js?v=09f49a5f","./js/i18n/bg.js":"./js/i18n/bg.js?v=692e93f9","./js/i18n/bn.js":"./js/i18n/bn.js?v=5f95e366","./js/i18n/cs.js":"./js/i18n/cs.js?v=510a1893","./js/i18n/da.js":"./js/i18n/da.js?v=fe38608a","./js/i18n/de.js":"./js/i18n/de.js?v=4160a427","./js/i18n/el.js":"./js/i18n/el.js?v=60e6dbda","./js/i18n/es.js":"./js/i18n/es.js?v=c464518e","./js/i18n/et.js":"./js/i18n/et.js?v=2abc98b3","./js/i18n/fi.js":"./js/i18n/fi.js?v=a8c2ad95","./js/i18n/fil.js":"./js/i18n/fil.js?v=dc8031bc","./js/i18n/fr.js":"./js/i18n/fr.js?v=2d104908","./js/i18n/hi.js":"./js/i18n/hi.js?v=e7a160e2","./js/i18n/hr.js":"./js/i18n/hr.js?v=33ce8336","./js/i18n/hu.js":"./js/i18n/hu.js?v=dc7c82e1","./js/i18n/id.js":"./js/i18n/id.js?v=1f6192fd","./js/i18n/it.js":"./js/i18n/it.js?v=67ae4937","./js/i18n/ja.js":"./js/i18n/ja.js?v=fd87e81a","./js/i18n/ko.js":"./js/i18n/ko.js?v=0ddfdf03","./js/i18n/lt.js":"./js/i18n/lt.js?v=e9651437","./js/i18n/lv.js":"./js/i18n/lv.js?v=27306467","./js/i18n/ms.js":"./js/i18n/ms.js?v=7796bef9","./js/i18n/nb.js":"./js/i18n/nb.js?v=e6194e0e","./js/i18n/nl.js":"./js/i18n/nl.js?v=06e9d0a5","./js/i18n/pl.js":"./js/i18n/pl.js?v=d02e2af0","./js/i18n/pt.js":"./js/i18n/pt.js?v=349b7469","./js/i18n/ro.js":"./js/i18n/ro.js?v=5fea6a5d","./js/i18n/ru.js":"./js/i18n/ru.js?v=7c11aaa8","./js/i18n/sk.js":"./js/i18n/sk.js?v=1e4dae28","./js/i18n/sl.js":"./js/i18n/sl.js?v=2d5c626c","./js/i18n/sr.js":"./js/i18n/sr.js?v=39ffd3e6","./js/i18n/sv.js":"./js/i18n/sv.js?v=ab131eda","./js/i18n/th.js":"./js/i18n/th.js?v=30e6aadc","./js/i18n/tr.js":"./js/i18n/tr.js?v=481348ad","./js/i18n/uk.js":"./js/i18n/uk.js?v=28ebf91f","./js/i18n/vi.js":"./js/i18n/vi.js?v=0414b3c9","./js/i18n/zh-CN.js":"./js/i18n/zh-CN.js?v=6d82b0bc","./js/i18n/zh-TW.js":"./js/i18n/zh-TW.js?v=765f6a07","./js/led-light.js":"./js/led-light.js?v=67fe1f2c","./js/more-parts.js":"./js/more-parts.js?v=64ab086e","./js/parts-catalog.js":"./js/parts-catalog.js?v=a69bd496","./js/parts-look.js":"./js/parts-look.js?v=013bbff4","./js/platform/account.js":"./js/platform/account.js?v=bc53a1a0","./js/platform/circuit.js":"./js/platform/circuit.js?v=ba3abcb3","./js/platform/cloud.js":"./js/platform/cloud.js?v=d82ae113","./js/platform/collab.js":"./js/platform/collab.js?v=3e1c44e8","./js/platform/config.js":"./js/platform/config.js?v=62bb01cb","./js/platform/firebase.js":"./js/platform/firebase.js?v=12917963","./js/platform/gallery.js":"./js/platform/gallery.js?v=af7e6da9","./js/platform/names.js":"./js/platform/names.js?v=45989561","./js/platform/pictures.js":"./js/platform/pictures.js?v=2eb919aa","./js/platform/ui.js":"./js/platform/ui.js?v=e8c694a6","./js/rewire.js":"./js/rewire.js?v=60198aa7","./js/robot-figure.js":"./js/robot-figure.js?v=df02b5cf","./js/robot.js":"./js/robot.js?v=dc06362a","./js/schematic/diagram.js":"./js/schematic/diagram.js?v=1983a8d0","./js/schematic/geom-data.js":"./js/schematic/geom-data.js?v=4860dab5","./js/schematic/geom.js":"./js/schematic/geom.js?v=ec4af069","./js/schematic/layout.js":"./js/schematic/layout.js?v=17ca30d6","./js/schematic/symbols.js":"./js/schematic/symbols.js?v=cc90d671","./js/sim.js":"./js/sim.js?v=9e1c7540","./landing/js/walker.js":"./landing/js/walker.js?v=5243ff0d","./vendor/firebase/firebase-bundle.js":"./vendor/firebase/firebase-bundle.js?v=77ce833d"}}</script>
+    href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Outfit:wght@800&display=swap">
+  <link rel="stylesheet" href="landing/css/style.css?v=e860f687">
+  <link rel="stylesheet" href="signin.css?v=51ea3315">
+  <link rel="stylesheet" href="dark.css?v=e6563ba2">
+  <script src="js/dark.js?v=322e474e"></script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/","./js/flow.js":"./js/flow.js?v=e3a71ede","./js/gallery-3d-map.js":"./js/gallery-3d-map.js?v=1fedcd80","./js/gallery_examples.js":"./js/gallery_examples.js?v=62e7c61e","./js/gallery_projects.js":"./js/gallery_projects.js?v=faa37236","./js/i18n.js":"./js/i18n.js?v=f2e4d68b","./js/i18n/bg.js":"./js/i18n/bg.js?v=331277df","./js/i18n/bn.js":"./js/i18n/bn.js?v=9871c360","./js/i18n/cs.js":"./js/i18n/cs.js?v=345c81f9","./js/i18n/da.js":"./js/i18n/da.js?v=518147f2","./js/i18n/de.js":"./js/i18n/de.js?v=699260f3","./js/i18n/el.js":"./js/i18n/el.js?v=0085e56d","./js/i18n/es.js":"./js/i18n/es.js?v=d2ebdc17","./js/i18n/et.js":"./js/i18n/et.js?v=ee596b5c","./js/i18n/fi.js":"./js/i18n/fi.js?v=a7b06fbd","./js/i18n/fil.js":"./js/i18n/fil.js?v=52e89107","./js/i18n/fr.js":"./js/i18n/fr.js?v=b3d0cc13","./js/i18n/hi.js":"./js/i18n/hi.js?v=f46eea51","./js/i18n/hr.js":"./js/i18n/hr.js?v=d82d2b53","./js/i18n/hu.js":"./js/i18n/hu.js?v=a6a40c2a","./js/i18n/id.js":"./js/i18n/id.js?v=f46c49a6","./js/i18n/it.js":"./js/i18n/it.js?v=36e02d37","./js/i18n/ja.js":"./js/i18n/ja.js?v=6ed0a117","./js/i18n/ko.js":"./js/i18n/ko.js?v=2b82af1e","./js/i18n/lt.js":"./js/i18n/lt.js?v=de3bdb4e","./js/i18n/lv.js":"./js/i18n/lv.js?v=5443939e","./js/i18n/ms.js":"./js/i18n/ms.js?v=07317fe3","./js/i18n/nb.js":"./js/i18n/nb.js?v=9bc8b79d","./js/i18n/nl.js":"./js/i18n/nl.js?v=51b1fc91","./js/i18n/pl.js":"./js/i18n/pl.js?v=66f6bc60","./js/i18n/pt.js":"./js/i18n/pt.js?v=8b1321d5","./js/i18n/ro.js":"./js/i18n/ro.js?v=ec49803d","./js/i18n/ru.js":"./js/i18n/ru.js?v=ad2de4cb","./js/i18n/sk.js":"./js/i18n/sk.js?v=a935be2b","./js/i18n/sl.js":"./js/i18n/sl.js?v=8273fa3b","./js/i18n/sr.js":"./js/i18n/sr.js?v=dfde7474","./js/i18n/sv.js":"./js/i18n/sv.js?v=ebea08ee","./js/i18n/th.js":"./js/i18n/th.js?v=19847a68","./js/i18n/tr.js":"./js/i18n/tr.js?v=e48aa421","./js/i18n/uk.js":"./js/i18n/uk.js?v=95f40d15","./js/i18n/vi.js":"./js/i18n/vi.js?v=bc707e25","./js/i18n/zh-CN.js":"./js/i18n/zh-CN.js?v=f71e9636","./js/i18n/zh-TW.js":"./js/i18n/zh-TW.js?v=ea6bbcec","./js/led-light.js":"./js/led-light.js?v=67fe1f2c","./js/more-parts.js":"./js/more-parts.js?v=c050c599","./js/parts-catalog.js":"./js/parts-catalog.js?v=8c29efa6","./js/parts-look.js":"./js/parts-look.js?v=2ade877a","./js/platform/account.js":"./js/platform/account.js?v=f6480c9b","./js/platform/circuit.js":"./js/platform/circuit.js?v=75dfc713","./js/platform/cloud.js":"./js/platform/cloud.js?v=c456c962","./js/platform/collab.js":"./js/platform/collab.js?v=3e1c44e8","./js/platform/config.js":"./js/platform/config.js?v=04a7ead5","./js/platform/firebase.js":"./js/platform/firebase.js?v=12917963","./js/platform/gallery.js":"./js/platform/gallery.js?v=af7e6da9","./js/platform/local.js":"./js/platform/local.js?v=04570cfc","./js/platform/names.js":"./js/platform/names.js?v=45989561","./js/platform/panels.js":"./js/platform/panels.js?v=e368ac05","./js/platform/pictures.js":"./js/platform/pictures.js?v=2eb919aa","./js/platform/standing.js":"./js/platform/standing.js?v=ee8e5999","./js/platform/ui.js":"./js/platform/ui.js?v=e8c694a6","./js/rewire.js":"./js/rewire.js?v=f26a5979","./js/robot-figure.js":"./js/robot-figure.js?v=65f57470","./js/robot.js":"./js/robot.js?v=a496f848","./js/schematic/diagram.js":"./js/schematic/diagram.js?v=914e8365","./js/schematic/geom-data.js":"./js/schematic/geom-data.js?v=f0391333","./js/schematic/geom.js":"./js/schematic/geom.js?v=eaf95a7d","./js/schematic/layout.js":"./js/schematic/layout.js?v=fd205287","./js/schematic/symbols.js":"./js/schematic/symbols.js?v=d01e99cc","./js/sim.js":"./js/sim.js?v=ef50c3c8","./landing/js/walker.js":"./landing/js/walker.js?v=5d768490","./vendor/firebase/firebase-bundle.js":"./vendor/firebase/firebase-bundle.js?v=77ce833d"}}</script>
 </head>
 
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="balloon" x="-6%" y="-12%" width="112%" height="136%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="loose" />
+      <feComponentTransfer in="loose" result="shape">
+        <feFuncA type="linear" slope="5" intercept="-1.9" />
+      </feComponentTransfer>
+      <feGaussianBlur in="shape" stdDeviation="5" result="round" />
+      <feDiffuseLighting in="round" surfaceScale="4.5" diffuseConstant="1.15" result="skin">
+        <feDistantLight azimuth="250" elevation="60" />
+      </feDiffuseLighting>
+      <feComposite in="skin" in2="shape" operator="in" result="balloon" />
+      <feDropShadow in="shape" dx="1.5" dy="4" stdDeviation="2.5" flood-opacity=".4" result="shadow" />
+      <feMerge>
+        <feMergeNode in="shadow" />
+        <feMergeNode in="balloon" />
+      </feMerge>
+    </filter>
+    <filter id="balloon-small" x="-6%" y="-12%" width="112%" height="136%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.96" result="loose" />
+      <feComponentTransfer in="loose" result="shape">
+        <feFuncA type="linear" slope="5" intercept="-1.9" />
+      </feComponentTransfer>
+      <feGaussianBlur in="shape" stdDeviation="3" result="round" />
+      <feDiffuseLighting in="round" surfaceScale="2.7" diffuseConstant="1.15" result="skin">
+        <feDistantLight azimuth="250" elevation="60" />
+      </feDiffuseLighting>
+      <feComposite in="skin" in2="shape" operator="in" result="balloon" />
+      <feDropShadow in="shape" dx="0.9" dy="2.4" stdDeviation="1.5" flood-opacity=".4" result="shadow" />
+      <feMerge>
+        <feMergeNode in="shadow" />
+        <feMergeNode in="balloon" />
+      </feMerge>
+    </filter>
     <filter id="bulb" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="round" />
       <feComponentTransfer in="round" result="inside">
@@ -116,21 +151,22 @@
     <div class="wrap">
       <a class="brand" href="#home"><svg aria-hidden="true">
           <use href="#logo" />
-        </svg>CircuitForge 3D</a>
+        </svg>Circuit Dynamix</a>
       <nav class="links" id="links" aria-label="Main">
-        <a href="#home" aria-current="true">Home</a><a href="#explore">Gallery</a><a href="#learn">Learn</a><a
-          href="docs.html">Documentation</a><a class="only" href="app.html?signin=1">Sign in</a><a class="only star"
-          href="https://github.com/yntcdd/CircuitForge3D" target="_blank" rel="noopener">Star us on GitHub</a><select
+        <a href="#home" aria-current="true">Home</a><a href="#explore">Gallery</a><a href="#learn">Learn</a><a href="parts.html">Parts</a><a
+          href="docs.html">Documentation</a><a class="only" href="profile.html?signin=1" data-signin>Sign in</a><a class="only star"
+          href="https://github.com/yntcdd/CircuitDynamix" target="_blank" rel="noopener">Star us on GitHub</a><select
           class="lang lang-pick only" translate="no" aria-label="Language" title="Language"></select>
       </nav>
       <div class="acts">
-        <a class="text star" href="https://github.com/yntcdd/CircuitForge3D" target="_blank" rel="noopener"><svg
+        <a class="text star" href="https://github.com/yntcdd/CircuitDynamix" target="_blank" rel="noopener"><svg
             class="gh" viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
             <path
               d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
           </svg><span>Star us on GitHub</span></a>
+        <button type="button" class="dark-switch" title="Dark mode" aria-label="Dark mode" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg></button>
         <select class="lang lang-pick" translate="no" aria-label="Language" title="Language"></select>
-        <a class="text" href="app.html?signin=1">Sign in</a>
+        <a class="text" href="profile.html?signin=1" data-signin>Sign in</a>
         <!-- <a class="btn main small" href="app.html?new=1">Launch Editor</a> -->
         <button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg class="ico open">
             <use href="#bars" />
@@ -150,7 +186,7 @@
                 class="vh">Simulator</span></span> <span class="w"><span class="vh">3D</span></span></h1>
           <script>
             // The words above stay whole for screen readers and the translations; what is seen is drawn from them:
-            // the word for breadboard in white with a row of breadboard holes along its edges, the word for simulator plain, 3D like two LEDs, red and blue, that flash with the ones on the board (--red and --blue, set in main.js).
+            // the word for breadboard in white with a row of breadboard holes along its edges, the word for simulator like matte black balloons (yellow in dark mode), 3D like two LEDs, red and blue, that flash with the ones on the board (--red and --blue, set in main.js).
             (function () {
               var title = document.getElementById('title'), words = title.querySelectorAll('.w'), NS = 'http://www.w3.org/2000/svg', DEPTH = 5;
               function board(seen, text) {
@@ -167,7 +203,7 @@
                 var seen = base.parentNode, words = title.querySelectorAll('.w'), last = words[2], first = words[1], n = Array.from(seen.querySelector('.hold').textContent).length;
                 // where the board word has a line of its own, its letters are spaced to end exactly where the line below ends
                 seen.style.letterSpacing = '';
-                if (first.offsetTop === last.offsetTop && seen.parentNode.offsetTop < last.offsetTop && n > 4) {
+                if (Math.abs(first.offsetTop - last.offsetTop) < em / 2 && seen.parentNode.offsetTop < last.offsetTop - em / 2 && n > 4) {
                   var gap = last.getBoundingClientRect().right - seen.getBoundingClientRect().right + .035 * em;  // the space after the last letter does not count
                   if (Math.abs(gap) < em) seen.style.letterSpacing = parseFloat(getComputedStyle(seen).letterSpacing) / em + gap / em / (n - 1) + 'em';
                 }
@@ -176,12 +212,12 @@
               function draw() {
                 var n = 0, plain = title.matches(':lang(fr)') ? 0 : 1;  // the word for simulator comes first in French
                 words.forEach(function (w, i) {
-                  var text = w.firstElementChild.textContent.replace(/\u2060/g, '').trim(), kind = i === 2 ? 'leds' : i === plain ? 'plain' : 'board';
+                  var text = w.firstElementChild.textContent.replace(/\u2060/g, '').trim(), kind = i === 2 ? 'leds' : i === plain ? 'solid' : 'board';
                   var seen = document.createElement('span'); seen.className = 'seen notranslate ' + kind; seen.dir = 'ltr'; seen.setAttribute('aria-hidden', 'true');
                   if (w.children[1]) w.children[1].remove();
                   w.append(seen);
                   if (kind === 'board') board(seen, text);
-                  else if (kind === 'plain') seen.textContent = text;
+                  else if (kind === 'solid') seen.textContent = text;
                   else Array.from(text).forEach(function (c) { var l = document.createElement('span'); l.textContent = l.dataset.c = c; l.style.setProperty('--n', n++);['air', 'on'].forEach(function (k) { var e = document.createElement('i'); e.className = k; e.dataset.c = c; l.append(e); }); seen.append(l); });
                 });
                 line();
@@ -197,7 +233,7 @@
         </div>
         <canvas id="heroCanvas" role="img"
           aria-label="A working 3D breadboard: a 555 timer flashing a red and a blue LED in turn, powered by a 9 volt battery."></canvas>
-        <img src="landing/images/circuit-wigwag.webp" alt="" loading="lazy">
+        <img src="landing/images/circuit-wigwag.webp?v=9" alt="" loading="lazy">
       </div>
     </section>
 
@@ -276,8 +312,9 @@
         <div class="pals">
           <h2>Build together</h2>
           <p>Send a friend the link, then edit, chat and talk on the same board.</p>
+          <a class="btn main" href="app.html?together=1">Invite a friend</a>
         </div>
-        <div class="split">
+        <div class="split"><a class="invite" href="app.html?together=1" tabindex="-1" aria-hidden="true"></a>
           <div class="views">
             <div class="mine">
               <div class="shot"><img src="landing/images/view-leo.webp" width="1000" height="840" loading="lazy"
@@ -320,7 +357,7 @@
             <h2>Gallery</h2>
           </div><a class="btn line" href="gallery.html">See more</a>
         </div>
-        <div class="grid" id="grid"></div>
+        <div class="grid" id="grid" aria-busy="true"><article class="card ghost-card" aria-hidden="true"><div class="pic ghost"></div><p class="kind"><i class="ghost" style="width:34%"></i></p><h3><i class="ghost" style="width:72%"></i></h3><p class="about"><i class="ghost" style="width:96%"></i><i class="ghost" style="width:58%"></i></p><span class="go"><i class="ghost" style="width:92px"></i></span></article><article class="card ghost-card" aria-hidden="true"><div class="pic ghost"></div><p class="kind"><i class="ghost" style="width:34%"></i></p><h3><i class="ghost" style="width:72%"></i></h3><p class="about"><i class="ghost" style="width:96%"></i><i class="ghost" style="width:58%"></i></p><span class="go"><i class="ghost" style="width:92px"></i></span></article><article class="card ghost-card" aria-hidden="true"><div class="pic ghost"></div><p class="kind"><i class="ghost" style="width:34%"></i></p><h3><i class="ghost" style="width:72%"></i></h3><p class="about"><i class="ghost" style="width:96%"></i><i class="ghost" style="width:58%"></i></p><span class="go"><i class="ghost" style="width:92px"></i></span></article></div>
       </div>
     </section>
 
@@ -352,32 +389,21 @@
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap">
-      <div><a class="brand" href="#home"><svg aria-hidden="true">
+  <footer class="foot"><div class="wrap">
+    <div class="foot-row"><a class="brand" href="#home"><svg aria-hidden="true">
             <use href="#logo" />
-          </svg>CircuitForge 3D</a>
-        <p>A 3D breadboard for people who learn by building.</p>
-        <p>Open source · MIT · built by Michael Zhang</p>
-      </div>
-      <nav aria-label="Build"><a href="app.html?new=1">Launch Editor</a><a href="course.html">Guided builds</a><a
-          href="app.html?tutorial=breadboard-display">Wire a 7-segment decoder</a><a href="#together">Build
-          together</a><a href="#diagram">Build from a diagram</a></nav>
-      <nav aria-label="Discover"><a href="gallery.html">Gallery</a><a href="course.html">Course</a><a
-          href="parts.html">Parts</a><a href="docs.html">Documentation</a></nav>
-      <nav aria-label="Project"><a href="profile.html" data-me hidden>My profile</a><a href="https://github.com/yntcdd/CircuitForge3D"
-          rel="noopener">GitHub</a></nav>
-    </div>
-  </footer>
+          </svg>Circuit Dynamix</a><nav aria-label="Footer"><a href="app.html?new=1">Launch Editor</a><a href="gallery.html">Gallery</a><a href="course.html">Learn</a><a href="parts.html">Parts</a><a href="docs.html">Documentation</a><a href="profile.html" data-me hidden>My profile</a><a href="https://github.com/yntcdd/CircuitDynamix" rel="noopener">GitHub</a><a href="privacy.html">Privacy</a></nav></div>
+    <div class="foot-note"><p>For learning and experiments. A circuit that works here may not work in real life.</p><p>Open source · MIT · built by Michael Zhang</p></div>
+  </div></footer>
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="landing/js/circuit.js?v=d5f59536"></script>
-  <script src="landing/js/data.js?v=86ff25db"></script>
-  <script src="landing/js/bench.js?v=f4e70478"></script>
-  <script src="landing/js/main.js?v=10a215b0"></script>
+  <script src="landing/js/circuit.js?v=10675811"></script>
+  <script src="landing/js/data.js?v=aef3f190"></script>
+  <script src="landing/js/bench.js?v=8db08b73"></script>
+  <script src="landing/js/main.js?v=ef84864f"></script>
   <script type="module">import { startI18n } from './js/i18n.js'; startI18n();</script>
-  <script type="module" src="js/account-link.js?v=730f8133"></script>
+  <script type="module" src="js/account-link.js?v=db6241ca"></script>
 </body>
 
 </html>

@@ -1,4 +1,4 @@
-"""General schematic reader: turns a clean circuit diagram into a CircuitForge netlist. No AI.
+"""General schematic reader: turns a clean circuit diagram into a Circuit Dynamix netlist. No AI.
 
 It understands the usual textbook / Tinkercad "Schematic view" symbols:
 

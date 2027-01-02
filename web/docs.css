@@ -95,6 +95,8 @@ td:first-child { width: 34%; font-weight: 600; }
 .pin-pic { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; margin: 16px 0 8px; }
 .pin-pic svg { display: block; max-width: 100%; height: auto; }
 .pin-pic text { font-family: var(--body); }
+.guide .pin-key { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.guide .pin-key li { display: flex; align-items: center; gap: 7px; margin: 0; padding: 0; border: 0; }
 .guide .pins { columns: 2 19rem; column-gap: 40px; margin: 8px 0 0; padding: 0; list-style: none; }
 .guide .pins li { display: grid; grid-template-columns: minmax(5.2rem, max-content) minmax(0, 1fr); gap: 0 14px; margin: 0; padding: 7px 0; border: 0; font-size: 15.5px; line-height: 1.45; break-inside: avoid; }
 .pins b { display: flex; gap: 8px; font-weight: 600; }

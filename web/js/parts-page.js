@@ -14,9 +14,9 @@ function pinout(type) {
   const box = el('div', 'pinout'), list = PINOUT[type];
   box.append(el('h4', '', 'Pinout'));
   if (PIN_NOTE[type]) box.append(el('p', '', PIN_NOTE[type]));
-  if (!list) return box;
   const pic = el('div', 'pin-pic'), pins = el('ul', 'pins');
   pic.dataset.type = type;
+  if (!list) { box.append(pic); return box; }
   list.forEach(([id, name, text], i) => {
     const li = el('li'), head = el('b'), num = NUMBERED.has(type) ? (type === 'sevenseg' ? i + 1 : id) : '';
     if (num) head.append(el('i', '', num));
@@ -29,7 +29,7 @@ function pinout(type) {
   return box;
 }
 /** the names inside a drawing are not on the page as text, so it is drawn again in a new language */
-const draw = () => { for (const pic of document.querySelectorAll('.pin-pic')) pic.innerHTML = drawPinout(pic.dataset.type, t(INFO[pic.dataset.type].name), t).map(d => d.html).join(''); };
+const draw = () => { for (const pic of document.querySelectorAll('.pin-pic')) pic.innerHTML = drawPinout(pic.dataset.type, t).join(''); };
 const plain = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 
 const done = new Set();
@@ -41,7 +41,7 @@ const groups = PART_GROUPS.map(([name, types]) => {
     // closed at first: a click on the row opens the rest
     const li = el('li'), more = el('details'), row = el('summary'), pic = el('img'), name = el('div'), body = el('div', 'pg-more'), what = el('div'), how = el('div');
     li.id = type;
-    pic.src = `assets/thumbs/${type}.png?v=7`; pic.alt = ''; pic.loading = 'lazy'; pic.width = 120; pic.height = 90;
+    pic.src = `assets/thumbs/${type}.png?v=28`; pic.alt = ''; pic.loading = 'lazy'; pic.width = 120; pic.height = 90;
     name.append(el('h3', '', INFO[type].name), el('p', 'spec', INFO[type].spec));
     row.append(pic, name);
     what.append(el('h4', '', 'What it does'), el('p', '', PART_ABOUT[type]));
@@ -58,8 +58,13 @@ const groups = PART_GROUPS.map(([name, types]) => {
   return { box, link, items, name };
 });
 
+// the number of parts in the library, under the title
+const partsCount = document.getElementById('parts-count');
+const showPartsCount = () => { partsCount.textContent = done.size === 1 ? t('1 part') : t('{0} parts', done.size); };
+showPartsCount();
+
 draw();
-addEventListener('circuitforge:lang', draw);
+addEventListener('circuitdynamix:lang', () => { draw(); showPartsCount(); });
 
 const fit = () => { fold.open = !small.matches; };
 small.addEventListener('change', fit); fit();

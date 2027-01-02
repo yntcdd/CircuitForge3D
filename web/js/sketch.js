@@ -15,7 +15,7 @@ const NAMED = {
   uint32_t: U32, int32_t: I32, uint64_t: int(64, true), int64_t: int(64), size_t: int(16, true), word: int(16, true), time_t: U32,
 };
 const MODS = new Set(['const', 'static', 'volatile', 'register', 'constexpr', 'inline', 'extern', 'PROGMEM', 'IRAM_ATTR', 'ICACHE_RAM_ATTR', 'mutable', 'virtual']);
-export const LIBRARIES = new Set(['Servo', 'LiquidCrystal_I2C', 'Adafruit_SSD1306', 'Adafruit_SH1106', 'DHT', 'Stepper', 'Adafruit_NeoPixel', 'Keypad', 'NewPing', 'OneWire', 'DallasTemperature', 'SoftwareSerial', 'TwoWire', 'HardwareSerial', 'RTC_DS3231', 'DateTime', 'Adafruit_BMP280']);
+export const LIBRARIES = new Set(['Servo', 'LiquidCrystal', 'LiquidCrystal_I2C', 'Adafruit_SSD1306', 'Adafruit_SH1106', 'DHT', 'Stepper', 'Adafruit_NeoPixel', 'Keypad', 'NewPing', 'OneWire', 'DallasTemperature', 'SoftwareSerial', 'TwoWire', 'HardwareSerial', 'RTC_DS3231', 'RTC_PCF8523', 'DateTime', 'Adafruit_BMP280']);
 const LIB_VALUE = { getTempC: F, getTempF: F, readPressure: F, readAltitude: F, getTemperature: F, unixtime: U32, getKey: CHAR, waitForKey: CHAR, readTemperature: F, readHumidity: F, computeHeatIndex: F, convertCtoF: F, convertFtoC: F, getTempCByIndex: F, getTempFByIndex: F, parseFloat: F, readString: S, readStringUntil: S, isnan: BOOL, attached: BOOL, begin: BOOL, Color: U32, ColorHSV: U32, gamma32: U32, getPixelColor: U32, ping: U32, ping_cm: U32, ping_median: U32 };
 
 const K = (js, t = I16) => ({ js: String(js), t });

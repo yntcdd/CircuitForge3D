@@ -1,5 +1,5 @@
 // Auto-builder: turns a netlist (parts + which pins are connected, e.g. read off
-// a circuit diagram by Claude) into a CircuitForge breadboard layout.
+// a circuit diagram by Claude) into a Circuit Dynamix breadboard layout.
 //
 // Netlist format (also the JSON schema the server asks Claude to fill in):
 // {
@@ -712,9 +712,9 @@ export function autobuild(netlist, layout, opts = {}) {
             const pol = typeof owners[pr] === 'number' ? railPol(owners[pr]) : null;
             if (!pol || (typeof owners[po] === 'number' && railPol(owners[po]))) continue;
             for (const half of ['bot', 'top']) {
-              const row = half === 'bot' ? (pol === 'n' ? 'b' : 'c') : (pol === 'n' ? 'i' : 'h');
+              const far = (half === 'bot') === (pol === 'p'), row = half === 'bot' ? (far ? 'b' : 'c') : (far ? 'i' : 'h');      // the outer rail: + in front, - at the back
               const g = (half === 'bot' ? 'N' : 'F') + pol;
-              const passG = pol === 'n' ? (half === 'bot' ? 'Np' : 'Fp') : null;      // the + rail it lies across
+              const passG = far ? (half === 'bot' ? 'Nn' : 'Fp') : null;      // the inner rail it lies across
               for (let col = 1; col <= COLS; col++) {
                 const desc = `r:${bi}:${col}:${half}:${pr}`;
                 if (want && want.desc !== desc) continue;
@@ -729,8 +729,9 @@ export function autobuild(netlist, layout, opts = {}) {
                   b.used.add(rk); if (pk) b.used.add(pk);
                   claim(b, col, half, ownerOf(comp, po));
                   rects.push({ x0: cx - FOOT.resistor[1], x1: cx + FOOT.resistor[1], z0: b.z + lo, z1: b.z + hi });
+                  // the rail hole is half a step to the right of the column, so that leg is bent over to it
                   const rot = (pr === 'p1') === (zr > zs) ? 1 : 3;          // rot 1 puts p1 towards +z
-                  placed.push({ comp, board: b, x: cx, z: b.z + (zs + zr) / 2, rot, pinHoles: new Map([
+                  placed.push({ comp, board: b, x: cx, z: b.z + (zs + zr) / 2, rot, legs: { [pr]: { dx: 0, dz: rot === 1 ? 0.5 : -0.5, auto: true } }, pinHoles: new Map([
                     [po, { board: b, key: `${row}${col}`, col, half }],
                     [pr, { board: b, key: rk, col, half }]]) });
                 }, [cx - FOOT.resistor[1], cx + FOOT.resistor[1], b.z + lo, b.z + hi]);
@@ -806,8 +807,9 @@ export function autobuild(netlist, layout, opts = {}) {
       return best;
     };
     const stripHoles = (b, col, half) => freeIn(b, col, half).map(r => ({ b, key: `${r}${col}`, p: holePos(b, `${r}${col}`) }));
+    // the holes of a rail stand between the columns: rail hole 5 is half a step to the right of column 5. reach 0 asks for that one hole
     const railHoles = (b, g, nearCol, reach = 3) => layout.holes
-      .filter(h => h.group === g && !b.used.has(h.key) && Math.abs(h.x - colX(nearCol)) <= reach + 1e-6)
+      .filter(h => h.group === g && !b.used.has(h.key) && (reach ? Math.abs(h.x - colX(nearCol)) <= reach + 1e-6 : h.key === `${g}${nearCol}`))
       .map(h => ({ b, key: h.key, p: holePos(b, h.key) }));
     const use = H => H.b.used.add(H.key);
     const holeEp = H => ({ kind: 'hole', board: H.b, hole: H.key });
@@ -1267,12 +1269,12 @@ export function autobuild(netlist, layout, opts = {}) {
   // ---------- 6. ids + parts
   const partId = new Map();
   let nextId = 1;
-  const stateParts = boards.map(b => ({ id: nextId++, type: 'breadboard', x: b.x, z: b.z, rot: 0 }));
+  const stateParts = boards.map(b => ({ id: nextId++, type: 'breadboard', x: b.x, z: b.z, rot: 0, props: { rails: 3 } }));
   boards.forEach((b, i) => { b.id = stateParts[i].id; });
   for (const p of placed) {
     const id = nextId++;
     partId.set(p.comp.id, id);
-    stateParts.push({ id, type: p.comp.type, x: +p.x.toFixed(3), z: +p.z.toFixed(3), rot: p.rot ?? 0, props: p.comp.props });
+    stateParts.push({ id, type: p.comp.type, x: +p.x.toFixed(3), z: +p.z.toFixed(3), rot: p.rot ?? 0, props: p.legs ? { ...p.comp.props, legs: p.legs } : p.comp.props });
   }
   let wireId = 1000;
   const toEp = e => (e.kind === 'hole' ? { kind: 'hole', board: e.board.id, hole: e.hole } : { kind: 'pin', part: partId.get(e.part), pin: e.pin });

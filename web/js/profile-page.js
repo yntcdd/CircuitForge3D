@@ -8,13 +8,13 @@ import { authDialog, profileDialog } from './platform/panels.js';
 import { listMyCircuits } from './platform/cloud.js';
 import { listPublishedBy } from './platform/gallery.js';
 import { presenceColor } from './platform/collab.js';
-import { cloudEnabled, toMillis } from './platform/firebase.js';
+import { SIGNED_IN_KEY } from './platform/config.js';
+import { cloudEnabled, fb, toMillis } from './platform/firebase.js';
 import { listLocal } from './platform/local.js';
 import { PREBUILT_3D } from './gallery-3d-map.js';
 import { startI18n } from './i18n.js';
 
 startI18n();
-document.body.classList.toggle('dark', localStorage.getItem('circuitforge3d.dark') === '1');
 
 const $ = id => document.getElementById(id);
 const head = $('prof-head'), main = $('prof-main'), accountBtn = $('btn-account');
@@ -84,12 +84,12 @@ function drawHead({ uid, name, handle, photo, facts = [], actions = [] }) {
     handle ? h('p', { class: 'prof-handle' }, handle) : null,
     facts.length ? h('p', { class: 'prof-facts' }, facts.join(' · ')) : null,
     actions.length ? h('div', { class: 'prof-acts' }, actions) : null));
-  document.title = `${name} · CircuitForge 3D`;
+  document.title = `${name} · Circuit Dynamix`;
 }
 
 /** a circuit saved in this browser has no address of its own: the editor opens the one named here */
 function openLocal(c) {
-  localStorage.setItem('circuitforge3d.open', JSON.stringify({ kind: 'local', id: c.id, title: c.title }));
+  localStorage.setItem('circuitdynamix.open', JSON.stringify({ kind: 'local', id: c.id, title: c.title }));
   location.href = 'app.html';
 }
 function card(c, { local = false, own = false } = {}) {
@@ -128,6 +128,15 @@ async function showOther(uid, mine) {
   main.replaceChildren(group('Published circuits', list, {}, h('p', {}, 'Nothing in the gallery yet.')));
 }
 
+/** people who run the site get a way to admin.html; the database says who they are */
+async function addAdminLink(mine) {
+  try {
+    const m = await fb();
+    if (!(await m.getDoc(m.doc(m.db, 'admins', user.uid))).exists() || mine !== run) return;
+    head.querySelector('.prof-acts')?.append(h('button', { type: 'button', onclick: () => { location.href = 'admin.html'; } }, 'Admin page'));
+  } catch { /* not an admin, or no connection */ }
+}
+
 async function showMine(mine) {
   const me = user ?? guest;
   main.replaceChildren(h('p', { class: 'prof-wait' }, spinner(), 'Loading your circuits…'));
@@ -148,7 +157,7 @@ async function showMine(mine) {
         h('button', { type: 'button', id: 'pic-button', 'aria-expanded': String(picking), 'aria-controls': 'pictures', onclick: () => togglePictures() }, 'Change picture'),
         copyLink(user.uid),
         h('button', { type: 'button', onclick: async () => {
-          if (await confirmDialog('Sign out of CircuitForge? Circuits saved in this browser stay here.', { ok: 'Sign out', danger: false })) await app.signOut();
+          if (await confirmDialog('Sign out of Circuit Dynamix? Circuits saved in this browser stay here.', { ok: 'Sign out', danger: false })) await app.signOut();
         } }, 'Sign out')] });
   } else {
     drawHead({ uid: guest?.uid, name: guest ? nameFor(guest.uid) : 'Your profile', handle: guest ? 'Guest, no account' : null, facts: [total],
@@ -156,6 +165,7 @@ async function showMine(mine) {
         h('button', { type: 'button', class: 'main', onclick: () => authDialog(app, { mode: 'signup' }) }, 'Create an account'),
         h('button', { type: 'button', onclick: () => authDialog(app) }, 'Sign in')] : [] });
   }
+  if (user) addAdminLink(mine);
   const start = h('a', { class: 'prof-start', href: 'app.html?new=1' }, 'Start an empty board');
   main.replaceChildren(...[
     user && picking ? pictureSection() : null,
@@ -179,6 +189,7 @@ async function show() {
   }
 }
 
+if (new URLSearchParams(location.search).has('signin')) { history.replaceState(null, '', location.pathname); if (!localStorage.getItem(SIGNED_IN_KEY)) authDialog(app); }
 accountBtn.addEventListener('click', () => { if (!user) authDialog(app); else if (wanted && wanted !== user.uid) location.href = 'profile.html'; });
 if (cloudEnabled()) {
   watchAuth(async u => {

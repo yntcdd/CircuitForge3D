@@ -207,7 +207,7 @@ function netsOf(state, symbols, boards, mounts) {
       termNode.set(node, { key: t.key, term: t });
       if (!firstOfTerm.has(t.key)) firstOfTerm.set(t.key, node);
       // pins that share a spot on the symbol are tied inside the part
-      for (const [other, idx] of Object.entries(map)) if (idx === map[pin] && other !== pin) union(node, `P${s.id}:${other}`);
+      for (const [other, idx] of Object.entries(map)) if (idx === map[pin] && other !== pin) { union(node, `P${s.id}:${other}`); edge(node, `P${s.id}:${other}`, null); }
     }
     const board = mounts ? byId.get(mounts[s.id]) : null;
     const candidates = mounts ? (board ? [board] : []) : boards;
@@ -251,6 +251,15 @@ function netsOf(state, symbols, boards, mounts) {
     if (s.pins.neg) negRoots.add(find(`P${s.id}:neg`));
   }
 
+  /** every place reached from a node, with the wire that leads there and the place before it */
+  const walk = from => {
+    const seen = new Map([[from, { parent: null, wireId: null }]]), queue = [from];
+    while (queue.length) {
+      const n = queue.shift();
+      for (const e of adj.get(n) ?? []) if (!seen.has(e.to)) { seen.set(e.to, { parent: n, wireId: e.wireId }); queue.push(e.to); }
+    }
+    return seen;
+  };
   const links = [];
   const grounds = [];
   const railNets = [];
@@ -267,17 +276,7 @@ function netsOf(state, symbols, boards, mounts) {
     if (list.length < 2) continue;
 
     // a spanning tree over the terminals, so every drawn line is a real connection
-    const start = list[0].node;
-    const seen = new Map([[start, { parent: null, wireId: null }]]);
-    const queue = [start];
-    while (queue.length) {
-      const n = queue.shift();
-      for (const e of adj.get(n) ?? []) {
-        if (seen.has(e.to)) continue;
-        seen.set(e.to, { parent: n, wireId: e.wireId });
-        queue.push(e.to);
-      }
-    }
+    const seen = walk(list[0].node);
     for (const t of list.slice(1)) {
       let n = t.node, wireId = null;
       for (;;) {
@@ -312,7 +311,8 @@ function netsOf(state, symbols, boards, mounts) {
         if (placed[i].x - placed[i - 1].x < 1.2) placed[i].x = f(placed[i - 1].x + 1.5);
       }
       const xs = placed.map(p => p.x);
-      return { ...r, taps: placed, x1: f(Math.min(...xs) - 1.5), x2: f(Math.max(...xs) + 1.5) };
+      // a rail ends at its last tap: what stuck out past the corner was a wire to nowhere. Only the ground symbol hangs on a piece of its own
+      return { ...r, taps: placed, x1: f(Math.min(...xs) - (r.ground ? 1.5 : 0)), x2: f(Math.max(...xs)) };
     });
     // narrower rails sit nearest the circuit, so an outer supply's rail can span above them
     // without any of its taps having to cross another supply's rail
@@ -326,23 +326,34 @@ function netsOf(state, symbols, boards, mounts) {
       { kind: 'ground', dir: 1, from: bottom, list: sized.filter(r => r.ground).sort(bySpan) },
     ];
     for (const g of groups) {
+      // a rail on its own may be reached anywhere along the circuit; trimEnds cuts it to what is used. Stacked ones keep to their own stretch, so they stay out of each other's way
+      if (g.list.length === 1) {
+        g.list[0].x1 = f(Math.min(g.list[0].x1, ...symbols.map(s => s.box.x1 - 4)));
+        g.list[0].x2 = f(Math.max(g.list[0].x2, ...symbols.map(s => s.box.x2 + 4)));
+      }
       g.list.forEach((r, i) => {
         const y = f(g.from + g.dir * (RAIL_GAP + i * RAIL_STEP));
         const { x1, x2 } = r;
         rails.push({ x1, y1: y, x2, y2: y, net: r.root, kind: g.kind });
         // the single ground symbol hangs off the far end of the ground rail
         if (g.kind === 'ground') grounds.push({ x: x1, y, dir: { x: 0, y: 1 } });
+        // each tap is the wire that brings that leg its supply, so picking either one picks the other
+        const source = r.taps.find(p => SOURCE_TYPES.has(byId.get(p.t.part)?.type)) ?? r.taps[0], seen = walk(source.t.node);
         for (const { t, x } of r.taps) {
+          let wireId = null;
+          for (let n = t.node; n != null && wireId == null; n = seen.get(n)?.parent) wireId = seen.get(n)?.wireId ?? null;
           links.push({
             a: { x: t.x, y: t.y, dir: t.dir, part: t.part },
             b: { x, y, dir: { x: 0, y: -g.dir }, part: null },
-            wireId: null, net: r.root, rail: true,
+            wireId, net: r.root, rail: true,
           });
         }
       });
     }
   }
-  return { links, grounds, rails };
+  const netOfWire = new Map();
+  for (const w of state.wires) { const a = nodeOf(w.a); if (a) netOfWire.set(w.id, find(a)); }
+  return { links, grounds, rails, netOfWire };
 }
 
 // ---------------------------------------------------------------- routing
@@ -360,6 +371,7 @@ const BEND = 3;                    // a turn costs this much, so routes stay sim
 const HUG = 12;                    // slipping inside that gap is allowed when space is tight, at a cost
 const CROSS_WIRE = 40;             // crossing another net's wire (no junction dot)
 const CROSS_RAIL = 160;            // crossing another net's rail
+const CLOSE = 25;                  // running right beside another net's wire
 const BODY = 0.15;                 // a wire through a symbol body this deep is inside it
 const STEP = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];   // E, S, W, N
 const dirIndex = d => (d?.x > 0 ? 0 : d?.y > 0 ? 1 : d?.x < 0 ? 2 : d?.y < 0 ? 3 : -1);
@@ -486,6 +498,8 @@ function moveCost(px, py, qx, qy, prev, final, c) {
         ? (Math.abs(fix - y1) < 0.05 ? Math.min(hi, x2) - Math.max(lo, x1) : 0)
         : (Math.abs(fix - x1) < 0.05 ? Math.min(hi, y2) - Math.max(lo, y1) : 0);
       if (ov > 0.01) return -1;      // never share ink with another net, not even when relaxing
+      const gap = Math.abs(horiz ? fix - y1 : fix - x1);
+      if (gap < 0.45 && (horiz ? Math.min(hi, x2) - Math.max(lo, x1) : Math.min(hi, y2) - Math.max(lo, y1)) > 0.01) cost += CLOSE;      // two lines this close read as one
     }
     // an end of theirs on our segment?
     const ends = horiz
@@ -520,6 +534,7 @@ function moveCost(px, py, qx, qy, prev, final, c) {
         : (Math.abs(fix - x1) < EPS ? Math.min(hi, y2) - Math.max(lo, y1) : 0);
       if (ov > 0.01) { if (!c.share) return -1; continue; }      // same-net tracks share ink only when there is no other way out of a pin
     }
+    if (first || final) continue;        // a branch leaves its own net here, or joins it
     const pOn = oHoriz
       ? Math.abs(py - y1) <= EPS && px >= x1 - EPS && px <= x2 + EPS
       : Math.abs(px - x1) <= EPS && py >= y1 - EPS && py <= y2 + EPS;
@@ -534,25 +549,6 @@ function moveCost(px, py, qx, qy, prev, final, c) {
         : fix > x1 + EPS && fix < x2 - EPS && y1 > lo + EPS && y1 < hi - EPS))) {
       cost += CROSS_WIRE;
     }
-  }
-  // reserved approach lanes of rail taps: nobody else may enter the little column just in front
-  // of an unrouted tap's rail point, so every tap keeps a clear perpendicular approach.
-  // Each lane runs from the rail line (open end, so stacked rails never collide) to LANE units
-  // into the circuit (closed end, so no corner may park on the edge of the approach).
-  const lanes = c.lanes;
-  for (i = 0; i < lanes.length; i += 3) {
-    const lx = lanes[i], far = lanes[i + 1], rail = lanes[i + 2];
-    let blocked;
-    if (far < rail) {       // ground rail: band [far, rail), closed at far
-      blocked = horiz
-        ? fix >= far - EPS && fix < rail - EPS && lx >= lo - EPS && lx <= hi + EPS
-        : Math.abs(fix - lx) <= EPS && hi >= far - EPS && lo < rail - EPS;
-    } else {                // power rail: band (rail, far], closed at far
-      blocked = horiz
-        ? fix <= far + EPS && fix > rail + EPS && lx >= lo - EPS && lx <= hi + EPS
-        : Math.abs(fix - lx) <= EPS && lo <= far + EPS && hi > rail + EPS;
-    }
-    if (blocked) { if (!relax) return -1; cost += 5000; }
   }
   // a rail tap arrives at its rail perpendicularly, from the circuit side, and never rides on it
   if (isTap) {
@@ -614,7 +610,9 @@ function clipFlat(src, stride, bx1, by1, bx2, by2, points) {
   return out;
 }
 
-/** the cheapest orthogonal route from a to b: leaves a the way its pin points, arrives at b head-on */
+const JOIN = 6;                    // joining a wire on its way to a rail costs this much, so supplies still hang from their rail side by side
+/** the cheapest orthogonal route from a to b: leaves a the way its pin points, arrives at b head-on.
+ *  What is already drawn of a (ctx.from) and of b (ctx.to) counts as a and b, so a wire branches off where it is closest instead of running beside its own net. */
 function search(l, ctx, opts = {}) {
   const ax = l.a.x, ay = l.a.y, bx = l.b.x, by = l.b.y;
   const { xs, ys } = lattice({ x: ax, y: ay }, { x: bx, y: by }, ctx.terms, opts.pad ?? 10);
@@ -628,20 +626,26 @@ function search(l, ctx, opts = {}) {
 
   // only what lies near this link matters
   const wx1 = xs[0] - 1, wx2 = xs[nx - 1] + 1, wy1 = ys[0] - 1, wy2 = ys[ny - 1] + 1;
-  const lanes = [];
-  for (let i = 0; i < ctx.lanes.length; i += 3) {
-    const lx = ctx.lanes[i], far = ctx.lanes[i + 1], rail = ctx.lanes[i + 2];
-    if (lx >= wx1 && lx <= wx2 && Math.max(far, rail) >= wy1 && Math.min(far, rail) <= wy2) lanes.push(lx, far, rail);
-  }
   const c = {
     startDir: ctx.startDir, aPart: ctx.aPart, bPart: ctx.bPart, railY: ctx.railY,
-    firstFree: !!opts.firstFree, relax: !!opts.relax, share: !!opts.share, lanes,
+    firstFree: !!opts.firstFree, relax: !!opts.relax, share: !!opts.share,
     bars: clipFlat(ctx.bars, 5, wx1, wy1, wx2, wy2),
     pads: clipFlat(ctx.pads, 5, wx1, wy1, wx2, wy2),
     other: clipFlat(ctx.other, 5, wx1, wy1, wx2, wy2),
     mine: clipFlat(ctx.mine, 4, wx1, wy1, wx2, wy2),
     foreign: clipFlat(ctx.foreign, 2, wx1, wy1, wx2, wy2, true),
   };
+
+  // the places the route may leave from and arrive at
+  const from = opts.pins ? [] : ctx.from, to = opts.pins ? [] : ctx.to;
+  const mark = new Uint8Array(nx * ny);           // 1 leaves here, 2 arrives on a wire, 4 arrives on the rail
+  const put = (segs, flag) => {
+    for (const g of segs) for (let i = 0; i < nx; i++) {
+      if (xs[i] < g.x1 - EPS || xs[i] > g.x2 + EPS) continue;
+      for (let j = 0; j < ny; j++) if (ys[j] >= g.y1 - EPS && ys[j] <= g.y2 + EPS) mark[i * ny + j] |= g.rail ? 4 : flag;
+    }
+  };
+  put(from, 1); put(to, 2);
 
   const size = nx * ny * 5;
   const cost = new Float64Array(size).fill(Infinity);
@@ -677,10 +681,22 @@ function search(l, ctx, opts = {}) {
   };
 
   const goalDir = ctx.goalDir, anyEnd = !!opts.anyEnd && !l.rail;      // when the way in front of b is taken, it may be reached from the side
-  const guess = (x, y) => (Math.abs(x - bx) + Math.abs(y - by)) * 2.2;
-  const start = (si * ny + sj) * 5 + 4;
-  cost[start] = 0;
-  push(guess(ax, ay), start);
+  const aim = [{ x1: bx, y1: by, x2: bx, y2: by }, ...to];
+  const guesses = new Float64Array(nx * ny).fill(-1);
+  const guess = (i, j) => {
+    const n = i * ny + j;
+    if (guesses[n] < 0) {
+      let d = Infinity;
+      for (const g of aim) d = Math.min(d, Math.max(g.x1 - xs[i], 0, xs[i] - g.x2) + Math.max(g.y1 - ys[j], 0, ys[j] - g.y2));
+      guesses[n] = d * (to.length ? 1.15 : 2.2);
+    }
+    return guesses[n];
+  };
+  const begin = (i, j) => { const at = (i * ny + j) * 5 + 4; cost[at] = 0; push(guess(i, j), at); };
+  if (from.length) { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if (mark[i * ny + j] & 1) begin(i, j); } else begin(si, sj);
+  if (!heapF.length) return null;
+  const startDir = from.length ? -1 : c.startDir, aPart = from.length ? -1 : ctx.aPart;
+  c.startDir = startDir; c.aPart = aPart;
   let visits = 0, goal = -1;
   const limit = opts.visits ?? 20000;
   while (heapF.length && visits++ < limit) {
@@ -688,25 +704,28 @@ function search(l, ctx, opts = {}) {
     if (done[s]) continue;
     done[s] = 1;
     const d = s % 5, node = (s - d) / 5, i = Math.floor(node / ny), j = node % ny;
-    if (i === ti && j === tj) { goal = s; break; }
+    if (d !== 4 && ((i === ti && j === tj) || (mark[node] & 6))) { goal = s; break; }
     const Px = xs[i], Py = ys[j];
     const prev = d === 4 ? -1 : d;
     for (let k = 0; k < 4; k++) {
-      if (d === 4 && c.startDir >= 0 && k !== c.startDir && !c.firstFree && !c.relax) continue;
+      if (d === 4 && startDir >= 0 && k !== startDir && !c.firstFree && !c.relax) continue;
       if (prev >= 0 && k === (prev + 2) % 4) continue;            // no immediate U-turn
       const ni = i + STEP[k].x, nj = j + STEP[k].y;
       if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
-      const isGoal = ni === ti && nj === tj;
-      const aside = isGoal && goalDir >= 0 && k !== goalDir;
+      const there = mark[ni * ny + nj];
+      if (there & 1) continue;              // it can leave from there straight away
+      const onInk = (there & 6) !== 0, isPin = ni === ti && nj === tj && !onInk, isGoal = isPin || onInk;
+      const aside = isPin && goalDir >= 0 && k !== goalDir;
       if (aside && !anyEnd) continue;      // must arrive head-on
       const Qx = xs[ni], Qy = ys[nj];
+      c.bPart = isPin ? ctx.bPart : -1;
       const step = moveCost(Px, Py, Qx, Qy, prev, isGoal, c);
       if (step < 0) continue;
       const next = (ni * ny + nj) * 5 + k;
-      const nc = cost[s] + step + (aside ? 60 : 0);
+      const nc = cost[s] + step + (aside ? 60 : 0) + (l.rail && (there & 6) === 2 ? JOIN : 0);
       if (nc < cost[next]) {
         cost[next] = nc; parent[next] = s;
-        push(nc + guess(Qx, Qy), next);
+        push(nc + guess(ni, nj), next);
       }
     }
   }
@@ -715,7 +734,6 @@ function search(l, ctx, opts = {}) {
   for (let s = goal; s >= 0; s = parent[s]) {
     const d = s % 5, node = (s - d) / 5;
     pts.push({ x: xs[Math.floor(node / ny)], y: ys[node % ny] });
-    if (s === start) break;
   }
   pts.reverse();
   return simplify(pts);
@@ -726,6 +744,36 @@ function fallbackRoute(l) {
   const a = { x: l.a.x, y: l.a.y }, b = { x: l.b.x, y: l.b.y };
   if (Math.abs(a.x - b.x) < EPS || Math.abs(a.y - b.y) < EPS) return simplify([a, b]);
   return simplify([a, { x: b.x, y: a.y }, b]);
+}
+
+/** nothing may stick out: a rail runs from its first wire to its last, and a wire stops where it last touches something */
+function trimEnds(links, rails, grounds, terms) {
+  const touches = (l, p) => terms.some(t => t.net === l.net && Math.abs(t.x - p.x) < EPS && Math.abs(t.y - p.y) < EPS)
+    || links.some(o => o !== l && o.net === l.net && o.points.some((q, i) => i && onSegment({ x1: o.points[i - 1].x, y1: o.points[i - 1].y, x2: q.x, y2: q.y }, p)));
+  for (const r of rails) {
+    const mine = links.filter(l => l.net === r.net), at = mine.filter(l => l.rail && Math.abs(l.points.at(-1).y - r.y1) < EPS);
+    const xs = at.map(l => l.points.at(-1).x);
+    if (r.kind === 'ground') {              // the ground symbol hangs just past the first wire, unless something is in the way there
+      const g = grounds.find(q => Math.abs(q.x - r.x1) < EPS && Math.abs(q.y - r.y1) < EPS), x = f(Math.min(...xs) - 1.5);
+      const box = { x1: x - 1, x2: x + 1, y1: r.y1 + 0.1, y2: r.y1 + 2.1 };
+      if (g && x > r.x1 && !links.some(l => l.points.some((q, i) => i && overlaps(segBox(l.points[i - 1], q), box)))) { g.x = x; xs.push(x); } else xs.push(r.x1);
+    }
+    r.x1 = Math.min(...xs); r.x2 = Math.max(...xs);
+    if (r.x2 - r.x1 > EPS) continue;
+    // everything joined one wire before the rail: what is left of that wire above the last joint leads nowhere
+    for (const l of at) {
+      for (;;) {
+        const p = l.points.at(-1), q = l.points.at(-2);
+        if (!q || touches(l, p)) break;
+        const dx = Math.sign(q.x - p.x), dy = Math.sign(q.y - p.y), long = Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+        const stops = [];
+        for (const o of mine) if (o !== l) for (const e of [o.points[0], o.points.at(-1)]) if (onSegment({ x1: p.x, y1: p.y, x2: q.x, y2: q.y }, e)) stops.push((e.x - p.x) * dx + (e.y - p.y) * dy);
+        const cut = Math.min(long, ...stops.filter(d => d > EPS));
+        l.points.pop();
+        if (cut < long - EPS) { l.points.push({ x: f(p.x + dx * cut), y: f(p.y + dy * cut) }); break; }
+      }
+    }
+  }
 }
 
 function routeLinks(links, symbols, grounds = [], rails = []) {
@@ -744,38 +792,34 @@ function routeLinks(links, symbols, grounds = [], rails = []) {
   }
   const terms = symbols.flatMap(s => s.terms);
   // the rails are already there before any wire is routed, so other nets steer clear of them
-  const segs = rails.map(r => ({ x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, net: r.net, rail: true }));
-  // each rail tap reserves a short approach column in front of its rail point; it is shorter
-  // than the gap between stacked rails (RAIL_STEP), so it never reaches the neighbouring rail
-  const LANE = 1;
-  const tapLanes = links.filter(k => k.rail).map(k => ({
-    link: k,
-    x: k.b.x,
-    far: k.b.dir.y < 0 ? k.b.y - LANE : k.b.y + LANE,   // circuit-side end of the lane
-    rail: k.b.y,
-  }));
+  const segs = rails.map(r => ({ x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, net: r.net, rail: true, own: `rail ${r.net}` }));
+  // which places are already joined by what has been drawn
+  const joined = new Map();
+  const group = k => { while (joined.has(k)) k = joined.get(k); return k; };
+  const spot = (l, e) => (e === l.b && l.rail ? `rail ${l.net}` : `${f(e.x)},${f(e.y)}`);
   // short links first: they get the direct route and the long ones go around
   const order = [...links].sort((p, q) => (Math.abs(p.a.x - p.b.x) + Math.abs(p.a.y - p.b.y)) - (Math.abs(q.a.x - q.b.x) + Math.abs(q.a.y - q.b.y)));
-  const routed = new Set();
   for (const l of order) {
-    const other = [], mine = [], foreign = [], lanes = [];
+    const other = [], mine = [], foreign = [], from = [], to = [], ga = group(spot(l, l.a)), gb = group(spot(l, l.b));
     for (const s of segs) {
       if (s.net !== l.net) other.push(s.x1, s.y1, s.x2, s.y2, s.rail ? 1 : 0);
-      else if (!s.rail) mine.push(s.x1, s.y1, s.x2, s.y2);
+      else {
+        if (!s.rail) mine.push(s.x1, s.y1, s.x2, s.y2);
+        const g = group(s.own);
+        if (g === gb) to.push(s); else if (g === ga) from.push(s);
+      }
     }
     for (const t of terms) if (t.net !== l.net) foreign.push(t.x, t.y);
-    // only taps that are still waiting need their approach kept clear; routed ones have real ink
-    for (const lane of tapLanes) if (lane.link !== l && !routed.has(lane.link)) lanes.push(lane.x, lane.far, lane.rail);
     const rail = l.rail ? rails.find(r => r.net === l.net) : null;
     const ctx = {
-      terms, bars: barsF, pads: padsF, other, mine, foreign, lanes,
+      terms, bars: barsF, pads: padsF, other, mine, foreign, from, to,
       aPart: l.a.part ?? -1, bPart: l.b.part ?? -1,
       startDir: dirIndex(l.a.dir),
       goalDir: l.b.dir && (l.b.dir.x || l.b.dir.y) ? dirIndex({ x: -l.b.dir.x, y: -l.b.dir.y }) : -1,
       railY: rail ? rail.y1 : NaN,
       firstFree: false, relax: false,
     };
-    let pts = directRoute(l, ctx);
+    let pts = from.length || to.length ? search(l, ctx, { pad: 10 }) : directRoute(l, ctx);
     if (!pts) {
       for (const opts of [{ pad: 10 }, { pad: 10, share: true }, { pad: 10, firstFree: true }, { pad: 18, firstFree: true, share: true, anyEnd: true, visits: 60000 }, { pad: 30, firstFree: true, share: true, anyEnd: true, visits: 120000 }, { pad: 30, firstFree: true, share: true, anyEnd: true, relax: true, visits: 120000 }]) {
         pts = search(l, ctx, opts);
@@ -783,14 +827,19 @@ function routeLinks(links, symbols, grounds = [], rails = []) {
       }
       pts = pts ?? fallbackRoute(l);
     }
-    routed.add(l);
     l.points = pts;
+    if (ga !== gb) joined.set(ga, gb);
     for (let i = 0; i < l.points.length - 1; i++) {
       const p = l.points[i], q = l.points[i + 1];
       if (Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < EPS) continue;
-      segs.push({ x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), net: l.net });
+      segs.push({ x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), net: l.net, own: gb });
     }
   }
+
+  trimEnds(links, rails, grounds, terms);
+  segs.length = 0;
+  for (const r of rails) segs.push({ x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, net: r.net });
+  for (const l of links) for (let i = 1; i < l.points.length; i++) { const p = l.points[i - 1], q = l.points[i]; segs.push({ x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y), net: l.net }); }
 
   // a dot wherever three or more wire arms meet, which is what tells a joint from a crossing
   const points = new Map();
@@ -859,7 +908,7 @@ export function buildLayout(state, opts = {}) {
   const parts = state.parts ?? [];
   const boards = parts.filter(p => isBreadboard(p.type));
   const symbols = placeSymbols(parts);
-  const { links, grounds, rails } = netsOf(state, symbols, boards, opts.mounts);
+  const { links, grounds, rails, netOfWire } = netsOf(state, symbols, boards, opts.mounts);
   const dots = routeLinks(links, symbols, grounds, rails);
   placeLabels(symbols, links, grounds, rails);
 
@@ -879,7 +928,7 @@ export function buildLayout(state, opts = {}) {
   const bounds = Number.isFinite(x1) ? { x: x1, y: y1, w: x2 - x1, h: y2 - y1 } : null;
 
   return {
-    symbols, links, dots, grounds, rails, bounds, netOfPin,
+    symbols, links, dots, grounds, rails, bounds, netOfPin, netOfWire,
     /** are these two symbol pins already joined by the circuit? */
     joined(a, b) {
       const na = netOfPin.get(`${a.part}:${a.pin}`), nb = netOfPin.get(`${b.part}:${b.pin}`);
@@ -925,18 +974,22 @@ function symbolMarkup(s, th, selected, live) {
 
 export function layoutMarkup(layout, opts = {}) {
   const th = opts.theme ?? LIGHT;
-  const sel = opts.selected;
+  const sel = opts.picked?.length ? opts.picked : opts.selected ? [opts.selected] : [];
+  const picked = (kind, id) => sel.some(g => g.kind === kind && g.id === id);
+  // a wire the diagram has no line of its own for (a second one between the same two strips) shows as its whole net
+  const nets = new Set(sel.filter(g => g.kind === 'wire' && !layout.links.some(l => l.wireId === g.id)).map(g => layout.netOfWire?.get(g.id)).filter(n => n != null));
+  const line = on => pen(on ? th.accent : th.ink, on ? 2.6 : LINE_PX);
   let out = '';
   for (const g of layout.grounds) out += groundMarkup(g, th);
   for (const r of layout.rails ?? []) {
-    out += `<polyline points="${f(r.x1)},${f(r.y1)} ${f(r.x2)},${f(r.y2)}" ${LINE} ${pen(th.ink)} data-rail="${r.kind}"/>`;
+    out += `<polyline points="${f(r.x1)},${f(r.y1)} ${f(r.x2)},${f(r.y2)}" ${LINE} ${line(nets.has(r.net))} data-rail="${r.kind}"/>`;
   }
   for (const l of layout.links) {
     const pts = l.points.map(p => `${f(p.x)},${f(p.y)}`).join(' ');
-    const selected = sel?.kind === 'wire' && sel.id === l.wireId;
+    const selected = nets.has(l.net) || (l.wireId != null && picked('wire', l.wireId));
     out += `<g${l.wireId != null ? ` data-kind="wire" data-id="${l.wireId}"` : ''}>`
       + (l.wireId != null ? `<polyline points="${pts}" ${LINE} stroke="transparent" stroke-width="1.1"/>` : '')
-      + `<polyline points="${pts}" ${LINE} ${pen(selected ? th.accent : th.ink, selected ? 2.6 : LINE_PX)}/>`
+      + `<polyline points="${pts}" ${LINE} ${line(selected)}/>`
       + (l.wireId == null && !l.rail ? '<title>Joined by the breadboard</title>' : '')
       + '</g>';
   }
@@ -944,7 +997,7 @@ export function layoutMarkup(layout, opts = {}) {
     // a zero-length line with a round cap draws a dot that keeps its size at any zoom
     out += `<line x1="${f(d.x)}" y1="${f(d.y)}" x2="${f(d.x)}" y2="${f(d.y)}" ${pen(th.ink, 5)} stroke-linecap="round"/>`;
   }
-  for (const s of layout.symbols) out += symbolMarkup(s, th, sel?.kind === 'part' && sel.id === s.id, opts.live);
+  for (const s of layout.symbols) out += symbolMarkup(s, th, picked('part', s.id), opts.live);
   return out;
 }
 

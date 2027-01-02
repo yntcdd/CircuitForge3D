@@ -6,7 +6,7 @@ import * as collab from './collab.js';
 import { ensureGuest } from './account.js';
 import { nameFor } from './names.js';
 import { pictureOf } from './pictures.js';
-import { normalizeState, stableStringify, withoutComments } from './circuit.js';
+import { normalizeState, stableStringify, withoutComments, withTutorial } from './circuit.js';
 import { thumbSvg } from '../schematic/layout.js';
 
 const AUTOSAVE_MS = 700;
@@ -15,7 +15,7 @@ const PRESENCE_MS = 1200;                    // alone in the circuit
 const PRESENCE_LIVE_MS = 400;                // someone is here to see the pointer move
 const PRESENCE_BEAT_MS = 25000;              // sitting still is not the same as having left
 const STALE_MS = 60000;
-const OPEN_KEY = 'circuitforge3d.open';
+const OPEN_KEY = 'circuitdynamix.open';
 
 export function createSession(app) {
   const listeners = new Set();
@@ -26,6 +26,7 @@ export function createSession(app) {
   let stopCircuit = null, stopPresence = null, token = 0;
   let saveTimer = 0, retryTimer = 0, presenceTimer = 0, muted = false, applying = false;
   let pendingRemote = null, dirtySince = 0;
+  let tutorialSeen = '';                      // the tutorial in the cloud, as it was last told to us
   let others = [], here = [];                 // here: everyone the cloud says is present; others: those who count
   let members = [], mine = null, voice = null, stopMembers = null;
   let cursor = null, selection = null, picked = [], doing = '', view = '3d';
@@ -103,7 +104,7 @@ export function createSession(app) {
         const rec = await getLocal(id);
         await putLocal({ ...rec, id, title, state, thumb, updatedAt: Date.now(), createdAt: rec?.createdAt ?? Date.now() });
       } else {
-        await cloud.saveCircuitDiff(id, synced, state, { thumb });
+        await cloud.saveCircuitDiff(id, synced, state, { thumb, tutorial: role === 'owner' && !same(state.tutorial, synced?.tutorial) });
       }
       synced = state;
       dirty = !same(snapshot(), state);       // something was changed while this was being sent
@@ -118,7 +119,7 @@ export function createSession(app) {
 
   // ---------------------------------------------------------------- live updates from other people
   function onRemote(remote) {
-    if (synced && same(remote, synced)) return;         // our own writes coming back
+    if (synced && same(withTutorial(remote, synced.tutorial), synced)) return;         // our own writes coming back
     pendingRemote = remote;
     applyPending();
   }
@@ -132,15 +133,28 @@ export function createSession(app) {
       if (dirty) await flush();
       if (error) { pendingRemote = remote; return; }     // could not send our edits: keep them and wait
       if (app.isBusy()) { pendingRemote = remote; return; }
+      // parts and wires arrive one after the other, and a part that was deleted may come back:
+      // keep everything the tutorial points at, not only what is on the bench at this moment
+      const tutorial = app.wholeTutorial();
       let state;
-      try { state = checked(remote); } catch { return; }  // a collaborator sent something impossible: ignore it
-      if (!same(snapshot(), state)) adopt(state);
+      try { state = checked(withTutorial(remote, tutorial)); } catch { return; }  // a collaborator sent something impossible: ignore it
+      if (!same(snapshot(), state)) { adopt(state); app.setTutorial(tutorial); }
       else synced = state;
     } finally {
       applying = false;
       notify();
       if (pendingRemote) setTimeout(applyPending, 300);
     }
+  }
+
+  /** the tutorial travels with the circuit itself, apart from its parts and wires: the owner changed it on another device, or while somebody reads it */
+  function onRemoteTutorial(text = '') {
+    if (text === tutorialSeen) return;
+    tutorialSeen = text;
+    const now = snapshot().tutorial, theirs = cloud.readTutorial(text);
+    if (role === 'owner' && !same(now, synced?.tutorial)) return;        // it is being written here: what is written last stays
+    app.setTutorial(theirs);
+    synced = withTutorial(synced, snapshot().tutorial);
   }
 
   // ---------------------------------------------------------------- presence
@@ -171,7 +185,7 @@ export function createSession(app) {
   function setMine(m) {
     if (role === 'owner') return;
     if (!m || m.role === 'removed') {
-      const name = title;
+      const name = String(title).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));      // the organizer chose it, and a message may hold tags
       leave().then(() => app.toast(`The organizer removed you from “${name}”. What is on your bench is now your own copy.`, 'warn', 9000));
       return;
     }
@@ -300,10 +314,11 @@ export function createSession(app) {
     const start = token;
     adopt(checked(circuit.state));
     openedAs = me.uid;
+    tutorialSeen = circuit.meta.tutorial ?? '';
     kind = 'cloud'; id = cid; meta = circuit.meta; title = circuit.meta.title; role = myRole;
     app.setReadOnly(info().readOnly);
     stopCircuit = await cloud.subscribeCircuit(cid, {
-      onMeta: m => { if (token === start) { meta = m; if (m.title !== title && !dirty) title = m.title; notify(); } },
+      onMeta: m => { if (token === start) { meta = m; if (m.title !== title && !dirty) title = m.title; onRemoteTutorial(m.tutorial); notify(); } },
       onState: remote => { if (token === start) onRemote(remote); },
       onError: err => { if (token !== start) return; error = err?.code === 'permission-denied' ? 'Your access to this circuit was removed.' : (err?.message ?? String(err)); notify(); },
     });

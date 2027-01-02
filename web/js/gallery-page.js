@@ -2,7 +2,7 @@
 // people published, like them, look inside them, and copy them to your own
 // circuits. Reading needs no account; liking and copying to an account do.
 import { nameFor } from './platform/names.js';
-import { h, modal, confirmDialog, spinner, timeAgo, thumbEl, thumbSrc, avatar, showMyLinks } from './platform/ui.js';
+import { h, modal, confirmDialog, timeAgo, thumbEl, thumbSrc, avatar, showMyLinks } from './platform/ui.js';
 import { createTalk, heart } from './platform/project.js';
 import { pictureOf } from './platform/pictures.js';
 import * as gallery from './platform/gallery.js';
@@ -14,7 +14,7 @@ import { putLocal, newLocalId } from './platform/local.js';
 import { GALLERY_CATEGORIES } from './platform/config.js';
 import { GALLERY_EXAMPLES } from './gallery_examples.js';
 import { thumbSvg } from './schematic/layout.js';
-import { startI18n } from './i18n.js';
+import { startI18n, t } from './i18n.js';
 import * as preview3d from './gallery-3d.js';
 import { PREBUILT_3D } from './gallery-3d-map.js';
 
@@ -23,10 +23,12 @@ startI18n();
 const $ = id => document.getElementById(id);
 const grid = $('gal-grid'), searchEl = $('gal-search'), sortEl = $('gal-sort'), catsEl = $('gal-cats'), accountBtn = $('btn-account');
 
-document.body.classList.toggle('dark', localStorage.getItem('circuitforge3d.dark') === '1');
 
-// the built-in examples, each with its schematic thumbnail generated from the real circuit
-const BUILTINS = GALLERY_EXAMPLES.map(e => ({ ...e, thumb: thumbSvg(e.state) }));
+// The built-in examples. Their circuit diagrams are drawn from the real circuit the first time one is looked at: all of them at once takes
+// seconds. Hundreds of transistors make no readable diagram in a small picture, so the biggest ones only have their 3D picture.
+const BUILTINS = GALLERY_EXAMPLES.map(e => ({ ...e }));
+const tooBig = c => !!c.builtin && c.state.parts.length > 120;
+const diagramOf = c => (c.builtin && !c.thumb && !tooBig(c) ? (c.thumb = thumbSvg(c.state)) : c.thumb ?? '');
 function toast(msg, kind = '', ms = 4000) {
   const el = h('div', { class: `toast ${kind}` }, msg);
   $('toasts').append(el);
@@ -61,10 +63,12 @@ const isArduino = c => c.builtin ? !!c.arduino : /arduino/i.test(`${c.title} ${c
 const LEVELS = GALLERY_CATEGORIES;
 const EASY_TO_HARD = [
   'timer-555-two-leds', 'pocket-alarm', 'touch-lamp', 'Basic display (LEDs only)', 'timer-555-flasher', 'Display with switches', 'Display with decoder',
+  'gate-not', 'gate-and', 'gate-or', 'gate-nand', 'gate-nor', 'gate-xor', 'half-adder', 'full-adder', 'half-subtractor', 'full-subtractor',
+  ...[2, 3, 4, 5, 6, 7, 8].map(n => `adder-${n}-bit`), ...[2, 3, 4, 5, 6, 7, 8].map(n => `add-subtract-${n}-bit`), 'alu-1-bit', 'alu-4-bit', 'alu-8-bit', 'cpu-4-bit', 'cpu-8-bit', 'calculator',
   'AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR (EOR)', 'XNOR', 'Half Adder', 'Half Subtractor', 'Full Adder', 'Full Subtractor', 'four-bit-adder', 'night-light-opamp', 'bench-power',
   'arduino-blink', 'arduino-button', 'arduino-buzzer', 'arduino-chaser', 'arduino-night-light', 'servo-knob', 'sound-meter', 'weather-station',
   'arduino-nano-fade', 'arduino-traffic', 'arduino-rgb-mixer', 'arduino-temperature', 'arduino-motion-alarm', 'reaction-timer', 'motor-speed', 'stepper-turntable', 'gas-alarm',
-  'plant-waterer', 'joystick-oled', 'bluetooth-mood-light', 'mini-voltmeter', 'mini-ammeter', 'arduino-digit-counter', 'four-digit-runner', 'arduino-pot-dimmer', 'robot-car', 'led-matrix-pulse', 'keypad-lock', 'card-door',
+  'plant-waterer', 'joystick-oled', 'bluetooth-mood-light', 'mini-voltmeter', 'mini-ammeter', 'arduino-digit-counter', 'four-digit-runner', 'arduino-pot-dimmer', 'robot-car', 'radio-car', 'quadcopter', 'led-matrix-pulse', 'keypad-lock', 'card-door',
 ];
 const levelOf = c => { const i = LEVELS.indexOf(c.category); return i < 0 ? LEVELS.length : i; };
 const placeOf = c => { const i = EASY_TO_HARD.indexOf(c.builtin ? c.id : c.title.trim()); return i < 0 ? EASY_TO_HARD.length : i; };
@@ -122,7 +126,7 @@ async function copyToAccount(c) {
   if (!user) { needAccount('Sign in to copy this circuit to your account.', () => copyToAccount(c)); return; }
   try {
     if (c.builtin) {
-      await cloud.createCircuit({ uid: user.uid, name: profile?.displayName || nameFor(user.uid), title: `${c.title} (copy)`, state: c.state, thumb: c.thumb ?? '' });
+      await cloud.createCircuit({ uid: user.uid, name: profile?.displayName || nameFor(user.uid), title: `${c.title} (copy)`, state: c.state, thumb: diagramOf(c) });
     } else {
       await cloud.duplicateCircuit(c.id, { uid: user.uid, name: profile?.displayName || nameFor(user.uid), title: `${c.title} (copy)` });
     }
@@ -135,7 +139,7 @@ async function copyToBrowser(c) {
     let meta, state;
     if (c.builtin) { meta = c; state = JSON.parse(JSON.stringify(c.state)); }
     else { const opened = await gallery.openPublished(c.id); meta = opened.meta; state = opened.state; }
-    await putLocal({ id: newLocalId(), title: `${meta.title} (copy)`, state, thumb: meta.thumb ?? '', createdAt: Date.now(), updatedAt: Date.now() });
+    await putLocal({ id: newLocalId(), title: `${meta.title} (copy)`, state, thumb: diagramOf(meta), createdAt: Date.now(), updatedAt: Date.now() });
     toast('Copied to the circuits saved in this browser.', 'good');
   } catch (e) { toast(e.message ?? String(e), 'warn'); }
 }
@@ -144,7 +148,7 @@ const talks = new Set();
 function details(c) {
   const mine = !c.builtin && !!user && c.ownerId === user.uid;
   const like = h('button', { type: 'button', class: `like${isLiked(c) ? ' on' : ''}`, onclick: () => toggleLike(c) }, heart(), likeCountOf(c));
-  const preview = thumbEl(c.thumb);
+  const preview = tooBig(c) ? h('img', { class: 'thumb', src: PREBUILT_3D[c.id], alt: '' }) : thumbEl(diagramOf(c));
   preview.style.width = '100%';
   preview.style.height = 'auto';
   preview.style.maxHeight = '320px';
@@ -216,16 +220,17 @@ function circuitState(c) {
 
 /** a published circuit carries the diagram that was drawn when it was saved: show one drawn from the circuit itself */
 function redraw(c, img) {
-  if (c.builtin || c.redrawn || img.tagName !== 'IMG') return;
+  if (c.redrawn || img.tagName !== 'IMG') return;
   img.style.visibility = 'hidden';
   circuitState(c).then(state => { c.thumb = thumbSvg(state); c.redrawn = true; img.src = thumbSrc(c.thumb); })
     .catch(() => { previewState.delete(c.id); }).finally(() => { img.style.visibility = ''; });
 }
 
+const shown = new Set();      // pictures that have loaded once: drawn again, they are there at once
 function previewEl(c) {
   const key = previewKey(c);
   const board = h('img', { class: 'gal-board', alt: `3D breadboard view of ${c.title}`, decoding: 'async' });
-  const diagram = thumbEl(c.thumb);
+  const big = tooBig(c), diagram = c.builtin ? h('img', { class: 'thumb' }) : thumbEl(c.thumb);
   diagram.classList.add('gal-diagram');
   if (diagram.tagName === 'IMG') diagram.alt = '';
   const note = h('span', { class: 'gal-render-note', 'aria-hidden': 'true' }, 'Preparing 3D preview…');
@@ -235,11 +240,12 @@ function previewEl(c) {
   }, 'Diagram');
   const preview = h('div', { class: 'gal-preview', 'data-preview-key': key, 'data-circuit-id': c.id },
     h('span', { class: 'gal-preview-grid', 'aria-hidden': 'true' }),
-    note, board, diagram,
-    h('span', { class: 'gal-view-badge', 'aria-hidden': 'true' },
+    note, board, big ? null : diagram,
+    big ? null : h('span', { class: 'gal-view-badge', 'aria-hidden': 'true' },
       h('span', { class: 'badge-3d' }, '3D board'),
       h('span', { class: 'badge-diagram' }, 'Circuit diagram')),
-    toggle);
+    c.tutorial ? h('span', { class: 'gal-tutorial' }, 'With tutorial') : null,
+    big ? null : toggle);
   const still = PREBUILT_3D[c.id];
   const cached = still ? still : preview3d.cached(key);
   if (still) {
@@ -248,6 +254,10 @@ function previewEl(c) {
     preview.dataset.staticPreview = '1';
   }
   if (cached) {
+    if (still && !shown.has(cached)) {      // the placeholder stays until the picture is there
+      board.classList.add('loading');
+      board.onload = board.onerror = () => { shown.add(cached); board.classList.remove('loading'); };
+    }
     board.src = cached;
     preview.classList.add('has-board');
   }
@@ -259,6 +269,7 @@ function previewEl(c) {
     toggle.title = on ? 'Show 3D breadboard' : 'Show circuit diagram';
     toggle.setAttribute('aria-label', `${on ? 'Show 3D breadboard' : 'Show the circuit diagram'} for ${c.title}`);
   };
+  if (big) return preview;
   // the mouse over the picture shows the diagram for a look; the button keeps the one you choose
   let chosen = false;
   const mouse = e => e.pointerType === 'mouse' && !chosen;
@@ -310,7 +321,15 @@ function drawPreviews() {
   for (const el of elements) previewObserver.observe(el);
 }
 
+/** the number of projects in the gallery, under the title */
+const galleryCount = document.getElementById('gal-count');
+function showGalleryCount() {
+  galleryCount.textContent = all.length === 1 ? t('1 project') : t('{0} projects', all.length);
+}
+
 function draw() {
+  grid.removeAttribute('aria-busy');
+  showGalleryCount();
   const list = visible();
   if (!list.length) {
     if (previewObserver) { previewObserver.disconnect(); previewObserver = null; }
@@ -338,7 +357,6 @@ async function load() {
   const base = BUILTINS.map(e => ({ ...e }));
   const showBuiltins = () => { all = base; draw(); };
   if (!cloudEnabled()) { showBuiltins(); return; }
-  grid.replaceChildren(h('div', { class: 'gal-loading' }, spinner(), 'Loading circuits…'));
   try {
     const cloudList = await gallery.listPublished();
     if ([...cloudList, ...base].some(c => !PREBUILT_3D[c.id])) void preview3d.warm();

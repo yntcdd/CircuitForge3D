@@ -192,7 +192,7 @@ function makeHost(rt) {
     async pulseIn(pin, level, timeout = 1e6) {
       const p = inputPin(pin); if (!p) return 0;
       rt.onSync();
-      const s = rt.attached(p, ['hcsr04']).find(x => x.pin === 'echo');
+      const s = rt.attached(p, ['hcsr04', 'us100']).find(x => x.pin === 'echo');
       if (s) { const us = echo(s.part); await rt.wait(Math.min(us, timeout) / 1000); return level && us <= timeout ? us : 0; }
       const end = rt.now() + Math.min(num(timeout, 1e6), 3e6) / 1000, until = async v => { while (rt.level(p) !== v) { if (rt.now() > end) return false; await rt.tick(); } return true; }, want = level ? 1 : 0;
       if (!(await until(1 - want)) || !(await until(want))) return 0;
@@ -250,9 +250,15 @@ function makeHost(rt) {
 
   // ---------------------------------------------------------------- libraries
   const powered = p => p.reading?.powered !== false;
-  const echo = part => (powered(part) ? Math.round(num(part.props.distance, 50) * 58.2) : 0);
+  const echo = part => (powered(part) ? Math.round(num(part.seen ?? part.props.distance, 50) * 58.2) : 0);
   const near = (pin, types) => { rt.onSync(); return rt.attached(P(pin), types).map(x => x.part).find(powered); };
   const F = c => c * 9 / 5 + 32;
+  /** a clock module of this type, set to the time in its panel */
+  const clock = type => {
+    const from = rt.now(), when = () => { const p = near(18, [type]), [h, m, s] = String(p?.props.time ?? '12:00').split(':').map(Number); const d = new Date(); if (p) d.setHours(h || 0, m || 0, (s || 0) + Math.floor((rt.now() - from) / 1000)); return d; };
+    const time = d => ({ kind: 'DateTime', year: () => d.getFullYear(), month: () => d.getMonth() + 1, day: () => d.getDate(), hour: () => d.getHours(), minute: () => d.getMinutes(), second: () => d.getSeconds(), dayOfTheWeek: () => d.getDay(), twelveHour: () => d.getHours() % 12 || 12, isPM: () => (d.getHours() > 11 ? 1 : 0), unixtime: () => Math.floor(d / 1000) });
+    return { begin: () => (near(18, [type]) ? 1 : 0), now: () => time(when()), adjust() { }, lostPower: () => 0, isrunning: () => 1, getTemperature: () => 25 };
+  };
   const devices = {
     Servo() {
       let pin = null, angle = 90;
@@ -271,10 +277,10 @@ function makeHost(rt) {
     },
     OneWire: pin => ({ pin }),
     DallasTemperature(wire) {
-      const t = () => { const p = near(wire?.pin ?? 0, ['ds18b20']); if (!p) rt.note(`No powered DS18B20 is wired to pin ${wire?.pin}.`, 'ds18'); return p ? num(p.props.temp, 25) : -127; };
+      const t = () => { const p = near(wire?.pin ?? 0, ['ds18b20', 'ds18b20_probe']); if (!p) rt.note(`No powered DS18B20 is wired to pin ${wire?.pin}.`, 'ds18'); return p ? num(p.props.temp, 25) : -127; };
       return { begin() { }, requestTemperatures() { }, setResolution() { }, setWaitForConversion() { }, getDeviceCount: () => (t() === -127 ? 0 : 1), getAddress: () => 1, getTempCByIndex: t, getTempFByIndex: () => F(t()), getTempC: t, getTempF: () => F(t()) };
     },
-    NewPing(trig, pin, max = 500) { const us = () => { rt.onSync(); const s = rt.attached(P(pin), ['hcsr04']).find(x => x.pin === 'echo'), u = s ? echo(s.part) : 0; return u / 57 > max ? 0 : u; }; return { ping: us, ping_cm: () => Math.round(us() / 58.2), ping_in: () => Math.round(us() / 148), ping_median: us, convert_cm: u => Math.round(u / 58.2), convert_in: u => Math.round(u / 148) }; },
+    NewPing(trig, pin, max = 500) { const us = () => { rt.onSync(); const s = rt.attached(P(pin), ['hcsr04', 'us100']).find(x => x.pin === 'echo'), u = s ? echo(s.part) : 0; return u / 57 > max ? 0 : u; }; return { ping: us, ping_cm: () => Math.round(us() / 58.2), ping_in: () => Math.round(us() / 148), ping_median: us, convert_cm: u => Math.round(u / 58.2), convert_in: u => Math.round(u / 148) }; },
     Stepper(steps, ...pins) {
       let rpm = 60, at = 0; for (const p of pins) rt.drive(p, 'L');
       // coils are used in their own order, or behind a driver in the order of the pins, so both usual ways of listing the pins turn the shaft
@@ -287,7 +293,7 @@ function makeHost(rt) {
     Adafruit_NeoPixel(count = 1, pin = 6) {
       let px = Array(count).fill(0), level = 255;
       return {
-        begin() { rt.drive(pin, 'L'); }, show() { rt.onSync(); for (const { part } of rt.attached(P(pin), ['neopixel'])) rt.onPixels?.(part, px.map(c => [16, 8, 0].map(s => ((c >> s) & 255) * level / 255))); },
+        begin() { rt.drive(pin, 'L'); }, show() { rt.onSync(); for (const { part } of rt.attached(P(pin), ['neopixel', 'ws2812'])) rt.onPixels?.(part, px.map(c => [16, 8, 0].map(s => ((c >> s) & 255) * level / 255))); },
         clear() { px.fill(0); }, setBrightness(b) { level = b & 255; }, getBrightness: () => level, numPixels: () => count, updateLength(n) { count = n; px = Array(n).fill(0); }, setPin(p) { pin = p; },
         setPixelColor(i, r, g, b) { if (i >= 0 && i < count) px[i] = g === undefined ? r & 0xffffff : ((r & 255) << 16) | ((g & 255) << 8) | (b & 255); }, getPixelColor: i => px[i] ?? 0,
         fill(c = 0, from = 0, n = 0) { for (let i = from; i < (n ? Math.min(count, from + n) : count); i++) px[i] = c & 0xffffff; },
@@ -311,23 +317,26 @@ function makeHost(rt) {
     },
     SoftwareSerial: () => ({ ...serial, listen() { }, isListening: () => 1 }),
     TwoWire: () => H.Wire, HardwareSerial: () => serial,
-    RTC_DS3231() {
-      const from = rt.now(), when = () => { const p = near(18, ['ds3231']), [h, m, s] = String(p?.props.time ?? '12:00').split(':').map(Number); const d = new Date(); if (p) d.setHours(h || 0, m || 0, (s || 0) + Math.floor((rt.now() - from) / 1000)); return d; };
-      const time = d => ({ kind: 'DateTime', year: () => d.getFullYear(), month: () => d.getMonth() + 1, day: () => d.getDate(), hour: () => d.getHours(), minute: () => d.getMinutes(), second: () => d.getSeconds(), dayOfTheWeek: () => d.getDay(), twelveHour: () => d.getHours() % 12 || 12, isPM: () => (d.getHours() > 11 ? 1 : 0), unixtime: () => Math.floor(d / 1000) });
-      return { begin: () => (near(18, ['ds3231']) ? 1 : 0), now: () => time(when()), adjust() { }, lostPower: () => 0, isrunning: () => 1, getTemperature: () => 25 };
-    },
+    RTC_DS3231: () => clock('ds3231'), RTC_PCF8523: () => ({ ...clock('rtc_pcf8523'), initialized: () => 1, start() { } }),
     DateTime: () => ({}),
     Adafruit_BMP280() { const p = () => near(18, ['bmp280']), pa = () => num(p()?.props.pressure, 1013) * 100; return { begin: () => (p() ? 1 : 0), setSampling() { }, readTemperature: () => (p() ? 22 : NaN), readPressure: () => (p() ? pa() : NaN), readAltitude: (sea = 1013.25) => 44330 * (1 - (pa() / 100 / sea) ** 0.1903) }; },
+    // (rs, e, d4…d7), or with rw after rs, or with all eight data pins
+    LiquidCrystal(...p) {
+      const n = p.length, [rs, e] = n === 7 || n === 11 ? [p[0], p[2]] : p, data = p.slice(n > 7 ? -8 : -4), wired = { rs, e };
+      data.forEach((pin, i) => { wired['d' + (i + 8 - data.length)] = pin; });
+      for (const k in wired) { rt.drive(wired[k], 'L'); wired[k] = P(wired[k]); }
+      return screen(false, 16, 2, wired);
+    },
     LiquidCrystal_I2C: (_, cols = 16, rows = 2) => screen(false, cols, rows),
     Adafruit_SSD1306: (w = 128, h = 64) => screen(true, w, h), Adafruit_SH1106: (w = 128, h = 64) => screen(true, w, h),
   };
   H.device = (kind, args) => { const d = devices[kind](...args); d.kind ??= kind; return d; };
 
   /** a text screen (LCD), or an OLED on which shapes can be drawn too */
-  function screen(oled, W, H1) {
+  function screen(oled, W, H1, wired = null) {
     let rows = [], x = 0, y = 0, size = 1, due = false, ops = [], drawn = false, fg = 1, back = null, px = 0, py = 0;
     // several prints in a row reach the screen together
-    const send = () => { if (due) return; due = true; setTimeout(() => { due = false; if (rt.running) rt.onScreen?.(rt.boardId, Array.from(rows, r => (r ?? '').trimEnd()), drawn ? ops.slice() : null); }, 15); };
+    const send = () => { if (due) return; due = true; setTimeout(() => { due = false; if (rt.running) rt.onScreen?.(rt.boardId, Array.from(rows, r => (r ?? '').trimEnd()), drawn ? ops.slice() : null, wired); }, 15); };
     const put = text => {
       for (const ch of text) {
         if (ch === '\r') continue;
@@ -341,7 +350,7 @@ function makeHost(rt) {
     const wipe = () => { rows = []; ops = []; drawn = false; x = y = px = py = 0; };
     const shape = kind => (...a) => { drawn = true; ops.push([kind, ...a]); };
     const s = {
-      begin: () => 1, init() { }, backlight() { }, noBacklight() { }, setBacklight() { }, cursor() { }, noCursor() { }, blink() { }, noBlink() { }, noDisplay() { rt.onScreen?.(rt.boardId, ['']); }, createChar() { }, setContrast() { }, dim() { }, invertDisplay() { }, setTextWrap() { }, cp437() { }, setRotation() { }, setFont() { }, startscrollright() { }, startscrollleft() { }, stopscroll() { }, autoscroll() { }, noAutoscroll() { }, leftToRight() { },
+      begin: () => 1, init() { }, backlight() { }, noBacklight() { }, setBacklight() { }, cursor() { }, noCursor() { }, blink() { }, noBlink() { }, noDisplay() { rt.onScreen?.(rt.boardId, [''], null, wired); }, createChar() { }, setContrast() { }, dim() { }, invertDisplay() { }, setTextWrap() { }, cp437() { }, setRotation() { }, setFont() { }, startscrollright() { }, startscrollleft() { }, stopscroll() { }, autoscroll() { }, noAutoscroll() { }, leftToRight() { },
       scrollDisplayLeft() { rows = Array.from(rows, r => (r ?? '').slice(1)); send(); }, scrollDisplayRight() { rows = Array.from(rows, r => ' ' + (r ?? '')); send(); },
       setTextColor(c, b) { fg = c; back = b ?? null; }, clear() { wipe(); send(); }, clearDisplay() { wipe(); }, display() { send(); }, width: () => W, height: () => H1,
       setTextSize(n) { size = Math.max(1, num(n, 1)); }, home() { x = y = px = py = 0; },

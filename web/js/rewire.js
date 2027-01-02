@@ -281,6 +281,9 @@ export function tidyWires({ boards, topY, parts, legs, wires }, budget = 1500) {
       const straight = a && slack ? inLine(a, b, p) : a && ['x', 'y', 'z'].filter(k => Math.abs(a[k] - b[k]) > 1e-3 || Math.abs(b[k] - p[k]) > 1e-3).length < 2;
       if (straight) joints[n - 1] = p; else joints.push(p);
     }
+    // the holes of a rail stand half a step beside the columns: from a column to a rail a wire runs straight, slightly at an angle, without two tiny corners
+    const wide = k => Math.max(...joints.map(j => j[k])) - Math.min(...joints.map(j => j[k]));
+    if (!slack && r.from.key && r.to.key && joints.length > 2 && wide('y') < 0.01 && Math.min(wide('x'), wide('z')) < CELL + 0.01) joints.splice(1, joints.length - 2);
     const plain = !under(r) && r.from.key && r.to.key && joints.length === 2 && Math.abs(joints[0].y - topY - BOARD) < 0.01 && Math.abs(joints[1].y - topY - BOARD) < 0.01;
     out.set(id, { a: r.from, b: r.to, joints: plain ? [] : joints.slice(0, 48), layer: layer.get(id), cells: cells.length });
   }

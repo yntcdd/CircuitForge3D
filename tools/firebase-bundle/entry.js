@@ -1,4 +1,4 @@
-// Only the Firebase functions CircuitForge uses. Bundled by `npm run build` into
+// Only the Firebase functions Circuit Dynamix uses. Bundled by `npm run build` into
 // web/vendor/firebase/firebase-bundle.js so the app never needs a CDN.
 export { initializeApp, getApps, getApp, deleteApp, setLogLevel, SDK_VERSION } from 'firebase/app';
 export {

@@ -77,8 +77,8 @@ export const TUTORIAL_TEXT = {
       13: ['LED back to battery −', 'This closes the loop.'],
     },
     tests: [
-      { t: 'Make it bright', do: 'Click the potentiometer. In the panel on the right, drag <b>Knob</b> down to 0%.', see: 'The LED gets much brighter, at about 21 mA. The pot now adds almost no resistance.', ok: g => g(2)?.props.turn < 0.05 },
-      { t: 'Make it dim', do: 'Drag <b>Knob</b> up to 100%.', see: 'The LED almost goes out, at under 1 mA. The pot now adds 10 kΩ.', ok: g => g(2)?.props.turn > 0.95 },
+      { t: 'Make it bright', do: 'Click the potentiometer. In the panel on the right, drag <b>Knob</b> down to 0%.', see: 'The LED gets much brighter, at about 21 mA. The pot now adds almost no resistance.', sim: true, ok: g => g(2)?.props.turn < 0.05 },
+      { t: 'Make it dim', do: 'Drag <b>Knob</b> up to 100%.', see: 'The LED almost goes out, at under 1 mA. The pot now adds 10 kΩ.', sim: true, ok: g => g(2)?.props.turn > 0.95 },
     ],
   },
   'arduino-led': {
@@ -253,8 +253,8 @@ export const TUTORIAL_TEXT = {
       16: ['LED to the collector', 'The transistor decides whether this current can get back to the battery.'],
     },
     tests: [
-      { t: 'Make it dark', do: 'Click the LDR. In the panel on the right, drag <b>Light</b> below 20%.', see: 'The LED goes out.', ok: g => g(2)?.props.light <= 20 && !lit(g(6)) },
-      { t: 'Shine a light on it', do: 'Drag <b>Light</b> back above 50%.', see: 'The LED comes on again.', ok: g => g(2)?.props.light >= 50 && lit(g(6)) },
+      { t: 'Make it dark', do: 'Click the LDR. In the panel on the right, drag <b>Light</b> below 20%.', see: 'The LED goes out.', sim: true, ok: g => g(2)?.props.light <= 20 && !lit(g(6)) },
+      { t: 'Shine a light on it', do: 'Drag <b>Light</b> back above 50%.', see: 'The LED comes on again.', sim: true, ok: g => g(2)?.props.light >= 50 && lit(g(6)) },
     ],
   },
   'course-555': {
@@ -302,7 +302,7 @@ export const TUTORIAL_TEXT = {
     tests: [
       { ...RUN('The motor spins.') },
       { t: 'Stop the motor', do: 'Click the switch on the bench.', see: 'The motor slows down and stops.', sim: true, ok: g => g(2)?.props.slide === 'right' },
-      { t: 'Reverse it', do: 'Press <b>Stop</b>. Delete the two wires on the motor, then connect the switch to terminal <b>B</b> and battery − to terminal <b>A</b>. Simulate with the switch on the left.', see: 'The motor spins the other way.', ok: g => (g(3)?.reading?.current ?? 0) < -0.01 },
+      { t: 'Reverse it', do: 'Press <b>Stop</b>. Delete the two wires on the motor, then connect the switch to terminal <b>B</b> and battery − to terminal <b>A</b>. Simulate with the switch on the left.', see: 'The motor spins the other way.', sim: true, ok: g => (g(3)?.reading?.current ?? 0) < -0.01 },
     ],
   },
 };

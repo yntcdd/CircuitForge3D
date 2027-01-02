@@ -1,9 +1,9 @@
-// Gallery 3D previews. One hidden, chrome-free CircuitForge frame renders every card's
+// Gallery 3D previews. One hidden, chrome-free Circuit Dynamix frame renders every card's
 // real breadboard scene through the same Three.js models and solver as the editor.
 // Jobs run one at a time and thumbnails are cached per circuit + updatedAt.
 const WIDTH = 720;
 const HEIGHT = 480;
-const PREFIX = 'circuitforge3d.gallery3d.6.';
+const PREFIX = 'circuitdynamix.gallery3d.6.';
 const memory = new Map();
 const waiting = new Map();
 const jobs = [];
@@ -60,7 +60,7 @@ function getApi() {
     const check = () => {
       try {
         const win = frame.contentWindow;
-        if (win?.document?.documentElement?.dataset.snapshotReady === '1' && win.circuitforge?.gallery) return resolve(win.circuitforge);
+        if (win?.document?.documentElement?.dataset.snapshotReady === '1' && win.circuitdynamix?.gallery) return resolve(win.circuitdynamix);
       } catch { /* the iframe is still navigating */ }
       if (Date.now() - started > 30000) return resolve(null);
       setTimeout(check, 150);

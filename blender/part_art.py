@@ -150,7 +150,7 @@ def board(key, b):
 
 
 def breadboard(name, cols, half_w, half_d, rails, numbers, S=56):
-    """row letters, column numbers and the red and blue lines, printed on ivory plastic"""
+    """row letters, column numbers and the red and blue lines, printed on ivory plastic, to be read with column 1 at the top"""
     W, H = int(half_w * 2 * S), int(half_d * 2 * S)
     X, Y = (lambda x: (x + half_w) * S), (lambda y: (half_d - y) * S)
     im = Image.new("RGB", (W, H), (240, 238, 230))
@@ -158,18 +158,21 @@ def breadboard(name, cols, half_w, half_d, rails, numbers, S=56):
     grey = (92, 94, 98)
     for k, y in zip("abcdefghij", (-5.5, -4.5, -3.5, -2.5, -1.5, 1.5, 2.5, 3.5, 4.5, 5.5)):
         for sx in (-1, 1):
-            words(im, k, X(sx * (half_w - 0.72)), Y(y), 0.62 * S, grey, 90 if False else 0, "arial.ttf")
+            words(im, k, X(sx * (half_w - 0.72)), Y(y), 0.66 * S, grey, 90, "arial.ttf")
     for n, x in numbers:
         for sy in (-1, 1):
-            words(im, str(n), X(x), Y(sy * 6.28), 0.56 * S, grey, 0, "arial.ttf")
+            words(im, str(n), X(x), Y(sy * 6.2), 0.56 * S, grey, 90, "arial.ttf")
     if rails:
         red, blue = (206, 44, 40), (38, 78, 190)
-        for sy in (-1, 1):
-            for off, c in ((6.86, red), (9.14, blue)):
-                d.line([(X(-half_w + 1), Y(sy * off)), (X(half_w - 1), Y(sy * off))], fill=c, width=int(S * 0.12))
-        for y, c, t in ((-7.5, red, "+"), (-8.5, blue, "\u2212"), (7.5, red, "+"), (8.5, blue, "\u2212")):
+        # from the front to the back: +, -, a to e, f to j, +, - . Each line runs on the outside of its pair of rails
+        for y, line, c, t in ((-8.5, -9.07, red, "+"), (-7.5, -6.95, blue, "\u2212"), (7.5, 6.95, red, "+"), (8.5, 9.07, blue, "\u2212")):
+            d.line([(X(-half_w + 1.25), Y(line)), (X(half_w - 1.25), Y(line))], fill=c, width=int(S * 0.12))
+            y += (line - y) * 0.4
             for sx in (-1, 1):
-                words(im, t, X(sx * (half_w - 0.72)), Y(y), 0.95 * S, c)
+                x, y_, l, w = X(sx * (half_w - 0.72)), Y(y), 0.4 * S, 0.1 * S      # thick bars, to be read from far away
+                d.rectangle([x - w, y_ - l, x + w, y_ + l], fill=c)
+                if t == "+":      # the print is turned a quarter round
+                    d.rectangle([x - w, y_ - l, x + w, y_ + l], fill=c)
     im.save(f"{OUT}/{name}.png")
 
 
@@ -221,9 +224,9 @@ def labels():
 
     # one AA cell, wrapped round (left edge at the back)
     W, H = 1024, 512
-    im = Image.new("RGB", (W, H), (28, 29, 33))
+    im = Image.new("RGB", (W, H), (31, 90, 158))
     d = ImageDraw.Draw(im)
-    d.rectangle([W * 0.68, 0, W, H], fill=(198, 122, 52))
+    d.rectangle([W * 0.68, 0, W, H], fill=(201, 206, 212))
     d.rectangle([W * 0.665, 0, W * 0.68, H], fill=(238, 238, 232))
     for k in (0.25, 0.75):
         words(im, "AA", W * 0.42, H * k, 150, (244, 244, 240))
@@ -280,7 +283,7 @@ if __name__ == "__main__":
         col = lambda c: -29.5 + c
         nums = [(n, col(n - 1)) for n in [1] + list(range(5, 61, 5))]
         breadboard("bb_full", range(60), 31, 10.5, True, nums)
-        breadboard("bb_half", range(30), 16, 10.6, True, [(n, -14.5 + n - 1) for n in [1] + list(range(5, 31, 5))], 64)
+        breadboard("bb_half", range(30), 16, 10.6, True, [(n, -14.5 + n - 1) for n in range(1, 31)], 64)
         breadboard("bb_mini", range(17), 10, 6.5, False, [], 64)
         grain()
         labels()

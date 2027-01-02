@@ -33,6 +33,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cp-done { display: none; margin-top: 14px; font-weight: 600; }
 .cp-done.show { display: block; }
 
+/* placeholders: until the lessons are here, and behind a part whose picture is still on its way */
+.ghost { background: linear-gradient(100deg, #e6e8e4 40%, #f4f5f2 50%, #e6e8e4 60%) 100% 0 / 300% 100%; animation: ghost 1.5s linear infinite; border-radius: 4px; }
+i.ghost { display: block; }
+@keyframes ghost { to { background-position: 0 0; } }
+.lsn-ghost > .ghost, .lsn-section > .ghost { margin-bottom: 12px; }
+
 /* outline */
 .course-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 88px); align-items: start; padding-top: 48px; padding-bottom: 96px; }
 .course-outline { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow-y: auto; scrollbar-width: thin; padding: 4px 8px 12px 0; }
@@ -108,4 +114,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .cta .btn, .project-box .btn, .lsn-footer .btn { width: 100%; }
   .lesson-nav .btn { flex: 1; padding: 0 12px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cp-bar i, .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ghost { animation: none; } .cp-bar i, .btn { transition: none; } }

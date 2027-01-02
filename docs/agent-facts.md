@@ -1,4 +1,4 @@
-# CircuitForge 3D: shared facts for AI agents
+# Circuit Dynamix: shared facts for AI agents
 
 Every agent reads this file first. If something here is wrong, say so instead of working around it.
 
@@ -26,7 +26,13 @@ write down the exact change they need in main.js and hand it to editor-ui.
 - 60 columns. Rows a–e are one half, f–j the other, with the centre gap between e and f.
 - Each column's a–e holes are connected; each column's f–j holes are connected. Nothing crosses the gap.
 - Four power rails: near + (`Np`), near − (`Nn`), far + (`Fp`), far − (`Fn`). Each rail runs the whole length.
-  Rail holes come in groups of five (every sixth column has no rail hole).
+  As on a real board the + rail is outside in front (z 8.5, − at 7.5) and inside at the back (z −7.5, − at −8.5).
+  Rail holes come in groups of five (every sixth column has no rail hole) and stand half a step beside the
+  columns: rail hole N is at x = N − 30, column N at x = N − 30.5. New boards carry `props.rails: 3`. Older ones have
+  `2` (front rails the other way round) or nothing (rail holes lined up with the columns as well); `fixBoards` in
+  `web/js/schematic/geom.js` moves their parts and wires over on opening, so the circuit stays the same.
+- Tabs in front and on the right, slots behind and on the left (`boardEdges` in `web/js/parts-look.js`). They stand
+  outside the size of the board, so boards still lie edge to edge.
 - Hole names: `a1`..`j60`, `Np1`, `Fn12`, etc. Board geometry lives in `web/assets/models/parts.json`.
 
 ## Electrical rules (see `SPECS` in `web/js/sim.js`)
@@ -37,6 +43,7 @@ write down the exact change they need in main.js and hand it to editor-ui.
 
 ## Hard rules for everyone
 - Diagram reading is plain code (OpenCV / OCR). No AI services, no API keys, no tokens.
+- The robot chat may use one optional AI model that runs in the visitor's browser (`web/js/robot-brain.js`). What people type must never be sent to a server, and everything must also work without the model.
 - Don't break saved circuits: the save format is `version: 3`; old files must still open.
 - Don't edit files another agent owns. Don't commit or push unless the user asks.
 
@@ -44,6 +51,6 @@ write down the exact change they need in main.js and hand it to editor-ui.
 There is no automated test suite. Do all that apply:
 1. `node --check <file>` on every JavaScript file you changed.
 2. Start `python server.py`, open http://localhost:8000, confirm no errors in the browser console.
-3. Layout / simulation changes: in the console, `circuitforge.buildFromNetlist(...)` a sample circuit and confirm
-   `circuitforge.verifyBuild(...)` reports no problems, and the readings are what a hand calculation gives.
+3. Layout / simulation changes: in the console, `circuitdynamix.buildFromNetlist(...)` a sample circuit and confirm
+   `circuitdynamix.verifyBuild(...)` reports no problems, and the readings are what a hand calculation gives.
 4. 3D model changes: run `build_models.bat` and look at the new thumbnails in `web/assets/thumbs/`.

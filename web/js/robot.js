@@ -28,7 +28,7 @@ class Track {
 }
 
 // leadOf(wire): { p, end } when the wire is a lead that hangs on part p (a 9 V battery) from the start, by its end 0 or 1: the robot only plugs in the other end
-export function createRobot({ scene, sun, parts, wires, isBoard, powerWire = () => false, leadOf = () => null, nameOf, pace = PACE, longest = LONGEST, flick = null }) {      // flick: { from, to } the lever of a switch, which it pushes over when everything is in place; then it does a backflip onto the steps
+export function createRobot({ scene, sun, parts, wires, isBoard, powerWire = () => false, leadOf = () => null, nameOf, pace = PACE, longest = LONGEST, flick = null, kind = 'robot' }) {      // kind: 'robot' or 'drone';  flick: { from, to } the lever of a switch, which it pushes over when everything is in place; then it does a backflip onto the steps
   const root = new THREE.Group(), trash = [];
   root.name = 'robot';
   const keep = o => { trash.push(o); return o; };
@@ -140,7 +140,8 @@ export function createRobot({ scene, sun, parts, wires, isBoard, powerWire = () 
     return [c, { g, at }];
   }));
 
-  const figure = createFigure(), { duck, arms, spin } = figure;
+  let figure = createFigure(kind), duck = figure.duck, late = false;
+  const { arms, spin } = figure;                                                     // both kinds have the same two hands
   root.add(duck);
 
   /** how the hands hold something: where each grips (from the middle of the grip, in world units), where its fingers point and where its back is */
@@ -458,7 +459,13 @@ export function createRobot({ scene, sun, parts, wires, isBoard, powerWire = () 
   scene.add(root);
 
   return {
-    root, duck, pose, settle,
+    root, pose, settle,
+    get duck() { return duck; },
+    get kind() { return figure.kind; },
+    /** the other kind takes over, right where this one is */
+    become(next) { if (next === figure.kind) return; root.remove(duck); figure.dispose(); figure = createFigure(next); figure.night(late); duck = figure.duck; root.add(duck); },
+    /** the robot and its shelves in the colours for a dark page */
+    night(on) { late = on; figure.night(on); M.shelf.color.set(on ? '#3b4349' : '#dfe3e4'); M.rack.color.set(on ? '#14181b' : '#26313d'); M.foam.color.set(on ? '#1c2023' : '#33383d'); },
     // what has to be in the picture: while it works, and at the end
     views: [[new THREE.Box3(V(X0, 0, BACK + 4), V(X0 + width, last.y + 9.5, FRONT)), bounds], [bounds.clone().union(flick ? new THREE.Box3(V(T.x.end - 4, 0, T.z.end - 3), V(T.x.end + 4, floor + 13, bounds.min.z)) : new THREE.Box3(V(CX - 4, 0, bounds.min.z - 7), V(CX + 4, 11.5, bounds.min.z)))]],
     end: flick ? real(landed) + 0.1 : built / rate,

@@ -1,0 +1,117 @@
+/* The dark mode button and dark colours of every page except the editor. Loaded last. js/dark.js puts "dark" on <html>.
+   Yellow marks what is chosen or can be pressed; the big yellow fields of the light pages turn dark. */
+.dark-switch, .sh-acts > .dark-switch { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: none; color: inherit; cursor: pointer; }
+.dark-switch svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.dark-switch .sun, .dark .dark-switch .moon { display: none; }
+.dark .dark-switch .sun { display: block; }
+body.dark .dark-switch, body.dark .dark-switch:hover { background: none; }
+@media (hover: hover) { .dark-switch:hover, body.dark .dark-switch:hover { background: rgba(127, 127, 127, .22); } }
+
+html.dark { color-scheme: dark; --ink: #f2f4f3; --ink-2: #b6bdc0; --line: #3a4044; --mist: #1b1e20; --white: #131517; --blue: #8fb4ff; --red: #ff9d8f; --green: #2f9e5a; background: #131517; scrollbar-color: #ffc928 #17191b; }
+html.dark body { background: #131517; color: #f2f4f3; scrollbar-color: #ffc928 transparent; }
+html.dark ::selection { background: #ffc928; color: #17191b; }
+html.dark :focus-visible { outline-color: #8fb4ff; }
+html.dark ::placeholder { color: #a3abaf; }
+
+/* header, footer */
+html.dark :is(.sh, .top) { background: #17191b; color: #f2f4f3; border-bottom: 1px solid #3a4044; }
+html.dark :is(.sh-brand, .top .brand) svg { color: #ffc928; }
+html.dark .sh-acts > a.go { background: #ffc928; color: #17191b; }
+html.dark :is(.sh-nav, .links).open { background: #17191b; border-color: #3a4044; }
+html.dark :is(.sh-nav, .links) a { border-color: #3a4044; }
+html.dark select.lang option { background: #212427; color: #f2f4f3; }
+html.dark .sf { border-top: 1px solid #3a4044; }
+html.dark .foot { background: #17191b; color: #f2f4f3; border-top: 1px solid #3a4044; }
+html.dark .foot p { color: #b6bdc0; }
+html.dark .foot-note { border-color: #3a4044; }
+@media (hover: hover) { html.dark .sh-acts > a.go:hover { background: #f2b90f; } }
+
+/* yellow fields, buttons */
+html.dark :is(.cover, .gal-top, .hero, #robot, #share) { background: #1b1e20; color: #f2f4f3; border-color: #3a4044; }
+html.dark :is(.cover, .gal-top) h1 { color: #ffc928; }
+html.dark .btn.main { background: #ffc928; border-color: #ffc928; color: #17191b; }
+html.dark .btn:not(.main) { color: #f2f4f3; }
+@media (hover: hover) {
+  html.dark .btn.main:not(:disabled):hover { background: #f2b90f; border-color: #f2b90f; color: #17191b; }
+  html.dark .btn:not(.main):not(.bare):not(:disabled):hover { background: #f2f4f3; border-color: #f2f4f3; color: #17191b; }
+}
+html.dark :is(.skip, .skip-link) { background: #ffc928; color: #17191b; }
+
+/* home */
+html.dark { --balloon: #ffc928; --balloon-cast: #000; }
+html.dark h1 .side { fill: #8f8873; stroke: #8f8873; }
+html.dark h1 .cast { fill: #000; stroke: #000; }
+html.dark .card { background: #212427; border-color: #3a4044; box-shadow: none; }
+html.dark .card .pic:not(.ghost) { border-radius: 6px; background: #3a4146; }
+html.dark .card .kind { color: #b6bdc0; }
+html.dark .ghost { background-image: linear-gradient(100deg, #2b2f32 40%, #3a4044 50%, #2b2f32 60%); }
+html.dark .sync figure { background: #212427; border-color: #3a4044; box-shadow: none; }
+html.dark .sync figcaption { background: #2b2f32; border-color: #3a4044; }
+html.dark .paper { background: linear-gradient(#262b2f 1px, transparent 1px) 0 -1px / 20px 20px, linear-gradient(90deg, #262b2f 1px, transparent 1px) -1px 0 / 20px 20px, #1b1e20; }
+html.dark .sync .view3 { background: #2b2f32; }
+html.dark .pt .body { fill: #1b1e20; }
+html.dark .live .led .body { fill: #ff4a30; }
+html.dark .chip { background: #2b2f32; border-color: #4b5256; }
+html.dark .can li { background: #212427; }
+html.dark .can .ico { background: #ffc928; color: #17191b; }
+html.dark .views { background: #ffc928; box-shadow: 3px 3px 5px 0 rgb(0 0 0 / .4); }
+html.dark .mine { background: #2a2440; }
+html.dark .yours { background: #3a2620; }
+html.dark .says { background: #2b2f32; }
+html.dark .voice { background: #f2f4f3; color: #17191b; }
+html.dark .voice .bars i { background: #17191b; }
+html.dark select, html.dark .link input { background: #212427; border-color: #6b7377; color: #f2f4f3; }
+html.dark select.lang { background: transparent; }
+html.dark .lesson:not(article) { background: #1b1e20; }
+html.dark .pick[aria-pressed="true"] { background: #ffc928; border-color: #ffc928; color: #17191b; }
+html.dark .tog[aria-checked="true"] i { background: #ffc928; border-color: #ffc928; }
+html.dark .tog[aria-checked="true"] i::after { background: #17191b; }
+html.dark input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ffc928 var(--p), #4b5256 var(--p)); }
+html.dark input[type="range"]::-moz-range-track { background: linear-gradient(90deg, #ffc928 var(--p), #4b5256 var(--p)); }
+html.dark input[type="range"]::-webkit-slider-thumb { background: #ffc928; }
+html.dark input[type="range"]::-moz-range-thumb { background: #ffc928; }
+html.dark body > .toast { background: #f2f4f3; color: #17191b; }
+html.dark body > .toast a { color: #1a4fd0; }
+
+/* documentation, parts */
+html.dark .find { background: #212427; border-color: #6b7377; }
+html.dark .toc a[aria-current] { background: #ffc928; color: #17191b; }
+html.dark .text a { color: #8fb4ff; }
+html.dark .text code { background: #2b2f32; }
+html.dark .text pre { background: #0c0d0e; border: 1px solid #3a4044; }
+html.dark .text pre code { background: none; }
+html.dark .docs kbd { background: #2b2f32; border-color: #6b7377; }
+html.dark .tip { background: #3a3216; }
+/* the pinout drawings: pale lines, and a thin pale edge so that black parts stay in sight. The second one, the symbol, is only lines */
+html.dark .pin-pic > svg { padding: 12px; border-radius: 6px; background: #2b2f32; }
+html.dark .pin-pic > svg .art { filter: drop-shadow(0 0 .7px #c9d0d3) drop-shadow(0 0 .7px #c9d0d3); }
+html.dark .pin-pic > svg + svg { background: #d2d2d2; filter: invert(1) hue-rotate(180deg); }
+html.dark .pin-pic > svg > path[stroke="#6b7378"], html.dark .pin-key path[stroke="#6b7378"] { stroke: #c9d0d3; }
+
+/* course */
+html.dark .cp-bar { background: #3a4044; }
+html.dark .cp-bar i { background: #ffc928; }
+html.dark .co-item.active { background: #ffc928; color: #17191b; }
+html.dark .co-item.active:not(.done) .co-num { background: #17191b; border-color: #17191b; }
+html.dark .lesson > .project-box { background: #212427; }
+html.dark .project-box h3 { color: #ffc928; }
+html.dark .qz-option { background: #212427; color: #f2f4f3; }
+html.dark .qz-option.correct { background: #18331f; }
+html.dark .qz-option.wrong { background: #3d1d18; border-color: #ff9d8f; }
+html.dark .qz-option.wrong .qz-mark { background: #b52a1a; }
+html.dark .qz-feedback.good { color: #7ee2a0; }
+html.dark .qz-feedback.bad { color: #ff9d8f; }
+
+/* gallery, profile */
+html.dark:has(> .gallery-page) { background: #131517; }
+html.dark .prof-head .prof-pic { border-color: #ffc928; }
+html.dark .gallery-page .prof-acts button { border-color: #6b7377; color: #f2f4f3; }
+html.dark .gallery-page .prof-acts button.main { background: #ffc928; border-color: #ffc928; color: #17191b; }
+
+/* the pictures of circuits: the 3D ones stand on dark grey, the diagrams turn to pale lines on black */
+html.dark :is(.gal-preview, .prof-card .thumb.board) { background-color: #3a4146; }
+html.dark :is(.ghost, .gal-preview:has(.gal-board.loading)) { background-image: linear-gradient(100deg, #2b2f32 40%, #3a4044 50%, #2b2f32 60%); }
+html.dark .gal-view-toggle { background: #17191b; color: #f2f4f3; }
+html.dark .gal-view-toggle[aria-pressed="true"] { background: #ffc928; color: #17191b; }
+html.dark :is(.gal-preview .gal-diagram, .prof-card .thumb).empty { background: #1b1e20; color: #b6bdc0; }
+@media (hover: hover) { html.dark .gal-view-toggle:hover { background: #ffc928; color: #17191b; } }

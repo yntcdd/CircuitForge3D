@@ -7,6 +7,9 @@ export const MAX_PARTS = 3000;
 export const MAX_WIRES = 6000;
 export const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
+/** how long a tutorial may get. Together this stays under the limit for `tutorial` in firestore.rules */
+export const TUTORIAL_MAX = { steps: 40, title: 80, text: 1200, points: 12 };
+
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -43,6 +46,32 @@ export function cleanComments(list) {
 /** the circuit without those comments: online, comments have a place of their own that follows who may read them */
 export const withoutComments = state => ({ ...state, parts: state.parts.map(({ comments, ...p }) => p) });
 
+/**
+ * The tutorial somebody wrote about their circuit: { steps: [{ title, text, at?, cam? }] }, or null when there is none.
+ * at: what the step points at, { part: id } or { wire: id }. cam: position, target and the shape of the window it was saved in.
+ * @param exists  (kind, id) → whether that part or wire is in the circuit; leave it out to keep every reference
+ */
+export function cleanTutorial(raw, exists = () => true) {
+  if (!isObj(raw) || !Array.isArray(raw.steps)) return null;
+  const words = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').slice(0, max) : '');
+  const spot = v => (Array.isArray(v) && v.length === 3 && v.every(n => isNum(n) && Math.abs(n) <= 1000) ? v.map(n => +n.toFixed(2)) : null);
+  const steps = raw.steps.slice(0, TUTORIAL_MAX.steps).filter(isObj).map(s => {
+    const at = [], known = new Set();
+    for (const r of Array.isArray(s.at) ? s.at.slice(0, 100) : []) {
+      const kind = isNum(r?.part) ? 'part' : isNum(r?.wire) ? 'wire' : null, id = kind && Math.round(r[kind]), key = `${kind}${id}`;
+      if (!kind || known.has(key) || !exists(kind, id) || at.length >= TUTORIAL_MAX.points) continue;
+      known.add(key);
+      at.push({ [kind]: id });
+    }
+    const p = spot(s.cam?.p), t = spot(s.cam?.t), a = s.cam?.a;
+    const cam = p && t && Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2]) > 1 ? { p, t, a: isNum(a) && a > 0.1 && a < 10 ? +a.toFixed(3) : 1.6 } : null;
+    return { title: words(s.title, TUTORIAL_MAX.title).replace(/\n/g, ' '), text: words(s.text, TUTORIAL_MAX.text), ...(at.length ? { at } : {}), ...(cam ? { cam } : {}) };
+  });
+  return steps.length ? { steps } : null;
+}
+/** a state with this tutorial, or without one */
+export function withTutorial({ tutorial: _, ...state }, tutorial) { return tutorial ? { ...state, tutorial } : state; }
+
 function cleanEndpoint(ep, ctx) {
   if (!isObj(ep)) return null;
   if (ep.kind === 'hole') {
@@ -63,7 +92,7 @@ function cleanEndpoint(ep, ctx) {
  */
 export function normalizeState(raw, ctx) {
   if (!isObj(raw)) return { ok: false, error: 'That is not a circuit file.' };
-  if (raw.version !== 2 && raw.version !== 3) return { ok: false, error: 'This circuit was saved in a format CircuitForge does not know.' };
+  if (raw.version !== 2 && raw.version !== 3) return { ok: false, error: 'This circuit was saved in a format Circuit Dynamix does not know.' };
   if (!Array.isArray(raw.parts) || !Array.isArray(raw.wires)) return { ok: false, error: 'This circuit file is incomplete.' };
   if (raw.parts.length > MAX_PARTS || raw.wires.length > MAX_WIRES) return { ok: false, error: 'This circuit is too large to open.' };
 
@@ -121,14 +150,15 @@ export function normalizeState(raw, ctx) {
       ...(joints.length ? { joints } : {}),
     });
   }
-  return { ok: true, state: { version: 3, parts, wires }, dropped };
+  const tutorial = cleanTutorial(raw.tutorial, (kind, id) => (kind === 'part' ? byId : wireIds).has(id));
+  return { ok: true, state: withTutorial({ version: 3, parts, wires }, tutorial), dropped };
 }
 
 /** read a user-supplied file and validate it */
 export async function readCircuitFile(file, ctx) {
   if (file.size > MAX_FILE_BYTES) return { ok: false, error: 'That file is too big to be a circuit.' };
   let raw;
-  try { raw = JSON.parse(await file.text()); } catch { return { ok: false, error: 'That file is not a CircuitForge circuit.' }; }
+  try { raw = JSON.parse(await file.text()); } catch { return { ok: false, error: 'That file is not a Circuit Dynamix circuit.' }; }
   const res = normalizeState(raw, ctx);
   // a comment without a name is the reader's own only as long as it stays in their browser
   for (const p of res.state?.parts ?? []) for (const c of p.comments ?? []) c.name ||= 'Someone';

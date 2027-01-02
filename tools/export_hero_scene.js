@@ -17,7 +17,7 @@ const fs = require('fs');
   const b64 = await p.evaluate(async () => {
     const THREE = await import('three');
     const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
-    const cf = window.circuitforge;
+    const cf = window.circuitdynamix;
     const { SAMPLE_7SEG } = await import('./js/autobuild.js');
     cf.buildFromNetlist(SAMPLE_7SEG, 'the gallery');
     await new Promise(r => setTimeout(r, 600));

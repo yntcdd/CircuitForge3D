@@ -4,8 +4,8 @@ In Tinkercad Circuits: Export (top right) -> "Download for Eagle (.brd)". That f
 that lists every part (<element>) and every connection (<signal> with <contactref>s), so
 the circuit can be rebuilt exactly, without reading any picture.
 
-Which CircuitForge part each Tinkercad part becomes is decided from its name (R1, LED1,
-BAT1 ...), its package/library and its value. Parts CircuitForge doesn't have (an Arduino,
+Which Circuit Dynamix part each Tinkercad part becomes is decided from its name (R1, LED1,
+BAT1 ...), its package/library and its value. Parts Circuit Dynamix doesn't have (an Arduino,
 a motor ...) are listed as "not built" instead of being guessed.
 """
 import re
@@ -131,7 +131,7 @@ def read_brd(text):
             "power" if re.fullmatch(r"(?i)vcc|vdd|\+?5v|\+?3v3|\+?9v|v\+", sname) else "signal"
         nets.append({"name": sname if role != "signal" else "", "role": role, "pins": list(dict.fromkeys(refs))})
     if not components:
-        raise SchematicError("None of the parts in that file are ones CircuitForge has yet: " + ", ".join(unsupported[:6]))
+        raise SchematicError("None of the parts in that file are ones Circuit Dynamix has yet: " + ", ".join(unsupported[:6]))
     return {
         "title": "Tinkercad circuit (from .brd)",
         "notes": f"Imported {len(components)} parts and {len(nets)} connections from the Tinkercad export.",

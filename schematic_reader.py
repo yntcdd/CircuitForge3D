@@ -1,4 +1,4 @@
-"""Read a clean circuit schematic image into a CircuitForge netlist — no AI.
+"""Read a clean circuit schematic image into a Circuit Dynamix netlist — no AI.
 
 How it works
 ------------
@@ -14,7 +14,7 @@ How it works
    netlist format the auto-builder already understands.
 
 It is meant for printed, orthogonal schematics (straight wires, right-angle
-corners) using the parts CircuitForge supports.  It will refuse a picture it
+corners) using the parts Circuit Dynamix supports.  It will refuse a picture it
 cannot make sense of instead of inventing connections.
 
 Needs: opencv-python-headless.  OCR uses the OCR engine built into Windows

@@ -22,7 +22,8 @@ const PIN_NAMES = { buck: { inp: 'IN+', inn: 'INâˆ’', outp: 'OUT+', outn: 'OUTâˆ
 /** three-legged symbols, turned so one pin points left (side), one up and one down: [side, up, down, quarter turns, x of side, x of the others] */
 const THREE = {
   pot: ['wiper', 'end2', 'end1', 3, -3, 0], npn: ['b', 'c', 'e', 0, -3, 1.2], pnp: ['b', 'c', 'e', 0, -3, 1.2], mosfet: ['g', 'd', 's', 0, -3, 1.2],
-  trimpot: ['wiper', 'end2', 'end1', 3, -3, 0], slidepot: ['wiper', 'end2', 'end1', 3, -3, 0], tip120: ['b', 'c', 'e', 0, -3, 1.2],
+  trimpot: ['wiper', 'end2', 'end1', 3, -3, 0], slidepot: ['wiper', 'end2', 'end1', 3, -3, 0], ...Object.fromEntries(['tip120', 'tip31', 'tip32', 'tip122', 'tip127', 'bd139', 'tip41', 'tip42', 'bd140'].map(t => [t, ['b', 'c', 'e', 0, -3, 1.2]])), igbt: ['g', 'c', 'e', 0, -3, 1.2], jfet: ['g', 'd', 's', 0, -3, 1.2],
+  irf4905: ['g', 's', 'd', 0, -3, 1.2], triac: ['g', 'mt2', 'mt1', 0, -3, 1.2], scr: ['g', 'a', 'k', 0, -3, 1.2],
   switch: ['common', 'left', 'right', 1, -2, 1], toggle: ['common', 'left', 'right', 1, -2, 1],
 };
 const DIP = { dipswitch: 4, dipswitch8: 8 };

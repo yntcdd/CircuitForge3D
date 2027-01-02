@@ -130,7 +130,7 @@ if (bench) {
     if (frameReady) return;
     const win = frame.contentWindow;
     if (!win) return;
-    const api = win.circuitforge;
+    const api = win.circuitdynamix;
     if (!api || !api.hero || !win.document.documentElement.dataset.heroReady) return;
     cf = api;
     frameReady = true;
@@ -281,7 +281,7 @@ const BUILDS = {
     minutes: '8 min',
     parts: '5 parts',
     image: 'assets/landing/build-first.webp',
-    alt: 'The CircuitForge 3D editor showing a 9 V battery, switch, 330 ohm resistor and red LED on a breadboard.',
+    alt: 'The Circuit Dynamix editor showing a 9 V battery, switch, 330 ohm resistor and red LED on a breadboard.',
     description: 'A 9 V battery, a switch, a 330 Ω resistor and an LED: the whole loop on one breadboard. Follow the guide, then take it apart and rebuild it.',
     learn: 'How breadboard rows and rails connect.',
     tryText: 'Set R1 to 1 kΩ and watch the LED dim.',
@@ -293,7 +293,7 @@ const BUILDS = {
     minutes: '12 min',
     parts: '8 parts',
     image: 'assets/landing/build-and.webp',
-    alt: 'The CircuitForge 3D editor showing a 7408 logic chip, a switch box, resistors and an LED on a breadboard.',
+    alt: 'The Circuit Dynamix editor showing a 7408 logic chip, a switch box, resistors and an LED on a breadboard.',
     description: 'A 7408 chip, two switches and an LED. Flip through all four input combinations and check the truth table against the light.',
     learn: 'How a 7408 gate decides with two inputs.',
     tryText: 'Leave one input low — the LED should go off.',
@@ -305,7 +305,7 @@ const BUILDS = {
     minutes: '18 min',
     parts: '17 parts',
     image: 'assets/landing/build-display.webp',
-    alt: 'The CircuitForge 3D editor showing a 74LS47 decoder driving a seven-segment display on a breadboard.',
+    alt: 'The Circuit Dynamix editor showing a 74LS47 decoder driving a seven-segment display on a breadboard.',
     description: 'A 74LS47 turns four lever inputs into a digit from 0 to 9. Follow the seven segment lines one at a time, then count in binary.',
     learn: 'How four binary inputs become seven segment signals.',
     tryText: 'Make the display show 5, then 9.',

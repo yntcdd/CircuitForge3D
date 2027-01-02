@@ -3,23 +3,38 @@
   const THREE_DIR = '../../vendor/three/'; // relative to this file
   let lib;
   const roundedBox = (T, art) => function (...size) { return art.roundedBoxGeometry(T, ...size); };
-  const load = () => lib || (lib = Promise.all([import(THREE_DIR + 'build/three.module.js'), import(THREE_DIR + 'addons/controls/OrbitControls.js'), import(THREE_DIR + 'addons/environments/RoomEnvironment.js'), import('../../js/flow.js'), import('../../js/rewire.js'), import('../../js/led-light.js'), import('../../js/parts-look.js')])
-    .then(([T, o, e, flowing, { tidyWires }, led, look]) => ({ T, flowing, tidyWires, led, look, OrbitControls: o.OrbitControls, Room: e.RoomEnvironment, RoundedBox: roundedBox(T, look) }))
+  const load = () => lib || (lib = Promise.all([import(THREE_DIR + 'build/three.module.js'), import(THREE_DIR + 'addons/controls/OrbitControls.js'), import(THREE_DIR + 'addons/environments/RoomEnvironment.js'), import('../../js/flow.js'), import('../../js/rewire.js'), import('../../js/led-light.js'), import('../../js/parts-look.js'), import(THREE_DIR + 'addons/loaders/GLTFLoader.js')])
+    .then(([T, o, e, flowing, { tidyWires }, led, look, { GLTFLoader }]) => ({ T, Loader: GLTFLoader, flowing, tidyWires, led, look, OrbitControls: o.OrbitControls, Room: e.RoomEnvironment, RoundedBox: roundedBox(T, look) }))
     .catch(e => { lib = null; throw e; }));
 
-  const ROWZ = { '+t': -9, '-t': -8, a: -5.5, b: -4.5, c: -3.5, d: -2.5, e: -1.5, f: 1.5, g: 2.5, h: 3.5, i: 4.5, j: 5.5, '-b': 8, '+b': 9 };
-  const pos = h => { const p = CF.parse(h); return [p.col - 15.5, ROWZ[p.row]]; };
+  // the parts are the editor's own models, prepared the way it does that (boot in web/js/main.js)
+  const MODELS = { timer: 'timer555', pot: 'pot', switch: 'switch', capacitor: 'capacitor', resistor: 'resistor', battery: 'battery' };
+  let stock;
+  const loadModels = (T, Loader, art) => stock || (stock = (async () => {
+    const loader = new Loader(), get = f => loader.loadAsync(`assets/models/${f}.glb?v=30`), out = {};
+    await Promise.all(Object.entries(MODELS).map(async ([type, file]) => {
+      const { scene } = await get(file).catch(() => new Promise(r => setTimeout(r, 600)).then(() => get(file)));
+      if (type === 'timer') scene.scale.z = 1.5 / 1.35;                             // its legs stand a little off the holes
+      if (art.WIRE_LEGS[file]) art.drawLegs(T, file, scene);
+      const gone = [];                                                             // legs and leads are drawn to where they go
+      scene.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = o.receiveShadow = true; o.userData.kept = true; if (o.material.map) o.material.map.anisotropy = 8;
+        // on this page the battery lies with its back to the reader, so its print is turned round to be read from there
+        if (/^Battery_(Label|Side)$/.test(o.material.name)) { const uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 1 - uv.getX(i), 1 - uv.getY(i)); }
+        if (o.userData.leg || /^Lead_/.test(o.material.name)) gone.push(o);
+      });
+      gone.forEach(o => o.removeFromParent()); out[type] = { scene, legs: gone[0]?.material };
+    }));
+    return out;
+  })().catch(e => { stock = null; throw e; }));
+
+  const ROWZ = { '-t': -8.5, '+t': -7.5, j: -5.5, i: -4.5, h: -3.5, g: -2.5, f: -1.5, e: 1.5, d: 2.5, c: 3.5, b: 4.5, a: 5.5, '-b': 7.5, '+b': 8.5 };      // the same board as the editor's half-size breadboard
+  const pos = h => { const p = CF.parse(h); return [p.col - (p.row.length > 1 ? 15 : 15.5), ROWZ[p.row]]; };      // the holes of a rail stand between the columns
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  /** what is printed on this breadboard of 30 columns */
-  function boardPrint() {
-    const cols = Array.from({ length: 30 }, (_, i) => i + 1), marked = cols.filter(i => i === 1 || i % 5 === 0);
-    return {
-      w: 32, d: 20, holes: cols.flatMap(i => Object.keys(ROWZ).filter(r => !(r.length > 1 && i % 6 === 0)).map(r => [i - 15.5, ROWZ[r]])),
-      grooves: [-7, 7], lines: [[-9.62, '#cf3a28', 14.9], [-7.4, '#2b5bbd', 14.9], [7.4, '#2b5bbd', 14.9], [9.62, '#cf3a28', 14.9]],
-      numbers: marked.flatMap(i => [[i, i - 15.5, -6.35], [i, i - 15.5, 6.35]]), letters: [...'abcdefghij'].flatMap(r => [[r, -15.4, ROWZ[r]], [r, 15.4, ROWZ[r]]]),
-    };
-  }
+  const BOARD = { w: 31.99, d: 21.19 };      // as wide and deep as the editor's
+  const allHoles = () => Object.keys(ROWZ).flatMap(r => Array.from({ length: 30 }, (_, i) => r + (i + 1))).filter(CF.parse).map(h => { const [x, z] = pos(h); return { key: h, x, z }; });
   function labelTexture(T, w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -27,7 +42,8 @@
 
   /* opts: parts, view {az,el, and either target,w,h,shift:[x,y] or fit: the space to leave on every side, as a share of the shorter side}, interactive, traces, flow, onTick(sim), onPart(part), onHole(hole|null), onHover(hole|null) */
   CF.createBench = async function (canvas, opts) {
-    const { T, OrbitControls, RoundedBox, Room, tidyWires, flowing: { newFlow, beadCount, stepFlows, beadSize }, led: { ledLight, ledHalo, ledPool, LED_GLOW }, look: art } = await load();
+    const { T, OrbitControls, RoundedBox, Room, tidyWires, flowing: { newFlow, beadCount, stepFlows, beadSize }, led: { ledLight, ledHalo, ledPool, LED_GLOW }, look: art, Loader } = await load();
+    const models = await loadModels(T, Loader, art);
     const THICK = art.BOARD_THICK, TABLE = -THICK - .02;      // the top of the board is at height 0, and it lies on the table
     // opts.bleed: draw on a bigger sheet laid over the page, so a turned board or a falling battery is never cut off at the edge of
     // its box. The canvas itself stays where it is: it sets the size and takes the pointer, and the sheet lets every click through.
@@ -45,14 +61,15 @@
 
     const std = (color, rough = .55, metal = 0, extra) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
     const M = { steel: std('#b9bcbe', .3, .9), black: std('#1d1f21', .5), body: std('#dcc095', .6), shell: std('#f7f7f4', .6), grey: std('#8d9194', .5), copper: std('#c8803f', .35, .7) };
-    const shared = new Set(Object.values(M));
+    const shared = new Set(Object.values(M)); Object.values(models).forEach(m => { m.scene.traverse(o => o.material && shared.add(o.material)); if (m.legs) shared.add(m.legs); });
+    const BATTERY = [18.7, 5.5];      // where the battery lies when its circuit does not say
     const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
     const cyl = (r, h, s = 28, r2 = r) => new T.CylinderGeometry(r2, r, h, s);
 
     const tube = (curve, r, mat, seg = 28) => { const m = new T.Mesh(new T.TubeGeometry(curve, seg, r, 8), mat); m.castShadow = true; return m; };
     const v3 = (x, y, z) => new T.Vector3(x, y, z);
     const floor = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = TABLE; floor.receiveShadow = true;
-    const board = new T.Group(), [base, top] = art.boardMeshes(T, { w: 32.2, d: 20.2, map: art.boardTexture(T, boardPrint()) }); board.add(base, top);
+    const board = new T.Group(), [base, top] = art.boardMeshes(T, { ...BOARD, map: art.boardTexture(T, art.boardPrint({ ...BOARD, holes: allHoles() })) }); board.add(base, top, ...art.boardEdges(T, BOARD));
     // the board, its parts and the battery stand on a plate that can be spun round; what lies on the table stays where it is
     const PIVOT = 6, plate = new T.Group(), circuit = new T.Group(); plate.position.x = PIVOT; circuit.position.x = -PIVOT; plate.add(circuit); circuit.add(board); scene.add(plate, floor);
     const root = new T.Group(), marks = new T.Group(); circuit.add(root, marks);
@@ -108,33 +125,6 @@
 
     const leg = (g, x, z, y) => g.add(mesh(cyl(.09, y + .5, 8), M.steel, x, (y - .5) / 2, z));
 
-    // the snap lead on the end of the 9 V battery, the same shape as the editor's (blender/remodel_parts.py): hard black plastic with
-    // round, notched ends. Between it and the battery is the metal: on the cap six-sided for + and round for -, on the battery the other way round
-    const CAP_GAP = 1.7, CAP_R = 2.65, BAT_Y = 3.3 - THICK;
-    function snapCap(g, X, Z) {
-      const outline = (cut, waist, lip) => {
-        const s = new T.Shape(), pts = [], E = 2.15, R = CAP_R;
-        [1, -1].forEach(k => {                 // right end going up, then left end coming down
-          for (let d = -90; d <= 90; d += 2) { const r = R - (Math.abs(d) >= 32 && Math.abs(d) <= 62 ? cut : 0), a = d * Math.PI / 180; pts.push([k * (E + r * Math.cos(a)), k * r * Math.sin(a)]); }
-          const side = [[1.45, R], [1.4, R - waist]];
-          if (k > 0) side.push([1.1, R - waist], [1.1, R + lip], [.7, R + lip], [.7, R - waist], [-.7, R - waist], [-.7, R + lip], [-1.1, R + lip], [-1.1, R - waist]);      // a small lip each side of the wires
-          side.push([-1.4, R - waist], [-1.45, R]); side.forEach(([x, y]) => pts.push([k * x, k * y]));
-        });
-        pts.forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); return s;
-      };
-      const cap = new T.Group(); cap.position.set(X, BAT_Y, Z); cap.rotation.y = -Math.PI / 2; g.add(cap);      // its back looks at the board, + is on the far side
-      const plastic = std('#212224', .4), nickel = std('#d6d2c8', .22, 1);
-      cap.add(mesh(new T.ExtrudeGeometry(outline(.42, .14, .2), { depth: .86, bevelEnabled: false }), plastic),
-        mesh(new T.ExtrudeGeometry(outline(0, .05, 0), { depth: .24, bevelEnabled: true, bevelSize: .05, bevelOffset: -.05, bevelThickness: .06, bevelSegments: 2 }), plastic, 0, 0, .9));
-      [[[[0, .05], [1.5, .05], [1.5, -.1], [1.3, -.16], [1.42, -.8], [1.6, -1], [1.58, -1.12], [1.44, -1.14], [1.22, -.98], [1.15, -.5], [0, -.5]], -2.45, 6],
-        [[[0, .05], [1.6, .05], [1.6, -.1], [1.24, -.16], [1.12, -.3], [1.12, -1.05], [1, -1.15], [0, -1.15]], 2.45, 40],
-        [[[0, -1.75], [1.5, -1.75], [1.5, -1.58], [1, -1.52], [.94, -1.2], [1, -.8], [0, -.75]], -2.45, 40],
-        [[[0, -1.75], [1.7, -1.75], [1.7, -1.58], [1.36, -1.52], [1.42, -1.08], [1.56, -.92], [1.42, -.84], [1.2, -1], [0, -1.1]], 2.45, 6]].forEach(([prof, x, seg]) => {
-        const geo = new T.LatheGeometry(prof.map(([r, h]) => new T.Vector2(r, h)), seg), flat = seg === 6 ? geo.toNonIndexed() : geo; if (seg === 6) flat.computeVertexNormals();
-        const m = mesh(flat, nickel, x, 0, 0); m.rotation.x = Math.PI / 2; nickel.side = T.DoubleSide; cap.add(m);
-      });
-    }
-
     const sim = new CF.Sim([]);
     let parts = [], built = new Map(), dirty = true, dead = false, tick = 0;
 
@@ -142,9 +132,9 @@
     // An end may be drawn in another hole of the same strip, which is the same connection; the part itself keeps the hole it was given
     const LOW = .4; let lanes = new Map();
     function bent(pts) {                 // straight stretches with rounded corners
-      const c = new T.CurvePath(); let cur = pts[0];
+      const wide = pts.length > 4 ? .5 : .3, c = new T.CurvePath(); let cur = pts[0];
       for (let i = 1; i < pts.length - 1; i++) {
-        const p = pts[i], a = pts[i - 1].clone().sub(p), b = pts[i + 1].clone().sub(p), r = Math.min(.5, a.length() * .45, b.length() * .45);
+        const p = pts[i], a = pts[i - 1].clone().sub(p), b = pts[i + 1].clone().sub(p), r = Math.min(wide, a.length() * .45, b.length() * .45);
         a.setLength(r).add(p); b.setLength(r).add(p);
         if (cur.distanceTo(a) > 1e-5) c.add(new T.LineCurve3(cur, a)); c.add(new T.QuadraticBezierCurve3(a, p, b)); cur = b;
       }
@@ -155,59 +145,60 @@
       const strip = h => { const { row, col, rail } = CF.parse(h); return rail ? Array.from({ length: 30 }, (_, i) => row + (i + 1)).filter(CF.parse) : [...(row <= 'e' ? 'abcde' : 'fghij')].map(r => r + col); };
       const end = h => { const all = strip(h); return { spots: all.map(k => { const [x, z] = pos(k); return { x, y: 0, z, key: k }; }), now: all.indexOf(h) }; };
       rest.forEach(({ box }, id) => { if (box) solid.push({ id, onBoard: true, x1: box.min.x, x2: box.max.x, z1: box.min.z, z2: box.max.z, top: box.max.y }); });
-      const plan = tidyWires({ boards: [{ x1: -16.1, x2: 16.1, z1: -10.1, z2: 10.1 }], topY: 0, parts: solid, legs, wires: parts.filter(p => p.type === 'wire').map(p => ({ id: p.id, a: end(p.a), b: end(p.b) })) });
+      const plan = tidyWires({ boards: [{ x1: -BOARD.w / 2, x2: BOARD.w / 2, z1: -BOARD.d / 2, z2: BOARD.d / 2 }], topY: 0, parts: solid, legs, wires: parts.filter(p => p.type === 'wire' && !p.via).map(p => ({ id: p.id, a: end(p.a), b: end(p.b) })) });
       lanes = new Map([...plan].map(([id, r]) => [id, [[r.a.x, -.1, r.a.z], ...(r.joints.length ? r.joints : [r.a, r.b].map(s => ({ ...s, y: LOW }))).map(j => [j.x, j.y, j.z]), [r.b.x, -.1, r.b.z]]]));
+      for (const p of parts) if (p.via) { const [a, b] = [pos(p.a), pos(p.b)]; lanes.set(p.id, [[a[0], -.15, a[1]], ...(p.via.length ? p.via : [a, b]).map(([x, z]) => [x, LOW, z]), [b[0], -.15, b[1]]]); }
     }
 
     function build(p) {
       const g = new T.Group(); g.userData.part = p; let path = null, update = null;
+      const stand = (x, z, rot, type = p.type) => { const o = new T.Group(); o.position.set(x, 0, z); o.rotation.y = rot; const m = models[type].scene.clone(true); o.add(m); g.add(o); return { o, m }; };
+      const role = (m, r, name) => { let f; m.traverse(o => { if (o.userData.role === r) f = o; }); f.name = name; return f; };
       if (p.type === 'pot') {
-        const [x, z] = pos(p.at), back = 1.5;
-        [0, 1, 2].forEach(i => leg(g, x + i, z, .8));
-        g.add(mesh(new RoundedBox(4, 1.5, 4, 2, .15), std('#2f62b5', .5), x + 1, 1.1, z + back));
-        const knob = new T.Group(); knob.name = 'knob'; knob.position.set(x + 1, 1.85, z + back);
-        knob.add(mesh(cyl(1.45, 1.3, 40, 1.3), M.black, 0, .65, 0), mesh(new T.BoxGeometry(.18, .06, 1.1), std('#fff'), 0, 1.33, -.65)); g.add(knob);
-        update = () => knob.rotation.y = -(p.pos - .5) * TURNS;
+        const [x, z] = pos(p.at), knob = role(stand(x + 1, z + 1, Math.PI).m, 'knob', 'knob');
+        update = () => { knob.rotation.y = (p.pos - .5) * TURNS; };
       } else if (p.type === 'timer') {
-        const [x] = pos(p.at);
-        CF.holes(p).forEach(h => { const [px, pz] = pos(h); g.add(mesh(new T.BoxGeometry(.22, 1.3, .12), M.steel, px, .1, pz), mesh(new T.BoxGeometry(.42, .1, .5), M.steel, px, .75, pz - Math.sign(pz) * .2)); });
-        g.add(mesh(new RoundedBox(4, 1.15, 2.5, 2, .1), M.black, x + 1.5, 1.05, 0));
-        const lab = new T.Mesh(new T.PlaneGeometry(3.7, 2.2), std('#fff', .7, 0, { transparent: true, map: labelTexture(T, 370, 220, (c) => { c.fillStyle = '#c9cccd'; c.font = '600 84px sans-serif'; c.textAlign = 'center'; c.fillText('NE555', 195, 135); c.beginPath(); c.arc(30, 180, 13, 0, 7); c.fill(); }) }));
-        lab.rotation.x = -Math.PI / 2; lab.position.set(x + 1.5, 1.64, 0); g.add(lab);
+        stand(pos(p.at)[0] + 1.5, 0, 0);
       } else {
         const [ax, az] = pos(p.a), [bx, bz] = pos(p.b), len = Math.hypot(bx - ax, bz - az) || 1, ang = -Math.atan2(bz - az, bx - ax);
         const mid = new T.Group(); mid.position.set((ax + bx) / 2, 0, (az + bz) / 2); mid.rotation.y = ang; g.add(mid);
         if (p.type === 'wire') {
           const c = bent((lanes.get(p.id) || [[ax, -.1, az], [ax, LOW, az], [bx, LOW, bz], [bx, -.1, bz]]).map(q => v3(...q)));
-          g.add(tube(c, .2, std(CF.WIRE[p.color], .45), Math.round(c.getLength() * 4) + 32)); path = c;
+          g.add(tube(c, .15, std(CF.WIRE[p.color], .45), Math.round(c.getLength() * 4) + 32)); path = c;
         } else if (p.type === 'battery') {
-          const col = std('#25282b', .45), X = 18.7, Z = .4, B = X + CAP_GAP; // lies beside the board with its snap cap towards it
-          g.add(mesh(new RoundedBox(13, 6.6, 10, 3, .5), col, B + 9.5, BAT_Y, Z), mesh(new RoundedBox(4.4, 6.62, 10.02, 3, .5), M.copper, B + 2.2, BAT_Y, Z));
-          snapCap(g, X, Z);
-          const lab = new T.Mesh(new T.PlaneGeometry(8.6, 8.6), std('#fff', .5, 0, { transparent: true })); lab.rotation.x = -Math.PI / 2; lab.position.set(B + 9.6, BAT_Y + 3.32, Z); g.add(lab);
-          let shown;
-          update = () => { if (shown === p.volts) return; shown = p.volts; lab.material.map?.dispose(); lab.material.map = labelTexture(T, 430, 430, c => { c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 170px "Familjen Grotesk",sans-serif'; c.fillText(+p.volts.toFixed(1) + ' V', 245, 275); c.font = '600 110px sans-serif'; c.fillText('+', 45, 110); c.fillText('−', 45, 400); }); lab.material.needsUpdate = true; };
-          // a thin red and a thin black wire leave the middle of the cap's long side, one to each rail of the board
-          const lead = (off, up, hx, hz, colr) => { const o = v3(X - .5, BAT_Y + CAP_R - .5, Z + off), c = new T.CubicBezierCurve3(o, v3(o.x, up, o.z - 1.5), v3(hx + .3, up, hz), v3(hx, -.1, hz)); const t = tube(c, .23, std(CF.WIRE[colr], .45), 56); t.userData.lead = { curve: c, color: CF.WIRE[colr] }; g.add(t); return c; };
-          // the one that goes to the back of the board starts at the back too and arches over the other, so they never cross
-          const back = az <= bz, plus = lead(back ? -.42 : .42, back ? 10 : 7.6, ax, az, 'red'), minus = lead(back ? .42 : -.42, back ? 7.6 : 10, bx, bz, 'black');
+          const [X, Z] = p.mid ?? BATTERY, { o, m } = stand(X, Z, Math.PI); o.position.y = -THICK;      // it lies on the table beside the board, with its snap cap towards it
+          // a red and a black wire leave the cap, each next to its own terminal, and go to the board in one curve, as in the editor (batteryLead)
+          const lead = (pin, side, hx, hz, color) => {
+            const r = art.LEADS[pin].root, from = v3(X - r[0], r[1] - THICK, Z - r[2]), to = v3(hx, -.15, hz), h = Math.min(12, Math.max(1.4, 1 + Math.hypot(to.x - from.x, to.z - from.z) * .16));
+            const c = new T.CubicBezierCurve3(from, from.clone().addScaledVector(v3(-.22, 1, 0).normalize(), Math.max(h, 4.5)).add(v3(0, 0, side)), to.clone().add(v3(0, h, 0)), to);
+            const t = tube(c, .24, std(CF.WIRE[color], .45), 56); t.userData.lead = { curve: c, color: CF.WIRE[color] }; g.add(t); return c;
+          };
+          const plus = lead('pos', 1, ax, az, 'red'), minus = lead('neg', -1, bx, bz, 'black');
           // out of the + terminal to the board, then from the board back into the - terminal
           path = { runs: 2, getLength: () => plus.getLength() + minus.getLength(), getPointAt(t, v) { return t < .5 ? plus.getPointAt(t * 2, v) : minus.getPointAt(2 - t * 2, v); } };
-        } else if (p.type === 'resistor') {
-          const y = .75, L = Math.min(2.6, len - .5), c = new T.CurvePath();
-          // beads run level along the wire and half out of the body: inside it they would drop out of sight and seem to stop
-          const P = [v3(-len / 2, -.1, 0), v3(-len / 2, y + .3, 0), v3(len / 2, y + .3, 0), v3(len / 2, -.1, 0)];
-          for (let i = 0; i < 3; i++) c.add(new T.LineCurve3(P[i], P[i + 1]));
-          leg(mid, -len / 2, 0, y); leg(mid, len / 2, 0, y);
-          const rod = mesh(cyl(.09, len, 8), M.steel, 0, y, 0); rod.rotation.z = Math.PI / 2; mid.add(rod);
-          const body = new T.Group(); body.position.y = y; body.rotation.z = Math.PI / 2; mid.add(body);
-          const prof = [[0, -.5], [.3, -.5], [.47, -.42], [.47, -.28], [.38, -.2], [.38, .2], [.47, .28], [.47, .42], [.3, .5], [0, .5]].map(([r, t]) => new T.Vector2(r, t * L));
-          body.add(mesh(new T.LatheGeometry(prof, 24), M.body));
-          const bandM = [-.35, -.13, .05, .35].map((t, i) => { const m = mesh(cyl(i % 3 ? .4 : .485, L * .085, 24), std('#c9a13b', .5), 0, -t * L * -1, 0); body.add(m); return m; });
-          bandM.forEach((m, i) => m.position.y = [.35, .12, -.06, -.35][i] * L);
-          update = () => CF.bands(p.ohms).forEach((d, i) => bandM[i].material.color.set(CF.BANDHEX[d]));
-          mid.updateMatrix();                                                      // not its place in the world: the whole scene can be raised or turned, and the beads with it
-          path = { getLength: () => c.getLength(), getPointAt: (t, v) => v.copy(c.getPointAt(t)).applyMatrix4(mid.matrix) };
+          // another voltage is written over the 9 V in the print (blender/textures/battery_label.png)
+          let label, shown = 9; m.traverse(q => { if (q.material?.name === 'Battery_Label') label = q; }); const print = label.material;
+          update = () => {
+            if (shown === p.volts) return; shown = p.volts; if (label.material !== print) { label.material.map.dispose(); label.material.dispose(); } label.material = print; if (shown === 9) return;
+            const im = print.map.image, map = labelTexture(T, im.width, im.height, c => {
+              c.drawImage(im, 0, 0); c.fillStyle = `rgb(${[...c.getImageData(20, 20, 1, 1).data].slice(0, 3)})`; c.fillRect(60, 290, 740, 280); c.fillStyle = '#fff'; c.font = '700 336px "Familjen Grotesk",sans-serif'; c.textAlign = 'center'; c.fillText(+shown.toFixed(1) + ' V', 430, 542, 700);
+            });
+            map.flipY = false; for (const k of ['wrapS', 'wrapT']) map[k] = print.map[k]; label.material = print.clone(); label.material.map = map;
+          };
+        } else if (p.type === 'resistor' || p.type === 'capacitor') {
+          // the body lies halfway between its legs, or where `mid` says; the legs are bent to their holes
+          const cap = p.type === 'capacitor', [x, z, rot] = p.mid ? [p.mid[0], p.mid[1], p.mid[2] * Math.PI / 2] : [(ax + bx) / 2, (az + bz) / 2, ang + (cap ? Math.PI : 0)], { o, m } = stand(x, z, rot);
+          const cos = Math.cos(rot), sin = Math.sin(rot), own = (hx, hz) => ({ x: (hx - x) * cos - (hz - z) * sin, z: (hx - x) * sin + (hz - z) * cos }), ends = [own(ax, az), own(bx, bz)];
+          (cap ? ['pos', 'neg'] : ['p1', 'p2']).forEach((pin, i) => { const q = new T.Mesh(art.legGeometry(T, art.legPoints(art.LED_LEGS[p.type][pin], ends[i])), models[p.type].legs); q.castShadow = q.receiveShadow = true; o.add(q); });
+          if (!cap) {
+            const bands = []; m.traverse(q => { const k = /^Band([1-4])$/.exec(q.material?.name); if (k) { q.material = q.material.clone(); q.material.metalness = k[1] === '4' ? .8 : 0; bands[k[1] - 1] = q.material; } });
+            update = () => { [...CF.bands(p.ohms).map(d => CF.BANDHEX[d]), '#c9a227'].forEach((c, i) => bands[i].color.set(c)); };
+            // beads run level along the wire and half out of the body: inside it they would drop out of sight and seem to stop
+            const y = art.WIRE_LEGS.resistor.y + .3, c = new T.CurvePath(), [a, b] = ends, P = [v3(a.x, -.1, a.z), v3(a.x, y, a.z), v3(Math.sign(a.x), y, 0), v3(Math.sign(b.x), y, 0), v3(b.x, y, b.z), v3(b.x, -.1, b.z)];
+            for (let i = 0; i < 5; i++) if (P[i].distanceTo(P[i + 1]) > 1e-4) c.add(new T.LineCurve3(P[i], P[i + 1]));
+            o.updateMatrix();                                                      // not its place in the world: the whole scene can be raised or turned, and the beads with it
+            path = { getLength: () => c.getLength(), getPointAt: (t, v) => v.copy(c.getPointAt(t)).applyMatrix4(o.matrix) };
+          }
         } else if (p.type === 'led') {
           const col = CF.LED[p.color].hex, mat = art.ledPlastic(T, col), body = new T.Group(); mid.add(body); body.rotation.y = Math.PI;      // its anode is the leg at a
           const lens = mesh(art.ledLens(T), mat); lens.renderOrder = 2; body.add(lens, ...art.ledInside(T, M.steel));
@@ -223,16 +214,9 @@
           let glow = 0;
           update = (now) => { const b = Math.min(1, Math.sqrt(Math.max(0, sim.state[p.id]?.i || 0) / .018)); glow += (b - glow) * (now ? 1 : .35); mat.color.set(col).multiplyScalar(.6 + glow * .4); inner.lit(glow); halo.opacity = glow * .7; pool.material.opacity = glow * .8; if (lamp) lamp.intensity = glow * 26; opts.onGlow?.(p, glow); return Math.abs(b - glow) > .01; };
           // no beads here: the legs are so short that they would only bob in place, and the light already shows the current
-        } else if (p.type === 'capacitor') {
-          leg(mid, -len / 2, 0, .6); leg(mid, len / 2, 0, .6);
-          const r = p.uF >= 470 ? 1.7 : 1.15, h = p.uF >= 470 ? 5 : 3.6;
-          mid.add(mesh(cyl(r, h, 36), std('#23365e', .4), 0, .5 + h / 2, 0), mesh(cyl(r * .88, .06, 36), M.steel, 0, .52 + h, 0));
-          const stripe = mesh(new T.CylinderGeometry(r + .02, r + .02, h * .96, 8, 1, true, Math.PI / 2 - .3, .6), std('#cfd6e4', .5), 0, .5 + h / 2, 0); mid.add(stripe);
         } else if (p.type === 'switch') {
-          leg(mid, -len / 2, 0, .4); leg(mid, len / 2, 0, .4);
-          mid.add(mesh(new RoundedBox(len + 1.1, 1.3, 1.5, 2, .1), M.grey, 0, .9, 0), mesh(new T.BoxGeometry(len - .1, .06, .6), M.black, 0, 1.56, 0));
-          const lev = mesh(new RoundedBox(.75, .95, .55, 2, .08), std('#fff', .4), 0, 1.9, 0); mid.add(lev);
-          const goal = () => (p.on ? len * .27 : -len * .27); lev.position.x = goal(); lev.name = 'lever'; lev.userData.way = len * .54;
+          const lev = role(stand(ax, az, ang).m, 'slider', 'lever'), WAY = .42, goal = () => (p.on ? WAY : -WAY);      // its middle leg stands in a, and the lever goes to b
+          lev.position.x = goal(); lev.userData.way = 2 * WAY;
           update = () => { const d = goal() - lev.position.x; lev.position.x += Math.abs(d) < .01 ? d : d * .4; return d !== 0; };
         } else if (p.type === 'button') {
           leg(mid, -len / 2, 0, .4); leg(mid, len / 2, 0, .4);
@@ -253,8 +237,8 @@
       return { g, box, path, update, len: path ? path.getLength() : 0, flow: newFlow(), sig: sig(p) };
     }
     // geometry only depends on these; value changes go through update()
-    const sig = p => [p.type, p.a, p.b, p.at, p.color, p.type === 'capacitor' && p.uF >= 470, p.type === 'wire' && lanes.get(p.id)].join();
-    const drop = o => o.traverse(m => { m.geometry?.dispose(); if (m.material && !shared.has(m.material)) { m.material.map?.dispose(); m.material.dispose(); } });
+    const sig = p => [p.type, p.a, p.b, p.at, p.color, p.mid, p.type === 'wire' && lanes.get(p.id)].join();
+    const drop = o => o.traverse(m => { if (!m.userData.kept) m.geometry?.dispose(); if (m.material && !shared.has(m.material)) { m.material.map?.dispose(); m.material.dispose(); } });
 
     function setParts(next) {
       parts = next; sim.load(parts);
@@ -364,7 +348,7 @@
     function mark(nets = [], pins = []) {
       marks.clear();
       const add = (x, z, w, h, m) => { const q = new T.Mesh(markGeo, m); q.rotation.x = -Math.PI / 2; q.position.set(x, .04, z); q.scale.set(w, h, 1); q.raycast = () => { }; marks.add(q); };
-      nets.forEach(n => /^[+-]/.test(n) ? add(0, ROWZ[n], 29.6, .8, markMat.strip) : add(+n.slice(1) - 15.5, n[0] === 'T' ? -3.5 : 3.5, .8, 4.9, markMat.strip));
+      nets.forEach(n => /^[+-]/.test(n) ? add(0, ROWZ[n], 29.6, .8, markMat.strip) : add(+n.slice(1) - 15.5, n[0] === 'T' ? 3.5 : -3.5, .8, 4.9, markMat.strip));
       pins.forEach(h => add(...pos(h), .72, .72, markMat.pin)); dirty = true;
     }
     let selected = null, box = null;
@@ -441,12 +425,13 @@
     const partAt = e => { cast(e); return ray.intersectObjects(root.children, true)[0]?.object.userData.part || null; };
     function holeAt(e) {
       cast(e); const hit = ray.intersectObject(top)[0]; if (!hit) return null;
-      const col = Math.round(hit.point.x + 15.5); let best = null, bd = .75;
+      let best = null, bd = .75;
       for (const r in ROWZ) { const d = Math.abs(ROWZ[r] - hit.point.z); if (d < bd) { bd = d; best = r; } }
-      const h = best + col; return best && CF.parse(h) ? h : null;
+      if (!best) return null;
+      const h = best + Math.round(hit.point.x + (best.length > 1 ? 15 : 15.5)); return CF.parse(h) ? h : null;
     }
     // a knob is turned by taking hold of it and going round it, as on a real one. It stops at both ends
-    const TURNS = 4.7, level = new T.Plane(), hub = v3(0, 0, 0), spotOn = v3(0, 0, 0); let turningKnob = null;
+    const TURNS = Math.PI * 1.5, level = new T.Plane(), hub = v3(0, 0, 0), spotOn = v3(0, 0, 0); let turningKnob = null;
     function knobAt(e) {
       if (!opts.interactive || intro) return null; cast(e); const o = ray.intersectObjects(root.children, true)[0]?.object, p = o?.userData.part;
       return p?.type === 'pot' ? { p, knob: built.get(p.id).g.getObjectByName('knob') } : null;
@@ -464,7 +449,7 @@
     canvas.addEventListener('pointermove', e => {
       const k = turningKnob; if (k?.id !== e.pointerId) return; const now = bearing(e, k.knob);
       if (now !== null && k.was !== null) {
-        k.pos += Math.atan2(Math.sin(now - k.was), Math.cos(now - k.was)) / TURNS; const pos = Math.min(1, Math.max(opts.lowest ?? 0, k.pos)); k.pos = Math.min(1.12, Math.max((opts.lowest ?? 0) - .12, k.pos));
+        k.pos -= Math.atan2(Math.sin(now - k.was), Math.cos(now - k.was)) / TURNS; const pos = Math.min(1, Math.max(opts.lowest ?? 0, k.pos)); k.pos = Math.min(1.12, Math.max((opts.lowest ?? 0) - .12, k.pos));
         if (pos !== k.p.pos) { k.p.pos = pos; if (opts.onTurn) opts.onTurn(k.p); else api.refresh(); }
       }
       k.was = now;
@@ -537,7 +522,22 @@
       cam.updateMatrixWorld(); const d = v3(-16 - PIVOT, -THICK / 2, 10).applyAxisAngle(v3(0, 1, 0), atRest ? 0 : plate.rotation.y), p = d.clone().add(v3(PIVOT, 0, 0)), az = Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z);
       return { ...pixels(p), az: Math.atan2(d.x * Math.sin(az) + d.z * Math.cos(az), -(d.x * Math.cos(az) - d.z * Math.sin(az))) };
     }
-    function robotShow(createRobot, { nameOf, pace, longest, onBuilt }) {
+    /** the way from this part, off the back of the board, along its back and down its left side to the front left corner, in pixels inside the canvas. It stays away from the battery.
+     *  near: how large something is there compared with the front left corner, as what is further away looks smaller */
+    function around(id) {
+      scene.updateMatrixWorld(true); cam.updateMatrixWorld(); const box = new T.Box3().setFromObject(base), OUT = 2.6, CUT = 3;      // how far it stays away, and how much of the corners it cuts off
+      const l = box.min.x - OUT, b = box.min.z - OUT, f = box.max.z + OUT, x = built.get(id).g.getObjectByName('lever').getWorldPosition(v3(0, 0, 0)).x - 4;
+      const pts = [[x, b], [l + CUT, b], [l, b + CUT], [l, f - CUT]].map(([x, z]) => v3(x, TABLE, z)), front = cam.position.distanceTo(pts.at(-1));
+      return pts.map(p => ({ ...pixels(p), near: front / cam.position.distanceTo(p) }));
+    }
+    /** how far down the page the table is, in pixels inside the canvas: along the front of the circuit, as seen from here. Left and right of the circuit it goes on as it is at its ends */
+    function tableAt(x) {
+      cam.updateMatrixWorld(); const B = (parts.find(p => p.type === 'battery')?.mid ?? BATTERY)[0], at = [[-17, 11], [17, 11], [-17, -11], [17, -11], [B - 1.2, 6.5], [B + 18.8, 6.5], [B + 18.8, -5.5]].map(([a, b]) => pixels(v3(a, TABLE, b))).sort((a, b) => a.x - b.x), front = [];
+      for (const p of at) { while (front.length > 1) { const [a, b] = front.slice(-2); if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0) break; front.pop(); } front.push(p); }
+      if (x <= front[0].x) return front[0].y; const i = front.findIndex(p => p.x >= x); if (i < 0) return front.at(-1).y;
+      const a = front[i - 1], b = front[i]; return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x);
+    }
+    function robotShow(createRobot, { nameOf, pace, longest, onBuilt, kind }) {
       const LIFT = -TABLE, holder = new T.Group(), bat = parts.find(p => p.type === 'battery'), glow = [], list = new Map([['board', { type: 'breadboard', model: board }]]), wires = new Map(), leads = new Map();
       holder.position.y = -LIFT; scene.position.y = LIFT; scene.add(holder);
       const wire = (id, curve, mesh, color) => wires.set(id, { mesh, color, length: curve.getLength(), ends: [new T.Object3D(), new T.Object3D()], curve: { getPointAt(u) { const p = curve.getPointAt(u).clone(); p.y += LIFT; return p; } } });
@@ -554,7 +554,9 @@
       dark(true); scene.updateMatrixWorld(true);
       let flick = null;
       if (sw) { const lev = built.get(sw.id).g.getObjectByName('lever'), at = x => lev.parent.localToWorld(v3(x, lev.position.y + .3, 0)), k = lev.userData.way / 2; flick = { from: at(-k), to: at(k) }; }
-      const robot = createRobot({ scene: holder, sun, parts: list, wires, isBoard: t => t === 'breadboard', leadOf: w => { const id = [...leads.keys()].find(k => wires.get(k) === w); return id === undefined ? null : { p: list.get(leads.get(id)), end: 0 }; }, nameOf, pace, longest, flick });
+      const robot = createRobot({ scene: holder, sun, parts: list, wires, isBoard: t => t === 'breadboard', leadOf: w => { const id = [...leads.keys()].find(k => wires.get(k) === w); return id === undefined ? null : { p: list.get(leads.get(id)), end: 0 }; }, nameOf, pace, longest, flick, kind });
+      const night = () => { robot.night(document.documentElement.classList.contains('dark')); dirty = true; wake(); };
+      night(); new MutationObserver(night).observe(document.documentElement, { attributeFilter: ['class'] });
       let shots = [], w = 0, h = 0, done = false, lit = false, clock = 0, act = null, next = null, wait = 0, swing = null;
       /** it arrives looking another way than it stood here: first it turns, and only then it goes on. az: as seen by the reader, 0 is towards them */
       const face = az => {
@@ -587,6 +589,7 @@
         },
         /** where the robot stands inside the canvas (where it begins, or where it was last), and how tall it is there, in pixels */
         spot(tall) { stage.step(0); cam.updateMatrixWorld(); const p = robot.duck.position, a = pixels(p), b = pixels(p.clone().setY(p.y + tall)); return { ...a, h: a.y - b.y }; },
+        become(k) { const seen = robot.duck.visible; robot.become(k); robot.duck.visible = seen; robot.pose(stage.t, clock); dirty = true; wake(); },
         visible(yes) { robot.duck.visible = yes; robot.away = !yes; robot.pose(stage.t, clock); dirty = true; wake(); },
         start(az) { if (lit) dark(true); done = lit = false; act = next = null; stage.t = 0; face(az); stage.on = true; dirty = true; wake(); },
         finish() { face(); stage.on = true; stage.t = robot.end + 3; stage.step(0); stage.on = false; dirty = true; wake(); },
@@ -630,13 +633,13 @@
     const ro = new ResizeObserver(() => { resize(); }), io = new IntersectionObserver(es => { const was = seen; seen = es[es.length - 1].isIntersecting; if (seen && !was) show?.greet?.(); dirty = true; wake(); });
 
     const api = {
-      sim, setParts, setView, mark, select, stand, dropIn, endIntro, robotShow, spin, whirl, corner,
+      sim, setParts, setView, mark, select, stand, dropIn, endIntro, robotShow, spin, whirl, corner, around, tableAt,
       refresh() { sim.load(parts); findSteady(); built.forEach(b => b.update?.()); dirty = true; tick = 0; },
       /** where the lever of a switch is, or a place on the rim of a knob that goes round with it, in pixels inside the canvas. The place is at the front when the knob stands at `front` */
       handle(id, front = 0) {
         const b = built.get(id), o = b.g.getObjectByName(b.g.userData.part.type === 'pot' ? 'knob' : 'lever'); scene.updateMatrixWorld(); cam.updateMatrixWorld();
         const p = o.getWorldPosition(v3(0, 0, 0));
-        if (o.name === 'knob') { const a = Math.atan2(cam.position.z - p.z, cam.position.x - p.x) + (b.g.userData.part.pos - front) * TURNS; p.add(v3(1.4 * Math.cos(a), .9, 1.4 * Math.sin(a))); } else p.y += .4;
+        if (o.name === 'knob') { const a = Math.atan2(cam.position.z - p.z, cam.position.x - p.x) - (b.g.userData.part.pos - front) * TURNS; p.add(v3(1.4 * Math.cos(a), .9, 1.4 * Math.sin(a))); } else p.y += .4;
         return pixels(p);
       },
       /** the part under the pointer */

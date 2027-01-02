@@ -1,10 +1,14 @@
-# Using CircuitForge 3D
+# Using Circuit Dynamix
 
 [Back to the README](../README.md)
 
 - [How to use](#how-to-use)
 - [Animate and download](#animate-and-download)
+- [Dark mode](#dark-mode)
+- [Working without internet](#working-without-internet)
+- [Real life](#real-life)
 - [Guided builds](#guided-builds)
+- [Write your own tutorial](#write-your-own-tutorial)
 - [Arduino code](#arduino-code)
 - [Build a circuit from a diagram](#build-a-circuit-from-a-diagram)
 - [Saving, accounts and sharing](#saving-accounts-and-sharing)
@@ -23,19 +27,48 @@
 - Select a part to change it in the side panel: LED colour, resistor value, supply voltage, potentiometer knob, and so on.
 - **Any resistance:** a resistor (or a potentiometer's total) has a number box and a unit picker — type `4.7` and choose `kΩ`, or `2` and choose `GΩ`. The quick-value buttons are still there.
 - `Delete` removes the selection. `Ctrl+Z` undoes, `Ctrl+Y` (or `Ctrl+Shift+Z`) redoes. `Esc` cancels.
+- **Battery leads:** drag the red or the black lead of the 9 V battery to move it, or drop it on a hole to plug it in. Hold `Shift`, or drag the arrow on it, to lift it.
 - **Selecting:** left-click a part or wire. `Shift`+click adds or removes one more, and `Shift`+drag draws a box around several. A breadboard counts only when all of it is inside the box. `Ctrl+A` selects everything.
 - With several things selected, drag any of them to move them all, or press `Delete` to remove them.
 - **Camera:** right-drag to turn (the part of the bench you grab follows the mouse, so the top half of the screen turns the opposite way to the bottom half), drag empty space with the left button to move around, and roll the wheel to zoom. Holding the scroll wheel turns the view too. On a touch screen, drag with one finger to turn: the bench follows your finger, and the top half turns the opposite way here as well. From the keyboard, hold **W A S D** to move and **Q** or **E** to turn. The same keys work in 2D and on the Animate screen, and W A S D slide the schematic. On a touchpad, hold `Alt` and drag to turn. **Home view** resets it.
 
-The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, **Tidy wires**, **Debug**, undo and redo. **Debug** lists every loose wire and every part that cannot work, with the reason and what to do; click a line to see it on the table, or press **Fix** to remove all loose wires and loose parts in one step that Undo can bring back ([`debug.js`](../web/js/debug.js)). **Tidy wires** lays every wire again in straight runs with square corners, around the parts, while the leads of a battery, a power supply or a motor beside the board hang in one free curve, and so does every jumper cable, over the others where they would touch; an end may move to another hole of the same strip, so the connections stay the same, and Undo brings the old wires back ([`rewire.js`](../web/js/rewire.js)). The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, a grid on the table (off to begin with), dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
+The top bar has **Arduino code**, **Share**, **Simulate**, **Build from diagram**, **Tidy wires**, **Debug**, **Tutorial**, undo and redo. **Debug** lists every loose wire and every part that cannot work, with the reason and what to do; click a line to see it on the table, or press **Fix** to remove all loose wires and loose parts in one step that Undo can bring back ([`debug.js`](../web/js/debug.js)). **Tidy wires** lays every wire again in straight runs with square corners, around the parts, while the leads of a battery, a power supply or a motor beside the board hang in one free curve, and so does every jumper cable, over the others where they would touch; an end may move to another hole of the same strip, so the connections stay the same, and Undo brings the old wires back ([`rewire.js`](../web/js/rewire.js)). The gear menu holds the rest: signing in, the 3D, 2D and schematic views, current flow, readings, a grid on the table (off to begin with), dim lights, dark mode, the gallery, **Import a circuit**, **Save file**, **Open**, themes and language.
+
+The gear menu has **Graphics**: Low, Medium or High. Low is the default and runs fastest; High has the sharpest picture and shadows, and lights that glow.
+
+### Xbox, PlayStation and other controllers
+
+Connect the controller by cable or Bluetooth, open the editor and press any button. A yellow pointer appears that does everything the mouse does. Move the mouse to get the normal pointer back.
+
+| To do this | Xbox | PlayStation |
+|---|---|---|
+| Move the pointer | Left stick | Left stick |
+| Click, or hold to drag | A | ✕ |
+| Cancel or close | B | ○ |
+| Delete | X | □ |
+| Turn a part | Y | △ |
+| Turn the camera, or scroll a list | Right stick | Right stick |
+| Move the camera | Direction pad | Direction pad |
+| Zoom out and in | LT, RT | L2, R2 |
+| Undo and redo | LB, RB | L1, R1 |
+| Simulate or stop | Menu | Options |
+| Home view | Press the right stick | Press the right stick |
+| Show the list of buttons | View | Create or Share |
+
+To place a part, press **A** (or **✕**) on it in the list, move to its place and press again. To add a wire, press on one hole and then on another.
+
+While a car or a drone with an RC receiver is simulated, the controller is its remote control. The left stick steers the car, and **RT** and **LT** (**R2** and **L2**) drive it forwards and backwards. For the drone, the left stick goes up, down and turns, and the right stick flies it forwards, back and sideways. The direction pad then moves the pointer.
+
+Text, such as Arduino code, still needs a keyboard, and a browser may refuse to open a file when a controller presses the button. **Game controller** in the gear menu shows the list of buttons.
 
 ### Simulation mode
 
-Click **▶ Simulate** to try the circuit the way you would a real one:
+The power is off while you build. Click **▶ Simulate** to switch it on:
 
-- all readings are hidden: no labels above parts, no current animation, no voltages on hover, and the supply's screen shows only its set voltage;
+- batteries, supplies and boards give power, and every board runs its sketch;
 - nothing can be moved, wired, rotated or deleted;
-- only **slide switches, switch-box levers and pushbuttons** respond to a click. LEDs, the display, the motor and the buzzer react as usual;
+- switches, levers, buttons and knobs work by hand. Click any other part to see its readings and sliders, and point at a hole to see its voltage;
+- a robot car drives and a drone flies as its sketch says. With an RC receiver in the circuit a remote control appears (sticks, or `W A S D` and the arrow keys). Everything returns to its place when you stop;
 - the camera, **Dim lights** and **Home view** still work.
 
 Click **■ Stop simulation** or press `Esc` to go back to building.
@@ -44,22 +77,74 @@ Click **■ Stop simulation** or press `Esc` to go back to building.
 
 Press **Animate** in the top bar to see your circuit on its own, with its pieces falling into place: breadboards first, then components, then wires. It lights up once the last one lands.
 
-Press **Animate with robot** to watch a robot build it instead. It takes each part from a rack with its hands, puts it in place and draws the wires with wire pens, one colour at a time. This takes at most about half a minute, however large the circuit is.
+Press **Robot**, then the button for your own circuit, to watch a robot build it instead. It takes each part from a rack with its hands, puts it in place and draws the wires with wire pens, one colour at a time. This takes at most about half a minute, however large the circuit is.
 
+- Choose **Robot** or **Drone** in that window, or click the robot while it works to change it into a drone and back. Both work the same way, your choice is remembered, and a click on the robot of the home page does the same.
 - Move around it exactly as in the editor: right-drag to turn, drag to move, scroll to zoom, or use **W A S D** and **Q** / **E**. On a touch screen, drag with one finger to turn and two to move.
 - **Download video** records the pieces falling and one turn around the circuit, usually 12 to 17 seconds. You can turn it yourself while it records. Keep the tab open until it finishes. The file is MP4 or WebM, depending on your browser.
 - **Download picture** saves what you see as a PNG.
+- **Background** changes what is behind the circuit: one of eight colours, a colour of your own, or a place: an office, an electronics workshop, a forest or a fantasy land. The places are 3D models, and their light falls on the circuit. In a place the camera swings from side to side instead of going all the way round. Your choice is remembered.
+- Downloads are drawn with **High graphics**, whatever the editor is set to. High may lag on slower computers: choose Medium or Low next to the resolution if a video comes out jerky.
+- The file name says how it was made, for example `My circuit 1920x1080 16-9 high graphics.mp4`.
 - **Done** or `Esc` goes back to the editor. Animate never changes your circuit.
+
+### Let the robot make a circuit
+
+Press **Robot** and say what you want, such as "a night light" or "a fan that starts when it is hot". The robot picks the parts, wires them, writes the Arduino code and builds it next to what is already on the table. One Undo takes it away again. It knows common sensors, buttons and knobs, and LEDs, buzzers, servos, fans and screens; it understands English, French and Chinese words. It works from fixed rules inside the browser ([`robot-builder.js`](../web/js/robot-builder.js)), so nothing you type is sent anywhere, and it says so when it does not understand or cannot use a part.
+
+It also follows how things should behave: "blink a red LED 3 times, then wait 2 seconds", "a light that stays on for 5 seconds after I press the button", "beep when something is closer than 10 cm", "a screen that says hello", "play a song", a clock, a countdown, a counter or a dice. For what it cannot put together by itself, such as a remote-controlled car, a drone, a keypad lock or an RFID door, it builds the gallery project that fits best.
+
+You can also just name a thing: "christmas lights", "police car", "candle", "campfire", "lightning", "heartbeat", "lighthouse", "halloween pumpkin", "disco", "burglar alarm", "parking sensor", "automatic trash can", "theremin", "magic 8 ball" or "SOS in morse code". The lights twinkle, flicker, fade, chase or take turns, and it knows eight songs, such as "jingle bells" and "happy birthday". Add more to say how: "christmas lights with music when it is dark". Small spelling mistakes are fine, and "surprise me" picks an idea for you. These ideas are in [`web/js/robot-words.js`](../web/js/robot-words.js).
+
+**Chat with the robot** is for building step by step. Say what you want, then what to change: "make it faster", "only blue", "add a buzzer", "only when I press a button", "undo". It switches the power on so you can try it, and it tells you which parts it used. It changes only the circuit it made itself; what you built stays as it is. Type "it does not work" and it looks for mistakes in the wiring.
+
+The chat can use a small AI, if you choose **Download the AI**:
+
+- It understands sentences the fixed rules do not know, such as "help my grandma remember her medicine", and it answers questions about electronics.
+- It runs on your own computer, so nothing you type is sent away. It is free and needs no account.
+- It is a single download of about 1.1 GB, from Hugging Face, and then works without internet. **Cancel** or **Remove the AI** deletes it again.
+- It needs a recent browser with WebGPU and a graphics chip with about 2 GB of free memory. Most phones cannot run it. Everyone else has the same chat with the fixed rules.
+- An answer takes about 3 to 8 seconds on a laptop with an RTX 4050. It is a small AI: it can pick an odd part or be wrong about a fact, so check what matters. The AI only chooses the idea; the fixed rules place the parts, the wires and the code.
+
+**Write code for mine** writes the code for a circuit you wired yourself. The robot looks at what is connected to your Arduino Uno, Nano, Leonardo or Mega, writes code that does what you typed, and runs it. With nothing typed, it lets the sensor or button work everything else. It tells you when something you asked for is not wired yet, and one Undo brings your old code back. The rules are in [`robot-code.js`](../web/js/robot-code.js).
+
+## Dark mode
+
+The moon in the header of every page turns dark mode on, and the sun turns it off. In the editor it is **Dark mode** in the gear menu. It is one choice for the whole site, kept in your browser.
+
+## Working without internet
+
+After the first visit the browser keeps a copy of the site (about 50 MB, not when it is set to save data). From then on the editor, robot, gallery and course open without a connection. **Save for offline use** in the gear menu also keeps the 3D backgrounds, about 20 MB more. Signing in, sharing and building together still need the internet.
+
+## Real life
+
+Circuit Dynamix is for learning and experiments. A circuit that works here may not work in real life: real parts differ, wires come loose, and the simulation leaves out heat, noise and some limits. Check every part, value and wire before you build it, and never connect it to a wall outlet.
 
 ## Guided builds
 
-Start one from the [course](https://circuitforge-3d.web.app/course.html) or the home page. It opens on an empty bench.
+Start one from the [course](https://circuitdynamix.com/course.html) or the home page. It opens on an empty bench.
 
 1. Click the highlighted part in the parts list, then click the yellow outline on the bench. The part settles into the right place, already set to the right value.
 2. For a wire, click marker 1, then marker 2. Clicking close to a marker is enough.
 3. The step ticks itself off when it is right. If a wire goes to the wrong place, it gets a red ring.
 
 **Do it for me** finishes the current step and anything you skipped. **Zoom in** moves the camera to the marked spots.
+
+## Write your own tutorial
+
+Explain a circuit you made, one step at a time. Press **Tutorial** in the top bar (in a narrow window or on a phone it is in the gear menu), then **Write the first step**.
+
+- **Step title** and **What to say** are plain text. New lines are kept.
+- **Choose parts and wires**, then click them on the bench. Each one gets a numbered marker and a yellow outline, and its name appears in the step. Click it again to take it away, and press **Done choosing** when you are finished.
+- **Save this view** keeps the camera as it is now, so the step opens with that view. Without a saved view, the camera goes to the parts the step points at.
+- The arrows move a step up or down. **Delete step** and **Delete tutorial** can be taken back with **Undo**, like every other change.
+- **Preview** shows the tutorial the way a reader sees it, from the step you are on.
+
+A tutorial has up to 40 steps. A step holds up to 1200 characters and points at up to 12 parts and wires. If you delete a part from the circuit, the steps stop pointing at it.
+
+**Following one:** people who open your shared or published circuit get the tutorial by itself the first time, and can open it again with **Tutorial**. They go through it with **Next** and **Back**, and **Show me** brings the camera back to the step. They can press **Simulate** while they read.
+
+The tutorial is part of the circuit: it is saved in the browser, in your online circuit, in a file made with **Save file** and in copies of the circuit. Only the owner of an online circuit can change its tutorial; editors can change the parts and wires. **Import a circuit** brings in the parts and wires only. In the gallery, circuits with a tutorial are marked **With tutorial**. The code is in [`project-tutorial.js`](../web/js/project-tutorial.js).
 
 ## Arduino code
 
@@ -88,7 +173,7 @@ The code behaves the way it does on the real board: whole numbers have their rea
 - **Pins:** `pinMode`, `digitalWrite`, `digitalRead`, `analogRead` (0 to 1023), `analogWrite`, `tone`, `pulseIn`, `shiftOut`, `attachInterrupt`.
 - **Time and numbers:** `delay`, `delayMicroseconds`, `millis`, `micros`, `map`, `constrain`, `random`, and the usual maths and bit functions.
 - **Serial monitor:** `Serial.print`, `println`, `printf`, and the box under the monitor sends text to `Serial.read`, `parseInt` or `readString`.
-- **Libraries:** `Servo`, `Stepper`, `LiquidCrystal_I2C`, `Adafruit_SSD1306` (text and shapes), `DHT`, `DallasTemperature`, `Adafruit_NeoPixel`, `Keypad`, `NewPing`, `RTC_DS3231`, `Adafruit_BMP280`. Screens go on A4 (SDA) and A5 (SCL).
+- **Libraries:** `Servo`, `Stepper`, `LiquidCrystal`, `LiquidCrystal_I2C`, `Adafruit_SSD1306` (text and shapes), `DHT`, `DallasTemperature`, `Adafruit_NeoPixel`, `Keypad`, `NewPing`, `RTC_DS3231`, `RTC_PCF8523`, `Adafruit_BMP280`. Screens go on A4 (SDA) and A5 (SCL), except the parallel LCD, which goes on the pins you give to `LiquidCrystal`.
 
 Templates, inheritance and other libraries are not available. A mistake is shown with its line number. Inputs read the solved voltage on the pin: wire a pushbutton from a pin to GND with `INPUT_PULLUP`, or a potentiometer from 5 V and GND to A0. Pins are numbered 0 to 13 and A0 to A5 on every board. The code is saved with the board (`props.sketch`), so it survives saving, sharing and reopening the circuit.
 
@@ -120,7 +205,7 @@ Use standard schematic symbols, US style (IEEE 315) or international (IEC 60617)
    - it follows breadboard wiring rules: a leg goes straight into a strip that already carries its connection (no jumper needed), unused chip pins and a switch's spare side get a strip of their own, and the outer rows are kept free for short straight jumpers to the rails (red = +, black = −);
    - jumpers lie flat on the board and run **only straight across or straight along it**. Where a connection would need a slanted wire, it uses two wires instead, one across and one along, meeting at a free strip. Only the short jumpers to the power rails may slant;
    - parts are given their real size (an LED dome is about two holes wide), so no part sits on another part, on another part's leg, or on a jumper, and jumpers are kept from running under a part;
-   - a resistor to + or − can stand with one leg in its strip and the other straight in the rail, with no jumper needed (common for pull-down resistors);
+   - a resistor to + or − can stand with one leg in its strip and the other in the rail, with no jumper needed. That leg leans half a step sideways, because the rail holes sit between the columns (common for pull-down resistors);
    - jumpers are placed so they **don't cross each other or pass under a part**, and two jumpers don't run side by side in neighbouring rows over the same columns (from the usual camera angle they'd look piled on top of each other). It tries many layouts (seeded, so the same diagram always builds the same way) and keeps the tidiest;
    - a crossing or a jumper under a part counts as much worse than using a second breadboard, so a second board is used whenever that gives a cleaner layout. A small circuit that already sits tidily on one board stays on one board. If a crossing, a jumper under a part or a side-by-side pair still can't be avoided, the build message says how many.
 4. Logic inputs from outside the circuit (like **A, B, C, D** on a decoder) become switches. One input gets a slide switch: left = 0 (GND), right = 1 (+5 V). Two or more share a **switch box** (DIP switch): each switch connects its input to +5 V, and a 1 kΩ resistor pulls the input down to GND, so ON = 1 and OFF = 0. Click a lever to flip it. If the diagram itself draws two or more switches, they go into a switch box too.
@@ -155,10 +240,10 @@ Both readers need a clean, straight-on picture with dark lines on a light backgr
 
 ### Tinkercad circuits
 
-- **Exact copy (best):** in Tinkercad Circuits click **Export → Download for Eagle (.brd)** and choose that file in the dialog. It lists every part and every connection, so nothing has to be read from a picture ([`tinkercad_import.py`](../tinkercad_import.py)). Parts CircuitForge doesn't have yet (an Arduino, sensors, relays …) are listed as "not built". *Note: the importer follows the Eagle .brd file format; it was tested with a hand-made .brd file, not yet with a real Tinkercad download — if a part comes out wrong, the build message says which.*
+- **Exact copy (best):** in Tinkercad Circuits click **Export → Download for Eagle (.brd)** and choose that file in the dialog. It lists every part and every connection, so nothing has to be read from a picture ([`tinkercad_import.py`](../tinkercad_import.py)). Parts Circuit Dynamix doesn't have yet (an Arduino, sensors, relays …) are listed as "not built". *Note: the importer follows the Eagle .brd file format; it was tested with a hand-made .brd file, not yet with a real Tinkercad download — if a part comes out wrong, the build message says which.*
 - **From a picture:** switch Tinkercad to **Schematic view** and screenshot it. A screenshot of the normal breadboard view is refused with a message, because a colourful 3D-looking breadboard can't be traced reliably.
 
-| Tinkercad part | CircuitForge part |
+| Tinkercad part | Circuit Dynamix part |
 |---|---|
 | Resistor, LED, Slide switch, Pushbutton, Potentiometer, Capacitor (polarized or not), Diode, Piezo, 9V battery, Power supply, 7-segment display, 74HC00/02/04/08/32/86, 7447 | the matching part |
 | Current source (textbook diagrams) | Current source |
@@ -216,7 +301,7 @@ Everyone gets a made-up name such as **CoolLizard**. It is automatic and cannot 
 
 ### Circuit gallery
 
-**Gallery** opens [`web/gallery.html`](../web/gallery.html): published circuits with a thumbnail, title, creator and description, twenty built-in **projects** with displays, motors, sensors, chips and different boards (weather station, robot, keypad lock, plant waterer and more; made by `tools/gallery/build.mjs`), plus built-in **Arduino board examples** (Blink, pushbutton-controlled LED, potentiometer PWM dimmer, traffic light, two-tone buzzer and Nano breathing LED, among others) and a **555 timer** circuit with a switch and two LEDs. The built-in examples live in [`web/js/gallery_examples.js`](../web/js/gallery_examples.js), appear even when the cloud is offline, and open in the simulator, the Arduino ones with their sketch editor running so the board is already blinking, dimming or beeping. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.
+**Gallery** opens [`web/gallery.html`](../web/gallery.html): published circuits with a thumbnail, title, creator and description, built-in **projects** with displays, motors, sensors, chips and different boards (weather station, robot, keypad lock, plant waterer, adders, two processors, a calculator made of transistors and more; made by `tools/gallery/build.mjs`), plus built-in **Arduino board examples** (Blink, pushbutton-controlled LED, potentiometer PWM dimmer, traffic light, two-tone buzzer and Nano breathing LED, among others) and a **555 timer** circuit with a switch and two LEDs. The built-in examples live in [`web/js/gallery_examples.js`](../web/js/gallery_examples.js), appear even when the cloud is offline, and open in the simulator, the Arduino ones with their sketch editor running so the board is already blinking, dimming or beeping. Anyone can look, search, filter by category (Beginner, Intermediate, Advanced, Digital Logic, Analog Electronics) and sort by Recently added, Most popular or Trending — with or without an account. Signing in adds liking and copying a circuit to your account or to this browser. Press **Publish** on one of your own circuits to add it, and **Unpublish** to take it out again.
 
 ### Chips and small boards
 
@@ -246,7 +331,7 @@ The parts list has more than 90 parts, including sensors, displays, relays, regu
 
 | | Part | What it does |
 |---|---|---|
-| <img src="../web/assets/thumbs/breadboard.png" width="110" alt="Breadboard"> | **Breadboard** | Full size: 60 columns, rows a–e and f–j, plus power rails. Up to 4 boards can be used at once. |
+| <img src="../web/assets/thumbs/breadboard.png" width="110" alt="Breadboard"> | **Breadboard** | Full size: 60 columns, rows a–e and f–j, plus power rails whose holes sit between the columns, as on a real board. On both long edges the + rail comes first and the − rail behind it, seen from the front. Tabs and slots around the edge. Up to 4 boards can be used at once. |
 | <img src="../web/assets/thumbs/arduino.png" width="110" alt="Arduino Uno"> | **Arduino Uno** | USB-powered 5 V board: D0–D13 and A0–A5, each switchable HIGH/LOW/floating, plus 5V, 3V3, GND and VIN pins. |
 | <img src="../web/assets/thumbs/battery.png" width="110" alt="9V battery"> | **9V Battery** | 9 V with 1.5 Ω inside, like a real one. |
 | <img src="../web/assets/thumbs/supply.png" width="110" alt="Power supply"> | **Power Supply** | Bench supply: 3.3, 5, 6, 9, 12, 20 or 24 V. The screen shows voltage and current. |
@@ -270,6 +355,8 @@ The parts list has more than 90 parts, including sensors, displays, relays, regu
 | <img src="../web/assets/thumbs/sevenseg.png" width="110" alt="7-segment display"> | **7-Segment Display** | Common anode or cathode. Shows which digit is lit. |
 
 ## How the simulation works
+
+This is what each part does. How the current is calculated and drawn is explained in [How Circuit Dynamix works](how-it-works.md).
 
 The simulator uses nodal analysis, the same core method real circuit simulators (SPICE) use. The breadboard's internal strips and rails join holes into connected groups called "nets".
 

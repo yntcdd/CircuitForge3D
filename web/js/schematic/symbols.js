@@ -5,7 +5,7 @@ import { MORE } from '../more-parts.js';
 import { fmtOhms, LED_COLORS } from '../sim.js';
 
 export const LIGHT = { ink: '#1f2a37', dim: '#5b6b7d', fill: '#ffffff', accent: '#1e78d6', paper: '#f7f9fc', on: '#e8590c' };
-export const DARK = { ink: '#e6ecf5', dim: '#9fb0c4', fill: '#141b26', accent: '#4c9bf0', paper: '#0c1018', on: '#ffb454' };
+export const DARK = { ink: '#e6ecf5', dim: '#9fb0c4', fill: '#1b1e20', accent: '#4c9bf0', paper: '#131517', on: '#ffb454' };
 
 /** lines keep this weight on the screen however far the sheet is zoomed */
 export const LINE_PX = 1.6;
@@ -162,6 +162,45 @@ const transistor = type => twoPin(
   },
 );
 
+/** no base leg: two arrows of light instead */
+const phototransistor = twoPin(
+  { c: P(1.2, -3), e: P(1.2, 3) }, [-3.2, -3.2, 2.9, 3.2], 'Q',
+  () => 'PHOTO',
+  c => ln(P(-1, -1.5), P(-1, 1.5), c.ink) + pl([P(-1, -0.75), P(1.2, -2.2), P(1.2, -3)], c.ink) + pl([P(-1, 0.75), P(1.2, 2.2), P(1.2, 3)], c.ink) + ci(P(0.35, 0), 2.45, c.ink)
+    + arrowHead(P(-1, 0.75), P(1.2, 2.2), 0.5, c.solid) + [-0.9, 0.5].map(y => ln(P(-3.2, y - 0.8), P(-2, y), c.ink) + arrowHead(P(-3.2, y - 0.8), P(-2, y), 0.42, c.solid)).join(''),
+);
+
+/** a thyristor: one triangle with a bar, or two of them side by side for a triac, which conducts both ways */
+const thyristor = (pins, both, text) => twoPin(
+  pins, [-3, -3.2, 2.9, 3.2], both ? 'TR' : 'SCR', () => text,
+  c => {
+    const tri = (x, up) => pg([P(x - 0.85, up ? 0.9 : -0.9), P(x + 0.85, up ? 0.9 : -0.9), P(x, up ? -0.9 : 0.9)], `${line(c.th.ink)} stroke-linejoin="round" fill="none"`), l = both ? -0.55 : 0.3, r = both ? 2.95 : 2.1;
+    return ln(P(1.2, -3), P(1.2, -0.9), c.ink) + ln(P(1.2, 0.9), P(1.2, 3), c.ink) + ln(P(l, 0.9), P(r, 0.9), c.ink)
+      + (both ? ln(P(l, -0.9), P(r, -0.9), c.ink) + tri(0.35) + tri(2.05, true) : tri(1.2)) + pl([P(-3, 0), P(-1.2, 0), P(l, 0.9)], c.ink);
+  },
+);
+
+/** a P-channel MOSFET, drawn with its source at the top, where the + side is */
+const pmos = twoPin(
+  { g: P(-3, 0), s: P(1.2, -3), d: P(1.2, 3) }, [-3, -3.2, 2.9, 3.2], 'Q', () => 'P-MOS',
+  c => pl([P(-3, 0), P(-1.6, 0)], c.ink) + ln(P(-1.6, -1.1), P(-1.6, 1.1), c.ink) + [-0.95, 0, 0.95].map(y => ln(P(-1.05, y - 0.3), P(-1.05, y + 0.3), c.ink)).join('')
+    + pl([P(1.2, -3), P(1.2, 0), P(-1.05, 0)], c.ink) + pl([P(-1.05, -1), P(1.2, -1)], c.ink) + pl([P(-1.05, 1), P(1.2, 1), P(1.2, 3)], c.ink) + arrowHead(P(-0.95, 0), P(0.25, 0), 0.42, c.solid),
+);
+
+const igbt = twoPin(
+  { g: P(-3, 0), c: P(1.2, -3), e: P(1.2, 3) }, [-3, -3.2, 2.9, 3.2], 'Q',
+  () => 'IGBT',
+  c => ln(P(-3, 0), P(-1.6, 0), c.ink) + ln(P(-1.6, -1.1), P(-1.6, 1.1), c.ink) + ln(P(-1.05, -1.5), P(-1.05, 1.5), c.ink)
+    + pl([P(-1.05, -0.75), P(1.2, -2.2), P(1.2, -3)], c.ink) + pl([P(-1.05, 0.75), P(1.2, 2.2), P(1.2, 3)], c.ink) + arrowHead(P(-1.05, 0.75), P(1.2, 2.2), 0.5, c.solid),
+);
+
+const jfet = twoPin(
+  { g: P(-3, 0), d: P(1.2, -3), s: P(1.2, 3) }, [-3, -3.2, 2.9, 3.2], 'Q',
+  () => '2N5457',
+  c => ln(P(-3, 0), P(-0.8, 0), c.ink) + arrowHead(P(-3, 0), P(-0.8, 0), 0.5, c.solid) + ln(P(-0.8, -1.5), P(-0.8, 1.5), c.ink)
+    + pl([P(-0.8, -1), P(1.2, -1), P(1.2, -3)], c.ink) + pl([P(-0.8, 1), P(1.2, 1), P(1.2, 3)], c.ink) + ci(P(0.1, 0), 2.2, c.ink),
+);
+
 const servo = twoPin(
   { vcc: P(-4, -2), gnd: P(-4, 0), sig: P(-4, 2) }, [-4, -3.2, 3.4, 3.2], 'SV',
   () => null,
@@ -297,6 +336,14 @@ const zener = twoPin(
   { anode: P(-3, 0), cathode: P(3, 0) }, [-3, -1.2, 3, 1.2], 'ZD',
   p => `${p.props?.volts ?? 5.1} V`,
   c => diodeShape(c, { bar: pl([P(1.35, -1.0), P(0.9, -0.62), P(0.9, 0.62), P(0.45, 1.0)], c.ink) }),
+);
+
+/** works both ways round: two zeners head to head */
+const tvsbidir = twoPin(
+  { p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.2, 3, 1.2], 'TVS',
+  () => '15 V',
+  c => ln(P(-3, 0), P(-1.6, 0), c.ink) + ln(P(1.6, 0), P(3, 0), c.ink)
+    + [-1, 1].map(s => pg([P(s * 1.6, -0.95), P(s * 1.6, 0.95), P(0, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="none"`)).join('') + pl([P(0.4, -1.1), P(0, -0.8), P(0, 0.8), P(-0.4, 1.1)], c.ink),
 );
 
 const schottky = twoPin(
@@ -630,11 +677,11 @@ const MOD_SYMBOLS = Object.assign({},
   mod('oled130', ['vcc', 'gnd', 'sda', 'scl'], 'OLED 1.3'),
   mod('tft24', ['vcc', 'gnd', 'sda', 'scl'], 'TFT 2.4'),
   mod('tft35', ['vcc', 'gnd', 'sda', 'scl'], 'TFT 3.5'),
-  mod('nokia5110', ['vcc', 'gnd', 'sda', 'scl'], 'NOKIA 5110'),
+  mod('nokia5110', ['vcc', 'gnd', 'sda', 'scl'], 'PCD8544 LCD'),
   mod('epaper', ['vcc', 'gnd', 'sda', 'scl'], 'E-PAPER'),
   mod('stepper', ['common', 'a', 'b', 'c', 'd'], 'STEPPER'),
   mod('bldc', ['a', 'b', 'c'], 'BLDC'),
-  mod('neopixel', ['vcc', 'gnd', 'din'], 'NEOPIXEL'),
+  mod('neopixel', ['vcc', 'gnd', 'din'], 'RGB STRIP'),
   mod('l298n', ['vcc', 'gnd', 'ena', 'in1', 'in2', 'enb', 'in3', 'in4', 'out1', 'out2', 'out3', 'out4'], 'L298N', 4.2),
   mod('bbps', ['gnd', '3v3', '5v'], 'PWR MODULE'),
 );
@@ -684,13 +731,88 @@ const darlington = { ...transistor('npn'), value: () => 'TIP120' };
 const named = (n, name) => { const s = chip(n), names = MORE[name].names, title = { optocoupler: 'PC817', uln2003: 'ULN2003', shift595: '74HC595', counter4017: 'CD4017' }[name]; return { ...s, value: () => title, labels: c => [...s.labels({ ...c, part: { props: {} } }).filter(l => l.text), { x: 0, y: 0, text: title, size: n === 4 ? 0.7 : 0.8 }], names }; };
 const barSym = { ...chip(20), value: () => 'BAR GRAPH', labels: c => [...chip(20).labels({ ...c, part: { props: {} } }).filter(l => l.text), { x: 0, y: 0, text: '10 LED', size: 0.8 }] };
 
+const solarSym = twoPin(
+  { neg: P(-3, 0), pos: P(3, 0) }, [-3, -2.4, 3, 1.8], 'SC',
+  p => `${p.props?.light ?? 70}% light`,
+  c => {
+    const k = ctxOf(c), s = ln(P(-3, 0), P(-1.2, 0), k.ink) + rc(-1.2, -0.85, 1.2, 0.85, k.ink)
+      + ln(P(-0.4, -0.85), P(-0.4, 0.85), k.ink) + ln(P(0.4, -0.85), P(0.4, 0.85), k.ink) + ln(P(1.2, 0), P(3, 0), k.ink);
+    const a1 = P(-2.4, -2.1), b1 = P(-1.3, -1.2), a2 = P(-1.4, -2.35), b2 = P(-0.3, -1.4);
+    return s + ln(a1, b1, k.ink) + arrowHead(a1, b1, 0.4, k.solid) + ln(a2, b2, k.ink) + arrowHead(a2, b2, 0.4, k.solid);
+  },
+);
+const irreceiverSym = sensorSym('IR 38k', 'U');
+const mq135Sym = {
+  ...mq2, value: () => 'MQ-135',
+  labels: () => [
+    { x: -1.9, y: -1.5, text: 'VCC', size: 0.5 }, { x: -1.9, y: 1.5, text: 'GND', size: 0.5 },
+    { x: 2.05, y: -1.5, text: 'DO', size: 0.5 }, { x: 2.05, y: 1.5, text: 'AO', size: 0.5 },
+    { x: 0, y: 0, text: 'MQ-135', size: 0.52 },
+  ],
+};
+const phSym = (() => {
+  const pins = { to: P(-5, -1.2), do: P(-5, 0), po: P(-5, 1.2), gnd: P(5, -1.2), gnd2: P(5, 0), vcc: P(5, 1.2) };
+  const names = { to: 'TO', do: 'DO', po: 'PO', gnd: 'GND', gnd2: 'GND', vcc: 'VCC' };
+  return {
+    prefix: 'U', box: [-4.2, -2.2, 4.2, 2.2], pins, hideValue: true, value: () => 'PH-4502C',
+    body: c => {
+      const k = ctxOf(c);
+      let s = rc(-3.2, -1.7, 3.2, 1.7, k.ink);
+      for (const p of Object.values(pins)) s += ln(p, P(Math.sign(p.x) * 3.2, p.y), k.ink);
+      return s;
+    },
+    labels: () => [
+      ...Object.entries(pins).map(([id, p]) => ({ x: p.x > 0 ? 2.3 : -2.3, y: p.y, text: names[id], size: 0.46 })),
+      { x: 0, y: -0.35, text: 'pH', size: 1.0 }, { x: 0, y: 0.55, text: 'PH-4502C', size: 0.58 },
+    ],
+  };
+})();
+const lm35Sym = sensorSym('LM35', 'U');
+const lm393Sym = { ...chip(8), value: () => 'LM393', labels: c => [...chip(8).labels({ ...c, part: { props: {} } }).filter(l => l.text), { x: 0, y: 0, text: 'LM393', size: 0.78 }] };
+const laserSym = (() => {
+  const base = twoPin(
+    { s: P(-3, 0), gnd: P(3, 0) }, [-3, -1.8, 3, 1.2], 'D',
+    () => '650 nm',
+    c => ln(P(-3, 0), P(-0.9, 0), c.ink) + pg([P(-0.9, -0.95), P(-0.9, 0.95), P(0.9, 0)], `${line(c.th.ink)} stroke-linejoin="round" fill="none"`)
+      + ln(P(0.9, -0.95), P(0.9, 0.95), c.ink) + ln(P(0.9, 0), P(3, 0), c.ink)
+      + ln(P(0.0, -1.25), P(1.3, -1.9), c.ink) + arrowHead(P(0.0, -1.25), P(1.55, -2.02), 0.42, c.solid)
+      + ln(P(0.45, -1.45), P(1.55, -2.0), c.ink) + arrowHead(P(0.45, -1.45), P(1.65, -1.96), 0.42, c.solid),
+  );
+  return { ...base, box: [-3, -1.8, 3, 2.6], pins: { ...base.pins, nc: P(0, 2.1) }, labels: () => [{ x: 0, y: 2.35, text: 'NC', size: 0.5 }] };
+})();
+
+
+// ---- parts added in the 200-part catalogue
+const namedDip = (n, label, size = 0.78) => ({ ...chip(n), value: () => label, labels: c => [...chip(n).labels({ ...c, part: { props: {} } }).filter(l => l.text), { x: 0, y: 0, text: label, size }] });
+const varistorSym = variable(() => 'MOV', 'V');
+const ferriteSym = across('p1', 'p2', 'FB', () => 'ferrite', c => rc(-1.7, -0.65, 1.7, 0.65, c.ink) + ln(P(-2.5, -0.65), P(-2.5, 0.65), c.ink) + ln(P(-1.75, -0.65), P(-1.75, 0.65), c.ink) + ln(P(1.75, -0.65), P(1.75, 0.65), c.ink) + ln(P(2.5, -0.65), P(2.5, 0.65), c.ink), undefined, 1.7);
+const tvsSym = { ...zener, value: () => '15 V TVS' };
+const bicolorSym = {
+  prefix: 'LED', box: [-3.4, -1.8, 3.4, 2.2], pins: { r: P(-3, 0), k: P(0, 3), g: P(3, 0) }, hideValue: true, value: () => 'R/G',
+  body: c => { const k = ctxOf(c); return ln(P(-3, 0), P(-0.9, 0), k.ink) + pg([P(-0.9, -0.9), P(-0.9, 0.9), P(0.2, 0)], `${line(c.th.ink)} fill="none"`) + ln(P(0.2, 0), P(3, 0), k.ink) + ln(P(0, 0), P(0, 3), k.ink) + ln(P(0.2, -0.9), P(0.2, 0.9), k.ink) + ln(P(-1.4, -1.4), P(-0.6, -2), k.ink) + ln(P(0.1, -1.4), P(0.9, -2), k.ink); },
+  labels: () => [{ x: 0, y: 1.1, text: 'R/G', size: 0.7 }],
+};
+const usbcSym = twoPin({ neg: P(-3, 0), pos: P(3, 0) }, [-3, -1.5, 3, 1.6], 'PS', () => 'USB-C 5V', c => ln(P(-3, 0), P(-1.5, 0), c.ink) + rc(-1.5, -1, 1.5, 1, c.ink) + ln(P(1.5, 0), P(3, 0), c.ink), () => [{ x: 0, y: 0, text: 'USB', size: 0.7 }]);
+const floatSym = contact(p => p.nc ? !p.wet : p.wet, 'float');
+const bicolor2 = bicolorSym;
+
 export const SYMBOLS = {
   coincell: cells(1, '3 V'), lipo: cells(1, '3.7 V'), aa4: cells(4, '4xAA 6V'), trimpot: pot, slidepot: pot, bulb: lampSym, speaker: speakerSym,
   fan: round('M', 'M', 'fan'), pump: round('M', 'M', 'pump'), voltmeter: round('PV', 'V', null), ammeter: round('PA', 'A', null),
   flex: variable(() => 'flex', '∠'), fsr: variable(() => 'force', 'F'), tilt: contact(q => !q.tilted, 'tilt'), reed: contact(q => q.magnet, 'reed'), limit: limitSym,
   tip120: darlington, bargraph: barSym, optocoupler: named(4, 'optocoupler'), uln2003: named(16, 'uln2003'), shift595: named(16, 'shift595'), counter4017: named(16, 'counter4017'),
-  ...mod('buck', ['inp', 'inn', 'outp', 'outn'], 'BUCK'), ...mod('bridge', ['ac1', 'ac2', 'pos', 'neg'], 'BRIDGE'), ...mod('tmp36', ['vcc', 'gnd', 'out'], 'TMP36'), ...mod('dht22', ['vcc', 'gnd', 'out'], 'DHT22'),
+  ...mod('buck', ['inp', 'inn', 'outp', 'outn'], 'BUCK'), ...mod('boost', ['inp', 'inn', 'outp', 'outn'], 'BOOST'), ...mod('bridge', ['ac1', 'ac2', 'pos', 'neg'], 'BRIDGE'), ...mod('tmp36', ['vcc', 'gnd', 'out'], 'TMP36'), ...mod('dht22', ['vcc', 'gnd', 'out'], 'DHT22'),
   ...mod('flame', ['vcc', 'gnd', 'do', 'ao'], 'FLAME'), ...mod('water', ['vcc', 'gnd', 'out'], 'WATER'),
+  ...mod('rain', ['vcc', 'gnd', 'do', 'ao'], 'RAIN'), ...mod('adxl335', ['vcc', 'gnd', 'x', 'y', 'z', 'st'], 'ADXL335'), solar: solarSym, irreceiver: irreceiverSym,
+  ...mod('bme280', ['vcc', 'gnd', 'sda', 'scl'], 'BME280'), ...mod('turbidity', ['vcc', 'gnd', 'sig'], 'TURBIDITY'),
+  ...mod('mpu6050', ['vcc', 'gnd', 'scl', 'sda', 'xda', 'xcl', 'ad0', 'int'], 'MPU6050', 4.2), mq135: mq135Sym, ph: phSym,
+  ...mod('tcs34725', ['vcc', 'gnd', 'sda', 'scl', 'int', 'led'], 'TCS34725'), ...mod('gps', ['vcc', 'gnd', 'rx', 'tx'], 'NEO-6M'),
+  ...mod('vibration', ['vcc', 'gnd', 'do'], 'SW-420'), ...mod('mhz19', ['vin', 'gnd', 'tx', 'rx', 'pwm', 'hd', 'vo'], 'MH-Z19B', 4.2),
+  ...mod('tds', ['vcc', 'gnd', 'sig'], 'TDS'), ...mod('pulse', ['vcc', 'gnd', 'sig'], 'PULSE'),
+  ...mod('acs712', ['ip1', 'ip2', 'vcc', 'out', 'gnd'], 'ACS712', 4.0), lm35: lm35Sym, lm393: lm393Sym, laser: laserSym,
+  ...mod('carchassis', ['lp', 'ln', 'rp', 'rn'], 'CAR CHASSIS'), ...mod('droneframe', ['pos', 'neg', 'm1', 'm2', 'm3', 'm4'], 'DRONE FRAME', 4.2),
+  ...mod('dronemotor', ['sig', 'pos', 'neg'], 'DRONE MOTOR'), ...mod('flightcontroller', ['vcc', 'gnd', 'sda', 'scl', 'm1', 'm2', 'm3', 'm4'], 'FLIGHT CTRL', 4.2),
+  ...mod('gearmotor', ['pos', 'neg'], 'GEAR MOTOR'), ...mod('linefinder', ['vcc', 'gnd', 'do', 'ao'], 'LINE'), ...mod('rcreceiver', ['vcc', 'gnd', 'ch1', 'ch2', 'ch3', 'ch4'], 'RC RECEIVER'),
   resistor, led, diode, capacitor, battery, supply, isource, buzzer, motor,
   switch: slideSwitch, pushbutton, pot, arduino,
   zener, schottky, fuse, ldr, thermistor, ceramic, inductor, mosfet,
@@ -703,6 +825,241 @@ export const SYMBOLS = {
   ...MOD_SYMBOLS,
   npn: transistor('npn'), pnp: transistor('pnp'),
   servo, ic14: chip(14), ic16: chip(16), dipswitch: dip(4), dipswitch8: dip(8), sevenseg,
+  ...mod("sht31", ["vcc", "gnd", "sda", "scl"], "SHT31"),
+  ...mod("bh1750", ["vcc", "gnd", "scl", "sda", "addr"], "BH1750"),
+  ...mod("vl53l0x", ["vcc", "gnd", "sda", "scl", "xshut", "gpio"], "VL53L0X"),
+  ...mod("max30102", ["vcc", "gnd", "sda", "scl", "int"], "MAX30102"),
+  ...mod("mlx90614", ["vcc", "gnd", "sda", "scl"], "MLX90614"),
+  ...mod("sgp30", ["vcc", "gnd", "sda", "scl"], "SGP30"),
+  ...mod("hmc5883l", ["vcc", "gnd", "scl", "sda", "drdy"], "HMC5883L"),
+  ...mod("apds9960", ["vcc", "gnd", "sda", "scl", "int"], "APDS9960"),
+  ...mod("mq3", ["vcc", "gnd", "do", "ao"], "MQ-3"),
+  ...mod("mq7", ["vcc", "gnd", "do", "ao"], "MQ-7"),
+  ...mod("uv", ["vcc", "gnd", "out"], "UV SENSOR"),
+  ...mod("dust", ["vled", "ledg", "led", "gnd", "out", "vcc"], "GP2Y1010", 4.0),
+  ...mod("ina219", ["vcc", "gnd", "sda", "scl", "inp", "inn"], "INA219"),
+  ...mod("voltagesensor", ["vcc", "gnd", "sig", "gnd2"], "VOLTAGE SENSOR"),
+  ...mod("hx711", ["vcc", "gnd", "dt", "sck"], "HX711"),
+  ...mod("soilcap", ["vcc", "gnd", "out"], "SOIL CAP"),
+  ...mod("waterflow", ["vcc", "gnd", "sig"], "FLOW METER"),
+  ...mod("amg8833", ["vcc", "gnd", "sda", "scl", "int"], "AMG8833"),
+  ...mod("ads1115", ["vdd", "gnd", "scl", "sda", "addr", "alrt", "a0", "a1", "a2", "a3"], "ADS1115", 4.2),
+  ...mod("mcp4725", ["vcc", "gnd", "sda", "scl", "out"], "MCP4725"),
+  ...mod("tm1637", ["vcc", "gnd", "dio", "clk"], "TM1637"),
+  ...mod("max7219seg", ["vcc", "gnd", "din", "cs", "clk"], "MAX7219 8-DIGIT"),
+  ...mod("keypad43", ["r1", "r2", "r3", "r4", "c1", "c2", "c3"], "KEYPAD 4x3"),
+  ...mod("linearactuator", ["pos", "neg"], "LINEAR ACTUATOR"),
+  ...mod("eeprom", ["vcc", "gnd", "sda", "scl", "wp"], "AT24C256"),
+  ...mod("canbus", ["vcc", "gnd", "cs", "so", "si", "sck", "int"], "MCP2515 CAN"),
+  ...mod("pn532", ["vcc", "gnd", "sda", "scl", "irq", "rst"], "PN532 NFC"),
+  ...mod("usbttl", ["neg", "cts", "pos", "txd", "rxd", "dtr"], "USB-TTL"),
+  varistor: varistorSym, ferritebead: ferriteSym, tvs: tvsSym, led1w: led, bicolorled: bicolorSym,
+  ...mod('irfz44n', ['g', 'd', 's'], 'IRFZ44N'), ...mod('irf9540', ['g', 'd', 's'], 'IRF9540'), ...mod('tip31', ['b', 'c', 'e'], 'TIP31'),
+  lm741: namedDip(8, 'LM741'), lm324: namedDip(14, 'LM324', 0.72), lm386: namedDip(8, 'LM386'), cd4051: namedDip(16, 'CD4051', 0.66), hc138: namedDip(16, '74HC138', 0.6),
+  servo360: servo, floatswitch: floatSym, lipo2s: cells(2, '2S 7.4 V'), lipo3s: cells(3, '3S 11.1 V'), usbc: usbcSym,
+  ...mod('ams1117', ['in', 'gnd', 'out'], 'AMS1117 3.3V'),
+  // ---- 100-part catalogue
+  ...mod('jst2', ['p1','p2','q1','q2'], 'JST-XH CABLE', 2.6),
+  ...mod('alligator', ['r1','r2','k1','k2'], 'CLIP LEADS', 2.6),
+  fuseholder: twoPin({ p1: P(-3, 0), p2: P(3, 0) }, [-3, -1.4, 3, 1.4], 'FH', () => '5 A', c => ln(P(-3, 0), P(-1.7, 0), c.ink) + rc(-1.7, -0.8, 1.7, 0.8, c.ink) + ln(P(-1.7, 0), P(1.7, 0), c.ink) + ln(P(1.7, 0), P(3, 0), c.ink)),
+  powerresistor: { ...resistor, value: () => '10 Ω 5 W' },
+  shunt: { ...resistor, value: () => '0.01 Ω' },
+  ptc: { ...resistor, value: () => 'PTC 0.5 A' },
+  ...mod('resnet', ['1','2','3','4','5','6','7','8','9'], '8x10k', 4.2),
+  crystal32: crystal,
+  ...mod('choke', ['1','2','3','4'], 'CHOKE'),
+  phototransistor,
+  uvled: { ...led, value: () => 'UV' },
+  ...mod('ws2812', ['vcc','gnd','din','dout'], 'WS2812'),
+  tvsbidir,
+  ...mod('rgbled_ca', ['r','g','b','a'], 'RGB LED'),
+  tip32: { ...transistor('pnp'), value: () => "TIP32" },
+  tip122: { ...transistor('npn'), value: () => "TIP122" },
+  tip127: { ...transistor('pnp'), value: () => "TIP127" },
+  igbt,
+  jfet,
+  bd139: { ...transistor('npn'), value: () => "BD139" },
+  lm339: namedDip(14, "LM339N", 0.62),
+  lm311: namedDip(8, "LM311N", 0.62),
+  tl072: namedDip(8, "TL072CP", 0.62),
+  tl081: namedDip(8, "TL081CP", 0.62),
+  cd4052: namedDip(16, "CD4052BE", 0.62),
+  cd4066: namedDip(14, "CD4066BE", 0.62),
+  hc165: namedDip(16, "SN74HC165N", 0.62),
+  hc245: namedDip(20, "SN74HC245N", 0.62),
+  hc573: namedDip(20, "SN74HC573N", 0.62),
+  uln2803: namedDip(18, "ULN2803A", 0.62),
+  sn754410: namedDip(16, "SN754410NE", 0.62),
+  mcp3008: namedDip(16, "MCP3008N", 0.62),
+  max232: namedDip(16, "MAX232N", 0.62),
+  max485: namedDip(8, "MAX485N", 0.62),
+  pcf8574: namedDip(16, "PCF8574N", 0.62),
+  ...mod('a4988', ['en','ms1','ms2','ms3','rst','slp','step','dir','vmot','gnd','2b','2a','1a','1b','vdd','gnd2'], 'A4988', 4.2),
+  ...mod('tb6612', ['vm','vcc','gnd','ao1','ao2','bo2','bo1','gnd2','pwma','ain2','ain1','stby','bin1','bin2','pwmb','gnd3'], 'TB6612', 4.2),
+  ...mod('tl431', ['ref','anode','cathode'], 'TL431'),
+  lm3914: namedDip(18, "LM3914N", 0.62),
+  op07: namedDip(8, "OP07CP", 0.62),
+  ds1307: namedDip(8, "DS1307N", 0.62),
+  tc4427: namedDip(8, "TC4427N", 0.62),
+  ...mod('lcd12864', ['vcc','gnd','sck','sda','rst','dc','cs'], 'LCD 128x64', 3.8),
+  ...mod('ht16k33', ['vcc','gnd','sda','scl'], 'HT16K33', 3.8),
+  ...mod('tm1638', ['vcc','gnd','stb','clk','dio'], 'TM1638', 3.8),
+  ...mod('toggle6', ['1','2','3','4','5','6'], 'DPDT', 3.0),
+  ...mod('slide6', ['1','2','3','4','5','6'], 'DPDT', 3.0),
+  footswitch: contact(q => q.pressed, 'foot'),
+  keyswitch: contact(q => q.on, 'key'),
+  ...mod('pushbutton_illum', ['1a','1b','2a','2b','ledp','ledn'], 'ILLUM PB', 3.4),
+  ...mod('relay2', ['vcc','gnd','in1','in2','com1','no1','nc1','com2','no2','nc2'], 'RELAY 2CH', 4.2),
+  ...mod('ssr', ['inp','inn','out1','out2'], 'SSR', 3.2),
+  ...mod('solenoidvalve', ['pos','neg'], 'VALVE'),
+  ...mod('motor_encoder', ['pos','neg','vcc','gnd','a','b'], 'MOTOR+ENC'),
+  ...mod('stepper_nema17', ['a1','a2','b1','b2'], 'NEMA 17'),
+  peristalticpump: round('PA', 'P', 'pump'),
+  siren: round('LS', '', 'siren'),
+  lipo4s: cells(4, '4S 14.8 V'),
+  lipo6s: cells(6, '6S 22.2 V'),
+  ...mod('tp4056', ['inp','inn','bp','bn'], 'TP4056'),
+  lm7809: { ...regulator, value: () => '9 V' },
+  lm7812: { ...regulator, value: () => '12 V' },
+  sla12: cells(1, '12 V SLA'),
+  wall12v: { ...usbSym, value: () => '12 V' },
+  ...mod('buckboost', ['inp','inn','outn','outp'], 'BUCK-BOOST'),
+  ...mod('esp01', ['vcc','gnd','txd','rxd','chpd','rst','io0','io2'], 'ESP-01', 4.2),
+  ...mod('hm10', ['vcc','gnd','txd','rxd','state','brk'], 'HM-10'),
+  ...mod('hc06', ['vcc','gnd','txd','rxd'], 'HC-06'),
+  ...mod('gsm', ['vcc','gnd','txd','rxd','rst','ri'], 'SIM800L'),
+  ...mod('lora', ['vcc','gnd','nss','sck','mosi','miso','dio0','rst'], 'SX1278', 4.2),
+  ...mod('fingerprint', ['vcc','gnd','txd','rxd'], 'R307'),
+  ...mod('flash', ['vcc','gnd','cs','clk','mosi','miso','wp','hold'], 'W25Q64', 4.2),
+  ...mod("mq4", ["vcc", "gnd", "do", "ao"], "MQ-4", 4.2),
+  ...mod("mq5", ["vcc", "gnd", "do", "ao"], "MQ-5", 4.2),
+  ...mod("mq8", ["vcc", "gnd", "do", "ao"], "MQ-8", 4.2),
+  ...mod("sharp", ["vcc", "gnd", "out"], "GP2Y0A21", 4.2),
+  ...mod("us100", ["vcc", "gnd", "trig", "echo"], "US-100", 4.2),
+  ...mod("pms5003", ["vcc", "gnd", "txd", "rxd", "set"], "PMS5003", 4.2),
+  ...mod("scd30", ["vcc", "gnd", "sda", "scl"], "SCD30", 4.2),
+  ...mod("max6675", ["gnd", "vcc", "sck", "cs", "so"], "MAX6675", 4.2),
+  ...mod("max31865", ["vin", "gnd", "sck", "sdo", "sdi", "cs"], "MAX31865", 4.2),
+  ...mod("mpu9250", ["vcc", "gnd", "scl", "sda", "xda", "xcl", "ad0", "int"], "MPU9250", 4.2),
+  ...mod("icm20948", ["vcc", "gnd", "sda", "scl", "int", "fsync", "ad0", "ncs"], "ICM20948", 4.2),
+  ...mod("ms5611", ["vcc", "gnd", "sda", "scl"], "MS5611", 4.2),
+  ...mod("bmp390", ["vcc", "gnd", "sda", "scl", "int"], "BMP390", 4.2),
+  ...mod("bme680", ["vcc", "gnd", "sda", "scl"], "BME680", 4.2),
+  ...mod("aht20", ["vcc", "gnd", "sda", "scl"], "AHT20", 4.2),
+  ...mod("sht40", ["vcc", "gnd", "sda", "scl"], "SHT40", 4.2),
+  ...mod("tmp117", ["vcc", "gnd", "sda", "scl"], "TMP117", 4.2),
+  ...mod("tsl2591", ["vcc", "gnd", "sda", "scl", "int"], "TSL2591", 4.2),
+  ...mod("adxl345", ["vcc", "gnd", "sda", "scl", "cs", "int"], "ADXL345", 4.2),
+  ...mod("vl53l1x", ["vcc", "gnd", "sda", "scl", "xshut", "int"], "VL53L1X", 4.2),
+  ...mod("as5600", ["vcc", "gnd", "sda", "scl", "out", "dir"], "AS5600", 4.2),
+  ...mod("rcwl0516", ["vcc", "gnd", "out", "cds", "v33"], "RCWL-0516", 4.2),
+  ...mod("knock", ["vcc", "gnd", "out"], "KNOCK", 4.2),
+  ...mod("max4466", ["vcc", "gnd", "out"], "MAX4466", 4.2),
+  ...mod("ad8232", ["gnd", "vcc", "out", "lom", "lop", "sdn"], "AD8232", 4.2),
+  ...mod("tfmini", ["vcc", "gnd", "txd", "rxd"], "TF-LUNA", 4.2),
+  ...mod("loadcell", ["ep", "en", "ap", "an"], "LOAD CELL", 4.2),
+  ...mod('lcd1602_3v3', ['vcc','gnd','sda','scl'], 'LCD 3.3V', 3.8),
+  // ---- 400-part catalogue
+  ...mod("header8", ["1", "2", "3", "4", "5", "6", "7", "8"], "8-PIN HEADER", 4.2),
+  ...mod("header_female8", ["1", "2", "3", "4", "5", "6", "7", "8"], "8-PIN SOCKET", 4.2),
+  ...mod("screwterm2", ["p1", "p2"], "TERMINAL 2P", 3.0),
+  ...mod("screwterm3", ["p1", "p2", "p3"], "TERMINAL 3P", 3.0),
+  ...mod("rj45", ["1", "2", "3", "4", "5", "6", "7", "8"], "RJ45", 4.2),
+  ...mod("audiojack3", ["tip", "ring", "sleeve"], "AUDIO JACK", 3.0),
+  ...mod("usba_breakout", ["vbus", "dm", "dp", "gnd"], "USB-A", 3.0),
+  ...mod("microusb_breakout", ["vbus", "dm", "dp", "id", "gnd"], "MICRO-USB", 3.0),
+  ...mod("sma_breakout", ["sig", "gnd"], "SMA", 3.0),
+  ...mod("bnc_breakout", ["sig", "gnd"], "BNC", 3.0),
+  ...mod("header2x5", ["1", "3", "5", "7", "9", "2", "4", "6", "8", "10"], "2x5 HEADER", 4.2),
+  ...mod("banana_jack", ["red", "black"], "BANANA", 3.0),
+  ...mod('trimpot_multi', ['e1','wiper','e2'], '10k 10T', 3.0),
+  ind_power: { ...inductor, value: () => '10 uH' },
+  ...mod('resnet_iso', ['1','2','3','4','5','6','7','8'], '4x10k', 4.2),
+  ...mod('pot_dual', ['e1','w1','e2','e3','w2','e4'], 'DUAL 10K', 3.8),
+  shunt_50a: { ...resistor, value: () => '0.001 ohm' },
+  ...mod("capacitor_film", ["p1", "p2"], "1uF 63V", 3.0),
+  ...mod("mov_275", ["p1", "p2"], "275VAC", 3.0),
+  inductor_axial: { ...inductor, value: () => '1 mH' },
+  ...mod('rgbled_cc', ['r','g','b','k'], 'RGB CC', 3.0),
+  diode_4148: { ...diode, value: () => '1N4148' },
+  diode_power: { ...diode, value: () => '1N5408' },
+  tvs_unidir: { ...zener, value: () => '15 V' },
+  ...mod("fuse_blade", ["p1", "p2"], "10A BLADE", 3.0),
+  tvs_5v: { ...zener, pins: { p2: P(-3, 0), p1: P(3, 0) }, value: () => '5 V' },
+  ...mod('tvs_array', ['io1','gnd','io2','io3','vcc','io4'], 'USBLC6-4', 3.8),
+  tip41: { ...transistor('npn'), value: () => 'TIP41C' },
+  tip42: { ...transistor('pnp'), value: () => 'TIP42C' },
+  bd140: { ...transistor('pnp'), value: () => 'BD140' },
+  irf4905: { ...pmos, value: () => 'IRF4905' },
+  triac: thyristor({ g: P(-3, 0), mt2: P(1.2, -3), mt1: P(1.2, 3) }, true, 'BT136'),
+  scr: thyristor({ g: P(-3, 0), a: P(1.2, -3), k: P(1.2, 3) }, false, '2N5060'),
+  optotriac: namedDip(6, "MOC3021", 0.62),
+  hc00: namedDip(14, "74HC00N", 0.62),
+  hc04: namedDip(14, "74HC04N", 0.62),
+  hc08: namedDip(14, "74HC08N", 0.62),
+  hc32: namedDip(14, "74HC32N", 0.62),
+  hc86: namedDip(14, "74HC86N", 0.62),
+  hc151: namedDip(16, "74HC151N", 0.62),
+  hc574: namedDip(20, "74HC574N", 0.62),
+  hc125: namedDip(14, "74HC125N", 0.62),
+  cd40106: namedDip(14, "CD40106BE", 0.62),
+  cd4093: namedDip(14, "CD4093BE", 0.62),
+  cd4013: namedDip(14, "CD4013BE", 0.62),
+  mcp23008: namedDip(18, "MCP23008", 0.62),
+  ne5532: namedDip(8, "NE5532P", 0.62),
+  tl074: namedDip(14, "TL074CN", 0.62),
+  ...mod("l9110s", ["vcc", "gnd", "ia1", "ib1", "ia2", "ib2", "oa1", "ob1", "oa2", "ob2"], "L9110S", 4.2),
+  ...mod("drv8825", ["en", "ms1", "ms2", "ms3", "rst", "slp", "step", "dir", "vmot", "gnd", "2b", "2a", "1a", "1b", "fault", "gnd2"], "DRV8825", 4.2),
+  ...mod("oled128x32", ["vcc", "gnd", "sda", "scl"], "128x32 OLED", 3.0),
+  ...mod("tft144", ["vcc", "gnd", "cs", "rst", "dc", "mosi", "sck", "led"], "1.44 TFT", 4.2),
+  ...mod("tft18", ["vcc", "gnd", "cs", "rst", "dc", "mosi", "sck", "led"], "1.8 TFT", 4.2),
+  ...mod("lcd1602_par", ["gnd", "vcc", "v0", "rs", "rw", "e", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "ledp", "ledn"], "LCD 1602", 4.2),
+  ...mod("seg2", ["a", "b", "c", "d", "e", "f", "g", "dp", "com1", "com2"], "2-DIGIT", 4.2),
+  ...mod("rocker", ["p1", "p2"], "ROCKER", 3.0),
+  ...mod("pushbutton_latch", ["p1", "p2"], "LATCH PB", 3.0),
+  ...mod("microswitch", ["com", "nc", "no"], "MICRO SW", 3.0),
+  ...mod("slide_spdt", ["1", "2", "3"], "SPDT SLIDE", 3.0),
+  ...mod('dipswitch6', ['1','2','3','4','5','6','7','8','9','10','11','12'], 'DIP 6', 4.2),
+  ...mod("servo_large", ["gnd", "sig", "vcc"], "SERVO 20KG", 3.0),
+  ...mod("blower", ["pos", "neg"], "BLOWER", 3.0),
+  ...mod("electromagnet", ["pos", "neg"], "MAGNET", 3.0),
+  ...mod("peltier", ["pos", "neg"], "TEC1", 3.0),
+  ...mod("lock_solenoid", ["pos", "neg"], "LOCK 12V", 3.0),
+  ...mod("lm7905", ["gnd", "in", "out"], "L7905CV", 3.0),
+  ...mod("lm7912", ["gnd", "in", "out"], "L7912CV", 3.0),
+  ...mod("lm337", ["adj", "in", "out"], "LM337T", 3.0),
+  solar12: cells(1, '18 V solar'),
+  ...mod("usbpd", ["pos", "neg"], "PD TRIGGER", 3.0),
+  ...mod("ubec5v", ["inp", "inn", "outp", "outn"], "5V UBEC", 3.0),
+  lifepo4: cells(1, '3.2 V'),
+  nimh_pack: cells(4, '4.8 V'),
+  powerbank: cells(1, '5 V'),
+  ...mod("hc12", ["vcc", "gnd", "txd", "rxd"], "HC-12", 3.0),
+  ...mod("fram", ["vcc", "gnd", "sda", "scl", "wp"], "FRAM", 3.0),
+  ...mod("sim7600", ["vcc", "gnd", "txd", "rxd", "pwr", "ri"], "SIM7600", 3.6),
+  ...mod("e32", ["vcc", "gnd", "txd", "rxd", "m0", "m1", "aux"], "E32 LoRa", 3.6),
+  ...mod("rtc_pcf8523", ["vcc", "gnd", "sda", "scl", "int"], "PCF8523", 3.0),
+  ...mod("ds18b20_probe", ["vcc", "gnd", "data"], "DS18B20", 3.0),
+  pt100: { ...resistor, value: () => 'PT100' },
+  ...mod("mq9", ["vcc", "gnd", "do", "ao"], "MQ-9", 3.0),
+  ...mod("mq131", ["vcc", "gnd", "do", "ao"], "MQ-131", 3.0),
+  ...mod("mpx5010", ["vcc", "gnd", "out"], "MPX5010", 3.0),
+  ...mod("acs758", ["vcc", "gnd", "out"], "ACS758", 3.0),
+  ...mod("ina226", ["vcc", "gnd", "sda", "scl", "inp", "inn", "alert"], "INA226", 3.6),
+  ...mod("zmpt101b", ["vcc", "gnd", "out"], "ZMPT101B", 3.0),
+  ...mod("sct013", ["vcc", "gnd", "out"], "SCT-013", 3.0),
+  ...mod("pzem004t", ["vcc", "gnd", "txd", "rxd"], "PZEM-004T", 3.0),
+  ...mod("as7341", ["vcc", "gnd", "sda", "scl", "int"], "AS7341", 3.0),
+  ...mod("pmw3901", ["vcc", "gnd", "cs", "sck", "mosi", "miso", "int"], "PMW3901", 3.6),
+  ...mod("linearray8", ["vcc", "gnd", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], "LINE ARRAY 8", 4.2),
+  ...mod('hall_linear', ['vcc','gnd','out'], '49E HALL', 3.2),
+  ...mod("emg", ["vcc", "gnd", "out"], "EMG SENSOR", 3.0),
+  ...mod("gsr", ["vcc", "gnd", "out"], "GSR SENSOR", 3.0),
+  ...mod("ld2410", ["vcc", "gnd", "txd", "rxd", "out"], "LD2410", 3.0),
+  ...mod("anemometer", ["vcc", "gnd", "out"], "ANEMOMETER", 3.0),
+  ...mod("windvane", ["vcc", "gnd", "out"], "WIND VANE", 3.0),
+  ...mod("raingauge", ["vcc", "gnd", "out"], "RAIN GAUGE", 3.0),
+  ...mod("mlx90640", ["vcc", "gnd", "sda", "scl", "int"], "MLX90640", 3.0),
 };
 
 /** pins that share a spot on the symbol are one terminal: a pushbutton's two legs, a display's two commons */

@@ -1,4 +1,4 @@
-# CircuitForge 3D on Google Cloud Run (or any Linux server that runs containers).
+# Circuit Dynamix on Google Cloud Run (or any Linux server that runs containers).
 # Build and deploy:  gcloud run deploy circuitforge --source . --region us-central1 --allow-unauthenticated
 FROM python:3.12-slim
 

@@ -6,7 +6,7 @@
 // attributes, and sentences that are split by inline markup (a key may contain
 // [#] where a <b>, <i> or <kbd> sits, and {0}, {1}… where a value is filled in).
 
-const STORE = 'circuitforge.lang';
+const STORE = 'circuitdynamix.lang';
 const MARK = '\u0001';
 const INLINE = new Set(['B', 'I', 'EM', 'STRONG', 'SPAN', 'SMALL', 'KBD', 'CODE', 'A', 'BR', 'SUB', 'SUP', 'U', 'MARK', 'S']);
 const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
@@ -140,7 +140,7 @@ function translateText(node) {
 }
 
 function translateAttrs(el) {
-  if (el.closest(SKIP)) return;
+  if ((el.localName === 'textarea' && !el.matches('.notranslate,[translate="no"]') ? el.parentElement ?? el : el).closest(SKIP)) return;   // what somebody types stays, but the hint in the box is ours
   for (const attr of ATTRS) {
     const value = el.getAttribute(attr);
     if (!value || !value.trim()) continue;
@@ -182,7 +182,7 @@ function translateSkeleton(el) {
 function translateTree(node) {
   if (node.nodeType === 3) { translateText(node); return; }
   if (node.nodeType !== 1) return;
-  if (node.matches?.(SKIP)) return;
+  if (node.matches?.(SKIP)) { if (node.localName === 'textarea') translateAttrs(node); return; }
   translateAttrs(node);
   translateSkeleton(node);
   for (const child of node.childNodes) translateTree(child);
@@ -258,7 +258,7 @@ export async function setLang(code) {
     translateTree(document.body);
     for (const sel of pickers()) if (sel.value !== code) sel.value = code;
   } finally { busy = false; }
-  window.dispatchEvent(new CustomEvent('circuitforge:lang', { detail: { lang: code } }));
+  window.dispatchEvent(new CustomEvent('circuitdynamix:lang', { detail: { lang: code } }));
 }
 
 // a page can have two: one in the top bar and one in the phone menu
@@ -282,5 +282,5 @@ export async function startI18n() {
   buildPicker();
   await setLang(detect());
   observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-  window.circuitforge = { ...(window.circuitforge ?? {}), i18n: { t, setLang, getLang, LANGS } };
+  window.circuitdynamix = { ...(window.circuitdynamix ?? {}), i18n: { t, setLang, getLang, LANGS } };
 }

@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS } from './projects.mjs';
-import { reordered } from '../../web/js/schematic/geom.js';
+import { layBoards } from './boards.mjs';
+import { reordered, hasHole, hasRails, HALF_RAILS, RAILS_NOW } from '../../web/js/schematic/geom.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASE = process.env.APP ?? 'http://localhost:8000';
@@ -15,9 +16,9 @@ const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application
 const only = process.argv.slice(2);
 const list = PROJECTS.filter(p => !only.length || only.includes(p.id));
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const HOLES = JSON.parse(readFileSync(join(ROOT, 'web/assets/models/parts.json'), 'utf8')).breadboard.holes;
+const HOLES = JSON.parse(readFileSync(join(ROOT, 'web/assets/models/parts.json'), 'utf8')).breadboard.holes.concat(HALF_RAILS);
 const RED = '#e53935', DARK = '#222222', COLORS = ['#1e6fd9', '#2e9e44', '#ff7f00', '#f0b400', '#8e44ad', '#00acc1', '#e91e63', '#7cb342'];
-const COLS = { breadboard: [1, 60], halfboard: [16, 45], miniboard: [22, 39] };
+const COLS = { breadboard: [1, 60], halfboard: [16, 45], miniboard: [22, 38] };
 
 const open = [];
 class Page {
@@ -53,23 +54,26 @@ const turn = ([x, z], rot) => [[x, z], [z, -x], [-x, -z], [-z, x]][((rot % 4) + 
 function layOut(p, PINS) {
   const problems = [], parts = [], where = new Map(), ids = new Map();
   const [c1, c2] = COLS[p.base] ?? [0, 0];
-  const holes = HOLES.filter(h => { const c = +/\d+$/.exec(h.key)[0]; return c >= c1 && c <= c2 && (p.base !== 'miniboard' || Math.abs(h.z) < 6); });
+  const holes = HOLES.filter(h => p.base && hasHole(p.base, h.key, h));
   const at = (x, z) => holes.find(h => Math.abs(h.x - x) < 0.3 && Math.abs(h.z - z) < 0.3);
   const used = new Set();
-  if (p.base) parts.push({ id: 1, type: p.base, x: 0, z: 0, rot: 0, props: {} });
+  if (p.base) parts.push({ id: 1, type: p.base, x: 0, z: 0, rot: 0, props: hasRails(p.base) ? { rails: RAILS_NOW } : {} });
   let id = 2;
   for (const [name, type, x, z, rot = 0, props = {}] of p.off ?? []) { ids.set(name, id); where.set(name, { x, z }); parts.push({ id: id++, type, x, z, rot, props }); }
   for (const [name, type, row, col, rot = 0, props = {}] of p.on ?? []) {
     const legs = Object.entries(PINS[type]).map(([pin, o]) => [pin, turn(o, rot)]);
     const left = Math.min(...legs.map(l => l[1][0])), front = Math.max(...legs.map(l => l[1][1]));
     const x = col - 30.5 - left, z = HOLES.find(h => h.key.startsWith(row)).z - front;
+    const lean = {};
     for (const [pin, [dx, dz]] of legs) {
-      const h = at(x + dx, z + dz);
+      let h = at(x + dx, z + dz);
+      // the holes of a rail stand half a step beside the columns: a leg that goes there leans over
+      if (!h && (h = at(x + dx + 0.5, z + dz))) { const [lx, lz] = turn([0.5, 0], 4 - rot); lean[pin] = { dx: lx || 0, dz: lz || 0, auto: true }; }
       if (!h) { problems.push(`${name}.${pin} has no hole`); continue; }
       if (used.has(h.key)) problems.push(`${name}.${pin} shares hole ${h.key}`);
       used.add(h.key); where.set(`${name}.${pin}`, h);
     }
-    ids.set(name, id); parts.push({ id: id++, type, x: +x.toFixed(3), z: +z.toFixed(3), rot, props: reordered(type) ? { ...props, pinout: 2 } : props });
+    ids.set(name, id); parts.push({ id: id++, type, x: +x.toFixed(3), z: +z.toFixed(3), rot, props: { ...props, ...(reordered(type) && { pinout: 2 }), ...(Object.keys(lean).length && { legs: lean }) } });
   }
   const board = parts.find(q => ids.get(p.off?.find(o => o[0] && q.id === ids.get(o[0]))?.[0]) && p.sketch && /arduino|m2560|leonardo/.test(q.type)) ?? parts.find(q => /arduino|m2560|leonardo|nano|esp|pico/.test(q.type));
   if (p.sketch) board.props = { modes: {}, sketch: p.sketch };
@@ -97,12 +101,12 @@ function layOut(p, PINS) {
     const minus = b === '-' || /gnd|neg/.test(a) && /gnd|neg/.test(b), plus = b === '+' || /5v|vcc|bat\.pos/.test(a + b);
     wire(end(a, b), end(b, a), minus ? DARK : plus ? RED : COLORS[hue++ % COLORS.length]);
   }
-  for (const s of ['p', 'n']) if (rails.has('N' + s)) { const x = c1 - 30.5 + (s === 'p' ? 1 : 0); wire(free(holes.filter(h => h.group === 'F' + s), x, -8), free(holes.filter(h => h.group === 'N' + s), x, 8), s === 'p' ? RED : DARK); }
+  for (const s of ['p', 'n']) if (rails.has('N' + s)) { const x = c1 - 30 + (s === 'p' ? 1 : 0); wire(free(holes.filter(h => h.group === 'F' + s), x, -8), free(holes.filter(h => h.group === 'N' + s), x, 8), s === 'p' ? RED : DARK); }
   if (rails.has('Np') !== rails.has('Nn') && !rails.has('Fp')) problems.push('only one rail is fed');
   return { state: { version: 3, parts, wires }, ids, problems };
 }
 
-const APP = 'window.circuitforge?.parts && (!document.getElementById("loading") || getComputedStyle(document.getElementById("loading")).display === "none" || document.getElementById("load-pct").textContent === "100%")';
+const APP = 'window.circuitdynamix?.parts && (!document.getElementById("loading") || getComputedStyle(document.getElementById("loading")).display === "none" || document.getElementById("load-pct").textContent === "100%")';
 const results = new Map();
 let failed = 0;
 async function worker(port, jobs) {
@@ -110,31 +114,32 @@ async function worker(port, jobs) {
   try {
     await pg.go(`${BASE}/app.html?new=1`, APP);
     await wait(1500);
-    await pg.run("localStorage.setItem('circuitforge.lang', 'en')");
-    const types = [...new Set(PROJECTS.flatMap(p => [...(p.on ?? []), ...(p.off ?? [])].map(x => x[1])))];
-    const PINS = await pg.run(`const q = window.circuitforge; q.loadState({ version: 3, parts: ${JSON.stringify(types)}.map((type, i) => ({ id: i + 1, type, x: (i % 8) * 70, z: 300 + Math.floor(i / 8) * 70, rot: 0, props: { pinout: 2 } })), wires: [] });
+    await pg.run("localStorage.setItem('circuitdynamix.lang', 'en')");
+    const types = [...new Set(PROJECTS.filter(p => !p.circuit).flatMap(p => [...(p.on ?? []), ...(p.off ?? [])].map(x => x[1])))];
+    const PINS = await pg.run(`const q = window.circuitdynamix; q.loadState({ version: 3, parts: ${JSON.stringify(types)}.map((type, i) => ({ id: i + 1, type, x: (i % 8) * 70, z: 300 + Math.floor(i / 8) * 70, rot: 0, props: { pinout: 2 } })), wires: [] });
       return Object.fromEntries([...q.parts.values()].map(p => { p.group.updateMatrixWorld(true); const g = p.group.position; return [p.type, Object.fromEntries(Object.entries(p.pins).map(([n, o]) => { const v = o.getWorldPosition(g.clone()); return [n, [+(v.x - g.x).toFixed(2), +(v.z - g.z).toFixed(2)]]; }))]; }))`);
     for (let p; (p = jobs.shift());) {
-      const { state, ids, problems } = layOut(p, PINS);
+      const { state, ids, problems } = p.circuit ? layBoards(p.circuit, p) : layOut(p, PINS);
+      const seated = p.circuit ? p.circuit.parts.filter(q => q.name && !p.off?.[q.name]).map(q => q.name) : (p.on ?? []).map(o => o[0]);
       pg.errors.length = 0;
-      const got = await pg.run(`const q = window.circuitforge, st = ${JSON.stringify(state)}, names = ${JSON.stringify([...ids])};
+      const got = await pg.run(`const q = window.circuitdynamix, st = ${JSON.stringify(state)}, names = ${JSON.stringify([...ids])};
         const wait = ms => new Promise(r => setTimeout(r, ms));
         document.getElementById('toasts').replaceChildren();
         q.loadState(structuredClone(st));
-        const loose = names.filter(([n, id]) => ${JSON.stringify((p.on ?? []).map(o => o[0]))}.includes(n) && !q.parts.get(id)?.mount).map(n => n[0]);
+        const loose = names.filter(([n, id]) => ${JSON.stringify(seated)}.includes(n) && !q.parts.get(id)?.mount).map(n => n[0]);
         const moved = st.parts.filter(s => { const g = q.parts.get(s.id).group; const v = g.getWorldPosition(g.position.clone()); return Math.hypot(v.x - s.x, v.z - s.z) > 0.35; }).map(s => s.type);
         document.getElementById('btn-tidy').click();
         await wait(300);
         const tidy = q.serialize();
         const board = ${JSON.stringify(!!p.sketch)} && [...q.parts.values()].find(x => x.props.sketch);
-        if (board) { q.app.openCode(board.id); q.app.runCode(); }
+        q.setSimMode(true);
         await wait(${p.id === 'reaction-timer' ? 4200 : p.id === 'led-matrix-pulse' || p.id === 'motor-speed' ? 2600 : 1900});
         const P = Object.fromEntries(names.map(([n, id]) => { const x = q.parts.get(id); return [n, { ...x.reading, shown: x.shown ?? null, burnt: !!x.burnt, blown: !!x.blown }]; }));
         const live = q.serialize();
         for (const s of live.parts) { const x = q.parts.get(s.id); if (x.shown != null) s.props.text = x.shown.split('\\n').map(l => l.trimEnd()).join('\\n').trimEnd(); }
         const toasts = [...document.querySelectorAll('#toasts > *')].map(t => t.innerText).filter(t => /short|burn|blown|overheat|error/i.test(t));
         const status = document.querySelector('.code-status.error')?.textContent ?? '';
-        if (board) document.getElementById('code-stop').click();
+        q.setSimMode(false);
         return { P: JSON.parse(JSON.stringify(P)), live, tidy, loose, moved, toasts, status };`);
       if (got.loose.length) problems.push('not plugged in: ' + got.loose.join(', '));
       if (got.moved.length) problems.push('moved: ' + got.moved.join(', '));
@@ -151,20 +156,20 @@ async function worker(port, jobs) {
     }
     // the older examples only need pictures, taken while their sketches run
     for (let e; (e = older.shift());) {
-      const live = await pg.run(`const q = window.circuitforge; q.loadState(${JSON.stringify(e.state)});
+      const live = await pg.run(`const q = window.circuitdynamix; q.loadState(${JSON.stringify(e.state)});
         if (${e.arduino}) { document.getElementById('btn-tidy').click(); await new Promise(r => setTimeout(r, 300)); }
         const board = [...q.parts.values()].find(x => x.props.sketch);
-        if (board) { q.app.openCode(board.id); q.app.runCode(); }
+        q.setSimMode(true);
         await new Promise(r => setTimeout(r, 1300));
         const live = q.serialize();
-        if (board) document.getElementById('code-stop').click();
+        q.setSimMode(false);
         return live;`);
       results.set(e.id, live);
       if (e.arduino) tidied[e.id] = live.wires;
     }
     // pictures, through the same renderer the gallery uses
     await pg.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
-    await pg.go(`${BASE}/app.html?embed=snapshot`, 'document.documentElement.dataset.snapshotReady === "1" && window.circuitforge?.gallery');
+    await pg.go(`${BASE}/app.html?embed=snapshot`, 'document.documentElement.dataset.snapshotReady === "1" && window.circuitdynamix?.gallery');
     await wait(500);
     return pg;
   } catch (e) { pg.close(); throw e; }
@@ -190,7 +195,7 @@ const out = join(ROOT, 'web/assets/gallery');
 mkdirSync(out, { recursive: true });
 await Promise.all(pages.map(async pg => {
   for (let p; (p = shots.shift());) {
-    const d = await pg.run(`return await window.circuitforge.gallery.snapshot(${compact(results.get(p.id))})`);
+    const d = await pg.run(`return await window.circuitdynamix.gallery.snapshot(${compact(results.get(p.id))})`);
     if (!d?.startsWith('data:image/webp')) { console.log('no picture of', p.id); failed++; continue; }
     writeFileSync(join(out, `${p.id}.webp`), Buffer.from(d.split(',')[1], 'base64'));
   }

@@ -38,9 +38,13 @@
   function holes(p) {
     if (p.type === 'timer') {
       const c = parse(p.at).col;
-      return ['f' + c, 'f' + (c + 1), 'f' + (c + 2), 'f' + (c + 3), 'e' + (c + 3), 'e' + (c + 2), 'e' + (c + 1), 'e' + c]; // pins 1..8
+      return ['e' + c, 'e' + (c + 1), 'e' + (c + 2), 'e' + (c + 3), 'f' + (c + 3), 'f' + (c + 2), 'f' + (c + 1), 'f' + c]; // pins 1..8
     }
     if (p.type === 'pot') { const { row, col } = parse(p.at); return [0, 1, 2].map(i => row + (col + i)); }
+    if (p.type === 'switch') {                       // its third leg, on the far side of a, stands in a hole as well when the two are side by side
+      const a = parse(p.a), b = parse(p.b), c = a.row === b.row && Math.abs(a.col - b.col) === 1 && a.row + (2 * a.col - b.col);
+      if (c && parse(c)) return [p.a, p.b, c];
+    }
     return [p.a, p.b];
   }
   // returns a clean copy of untrusted parts, or throws with a readable reason
@@ -58,6 +62,10 @@
       if (T.colors) o.color = T.colors.includes(p.color) ? p.color : T.colors[0];
       if (T.toggles) o.on = !!p.on;
       if (o.type === 'pot') o.pos = Math.min(1, Math.max(0, p.pos == null ? .5 : +p.pos || 0));
+      // where the body lies when that is not halfway between its legs: x, z and quarter turns, as in the editor; and the way a wire takes over the board
+      const nums = (v, n) => Array.isArray(v) && v.length === n && v.every(k => Number.isFinite(k) && Math.abs(k) < 60);
+      if (nums(p.mid, 3) || (o.type === 'battery' && nums(p.mid, 2))) o.mid = [...p.mid];
+      if (o.type === 'wire' && Array.isArray(p.via) && p.via.length < 20 && p.via.every(v => nums(v, 2))) o.via = p.via.map(v => [...v]);
       holes(o).forEach(h => { if (used.has(h)) throw new Error('Hole ' + h + ' already has a leg in it.'); used.add(h); });
       return o;
     });

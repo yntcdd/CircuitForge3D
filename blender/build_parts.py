@@ -286,7 +286,7 @@ BB_HALF_W, BB_HALF_D = BB_COLS / 2 + 1.0, 10.5
 ROWS = {"a": -5.5, "b": -4.5, "c": -3.5, "d": -2.5, "e": -1.5,
         "f": 1.5, "g": 2.5, "h": 3.5, "i": 4.5, "j": 5.5}
 # power rails: (key prefix, blender y, polarity)
-RAILS = [("Np", -7.5, "+"), ("Nn", -8.5, "-"), ("Fp", 7.5, "+"), ("Fn", 8.5, "-")]
+RAILS = [("Np", -8.5, "+"), ("Nn", -7.5, "-"), ("Fp", 7.5, "+"), ("Fn", 8.5, "-")]
 
 
 def col_x(c):  # c = 0..BB_COLS-1
@@ -304,7 +304,8 @@ def build_breadboard():
         if c % 6 != 5:  # rail holes come in groups of five
             for prefix, y, pol in RAILS:
                 side = "near" if y < 0 else "far"
-                holes.append({"key": f"{prefix}{c + 1}", "x": col_x(c), "y": y, "group": prefix,
+                holes.append({"key": f"{prefix}{c + 1}", "x": col_x(c) + 0.5, "y": y,   # between two columns, as on a real board
+                              "group": prefix,
                               "label": f"{pol} rail ({side})"})
 
     # body: two raised halves with the centre channel between rows e and f

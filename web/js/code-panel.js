@@ -121,7 +121,7 @@ unsigned long last = 0;
 
 void setup() {
   Serial.begin(9600);
-  Serial.println("CircuitForge serial ready");
+  Serial.println("Circuit Dynamix serial ready");
 }
 
 void loop() {
@@ -132,6 +132,75 @@ void loop() {
     Serial.println(" ms");
   }
   delay(10);
+}
+`,
+  },
+  {
+    id: 'car-square', name: 'Car: drive a square',
+    code: `// The car drives a square by itself. Wired as in the project "Radio-controlled car".
+const int LEFT_SPEED = 5, LEFT_A = 7, LEFT_B = 8;
+const int RIGHT_SPEED = 6, RIGHT_A = 9, RIGHT_B = 10;
+
+void setup() {
+  pinMode(LEFT_SPEED, OUTPUT);
+  pinMode(LEFT_A, OUTPUT);
+  pinMode(LEFT_B, OUTPUT);
+  pinMode(RIGHT_SPEED, OUTPUT);
+  pinMode(RIGHT_A, OUTPUT);
+  pinMode(RIGHT_B, OUTPUT);
+}
+
+// -255 is full speed back, 0 stands still, 255 is full speed ahead
+void drive(int left, int right) {
+  digitalWrite(LEFT_A, left > 0);
+  digitalWrite(LEFT_B, left < 0);
+  analogWrite(LEFT_SPEED, abs(left));
+  digitalWrite(RIGHT_A, right > 0);
+  digitalWrite(RIGHT_B, right < 0);
+  analogWrite(RIGHT_SPEED, abs(right));
+}
+
+void loop() {
+  drive(200, 200);      // ahead
+  delay(2000);
+  drive(150, -150);     // turn right on the spot
+  delay(760);
+}
+`,
+  },
+  {
+    id: 'drone-hop', name: 'Drone: take off, circle, land',
+    code: `// The drone flies by itself. Wired as in the project "Quadcopter drone".
+const int REAR_LEFT = 3, REAR_RIGHT = 5, FRONT_RIGHT = 6, FRONT_LEFT = 9;
+const int HOVER = 180;                    // this speed just carries the drone
+
+void setup() {
+  pinMode(REAR_LEFT, OUTPUT);
+  pinMode(REAR_RIGHT, OUTPUT);
+  pinMode(FRONT_RIGHT, OUTPUT);
+  pinMode(FRONT_LEFT, OUTPUT);
+
+  fly(30, 0, 0, 0);     // take off
+  delay(2000);
+  fly(0, 20, 0, 12);    // ahead while turning: a circle
+  delay(8000);
+  fly(-25, 0, 0, 0);    // land
+  delay(4000);
+  analogWrite(REAR_LEFT, 0);
+  analogWrite(REAR_RIGHT, 0);
+  analogWrite(FRONT_RIGHT, 0);
+  analogWrite(FRONT_LEFT, 0);
+}
+
+void fly(int climb, int forward, int right, int turn) {
+  int power = HOVER + climb;
+  analogWrite(REAR_LEFT, constrain(power + forward + right - turn, 0, 255));
+  analogWrite(REAR_RIGHT, constrain(power + forward - right + turn, 0, 255));
+  analogWrite(FRONT_RIGHT, constrain(power - forward - right - turn, 0, 255));
+  analogWrite(FRONT_LEFT, constrain(power - forward + right + turn, 0, 255));
+}
+
+void loop() {
 }
 `,
   },
@@ -345,6 +414,7 @@ export function createCodePanel(app, { isBoard, onToast } = {}) {
     if (!b) { onToast?.('No Arduino board is selected.', 'warn'); return; }
     b.props.sketch = editor.value;
     app.saveNow?.();
+    app.simulate?.();                                  // a board without power runs nothing
     await runBoard(b);
   }
 
@@ -360,7 +430,7 @@ export function createCodePanel(app, { isBoard, onToast } = {}) {
     const mine = () => runs.get(id) === run;
     const rt = run.rt = new ArduinoRuntime({
       boardId: id, boardType: b.type, pins: boardPins(b),
-      onScreen: (_, lines, shapes) => { if (mine()) app.showOnScreens?.(id, lines, shapes); },
+      onScreen: (_, lines, shapes, wired) => { if (mine()) app.showOnScreens?.(id, lines, shapes, wired); },
       getPinVoltage: (_, pin) => { flushPins(); return app.pinVoltage(id, pin); },
       onSync: flushPins,
       attached: (pin, types) => app.attachedTo?.(id, pin, types) ?? [],

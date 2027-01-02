@@ -1,0 +1,992 @@
+1
+00:00:00,100 --> 00:00:04,137
+Want to build a circuit without buying a single part, or burning one out?
+
+2
+00:00:04,157 --> 00:00:05,859
+You can, right in your browser.
+
+3
+00:00:06,429 --> 00:00:08,279
+I opened ten circuit simulators,
+
+4
+00:00:08,299 --> 00:00:10,558
+ran real circuits on every one of them,
+
+5
+00:00:10,578 --> 00:00:12,720
+and ranked them from ten down to one.
+
+6
+00:00:13,289 --> 00:00:15,198
+Some of them teach you the basics.
+
+7
+00:00:15,218 --> 00:00:16,729
+Some run real Arduino code.
+
+8
+00:00:16,749 --> 00:00:20,415
+And one of them has a tiny robot that builds the circuit for you.
+
+9
+00:00:20,435 --> 00:00:23,932
+The order is my own opinion, so tell me yours in the comments.
+
+10
+00:00:23,952 --> 00:00:25,519
+Let's start with number ten.
+
+11
+00:00:28,490 --> 00:00:30,365
+Number ten is CircuitVerse.
+
+12
+00:00:30,385 --> 00:00:35,210
+It's free, it's open source, and it does one job well: digital logic.
+
+13
+00:00:35,780 --> 00:00:38,161
+There are no batteries or resistors here.
+
+14
+00:00:38,181 --> 00:00:40,797
+You work with gates, flip-flops and displays,
+
+15
+00:00:40,817 --> 00:00:43,959
+and you watch ones and zeros travel through the wires.
+
+16
+00:00:44,530 --> 00:00:48,412
+This is a tic-tac-toe game that somebody built completely out of logic.
+
+17
+00:00:48,432 --> 00:00:49,842
+There's no code behind it.
+
+18
+00:00:49,862 --> 00:00:54,019
+It has its own memory, a player selector, and a circuit that checks who won.
+
+19
+00:00:54,590 --> 00:00:56,671
+And this one is Conway's Game of Life.
+
+20
+00:00:56,691 --> 00:00:59,491
+Every square on the board is its own small circuit,
+
+21
+00:00:59,511 --> 00:01:01,869
+and each one keeps count of its neighbours.
+
+22
+00:01:02,440 --> 00:01:05,592
+To make your own, open the simulator and you get an empty grid.
+
+23
+00:01:05,612 --> 00:01:07,707
+The parts are all in the menu on the side,
+
+24
+00:01:07,727 --> 00:01:10,930
+and you wire them together by dragging from one dot to the next.
+
+25
+00:01:11,500 --> 00:01:14,876
+CircuitVerse can also build a circuit for you from a truth table,
+
+26
+00:01:14,896 --> 00:01:17,750
+draw timing diagrams, and export your work as an image.
+
+27
+00:01:18,320 --> 00:01:20,152
+The catch is that it's only logic.
+
+28
+00:01:20,172 --> 00:01:22,877
+There's no voltage, no current, and no breadboard.
+
+29
+00:01:22,897 --> 00:01:26,093
+If you want to understand how a computer works, start here.
+
+30
+00:01:26,113 --> 00:01:28,600
+If you want to light up an LED, keep watching.
+
+31
+00:01:32,170 --> 00:01:35,078
+Number nine is the Circuit Construction Kit from PhET.
+
+32
+00:01:35,098 --> 00:01:35,946
+That's the free,
+
+33
+00:01:35,966 --> 00:01:39,580
+non-profit science project from the University of Colorado Boulder.
+
+34
+00:01:40,150 --> 00:01:44,468
+If you have never built a circuit before, this is the gentlest place to begin.
+
+35
+00:01:44,488 --> 00:01:47,360
+You drag out a battery, a light bulb, and some wire.
+
+36
+00:01:47,930 --> 00:01:49,498
+Then you join the ends together.
+
+37
+00:01:49,518 --> 00:01:51,979
+As soon as the loop is closed, the bulb lights up,
+
+38
+00:01:51,999 --> 00:01:54,660
+and you can see the electrons moving around the wires.
+
+39
+00:01:55,230 --> 00:01:58,234
+Turn on the values, and every part shows its numbers.
+
+40
+00:01:58,254 --> 00:02:02,970
+That makes it really good for learning Ohm's law, and series and parallel circuits.
+
+41
+00:02:03,540 --> 00:02:05,308
+It also lets you make mistakes.
+
+42
+00:02:05,328 --> 00:02:09,175
+Put a wire straight across a battery, and the battery catches fire.
+
+43
+00:02:09,195 --> 00:02:12,580
+It's a safe way to learn why a short circuit is a bad idea.
+
+44
+00:02:13,150 --> 00:02:17,066
+It runs on computers, iPads and Chromebooks, with no account.
+
+45
+00:02:17,086 --> 00:02:18,874
+But the parts list is short.
+
+46
+00:02:18,894 --> 00:02:23,650
+There are no chips, no transistors and no Arduino, so you will outgrow it.
+
+47
+00:02:27,220 --> 00:02:30,995
+Number eight is EEcircuit, and this one is a hidden gem.
+
+48
+00:02:31,015 --> 00:02:34,925
+It takes ngspice, a serious open source simulation engine,
+
+49
+00:02:34,945 --> 00:02:37,840
+and runs it completely inside your browser.
+
+50
+00:02:38,410 --> 00:02:39,806
+You start with a schematic.
+
+51
+00:02:39,826 --> 00:02:44,160
+This example is a transistor with a resistor on top, which makes a simple inverter.
+
+52
+00:02:44,730 --> 00:02:48,487
+Press simulate, and your drawing turns into a netlist.
+
+53
+00:02:48,507 --> 00:02:52,194
+That's the text description that SPICE programs read.
+
+54
+00:02:52,214 --> 00:02:57,370
+On the right you choose the type of analysis: DC, AC, transient, or noise.
+
+55
+00:02:57,940 --> 00:02:59,946
+Run it, and you get a proper plot.
+
+56
+00:02:59,966 --> 00:03:02,748
+You can see the output fall as the input rises,
+
+57
+00:03:02,768 --> 00:03:05,490
+and that's exactly what an inverter should do.
+
+58
+00:03:06,060 --> 00:03:07,843
+You can pick which signals to show,
+
+59
+00:03:07,863 --> 00:03:10,780
+and download the results as a file to use somewhere else.
+
+60
+00:03:11,350 --> 00:03:14,968
+It's free, it's open source, and there's nothing to install.
+
+61
+00:03:14,988 --> 00:03:19,698
+But nothing moves or lights up, and it expects you to know what a DC sweep is.
+
+62
+00:03:19,718 --> 00:03:23,580
+So it's great for engineering students, and tough for beginners.
+
+63
+00:03:27,150 --> 00:03:28,586
+Number seven is CircuitLab.
+
+64
+00:03:28,606 --> 00:03:30,151
+It has been around for years,
+
+65
+00:03:30,171 --> 00:03:33,280
+and it's one of the cleanest schematic editors on the web.
+
+66
+00:03:33,850 --> 00:03:36,272
+This is the demo circuit that it opens with.
+
+67
+00:03:36,292 --> 00:03:39,269
+A sine wave goes through a diode and into a capacitor,
+
+68
+00:03:39,289 --> 00:03:41,600
+which turns AC into something close to DC.
+
+69
+00:03:42,170 --> 00:03:45,171
+Click simulate, choose time domain, and press run.
+
+70
+00:03:45,191 --> 00:03:49,280
+A moment later you get sharp graphs of the voltages and the current.
+
+71
+00:03:49,850 --> 00:03:52,945
+You can see the capacitor holding the voltage up between the peaks.
+
+72
+00:03:52,965 --> 00:03:56,200
+This is the kind of graph that you can put straight into a lab report.
+
+73
+00:03:56,770 --> 00:03:59,013
+There's also a big set of examples,
+
+74
+00:03:59,033 --> 00:04:03,409
+from a 555 timer to audio amplifiers, and each one opens in a click.
+
+75
+00:04:03,429 --> 00:04:07,160
+There's even a free electronics textbook on the same site.
+
+76
+00:04:07,730 --> 00:04:09,200
+The downside is the price.
+
+77
+00:04:09,220 --> 00:04:11,664
+You can try it for free, but for hobbyists,
+
+78
+00:04:11,684 --> 00:04:14,701
+the memberships start at seventy nine dollars a year.
+
+79
+00:04:14,721 --> 00:04:16,306
+And there's no Arduino here.
+
+80
+00:04:16,326 --> 00:04:18,140
+This one is for analog circuits.
+
+81
+00:04:21,710 --> 00:04:23,595
+Number six is Cirkit Designer.
+
+82
+00:04:23,615 --> 00:04:25,055
+That's Cirkit with a K.
+
+83
+00:04:25,075 --> 00:04:28,930
+It feels a lot like a modern design app, but for electronics.
+
+84
+00:04:29,500 --> 00:04:34,550
+You get realistic drawings of real parts, like Arduino boards, ESP32s,
+
+85
+00:04:34,570 --> 00:04:36,579
+screens, motors and sensors.
+
+86
+00:04:36,599 --> 00:04:38,970
+You wire them up on a big canvas.
+
+87
+00:04:39,540 --> 00:04:42,586
+This is a reaction time game from their own examples.
+
+88
+00:04:42,606 --> 00:04:45,710
+An Arduino Uno, a button, a light, and a small screen.
+
+89
+00:04:46,280 --> 00:04:49,350
+Press simulate, and the code runs on a simulated board.
+
+90
+00:04:49,370 --> 00:04:52,160
+The screen turns on, and the game actually starts.
+
+91
+00:04:52,730 --> 00:04:54,036
+It also has AI built in.
+
+92
+00:04:54,056 --> 00:04:57,682
+You can describe a project, and it picks the parts, wires them up,
+
+93
+00:04:57,702 --> 00:04:58,787
+and writes the code.
+
+94
+00:04:58,807 --> 00:05:01,439
+I'd still check its work before buying anything.
+
+95
+00:05:02,010 --> 00:05:06,228
+The free plan gives you unlimited simulations, but your projects are public.
+
+96
+00:05:06,248 --> 00:05:08,625
+Private ones start at five dollars a month.
+
+97
+00:05:08,645 --> 00:05:13,310
+And it's more about boards and code than about seeing what the electricity is doing.
+
+98
+00:05:16,880 --> 00:05:20,640
+Number five is EveryCircuit, and it might be the best looking one on this list.
+
+99
+00:05:21,210 --> 00:05:22,441
+Everything is animated.
+
+100
+00:05:22,461 --> 00:05:26,031
+The moving dots are the current, and the colours show the voltage.
+
+101
+00:05:26,051 --> 00:05:29,350
+The graph at the top draws itself live, like an oscilloscope.
+
+102
+00:05:29,920 --> 00:05:33,753
+On the left there's a set of examples, and each one comes with a short lesson.
+
+103
+00:05:33,773 --> 00:05:35,730
+You click on one, and it starts running.
+
+104
+00:05:36,300 --> 00:05:40,347
+So you can jump from an oscillator, to a rectifier, to a blinking LED,
+
+105
+00:05:40,367 --> 00:05:43,020
+and see how each one behaves in a few seconds.
+
+106
+00:05:43,590 --> 00:05:45,822
+You can also change things while it runs.
+
+107
+00:05:45,842 --> 00:05:49,614
+Flip a switch, or turn a value up, and the circuit reacts right away.
+
+108
+00:05:49,634 --> 00:05:53,790
+There's a big community too, with around three million circuits made so far.
+
+109
+00:05:54,360 --> 00:05:57,277
+It works in the browser, on Android, and on iPhone.
+
+110
+00:05:57,297 --> 00:06:01,540
+But in the free version, your own circuits are limited to five parts each.
+
+111
+00:06:01,560 --> 00:06:03,730
+After that, it's five dollars a month.
+
+112
+00:06:07,300 --> 00:06:10,772
+Number four is a classic: the Falstad circuit simulator.
+
+113
+00:06:10,792 --> 00:06:13,267
+No sign up, no price, no loading screen.
+
+114
+00:06:13,287 --> 00:06:16,510
+You open the page, and a circuit is already running.
+
+115
+00:06:17,080 --> 00:06:20,513
+The yellow dots are the current, green means positive voltage,
+
+116
+00:06:20,533 --> 00:06:21,738
+and grey means ground.
+
+117
+00:06:21,758 --> 00:06:26,250
+After a minute with it, you start to understand circuits just by looking at them.
+
+118
+00:06:26,820 --> 00:06:29,108
+Here's a 555 timer making a square wave.
+
+119
+00:06:29,128 --> 00:06:29,916
+At the bottom,
+
+120
+00:06:29,936 --> 00:06:34,880
+you can watch the capacitor charge and discharge while the output switches on and off.
+
+121
+00:06:35,450 --> 00:06:37,084
+This is a full wave rectifier.
+
+122
+00:06:37,104 --> 00:06:40,171
+Watch the dots, and you can see the diodes taking turns,
+
+123
+00:06:40,191 --> 00:06:43,590
+so that the current through the load always goes the same way.
+
+124
+00:06:44,160 --> 00:06:46,893
+And this is a four bit counter, made from flip-flops.
+
+125
+00:06:46,913 --> 00:06:49,439
+The circuits menu is full of examples like these,
+
+126
+00:06:49,459 --> 00:06:51,310
+and you can change any part of them.
+
+127
+00:06:51,880 --> 00:06:56,691
+You can slow down time, speed up the current, and add a graph for almost any part.
+
+128
+00:06:56,711 --> 00:07:00,050
+For understanding how a circuit works, it's hard to beat.
+
+129
+00:07:00,620 --> 00:07:03,251
+It does look dated, though, and it only shows schematics.
+
+130
+00:07:03,271 --> 00:07:05,018
+So when you want to build it for real,
+
+131
+00:07:05,038 --> 00:07:07,530
+you still have to work out the breadboard on your own.
+
+132
+00:07:11,100 --> 00:07:13,574
+Number three is Tinkercad Circuits, by Autodesk.
+
+133
+00:07:13,594 --> 00:07:16,381
+For a lot of people, this is where electronics starts,
+
+134
+00:07:16,401 --> 00:07:18,200
+and there's a good reason for that.
+
+135
+00:07:18,770 --> 00:07:22,072
+It's completely free, and it looks like the real thing.
+
+136
+00:07:22,092 --> 00:07:24,429
+You get a breadboard, wires, batteries,
+
+137
+00:07:24,449 --> 00:07:27,450
+and boards like the Arduino Uno and the micro:bit.
+
+138
+00:07:28,020 --> 00:07:32,225
+This project from the public gallery keeps an eye on the voltage of a battery.
+
+139
+00:07:32,245 --> 00:07:34,500
+You press start simulation, the code runs,
+
+140
+00:07:34,520 --> 00:07:37,100
+and the little screen lights up with the result.
+
+141
+00:07:37,670 --> 00:07:41,840
+You can program an Arduino with blocks, if you're new to code, or by typing it out.
+
+142
+00:07:41,860 --> 00:07:45,830
+And the gallery has a huge number of projects that you can open and learn from.
+
+143
+00:07:46,400 --> 00:07:50,870
+It's made for classrooms too, with step by step lessons, and tools for teachers.
+
+144
+00:07:51,440 --> 00:07:52,306
+The downsides?
+
+145
+00:07:52,326 --> 00:07:54,712
+You need an account to build anything.
+
+146
+00:07:54,732 --> 00:07:58,574
+The view is flat, so you only ever see your board from above.
+
+147
+00:07:58,594 --> 00:08:02,880
+And the list of parts is fairly small when your projects get bigger.
+
+148
+00:08:06,450 --> 00:08:07,683
+Number two is Wokwi.
+
+149
+00:08:07,703 --> 00:08:11,820
+If your project has code in it, this is probably the one you want.
+
+150
+00:08:12,390 --> 00:08:14,607
+The list of boards is amazing.
+
+151
+00:08:14,627 --> 00:08:18,932
+Arduino Uno, Mega and Nano, the whole ESP32 family, STM32,
+
+152
+00:08:18,952 --> 00:08:20,871
+and the Raspberry Pi Pico.
+
+153
+00:08:20,891 --> 00:08:23,780
+It compiles your real code and runs it.
+
+154
+00:08:24,350 --> 00:08:25,380
+This is a Simon game.
+
+155
+00:08:25,400 --> 00:08:28,280
+Your code is on the left, and the circuit is on the right.
+
+156
+00:08:28,300 --> 00:08:31,030
+Press play, and it runs just like the real board would.
+
+157
+00:08:31,050 --> 00:08:33,180
+You can even click the buttons and play it.
+
+158
+00:08:33,750 --> 00:08:37,373
+This one is a tunnel effect, on a grid of over a thousand LEDs.
+
+159
+00:08:37,393 --> 00:08:39,860
+You really don't want to wire that by hand.
+
+160
+00:08:40,430 --> 00:08:45,220
+It can even simulate Wi-Fi, so an ESP32 can go online and fetch real data.
+
+161
+00:08:45,240 --> 00:08:47,690
+You can use it inside VS Code as well.
+
+162
+00:08:48,259 --> 00:08:51,732
+It's free for public projects, and paid plans add private ones.
+
+163
+00:08:51,752 --> 00:08:53,562
+The weak spot is the analog side.
+
+164
+00:08:53,582 --> 00:08:54,837
+It's built to run code,
+
+165
+00:08:54,857 --> 00:08:58,939
+so it's not the place to learn how the current flows through a transistor.
+
+166
+00:09:02,509 --> 00:09:04,610
+Before number one, a few honourable mentions.
+
+167
+00:09:04,630 --> 00:09:07,108
+These are programs that you install on your computer,
+
+168
+00:09:07,128 --> 00:09:08,900
+so I didn't rank them with the others.
+
+169
+00:09:09,470 --> 00:09:13,597
+LTspice is free, and it's a favourite of professional analog engineers.
+
+170
+00:09:13,617 --> 00:09:16,108
+CRUMB is a paid breadboard simulator in 3D,
+
+171
+00:09:16,128 --> 00:09:19,379
+and it has sold over a hundred thousand copies on Steam.
+
+172
+00:09:19,399 --> 00:09:21,599
+And Proteus is a professional package,
+
+173
+00:09:21,619 --> 00:09:25,629
+that can simulate a microcontroller and design the circuit board too.
+
+174
+00:09:26,200 --> 00:09:27,733
+All three are worth a look.
+
+175
+00:09:27,753 --> 00:09:29,690
+But now, it's time for number one.
+
+176
+00:09:32,659 --> 00:09:34,600
+Number one is CircuitForge 3D.
+
+177
+00:09:35,169 --> 00:09:38,690
+Full disclosure: I made this one, so of course I'm biased.
+
+178
+00:09:38,710 --> 00:09:43,146
+But I made it because I wanted something that none of the others gave me.
+
+179
+00:09:43,166 --> 00:09:46,259
+A real breadboard, in 3D, in the browser, for free.
+
+180
+00:09:46,829 --> 00:09:49,969
+This website is currently not indexed, so you won't find it by searching.
+
+181
+00:09:49,989 --> 00:09:52,610
+But I've given the links to every project in the description.
+
+182
+00:09:53,179 --> 00:09:54,897
+This is a mini weather station.
+
+183
+00:09:54,917 --> 00:09:58,934
+There's an Arduino, a temperature sensor, a screen, and a warning light.
+
+184
+00:09:58,954 --> 00:10:02,130
+And you can turn it around, and look at it from any side.
+
+185
+00:10:02,699 --> 00:10:05,828
+Every hole and every leg matches a real breadboard.
+
+186
+00:10:05,848 --> 00:10:09,779
+So if it works here, you can copy it to your desk, hole by hole.
+
+187
+00:10:10,949 --> 00:10:13,127
+You don't need to know anything to start.
+
+188
+00:10:13,147 --> 00:10:16,290
+There are fifteen guided builds, and this is the first one.
+
+189
+00:10:16,310 --> 00:10:19,399
+The yellow outline shows you exactly where each part goes.
+
+190
+00:10:19,969 --> 00:10:23,233
+First the battery, then the resistor, then the LED.
+
+191
+00:10:23,253 --> 00:10:27,289
+If you get stuck, press do it for me, and it finishes the step.
+
+192
+00:10:27,859 --> 00:10:31,228
+Then you connect the wires, from marker one to marker two.
+
+193
+00:10:31,248 --> 00:10:34,149
+And when the loop is complete, the light turns on.
+
+194
+00:10:34,719 --> 00:10:36,081
+There's also a free course,
+
+195
+00:10:36,101 --> 00:10:39,100
+with twelve short lessons that explain the ideas behind it.
+
+196
+00:10:40,269 --> 00:10:41,749
+Now let's break something.
+
+197
+00:10:41,769 --> 00:10:45,613
+This LED has a three hundred and thirty ohm resistor to protect it.
+
+198
+00:10:45,633 --> 00:10:47,689
+I'll drop that down to just one ohm.
+
+199
+00:10:48,259 --> 00:10:49,010
+And it's gone.
+
+200
+00:10:49,030 --> 00:10:52,202
+Almost every part in here can burn out if you overload it.
+
+201
+00:10:52,222 --> 00:10:55,449
+It's a lot cheaper to learn that here than with real parts.
+
+202
+00:10:56,019 --> 00:10:58,374
+The small beads show where the current goes.
+
+203
+00:10:58,394 --> 00:10:59,993
+And if something doesn't work,
+
+204
+00:11:00,013 --> 00:11:02,151
+the debug button lists every loose wire,
+
+205
+00:11:02,171 --> 00:11:04,850
+and every part that can't work, and tells you why.
+
+206
+00:11:06,019 --> 00:11:07,563
+It runs Arduino code too.
+
+207
+00:11:07,583 --> 00:11:10,316
+This traffic light is running a real sketch,
+
+208
+00:11:10,336 --> 00:11:13,005
+and you can program seven different boards,
+
+209
+00:11:13,025 --> 00:11:15,069
+including the ESP32 and the Pico.
+
+210
+00:11:15,639 --> 00:11:18,830
+You can look at the same circuit in three ways.
+
+211
+00:11:18,850 --> 00:11:22,519
+In 3D, as a flat breadboard, or as a proper schematic.
+
+212
+00:11:23,089 --> 00:11:25,153
+And this is one of my favourite parts.
+
+213
+00:11:25,173 --> 00:11:27,674
+If you have a circuit diagram, it can read it,
+
+214
+00:11:27,694 --> 00:11:29,702
+and build it on a breadboard for you.
+
+215
+00:11:29,722 --> 00:11:33,540
+This is the built in sample: a decoder chip, driving a number display.
+
+216
+00:11:34,110 --> 00:11:37,246
+It does that with ordinary code, not with an AI model.
+
+217
+00:11:37,266 --> 00:11:42,040
+You do need a clean, printed diagram, because it often can't read hand drawn ones.
+
+218
+00:11:43,210 --> 00:11:45,509
+And here's the robot that I promised you.
+
+219
+00:11:45,529 --> 00:11:49,017
+Press animate with robot, and it takes the parts from a shelf,
+
+220
+00:11:49,037 --> 00:11:51,620
+one at a time, and puts your circuit together.
+
+221
+00:11:52,190 --> 00:11:54,348
+This one is a two wheel robot car.
+
+222
+00:11:54,368 --> 00:11:56,655
+So yes, a robot is building a robot.
+
+223
+00:11:56,675 --> 00:12:00,500
+When it's done, you can download the whole thing as a video.
+
+224
+00:12:01,070 --> 00:12:03,710
+I think it's the most fun way to show somebody a circuit that you made.
+
+225
+00:12:04,879 --> 00:12:07,244
+There are more than a hundred and twenty parts,
+
+226
+00:12:07,264 --> 00:12:11,251
+and a gallery with thirty six ready made projects that you can open and change.
+
+227
+00:12:11,271 --> 00:12:14,599
+You can also share a link, and build together with a friend, live.
+
+228
+00:12:15,169 --> 00:12:19,270
+It's free, it's open source, it works on a phone, and you don't need an account.
+
+229
+00:12:19,290 --> 00:12:21,639
+It's also available in thirty eight languages.
+
+230
+00:12:22,209 --> 00:12:23,151
+It's not perfect.
+
+231
+00:12:23,171 --> 00:12:26,489
+If something blinks faster than about eight times a second,
+
+232
+00:12:26,509 --> 00:12:28,187
+it only shows you the average,
+
+233
+00:12:28,207 --> 00:12:30,732
+so it's not made for audio or radio circuits.
+
+234
+00:12:30,752 --> 00:12:32,599
+For that, use Falstad or LTspice.
+
+235
+00:12:32,619 --> 00:12:36,729
+But for learning, and for planning a real breadboard, it's my number one.
+
+236
+00:12:37,899 --> 00:12:39,836
+So, which one should you choose?
+
+237
+00:12:39,856 --> 00:12:42,099
+If you're brand new, start with PhET.
+
+238
+00:12:42,119 --> 00:12:45,707
+To really understand circuits, use Falstad or EveryCircuit.
+
+239
+00:12:45,727 --> 00:12:47,970
+For digital logic, it's CircuitVerse.
+
+240
+00:12:48,539 --> 00:12:52,755
+For lab reports and proper analysis, choose CircuitLab or EEcircuit.
+
+241
+00:12:52,775 --> 00:12:56,742
+For code and microcontrollers, go with Wokwi or Cirkit Designer.
+
+242
+00:12:56,762 --> 00:12:58,859
+For the classroom, it's Tinkercad.
+
+243
+00:12:59,429 --> 00:13:02,748
+And if you want a real breadboard in 3D, try CircuitForge 3D.
+
+244
+00:13:02,768 --> 00:13:07,289
+Here are the pros and cons of all ten, so pause the video if you want to read them.
+
+245
+00:13:13,859 --> 00:13:15,468
+Every link is in the description.
+
+246
+00:13:15,488 --> 00:13:18,725
+Tell me in the comments which one you use, and which one I missed.
+
+247
+00:13:18,745 --> 00:13:21,045
+If this helped you, leave a like and subscribe.
+
+248
+00:13:21,065 --> 00:13:23,709
+Thanks for watching, and I'll see you in the next one.
+

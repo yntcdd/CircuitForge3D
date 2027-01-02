@@ -1,4 +1,4 @@
-/* CircuitForge 3D editor. Loaded after style.css by app.html, and by gallery.html for its tokens,
+/* Circuit Dynamix editor. Loaded after style.css by app.html, and by gallery.html for its tokens,
    buttons and dialogs.
    Same materials as the home page: meter yellow for "run it", ink for selection,
    white panels, one neutral grey. Colours go through the tokens so the
@@ -146,10 +146,10 @@ body.palette-closed, body.sim, body.readonly { --l: 0px; }
 body.code-open { --r: var(--code-w); }
 .info-btn { left: calc(var(--l) + 12px); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: 40px; height: 40px; border-radius: 5px; background: var(--panel); box-shadow: var(--shadow); }
 .info-btn.on { color: var(--on-blue); }
-#guide, #toasts, #hints, #sim-hints, #empty { left: calc(var(--l) + (100vw - var(--l) - var(--r)) / 2); }
+#guide, #walk, #toasts, #hints, #sim-hints, #empty { left: calc(var(--l) + (100vw - var(--l) - var(--r)) / 2); }
 #hints, #sim-hints { max-width: calc(100vw - var(--l) - var(--r) - 360px); width: max-content; border: 0; border-radius: 5px; padding: 9px 14px; background: var(--panel); color: var(--text); font-size: 13px; box-shadow: var(--shadow); }
 body.dark #sim-hints { background: var(--panel); }
-#guide { width: min(560px, calc(100vw - var(--l) - var(--r) - 120px)); padding: 12px 18px 16px; border-radius: 6px; gap: 10px; }
+:is(#guide, #walk) { width: min(560px, calc(100vw - var(--l) - var(--r) - 120px)); padding: 12px 18px 16px; border-radius: 6px; gap: 10px; }
 .guide-head { justify-content: space-between; }
 .guide-count { margin: 0; font-size: 13.5px; color: var(--muted); }
 .guide-x { width: 32px; height: 32px; margin-right: -8px; border: 0; }
@@ -191,13 +191,13 @@ body.dark .guide-status.bad { color: #ff9d8f; }
 .guide-mark.wrong b { display: none; }
 @keyframes guide-ring { from { transform: scale(.82); } to { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .guide-mark i { animation: none; } .guide-bar i { transition: none; } }
-body:has(#guide:not(.hidden)) #wire-bar { bottom: auto; top: calc(var(--topbar-h) + 16px); }
-body:has(#guide:not(.hidden)) :is(#hints, #sim-hints) { display: none; }
-body:has(#guide:not(.hidden)) #toasts { bottom: auto; top: calc(var(--topbar-h) + 16px); }
+body:has(:is(#guide, #walk):not(.hidden)) #wire-bar { bottom: auto; top: calc(var(--topbar-h) + 16px); }
+body:has(:is(#guide, #walk):not(.hidden)) :is(#hints, #sim-hints) { display: none; }
+body:has(:is(#guide, #walk):not(.hidden)) #toasts { bottom: auto; top: calc(var(--topbar-h) + 16px); }
 
 #empty { position: fixed; top: 50%; z-index: 4; display: none; width: min(400px, calc(100vw - var(--l) - var(--r) - 32px)); transform: translate(-50%, -50%); padding: 24px; border-radius: 6px; background: var(--panel); box-shadow: var(--shadow); }
 body.bench-empty:not(.view2d, .placing, .wiring, .sim, .readonly) #empty { display: block; }
-body:has(#guide:not(.hidden)) #empty { display: none !important; }
+body:has(:is(#guide, #walk):not(.hidden)) #empty { display: none !important; }
 #empty h2 { margin: 0 0 6px; font: 700 24px/1.15 var(--display); letter-spacing: -.02em; }
 #empty p { margin: 0 0 18px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 #empty div { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -242,7 +242,7 @@ body:has(#guide:not(.hidden)) #empty { display: none !important; }
 .serial-form button { height: 34px; padding: 0 14px; border: 1px solid #565d61; border-radius: 4px; background: transparent; color: #fff; font: 500 13px/1 var(--body); cursor: pointer; }
 .serial-form button:hover { background: #2a2f32; }
 #btn-code { position: relative; }
-#btn-code.live::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #35c274; }
+#btn-code.live::before { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #35c274; }
 .serial-out:empty::before, .code-editor::placeholder { color: #98a0a4; }
 .code-foot { padding: 10px 16px 12px; background: #17191b; border-color: #2f3437; color: #b3babd; font-size: 13px; }
 .code-foot kbd { background: #2f3437; border-color: #565d61; color: #fff; font: 500 12px/1.3 var(--body); }
@@ -293,7 +293,7 @@ html.dark-start .load-msg button { background: #ffc928; color: #17191b; }
   #topbar .doc-title { width: 100%; text-overflow: ellipsis; }
   #topbar .save-state { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tools { flex: none; width: auto; margin: 0; gap: 2px; }
-  .tools .sep, #btn-code, #btn-animate, #btn-robot, #btn-diagram, #btn-tidy, #btn-debug { display: none; }
+  .tools .sep, #btn-code, #btn-animate, #btn-robot, #btn-diagram, #btn-tidy, #btn-debug, #btn-tutorial { display: none; }
   .sim .tools { justify-content: flex-end; }
   .tools button.icon-btn, .tools button.gear { height: 44px; min-width: 42px; }
   #palette { width: min(300px, 82vw); box-shadow: var(--shadow); }
@@ -301,13 +301,13 @@ html.dark-start .load-msg button { background: #ffc928; color: #17191b; }
   #inspector { left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom, 0px)); width: auto; max-height: 42%; }
   #code-panel { top: var(--topbar-h); right: 0; bottom: 0; width: 100%; border-radius: 0; }
   .code-bar { grid-template-columns: 1fr 1fr; }
-  #guide { width: calc(100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom, 0px)); padding: 8px 14px 12px; gap: 8px; }
+  :is(#guide, #walk) { width: calc(100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom, 0px)); padding: 8px 14px 12px; gap: 8px; }
   .guide-text { max-height: 30vh; font-size: 14.5px; }
   .guide-text h2 { font-size: 19px; }
   .guide-btns { gap: 6px; }
   .guide-btns button { padding: 6px 11px !important; }
-  body:has(#guide:not(.hidden)) #inspector { bottom: auto; top: calc(var(--topbar-h) + 8px); max-height: 30%; }
-  body:has(#guide:not(.hidden)) .info-btn { display: none; }
+  body:has(:is(#guide, #walk):not(.hidden)) #inspector { bottom: auto; top: calc(var(--topbar-h) + 8px); max-height: 30%; }
+  body:has(:is(#guide, #walk):not(.hidden)) .info-btn { display: none; }
   #hints, #sim-hints { width: auto; max-width: calc(100vw - 76px); left: auto; right: 10px; transform: none; justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -395,6 +395,12 @@ body.readonly #debug-fix { display: none; }
 #diagram-dialog.found #diagram-drop, #diagram-dialog.found #diagram-scan, #diagram-dialog.found #diagram-sample { display: none; }
 #diagram-found:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 #diagram-found > img { width: 100%; max-height: 46vh; object-fit: contain; border: 1px solid var(--border); border-radius: 5px; background: #fff; }
+body.dark #diagram-drop { background: var(--field); border-color: #6b7377; }
+/* the small diagrams of saved and published circuits: pale lines on black in dark mode */
+body.dark img.thumb[src^="data:image/svg"] { background: #f7f9fc; border-color: transparent; filter: invert(.91) hue-rotate(180deg); }
+/* a diagram on white paper is turned round in dark mode: light lines on black, each colour still itself */
+body.dark #diagram-found > img { background: var(--field); }
+body.dark #diagram-dialog.on-paper :is(#diagram-preview, .scan-pic img, #diagram-found-pic) { filter: invert(.91) hue-rotate(180deg); }
 #diagram-found > img[hidden] { display: none; }
 #diagram-found > img[hidden] + .found-list, #diagram-found-notes { grid-column: 1 / -1; }
 .found-list { border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
@@ -441,16 +447,12 @@ body button.rotate-btn.rotate-btn { cursor: var(--turn-ring); }
 body.dark button.rotate-btn.rotate-btn { cursor: var(--turn-ring-pale); }
 #inspector input[type=range] { cursor: grab; }
 #inspector input[type=range]:active { cursor: grabbing; }
-body:has(#guide:not(.hidden)):not(.guide-lost) #wire-bar { display: none; }
+body:has(:is(#guide, #walk):not(.hidden)):not(.guide-lost) #wire-bar { display: none; }
 
 /* the box you draw to select several things; it stays under the panels */
 #select-area { position: fixed; z-index: 1; pointer-events: none; border: 1.5px solid #1e88e5; background: rgba(30, 136, 229, .12); border-radius: 2px; }
 #select-area[hidden] { display: none; }
 /* GitHub link in the top bar; on narrower screens it is only in the settings menu */
-.star-link { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 5px; color: inherit; font: 600 14px/1 var(--body); text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .star-link:hover { background: var(--blue-soft); } }
-@media (max-width: 1500px) { .star-link { width: 40px; padding: 0; justify-content: center; } .star-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 1000px) { .star-link { display: none; } }
 
 /* the Animate screen: only the circuit and one row of buttons */
 body.animating > *:not(#viewport):not(#animate-bar):not(#toasts):not(script) { display: none !important; }
@@ -467,14 +469,38 @@ body.animating #toasts { top: 20px; bottom: auto; left: 50%; right: auto; transf
 #animate-bar { position: fixed; z-index: 30; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px); padding: 10px; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; box-shadow: 0 8px 24px rgba(23, 25, 27, .16); }
 #animate-bar[hidden] { display: none; }
 #animate-bar button { height: 42px; padding: 0 16px; font: 600 14px/1 inherit; font-family: inherit; color: #17191b; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; cursor: pointer; }
-#animate-size { height: 42px; padding: 0 10px; font: 600 14px/1 var(--body); color: #17191b; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; cursor: pointer; }
+#animate-size, #animate-graphics { height: 42px; padding: 0 10px; font: 600 14px/1 var(--body); color: #17191b; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; cursor: pointer; }
 #animate-bar button:hover { background: #eceeed; }
 #animate-bar #animate-video { background: #ffc928; border-color: #ffc928; }
 #animate-bar #animate-video:hover { background: #f2ba0f; }
-#animate-bar.recording #animate-shape, #animate-bar.recording #animate-size, #animate-bar.recording #animate-replay, #animate-bar.recording #animate-picture { display: none; }
+#animate-bar.recording #animate-shape, #animate-bar.recording #animate-size, #animate-bar.recording #animate-graphics, #animate-bar.recording #animate-kind, #animate-bar.recording #animate-replay, #animate-bar.recording #animate-back, #animate-bar.recording #animate-picture { display: none; }
+#animate-bar #animate-back[aria-expanded=true] { background: #17191b; border-color: #17191b; color: #fff; }
+#animate-looks { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); display: grid; gap: 8px; width: max-content; max-width: 100%; max-height: calc(100vh - 160px); overflow: auto; padding: 14px; font-size: 14px; color: #17191b; background: #fff; border: 1px solid #d5d9d9; border-radius: 5px; box-shadow: 0 8px 24px rgba(23, 25, 27, .16); }
+#animate-looks[hidden] { display: none; }
+#animate-colors { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+#animate-bar #animate-colors > * { flex: none; width: 36px; height: 36px; padding: 0; border: 1px solid #a9b0b2; border-radius: 5px; }
+#animate-colors label { overflow: hidden; background: conic-gradient(#e5484d, #f2c14e, #46a758, #3e8ed0, #8d62c9, #e5484d); }
+#animate-color { width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#animate-bar #animate-looks :is([aria-pressed=true], .on) { outline: 3px solid #17191b; outline-offset: 2px; }
+#animate-colors label:focus-within { outline: 3px solid #1a4fd0; outline-offset: 2px; }
+#animate-places { display: grid; grid-template-columns: repeat(4, 134px); gap: 10px; padding: 0 5px 5px; }
+#animate-bar #animate-places button { display: grid; height: auto; padding: 0 0 8px; gap: 8px; overflow: hidden; font-size: 13px; }
+#animate-places img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #eceeed; }
+@media (max-width: 660px) { #animate-places { grid-template-columns: 1fr 1fr; } }
 #animate-note { padding: 0 8px; font-size: 14px; color: #17191b; font-variant-numeric: tabular-nums; }
-#animate-note:empty { display: none; }
-@media (max-width: 560px) { body.animating #viewport canvas { top: 0; } #animate-shape, #animate-size { flex: 1 1 100%; } #animate-bar button { flex: 1 1 40%; padding: 0 10px; } #animate-note { flex-basis: 100%; text-align: center; } }
+#animate-note:empty, #animate-kind[hidden] { display: none !important; }
+@media (max-width: 560px) { body.animating #viewport canvas { top: 0; } #animate-shape { flex: 1 1 100%; } #animate-size, #animate-graphics { flex: 1 1 40%; min-width: 0; } #animate-bar button { flex: 1 1 40%; padding: 0 10px; } #animate-note { flex-basis: 100%; text-align: center; } }
+/* the same screen in dark mode: black around the video, and dark buttons */
+body.dark.animating, body.dark.animating #viewport { background: #0c0d0e; }
+body.dark :is(#animate-bar, #animate-looks) { background: #212427; border-color: #3d4246; color: #f4f5f5; box-shadow: var(--shadow); }
+body.dark #animate-bar :is(button, select) { background: #17191b; border-color: #4b5256; color: #f4f5f5; }
+body.dark #animate-bar button:hover { background: #33383c; }
+body.dark #animate-bar :is(#animate-shape button[aria-pressed=true], #animate-back[aria-expanded=true]) { background: #f4f5f5; border-color: #f4f5f5; color: #17191b; }
+body.dark #animate-bar #animate-video { background: #ffc928; border-color: #ffc928; color: #17191b; }
+body.dark #animate-bar #animate-video:hover { background: #f2ba0f; }
+body.dark #animate-bar #animate-looks :is([aria-pressed=true], .on) { outline-color: #ffc928; }
+body.dark #animate-places img { background: #33383c; }
+body.dark :is(#animate-note, #animate-hint) { color: #b3babd; }
 /* the way out of the 2D and schematic views, always in sight */
 #btn-back3d { position: fixed; z-index: 6; top: calc(var(--topbar-h) + 14px); left: calc(var(--l) + 14px); display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 12px; border: 0; border-radius: 5px; background: #17191b; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
 #btn-back3d:hover { background: #3a3f43; }
@@ -517,6 +543,15 @@ body.dark #btn-back3d { background: #ffc928; color: #17191b; }
 .person-card .person-see { width: 100%; min-height: 44px; margin-top: 8px; border: 1px solid #d5d8d7; border-radius: 5px; background: #fff; color: #17191b; font: 600 14px/1 var(--body); cursor: pointer; }
 .person-card a:focus-visible, .person-card .person-see:focus-visible { outline: 3px solid #1a4fd0; outline-offset: 2px; }
 @media (hover: hover) { .person-circuit:hover { background: #eceeed; } .person-card .person-more:hover { background: #3a3f43; } .person-card .person-see:hover { background: #eceeed; } }
+
+body.dark .person-card { background: var(--panel); border-color: var(--border); color: var(--text); box-shadow: var(--shadow); }
+body.dark .person-card :is(.person-top div > span, p) { color: var(--muted); }
+body.dark .person-card .person-now { color: var(--text); }
+body.dark .person-circuits { border-color: var(--border); }
+body.dark .person-card .person-see { background: var(--field); border-color: #4b5256; color: var(--text); }
+body.dark .person-card .person-more { background: #ffc928; color: #17191b; }
+body.dark .person-card :is(a, .person-see):focus-visible, body.dark .presence .person:focus-visible { outline-color: var(--focus); }
+@media (hover: hover) { body.dark .person-circuit:hover, body.dark .person-card .person-see:hover { background: var(--blue-soft); } body.dark .person-card .person-more:hover { background: #f2b90f; } }
 
 /* signing up: the name comes ready-made, with a button for another one */
 .dbox .new-account { width: 100%; min-height: 40px; margin-top: 12px; }
@@ -701,3 +736,197 @@ body.view2d #project-show { top: calc(var(--topbar-h) + 68px); }
   body.project-open:not(.sim) { --l: 0px; }
   #project-panel { z-index: 24; right: 0; top: auto; width: auto; height: 66dvh; border-width: 1px 0 0; border-style: solid; border-color: var(--border); }
 }
+
+/* ---- tutorials people write about their own circuit (project-tutorial.js): #walk to follow one, #tutor-panel to write one */
+.icon-btn[hidden] { display: none; }
+#btn-tutorial.on { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+body.walking #copy-bar { display: none; }
+/* room for its button in the top bar: the name of the site goes first, then the button moves to the gear menu */
+@media (max-width: 1180px) { .brand-name { display: none; } }
+@media (max-width: 1015px) { #btn-tutorial { display: none; } #settings-menu #menu-tutorial:not([hidden]) { display: flex; } }
+/* on a tablet the gear itself would be pushed off the screen, so more buttons move into its menu, as on a phone */
+@media (max-width: 970px) { #btn-animate, #btn-robot, #btn-diagram, #btn-tidy, #btn-debug { display: none; } #settings-menu :is([data-press="btn-animate"], [data-press="btn-robot"], [data-press="btn-diagram"], [data-press="btn-tidy"], [data-press="btn-debug"]) { display: flex; } }
+#walk h2, .walk-words { overflow-wrap: anywhere; }
+.guide-text .walk-words { white-space: pre-line; }
+.guide-text:focus { outline: 0; }
+#walk .guide-ends { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.guide-ends .val, .tw-refs .val { margin-left: 6px; font-weight: 400; color: var(--muted); }
+
+body.tutor-open { --r: var(--tutor-w); }
+:root { --tutor-w: 340px; }
+body.tutor-open #inspector { display: none; }
+#tutor-panel { position: fixed; z-index: 9; top: var(--topbar-h); right: 0; bottom: 0; width: var(--tutor-w); overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 20px; background: var(--panel); color: var(--text); border-left: 1px solid var(--border); font: 15px/1.45 var(--body); }
+#tutor-panel[hidden] { display: none; }
+#tutor-panel header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -8px 0 0; padding: 10px 0 6px; background: var(--panel); }
+#tutor-panel h2 { margin: 0; font: 700 20px/1.2 var(--display); outline: 0; }
+#tutor-panel .tw-close { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; }
+#tutor-panel .tw-close:hover { background: var(--blue-soft); }
+.tw-intro { margin: 0 0 14px; font-size: 14px; color: var(--muted); text-wrap: pretty; }
+.tw-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tw-steps > li { border: 1px solid var(--border); border-radius: 5px; }
+.tw-steps > li.open { border-color: var(--text); }
+#tutor-panel .tw-step { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; background: none; font: 600 15px/1.3 var(--body); text-align: left; white-space: normal; }
+#tutor-panel .tw-step:hover { background: var(--blue-soft); }
+.tw-step b, .tw-refs b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--blue-soft); font: 700 13px/1 var(--body); }
+.tw-refs b, li.open > .tw-step b { background: #ffc928; color: #17191b; }
+.tw-name { min-width: 0; overflow-wrap: anywhere; }
+.tw-name.none { font-weight: 400; color: var(--muted); }
+.tw-edit { display: grid; gap: 14px; padding: 6px 12px 12px; }
+.tw-edit label > span, .tw-label { display: block; margin-bottom: 5px; font: 600 14px/1.3 var(--body); }
+.tw-edit .field { display: block; width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--border); color: var(--text); font: 15px/1.45 var(--body); }
+.tw-edit textarea.field { min-height: 104px; resize: vertical; }
+.tw-hint { margin: 0 0 8px; font-size: 14px; color: var(--muted); text-wrap: pretty; }
+.tw-hint[hidden] { display: none; }
+.tw-refs { display: grid; gap: 2px; margin: 0 0 8px; padding: 0; list-style: none; }
+.tw-refs li { display: flex; align-items: center; gap: 9px; }
+.tw-refs li > div { flex: 1; min-width: 0; }
+#tutor-panel .tw-refs button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; background: none; }
+#tutor-panel .tw-refs button:hover { background: var(--blue-soft); }
+.tw-row, .tw-foot { display: flex; flex-wrap: wrap; gap: 6px; }
+.tw-foot { margin-top: 14px; }
+.tw-row button, .tw-foot button, .tw-part > button { min-height: 40px; padding: 6px 13px; font: 500 14px/1.3 var(--body); }
+.tw-foot button[hidden] { display: none; }
+#tutor-panel button:disabled { opacity: .5; cursor: default; }
+.tw-move button:not(.danger) { display: grid; place-items: center; width: 44px; padding: 0; }
+.tw-move .danger { margin-left: auto; }
+.tw-foot .danger { margin-left: auto; }
+@media (max-width: 760px) {
+  body.tutor-open { --r: 0px; }
+  #tutor-panel { top: auto; left: 0; width: auto; height: 50%; border-left: 0; border-top: 1px solid var(--border); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  #tutor-panel .tw-refs button { width: 44px; height: 44px; }
+  .tw-row button, .tw-foot button, .tw-part > button { min-height: 44px; }
+  body.tutor-open .info-btn, body.walking #project-show { display: none; }
+}
+
+/* ---- the robot's dialog: what should it build? */
+#robot-dialog { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(20, 30, 45, .35); }
+#robot-dialog.hidden, #robot-mine[hidden] { display: none; }
+#robot-dialog .dbox { max-height: calc(100% - 32px); overflow-y: auto; }
+#robot-form label, .robot-label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+#robot-wish { display: block; width: 100%; padding: 10px 12px; resize: vertical; font: 400 16px/1.4 var(--body); color: inherit; background: transparent; border: 1px solid #8b9295; border-radius: 5px; }
+#robot-ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+#robot-ideas .chip { min-height: 36px; padding: 6px 12px; font-size: 14px; text-align: left; }
+#robot-mine { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(128, 136, 140, .4); font-size: 14px; }
+#robot-mine button { min-height: 40px; }
+#robot-mine div { display: flex; flex-wrap: wrap; gap: 8px; }
+#robot-mine button[hidden] { display: none; }
+#robot-kind { display: flex; gap: 10px; margin-top: 14px; }
+#robot-kind button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 84px; padding: 4px 12px; border-width: 2px; font-size: 16px; font-weight: 600; }
+#robot-kind button[aria-pressed="true"] { border-color: #ffc928; background: color-mix(in srgb, #ffc928 18%, var(--panel)); }
+#robot-kind img { width: 72px; height: 72px; object-fit: contain; }
+@media (max-width: 560px) { #robot-dialog .dbox { width: 100%; height: 100%; max-height: none; border-radius: 0; } #robot-ideas .chip { min-height: 44px; } #robot-dialog .dbtns button, #robot-mine button { flex: 1 1 100%; min-height: 48px; } #robot-dialog .dbtns > span { display: none; } }
+
+/* ---- without internet */
+.offline-pill { align-self: center; margin-left: 10px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: #17191b; background: #ffc928; border-radius: 4px; }
+.offline-pill[hidden], #offline-box[hidden], #btn-offline[hidden] { display: none !important; }
+#offline-box { grid-column: 1 / -1; width: 100%; }
+#offline-state { padding: 2px 10px 8px; font-size: 13px; line-height: 1.4; background: linear-gradient(#ffc928, #ffc928) 10px 100% / calc((100% - 20px) * var(--saved, 0)) 3px no-repeat; }
+#btn-offline { width: 100%; }
+
+/* ---- what works here may not work in real life */
+#real-life { position: fixed; z-index: 8; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(720px, calc(100% - 140px)); padding: 14px 16px; font-size: 14px; line-height: 1.45; color: #17191b; background: #ffc928; border-radius: 6px; box-shadow: 0 6px 24px rgba(20, 30, 45, .25); }
+#real-life[hidden] { display: none; }
+#real-life p { margin: 0; }
+#real-life button { flex: none; min-height: 44px; padding: 0 16px; font: 600 14px/1 var(--body); color: #fff; background: #17191b; border: 0; border-radius: 5px; cursor: pointer; }
+p.real-life { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+#settings-menu p.real-life { grid-column: 1 / -1; width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: 4px 10px; }
+@media (max-width: 760px) { #real-life { max-width: calc(100% - 24px); width: auto; left: 12px; right: 12px; transform: none; flex-direction: column; align-items: stretch; gap: 10px; } }
+body:has(#remote) #real-life { top: calc(var(--topbar-h) + 12px); bottom: auto; }      /* the sticks are at the bottom */
+
+/* ---- split screen: the schematic and the bench at the same time, with a bar between them to drag */
+#split-bar { display: none; position: fixed; z-index: 3; background: var(--line, #c9ced1); }
+body.split:not(.animating) #split-bar { display: block; }
+#split-grip { position: absolute; inset: -5px 0; display: grid; place-items: center; cursor: row-resize; touch-action: none; }
+#split-grip i { width: 44px; height: 4px; border-radius: 2px; background: #6f777c; }
+#split-bar.cols #split-grip { inset: 0 -5px; cursor: col-resize; }
+#split-bar.cols #split-grip i { width: 4px; height: 44px; }
+#split-grip:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
+#split-bar.held #split-grip i, #split-grip:hover i { background: var(--blue); }
+.split-tools { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--panel); box-shadow: var(--shadow); }
+#split-bar.cols .split-tools { left: 50%; top: 12px; transform: translateX(-50%); flex-direction: column; }
+.split-tools button, body.dark .split-tools button { width: 32px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--text); font: 700 12px/1 var(--body); }
+@media (hover: hover) { .split-tools button:hover, body.dark .split-tools button:hover { background: var(--blue-soft); } }
+@media (pointer: coarse) { #split-grip { inset: -14px 0; } #split-bar.cols #split-grip { inset: 0 -14px; } .split-tools button, body.dark .split-tools button { width: 40px; height: 40px; } }
+#split-bar:not(.cols) #split-turn svg { transform: none; }
+#split-bar.cols #split-turn svg, #split-bar.cols #split-swap svg { transform: rotate(90deg); }
+@media (max-width: 760px) { #split-turn { display: none !important; } }
+#btn-split.on { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+@media (max-width: 1060px) { #btn-split { display: none; } }
+body.dark #split-bar { background: #3a4044; }
+body.dark #split-grip i { background: #b6bdc0; }
+body.split #empty { display: none !important; }
+/* the open gear menu lies over the parts list and the other buttons, also on a phone */
+#topbar:has(.menu.settings.open) { z-index: 31; }
+/* favourites and the kinds of a part that open under it */
+.part-card > div { flex: 1; min-width: 0; }
+.part-card { position: relative; }
+.part-card .name { padding-right: 24px; }
+.part-card .fav { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: none; box-shadow: none; color: var(--muted); opacity: 0; }
+.part-card .fav svg { fill: none; }
+.part-card:hover .fav, .part-card:focus-within .fav, .part-card .fav.on { opacity: 1; }
+.part-card .fav:hover { color: var(--text); background: rgba(128, 128, 128, .18); }
+.part-card .fav.on { color: #b27800; }
+.part-card .fav.on svg { fill: #ffc928; }
+body.dark .part-card .fav.on { color: #ffc928; }
+.part-card.active .fav { color: #17191b; }
+@media (hover: none) { .part-card .fav { opacity: .7; } }
+.sub-open { display: flex; align-items: center; gap: 7px; margin: 0 0 5px 80px; padding: 3px 8px 3px 0; border: 0; background: none; box-shadow: none; color: var(--muted); font: 500 12.5px/1.3 var(--body); }
+.sub-open:hover { color: var(--text); background: none; box-shadow: none; }
+.sub-open svg { transition: transform .15s; }
+.sub-open[aria-expanded=false] svg { transform: rotate(-90deg); }
+.sub-parts { margin: 0 0 8px 12px; padding-left: 6px; border-left: 2px solid var(--border); }
+.sub-parts[hidden], .sub-open.away, .sub-parts.away, .fav-section[hidden] { display: none; }
+.sub-parts .part-card img { width: 46px; height: 36px; }
+body:has(#remote) #toasts { bottom: 176px; }
+.sim #debug-fix { display: none; }
+
+/* a game controller: its pointer, and the list of its buttons */
+#pad-cursor { position: fixed; left: 0; top: 0; z-index: 99999; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+#pad-cursor[hidden] { display: none; }
+#pad-cursor svg { display: block; transform-origin: 5px 3px; transition: transform .1s ease-out; }
+#pad-cursor.down svg { transform: scale(.84); }
+html.pad, html.pad * { cursor: none !important; }
+html.pad .pad-over { outline: 3px solid #1e88e5; outline-offset: 1px; }
+.pad-help { width: 100%; border-collapse: collapse; }
+.pad-help th { font-weight: 500; text-align: left; }
+.pad-help :is(th, td) { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+.pad-help td { text-align: right; padding-left: 16px; }
+.pad-help + h3 { margin: 20px 0 4px; font-size: 17px; }
+.modal:has(.pad-help) .dbox { max-height: calc(100% - 32px); overflow-y: auto; }
+
+/* ---- the chat with the robot */
+#robot-chat-go { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; margin-top: 12px; padding: 10px 14px; text-align: left; white-space: normal; }
+#robot-chat-go b { font-size: 16px; } #robot-chat-go span { font-weight: 400; font-size: 14px; color: var(--muted); }
+#chat-panel { position: fixed; z-index: 9; top: var(--topbar-h); right: 0; bottom: 0; width: 340px; display: flex; flex-direction: column; background: var(--panel); color: var(--text); border-left: 1px solid var(--border); font: 15px/1.45 var(--body); }
+#chat-panel[hidden], #chat-ai[hidden] { display: none; }
+#chat-panel header { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 6px 16px; }
+#chat-panel h2 { margin: 0; font: 700 20px/1.2 var(--display); }
+#chat-close { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; }
+#chat-close:hover { background: var(--blue-soft); }
+#chat-ai { margin: 0 16px 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+#chat-log > #chat-ai { margin: 0; flex: none; }
+#chat-ai p { margin: 2px 0 8px; } #chat-ai .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#chat-ai .bar { height: 6px; margin: 8px 0 10px; border-radius: 3px; background: var(--border); overflow: hidden; } #chat-ai .bar i { display: block; height: 100%; background: var(--blue); }
+#chat-ai .lit { font-weight: 600; } #chat-ai .lit::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--ok); }
+#chat-ai .quiet { min-height: 32px; padding: 4px 8px; border: 0; background: none; color: var(--muted); font-size: 13px; text-decoration: underline; }
+#chat-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 12px; }
+#chat-log .msg { max-width: 92%; padding: 9px 12px; border-radius: 8px; overflow-wrap: anywhere; } #chat-log .msg p { margin: 0; } #chat-log .msg p + p { margin-top: 6px; }
+#chat-log .robot { align-self: flex-start; background: var(--blue-soft); } #chat-log .you { align-self: flex-end; background: var(--blue); color: var(--on-blue); }
+#chat-log .small { font-size: 14px; color: var(--muted); }
+#chat-log .try { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; } #chat-log .try .chip { min-height: 36px; padding: 6px 12px; font-size: 14px; text-align: left; white-space: normal; }
+#chat-log .dots { display: flex; gap: 5px; padding: 6px 0; } #chat-log .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: chat-dot 1s infinite alternate; } #chat-log .dots i:nth-child(2) { animation-delay: .25s; } #chat-log .dots i:nth-child(3) { animation-delay: .5s; }
+@keyframes chat-dot { from { opacity: .25; } } @media (prefers-reduced-motion: reduce) { #chat-log .dots i { animation: none; } }
+#chat-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 16px 8px; border-top: 1px solid var(--border); }
+#chat-fine { padding: 0 16px max(12px, env(safe-area-inset-bottom, 0px)); } #chat-fine p, #chat-about { margin: 0; flex: none; font-size: 12px; line-height: 1.4; color: var(--muted); } #chat-fine b { font-weight: 600; }
+#chat-in { flex: 1; min-width: 0; padding: 8px 10px; resize: none; font: 400 16px/1.35 var(--body); color: inherit; background: transparent; border: 1px solid #8b9295; border-radius: 5px; }
+#chat-form button { min-height: 44px; }
+body.chat-open { --r: 340px; }
+body.chat-open #inspector { right: 352px; }
+body.chat-open #remote { right: 352px; }
+@media (max-width: 760px) { #chat-panel { top: auto; left: 0; width: auto; height: 52%; border-left: 0; border-top: 1px solid var(--border); } body.chat-open { --r: 0px; } body.chat-open :is(#inspector, #remote) { right: 8px; } }
+
+/* a car or a drone touched the border of the table (js/drive.js sets how strong it is) */
+#border-hit { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 14px rgba(230, 20, 24, .75), inset 0 0 0 4px rgba(230, 20, 24, .7); }
+/* the keys of the 4×4 keypad in the panel lie as they do on the keypad itself */
+.kp-chips { display: grid; grid-template-columns: repeat(4, 1fr); }
+.kp-chips .chip { min-height: 40px; }

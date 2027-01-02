@@ -19,7 +19,7 @@
   rise($$('.sync figure, .can li')); rise($$('.lesson'), 60);
 
   /* ---- what this browser remembers ---- */
-  const KEY = 'circuitforge3d.landing';
+  const KEY = 'circuitdynamix.landing';
   let me = { saved: [], lessons: [] };
   try { const m = JSON.parse(localStorage.getItem(KEY)); if (m) for (const k in me) if (Array.isArray(m[k])) me[k] = m[k]; } catch { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { } };
@@ -29,6 +29,7 @@
   const setMenu = o => { links.classList.toggle('open', o); menu.setAttribute('aria-expanded', o); };
   menu.onclick = () => setMenu(!links.classList.contains('open'));
   links.addEventListener('click', e => e.target.closest('a') && setMenu(false));
+  addEventListener('click', e => { if (!e.target.closest('#top')) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); menu.focus(); } });
   const navSections = $$('[data-nav]');
   const onScroll = () => {
@@ -52,20 +53,21 @@
   {
     const parts = copyParts('hero'), pot = parts.find(p => p.id === 'pot'), sw = parts.find(p => p.id === 'sw'), bat = parts.find(p => p.type === 'battery'), LOWEST = .13;      // the slowest flash is at one end of the knob, and before the other end it would be too quick to see
     const narrow = matchMedia('(max-width:760px) and (orientation:portrait)');
-    const view = () => narrow.matches ? { target: [8.5, 0, -.5], az: -.32, el: .74, w: 58, h: 34, shift: [0, innerHeight > 700 ? -.07 : .02] }
-      : innerHeight > innerWidth && innerWidth < 1400 ? { target: [8.5, 0, -.5], az: -.34, el: .74, w: 66, h: 46, shift: [.02, .06] }      // a tablet held upright
-      : innerWidth < 1100 ? { target: [8, 0, 0], az: -.36, el: .72, w: 82, h: 54.3, shift: [.13, .11] } : innerWidth < 1360 || innerHeight < 780 ? { target: [8, 0, 0], az: -.42, el: .7, w: 84, h: 54, shift: [.12, .08] } : { target: [8, 0, 0], az: -.42, el: .7, w: 78 * Math.max(1, innerHeight / 1300), h: 47.5 * Math.max(1, innerHeight / 1300), shift: [.075 * Math.min(1, 1920 / innerWidth), .04] };
+    const view = () => narrow.matches ? { target: [11, 0, -.5], az: -.32, el: .74, w: 63, h: 34, shift: [0, innerHeight > 700 ? -.07 : .02] }
+      : innerHeight > innerWidth && innerWidth < 1400 ? { target: [10.5, 0, -.5], az: -.34, el: .74, w: 70, h: 46, shift: [.02, .06] }      // a tablet held upright
+      : innerWidth < 1100 ? { target: [10.5, 0, 0], az: -.36, el: .72, w: 86, h: 57, shift: [.1, .11] } : innerWidth < 1360 || innerHeight < 780 ? { target: [8, 0, 0], az: -.42, el: .7, w: 84, h: 54, shift: [.12, .08] } : { target: [8, 0, 0], az: -.42, el: .7, w: 78 * Math.max(1, innerHeight / 1300), h: 47.5 * Math.max(1, innerHeight / 1300), shift: [.075 * Math.min(1, 1920 / innerWidth), .04] };
     let bench;
     // everything is worked on the board itself: the switch turns the circuit on and off, and the knob sets how quickly it flashes
     let begun = false;                                  // it starts switched off, and the robot switches it on
     const power = on => { begun ||= on; bat.off = !on; sw.on = on; bench?.refresh(); };
     // the 3 and the D of the title are as bright as the red and the blue LED (see .leds in style.css); where nothing should move they just stay on while the power is on
     const letters = {}, shine = (color, k) => { k = Math.round((still.matches ? !bat.off : k) * 50) / 50; if (letters[color] !== k) $('#title').style.setProperty('--' + color, letters[color] = k); };
-    mount($('#heroCanvas'), { parts, view: view(), interactive: true, traces: true, lowest: LOWEST, onToggle: p => power(p.on), onGlow: (p, k) => shine(p.color, Math.min(1, k / .82)), onFail: () => { bat.off = false; sw.on = true; shine('red', 1); shine('blue', 1); }, bleed: { top: narrow.matches ? .45 : 0, bottom: .3, under: true } }, b => { bench = b; bat.off = true; sw.on = false; b.refresh(); b.setView(view()); /* the window may have changed size while this was loading */ b.dropIn(() => { turner.start = { get waiting() { return !begun; }, lever: () => controls.board.lever(), on: () => power(true) }; walking.then(w => w || power(true)); /* without the robot nobody else would do it */ }); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } });
+    mount($('#heroCanvas'), { parts, view: view(), interactive: true, traces: true, lowest: LOWEST, onToggle: p => power(p.on), onGlow: (p, k) => shine(p.color, Math.min(1, k / .82)), onFail: () => { bat.off = false; sw.on = true; shine('red', 1); shine('blue', 1); }, bleed: { top: narrow.matches ? .45 : 0, bottom: .3, under: true } }, b => { bench = b; bat.off = true; sw.on = false; b.refresh(); b.setView(view()); /* the window may have changed size while this was loading */ b.dropIn(() => { turner.start = { get waiting() { return !begun; }, lever: () => controls.board.lever(), on: () => power(true), around: () => b.around('sw').map(p => ({ ...onPage(p), near: p.near })) }; walking.then(w => w || power(true)); /* without the robot nobody else would do it */ }); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; b.setView(view()); } });
       // a turned phone or a window of another width gets the view that suits it; the height alone also changes when a phone hides its address bar
       let wide = innerWidth, wait; addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(wait); wait = setTimeout(() => b.setView(view()), 150); });
       const canvas = $('#heroCanvas'), main = $('#main');
       turner.grip = atRest => { const p = b.corner(atRest), c = canvas.getBoundingClientRect(), m = main.getBoundingClientRect(); return { x: p.x + c.left - m.left, y: p.y + c.top - m.top, az: p.az }; };
+      turner.table = x => { const c = canvas.getBoundingClientRect(), m = main.getBoundingClientRect(); return b.tableAt(x - c.left + m.left) + c.top - m.top; };
       turner.turn = angle => { b.endIntro(); b.spin(angle); }; turner.whirl = () => b.whirl(); turner.settle = () => b.endIntro();
       const onPage = p => { const c = canvas.getBoundingClientRect(), m = main.getBoundingClientRect(); return { x: p.x + c.left - m.left, y: p.y + c.top - m.top }; };
       controls.board = {
@@ -95,7 +97,7 @@
     async function twist(mine) {
       const lo = controls.board.LOWEST, from = controls.board.turn; let to; do to = lo + Math.random() * (1 - lo); while (Math.abs(to - from) < .2);
       const front = (from + to) / 2;                  // it holds the knob where its hands stay in front of it all the way
-      if (!await w.visit(() => controls.board.rim(front), { push: () => to > from ? -1.2 : 1.2 }) || mine !== turn) return;
+      if (!await w.visit(() => controls.board.rim(front), { push: () => to > from ? 1.2 : -1.2 }) || mine !== turn) return;
       const t0 = performance.now(), secs = 900 + 2400 * Math.abs(to - from);
       await new Promise(ok => requestAnimationFrame(function step() {
         if (mine !== turn) return ok();
@@ -173,13 +175,13 @@
     again.onclick = () => begin(true);
     mount(canvas, { parts: copyParts('switched'), view: { target: [9, 0, -1], w: 70, h: 40, az: -.34, el: .56 }, interactive: false, bleed: { top: .06, bottom: .1 } }, async b => {
       try {
-        const [{ createRobot }, { TALL }, { INFO }, { t }] = await Promise.all([import('../../js/robot.js'), import('../../js/robot-figure.js'), import('../../js/parts-catalog.js'), import('../../js/i18n.js')]);
-        tall = TALL; stage = b.robotShow(createRobot, { nameOf: type => t(INFO[type]?.name ?? type), pace: 1.7, longest: 21, onBuilt: () => { again.disabled = !here; } });
+        const [{ createRobot }, { TALL }, { INFO }, { t }, { savedKind }] = await Promise.all([import('../../js/robot.js'), import('../../js/robot-figure.js'), import('../../js/parts-catalog.js'), import('../../js/i18n.js'), import('./walker.js')]);
+        tall = TALL; stage = b.robotShow(createRobot, { kind: savedKind(), nameOf: type => t(INFO[type]?.name ?? type), pace: 1.7, longest: 21, onBuilt: () => { again.disabled = !here; } });
         stage.visible(here); walker?.plan(); begin();
       } catch (e) { console.warn('[landing] robot:', e); again.hidden = true; }
     });
     if (still.matches) robotIsHere(null); else import('./walker.js').then(({ createWalker }) => {
-      walker = createWalker({ main, turner, title: $('#title'), sections: ['#home', '#diagram', '#together', '#robot'].map(s => $(s)), stage: view, spot, busy: () => !!stage?.busy,
+      walker = createWalker({ main, turner, title: $('#title'), sections: ['#home', '#diagram', '#together', '#robot'].map(s => $(s)), stage: view, spot, busy: () => !!stage?.busy, onKind: k => stage?.become?.(k),
         onArrive(az) { here = true; begin(false, az); }, onLeave() { here = false; again.disabled = true; const was = { ...spot(), az: stage?.facing ?? 0 }; stage?.pause(); stage?.visible(false); return was; } });
       robotIsHere(walker);
     }).catch(e => { robotIsHere(null); console.warn('[landing] walking robot:', e); here = true; begin(); });
@@ -200,7 +202,7 @@
       return el('article', { className: 'card' }, el('div', { className: 'pic' }, src ? el('img', { src, alt: '', loading: 'lazy' }) : null),
         el('p', { className: 'kind', textContent: kind(c) }), el('h3', {}, el('a', { textContent: c.title, href: href(c) })), el('p', { className: 'about', textContent: c.brief ?? c.description ?? '' }), go);
     }
-    const draw = () => ($('#grid').replaceChildren(...[...all].sort((a, b) => !!still[b.id] - !!still[a.id] || b.publishedAt - a.publishedAt).slice(0, small.matches ? 2 : 3).map(card)), rise($$('#grid .card')));      // 3D pictures first
+    const draw = () => ($('#grid').removeAttribute('aria-busy'), $('#grid').replaceChildren(...[...all].sort((a, b) => !!still[b.id] - !!still[a.id] || b.publishedAt - a.publishedAt).slice(0, small.matches ? 2 : 3).map(card)), rise($$('#grid .card')));      // 3D pictures first
     small.addEventListener('change', () => all.length && draw());
     async function start() {
       try {
@@ -221,7 +223,7 @@
       if (!file) return;
       try {
         await new Promise((ok, no) => {
-          const q = indexedDB.open('circuitforge-handoff', 1);
+          const q = indexedDB.open('circuitdynamix-handoff', 1);
           q.onupgradeneeded = () => q.result.createObjectStore('files'); q.onerror = () => no(q.error);
           q.onsuccess = () => { const t = q.result.transaction('files', 'readwrite'); t.objectStore('files').put(file, 'diagram'); t.oncomplete = () => { q.result.close(); ok(); }; t.onerror = () => no(t.error); };
         });
